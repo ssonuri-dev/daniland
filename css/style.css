@@ -5532,3 +5532,111 @@ button {
 
 /* 한살이 시작 화면의 생물 단추 — 이모지 대신 작은 캔버스 그림 */
 .mode-btn canvas.mi-art { display: block; width: 48px; height: 48px; }
+
+/* ---------- 스도쿠 (sudoku.html) ----------
+ * 칸은 <button> 격자이고 크기는 js/sudoku.js 의 fitBoard() 가 --cell 로 넘깁니다.
+ * 굵은 네모 경계는 .br(오른쪽)·.bb(아래) 굵은 선, 네모는 바둑판처럼 번갈아 칠합니다(.alt). */
+
+.sdk-page { padding-bottom: 14px; }
+
+.sdk-board {
+  display: grid;
+  margin: 0 auto;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
+}
+
+.sdk-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+  line-height: 1;
+  font-size: calc(var(--cell, 60px) * 0.55);
+  font-weight: 800;
+  color: #4ea3ff;
+  background: #fffdf7;
+  border: 0;
+  border-right: 1px solid #d9cfd4;
+  border-bottom: 1px solid #d9cfd4;
+  border-radius: 0;
+  transition: background 0.15s;
+}
+.sdk-board.pics .sdk-cell { font-size: calc(var(--cell, 60px) * 0.62); }
+.sdk-cell.alt { background: #fbf3ea; }
+.sdk-cell.br { border-right: 3px solid var(--ink); }
+.sdk-cell.bb { border-bottom: 3px solid var(--ink); }
+.sdk-board.n4 .sdk-cell:nth-child(4n),
+.sdk-board.n6 .sdk-cell:nth-child(6n),
+.sdk-board.n9 .sdk-cell:nth-child(9n) { border-right: 0; }
+
+.sdk-cell.given { color: var(--ink); }
+.sdk-cell.near { background: #fde0e8; }
+.sdk-cell.same { background: #ffc8d6; }
+.sdk-cell.sel { background: #ffc2d1; box-shadow: inset 0 0 0 3px var(--pink); }
+
+.sdk-cell.ok { animation: pop 0.4s ease; }
+.sdk-cell.bad { animation: shake 0.4s ease; background: #ffe0e0; }
+.sdk-cell.clash { animation: sdk-clash 1.2s ease; }
+.sdk-cell.shine { animation: sdk-shine 0.7s ease; }
+
+@keyframes sdk-clash {
+  0%, 60% { background: #ff9a9a; }
+  100% { background: inherit; }
+}
+@keyframes sdk-shine {
+  0% { background: #fff3b0; transform: scale(1); }
+  40% { background: #ffe066; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* 메모 — 칸 안에 작은 격자 (9×9 는 3×3, 6×6 은 3×2) */
+.sdk-memo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  font-size: calc(var(--cell, 60px) * 0.24);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.sdk-memo span { display: flex; align-items: center; justify-content: center; }
+
+.sdk-pad {
+  display: grid;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 0;
+}
+
+.sdk-key {
+  width: var(--key, 64px);
+  height: var(--key, 64px);
+  padding: 0;
+  font-family: inherit;
+  line-height: 1;
+  font-size: calc(var(--key, 64px) * 0.5);
+  font-weight: 800;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.sdk-pad.pics .sdk-key { font-size: calc(var(--key, 64px) * 0.6); }
+.sdk-key:active { transform: translateY(3px); }
+.sdk-key.memo { color: var(--purple); border: 3px dashed var(--purple); }
+.sdk-key.full, .sdk-key.tried { opacity: 0.3; }
+
+.sdk-tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sdk-tools .chip[hidden] { display: none; }

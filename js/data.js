@@ -1368,6 +1368,16 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '스도쿠',
+    icon: '🔢',
+    meta: '줄마다 네모마다 하나씩 채워요 · 4×4부터 어른 9×9까지',
+    href: 'sudoku.html',
+    bestKey: 'daniland.best.sudoku',   // 다 채워 본 제일 큰 판 (칸 수 4·6·9)
+    bestUnit: '칸 판'
+  },
+
+  {
+    subject: '놀이',
     title: '장애물 피하기',
     icon: '🏃',
     meta: '좌우로 피하며 깃발까지 달려요',

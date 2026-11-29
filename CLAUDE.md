@@ -130,6 +130,7 @@ index.html            과목 카드            home.js
       │                                                 영어 카드는 ?lang=en (알파벳) · ?lang=en&kind=word (단어 쓰기))
       ├ make.html                           make.js     (자음+모음으로 글자 조립)
       ├ maze.html                           maze.js     (미로를 매번 생성, 캔버스에 그림)
+      ├ sudoku.html                         sudoku.js   (스도쿠 4×4·6×6·9×9 — 판을 매번 생성, 답이 하나인 판만)
       ├ dodge.html                          dodge.js    (장애물 피하기 — 흐르는 길을 캔버스에 그림, 단계·하트)
       ├ book.html                           book.js     (영어 그림책 — js/books.js 의 책을 book.jpg 위에, 읽기·만들기)
       ├ country.html?country=sweden         country.js  (나라 한 곳 깊이 — 이야기 카드 18장·퀴즈. 데이터는 js/countries/<id>.js: 스웨덴·그리스·독일·프랑스·노르웨이·스페인·덴마크·일본·미국·멕시코·이탈리아. 옛 주소 sweden.html 은 2026-09-29 지움)
@@ -308,6 +309,13 @@ index.html            과목 카드            home.js
   `LESSONS` 수업은 저절로 들어가지만, **`PAGES` 카드로 따로 만든 페이지는 저절로 안 들어갑니다** — 그 페이지의 낱말 배열을
   IIFE 밖 데이터 파일(`window.…`)로 빼고 `wordquiz.html` 에 `<script>` 한 줄, `wordquiz.js` 의 `LESSON_LIST` 에 수업 하나처럼
   붙이세요 (몸 이름·마을 지도가 선례, 그림이 빗댄 것이면 `noPic: true`).
+
+  **스도쿠(`sudoku.html`)** (2026-11-29) — 놀이 과목, 미로 찾기 옆. 4×4(2×2 네모, 동물 그림 또는 숫자)가 다섯 살용이고
+  6×6(3×2 네모)이 그다음, 9×9 는 **어른 퍼즐**입니다(초2 조카가 해서 사용자가 넣으라고 함 — 숫자만, ✏️ 메모). 판은 매번 만들고
+  (`makePuzzle` — 다 채운 판에서 칸을 하나씩 빼며 풀어 보고 답이 둘이 되면 도로 채움) **답이 하나인 판만** 냅니다. 이 검사를 빼지 마세요 —
+  답이 둘이면 맞게 넣어도 '틀렸어요' 가 나옵니다. 넣는 순간 답과 맞춰 보고, 틀리면 칸에 넣지 않고 겹치는 칸만 빨갛게 반짝입니다
+  (**처음부터 겹치는 칸을 밝히지 않습니다** — 밝히면 지우기만 하면 됩니다). 9×9 는 폰에서 칸이 40px 쯤이라 64px 기준에 못 미치지만
+  어른·초등학생용이라 그대로 둡니다.
 
   ⚠️ **세계 지도는 태블릿 전용입니다 — 이것은 버그가 아니라 정한 것입니다.** (2026-09-06)
   지리적으로 정확한 지도에서 한국은 가로의 4.5% 라서 폰(390px)에서는 16×18px 이 됩니다
@@ -565,9 +573,11 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.rank.dodge` | 장애물 피하기 순위표 — `[{ m, level, treats }, …]` 먼 순서로 다섯 개 (시작·결과 화면) |
 | `daniland.best.maze.<n>` | 미로 찾기 판 크기별(5·7·9·11) 한 번에 찾은 적 있음 (1/1) |
 | `daniland.best.maze` | 한 번에 찾은 것 중 제일 큰 판 — stars 가 칸 수(5~11)입니다 (카드의 ⭐ 는 이것을 `bestUnit: '칸 미로'` 로 읽습니다) |
+| `daniland.best.sudoku.<n>.<level>` | 스도쿠 판 크기(4·6·9)·어려움(1~3)별 최고 별 (3 만점) |
+| `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.drawer` | 그림 그리기 도장 서랍 접힘 상태 |
