@@ -1030,7 +1030,7 @@ window.PAGES = [
     bestKey: 'daniland.best.iss'
   },
 
-  /* 과학 — 직접 해 보고 결과를 보는 밝은 화면들 (2026-11-23). 카드가 넷뿐이라 아직 묶음(groups)은 없습니다. */
+  /* 과학 — 직접 해 보고 결과를 보는 밝은 화면들 (2026-11-23, 자석·그림자와 빛·물의 세 모습은 2026-12-01). 아직 묶음(groups)은 없습니다. */
   {
     subject: '과학',
     title: '전기 회로',
@@ -1065,6 +1065,33 @@ window.PAGES = [
     meta: '먹은 음식의 여행 · 심장과 피 · 퀴즈',
     href: 'insides.html',
     bestKey: 'daniland.best.insides'
+  },
+
+  {
+    subject: '과학',
+    title: '자석',
+    icon: '🧲',
+    meta: '붙을까 안 붙을까 · N극과 S극 · 철가루와 나침반',
+    href: 'magnet.html',
+    bestKey: 'daniland.best.magnet'
+  },
+
+  {
+    subject: '과학',
+    title: '그림자와 빛',
+    icon: '🔦',
+    meta: '그림자 크기 · 빛이 통할까 · 해 그림자',
+    href: 'shadow.html',
+    bestKey: 'daniland.best.shadow'
+  },
+
+  {
+    subject: '과학',
+    title: '물의 세 모습',
+    icon: '💧',
+    meta: '얼음·물·수증기 데우고 식히기 · 빨래 말리기 · 퀴즈',
+    href: 'water.html',
+    bestKey: 'daniland.best.water'
   },
 
   {
