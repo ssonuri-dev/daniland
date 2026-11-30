@@ -65,7 +65,12 @@ window.SUBJECTS = [
     ] },
   { name: '세계', icon: '🌍', desc: '나라를 만나요' },
   { name: '우주', icon: '🪐', desc: '별과 행성을 봐요' },
-  { name: '과학', icon: '🔬', desc: '해 보고 알아봐요' },
+  { name: '과학', icon: '🔬', desc: '해 보고 알아봐요',
+    groups: [
+      { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛' },
+      { name: '물질',       icon: '🧪', desc: '뜨고 가라앉고, 녹고 얼고' },
+      { name: '생명',       icon: '🌱', desc: '자라고 살아가요' }
+    ] },
   { name: '놀이', icon: '🎨', desc: '자유롭게 놀아요' }
 ];
 
@@ -1030,9 +1035,10 @@ window.PAGES = [
     bestKey: 'daniland.best.iss'
   },
 
-  /* 과학 — 직접 해 보고 결과를 보는 밝은 화면들 (2026-11-23, 자석·그림자와 빛·물의 세 모습은 2026-12-01). 아직 묶음(groups)은 없습니다. */
+  /* 과학 — 직접 해 보고 결과를 보는 밝은 화면들 (2026-11-23, 자석·그림자와 빛·물의 세 모습은 2026-12-01). 일곱 장이 되어 2026-12-01 묶음 셋으로 나눔. */
   {
     subject: '과학',
+    group: '힘과 에너지',
     title: '전기 회로',
     icon: '💡',
     meta: '전선을 이어 불 켜기 · 한 줄과 갈래 · 통할까 안 통할까 · 마음대로',
@@ -1042,6 +1048,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '물질',
     title: '뜰까 가라앉을까',
     icon: '🛟',
     meta: '맞혀 보기 · 소금물 달걀 · 찰흙 배',
@@ -1051,6 +1058,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '생명',
     title: '한살이',
     icon: '🐛',
     meta: '나비·개구리·닭·강낭콩·잠자리가 자라는 차례',
@@ -1060,6 +1068,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '생명',
     title: '우리 몸',
     icon: '🫀',
     meta: '먹은 음식의 여행 · 심장과 피 · 퀴즈',
@@ -1069,6 +1078,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '힘과 에너지',
     title: '자석',
     icon: '🧲',
     meta: '붙을까 안 붙을까 · N극과 S극 · 철가루와 나침반',
@@ -1078,6 +1088,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '힘과 에너지',
     title: '그림자와 빛',
     icon: '🔦',
     meta: '그림자 크기 · 빛이 통할까 · 해 그림자',
@@ -1087,6 +1098,7 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '물질',
     title: '물의 세 모습',
     icon: '💧',
     meta: '얼음·물·수증기 데우고 식히기 · 빨래 말리기 · 퀴즈',
