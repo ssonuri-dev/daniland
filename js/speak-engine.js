@@ -61,6 +61,7 @@
     hi: 'hi', hey: 'hi',
     mom: 'mom', mum: 'mom', mommy: 'mom',
     ok: 'okay',
+    bytes: 'bites', byte: 'bite',
     grandma: 'grandma', grandmother: 'grandma',
     dany: 'dani', danny: 'dani', donnie: 'dani'
   };
