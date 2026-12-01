@@ -26,6 +26,28 @@ window.SPEAK_SETS = [
     ]
   },
   {
+    // 집에서 날마다 쓰는 아주 쉬운 말 — 두세 낱말
+    id: 'home', name: '집에서', icon: '🏠',
+    items: [
+      { emoji: '🏠', en: "I'm home!",                 ko: '다녀왔어요!' },
+      { emoji: '🧼', en: 'Wash your hands.',          ko: '손 씻어요.' },
+      { emoji: '🍚', en: "Let's eat!",                ko: '밥 먹자!' },
+      { emoji: '😋', en: "It's yummy!",               ko: '맛있어요!' },
+      { emoji: '🥄', en: 'More, please.',             ko: '더 주세요.' },
+      { emoji: '🍽️', en: "I'm full.",                 ko: '배불러요.' },
+      { emoji: '💧', en: 'Water, please.',            ko: '물 주세요.' },
+      { emoji: '🙋', en: 'Help me, please.',          ko: '도와주세요.' },
+      { emoji: '👉', en: 'Come here.',                ko: '이리 와.' },
+      { emoji: '🧸', en: "Let's play!",               ko: '같이 놀자!' },
+      { emoji: '🧺', en: 'Clean up, please.',         ko: '정리해요.' },
+      { emoji: '💡', en: 'Turn on the light.',        ko: '불 켜 주세요.' },
+      { emoji: '🚪', en: 'Open the door.',            ko: '문 열어 주세요.' },
+      { emoji: '🪥', en: 'Brush your teeth.',         ko: '이 닦아요.' },
+      { emoji: '🛁', en: 'Bath time!',                ko: '목욕할 시간이에요!' },
+      { emoji: '🛏️', en: 'Time for bed.',             ko: '잘 시간이에요.' }
+    ]
+  },
+  {
     // 할머니 섬 여행(trip.html) — 수업 책 Grandma's Island 의 문장
     id: 'island', name: '할머니 섬', icon: '🏝️',
     items: [
