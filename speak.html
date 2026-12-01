@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#ff8fab">
+  <title>따라 말하기 · 다니랜드 🎤</title>
+  <link rel="icon" href="dani.png">
+  <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/analytics.js"></script>
+</head>
+<body>
+  <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
+  <script src="js/gate.js"></script>
+
+
+  <div class="wrap speak-page">
+    <div class="topbar">
+      <button class="icon-btn" id="backBtn" title="뒤로">←</button>
+      <div class="speak-head" id="head">🎤 따라 말하기</div>
+      <div class="score" id="score">✅ 0</div>
+    </div>
+
+    <!-- 문장 고르기: 묶음 칩 + 문장 카드 (js/speak.js 의 showList) -->
+    <div id="listView">
+      <div class="speak-sets" id="sets"></div>
+      <div class="speak-list" id="list"></div>
+    </div>
+
+    <!-- 따라 말하기 (js/speak.js 의 openSentence) -->
+    <div id="practiceView" hidden>
+      <div class="speak-card">
+        <div class="speak-emoji" id="emoji"></div>
+        <div class="speak-words" id="words"></div>
+        <div class="speak-ko" id="ko"></div>
+      </div>
+
+      <div class="speak-btns">
+        <button class="chip big" id="listenBtn">🔊 들어 보기</button>
+        <button class="chip big" id="slowBtn">🐢 천천히</button>
+      </div>
+
+      <button class="speak-mic" id="micBtn">🎤<span id="micText">따라 말하기</span></button>
+
+      <div class="speak-heard" id="heard"></div>
+      <div class="speak-result" id="result" hidden></div>
+
+      <div class="speak-nav">
+        <button class="chip" id="prevBtn">◀ 앞 문장</button>
+        <button class="chip" id="nextBtn">다음 문장 ▶</button>
+      </div>
+    </div>
+
+    <div class="tools">
+      <button class="chip" id="voiceBtn">🗣️ 목소리</button>
+    </div>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/speak-sentences.js"></script>
+  <script src="js/speak-engine.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/voicepicker.js"></script>
+  <script src="js/speak.js"></script>
+</body>
+</html>

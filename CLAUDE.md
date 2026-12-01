@@ -62,6 +62,8 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `TOWN_PLACES` | `js/town-places.js` | 마을 지도의 장소 열 곳 (이름·좌표·심부름 문장). `town.html` 과 `wordquiz.html`(장소 이름만)이 같이 읽습니다 |
 | `BODY_PARTS` | `js/body-parts.js` | 몸 이름의 부위 열세 곳 (이름·칸·hint). `body.html` 과 `wordquiz.html`(이름만)이 같이 읽습니다 |
 | `LIFE_CYCLES` `LIFE_QUIZ` | `js/life-cycles.js` | 한살이 — 생물(배추흰나비·개구리·닭·강낭콩·잠자리) 하나가 객체 하나, 단계마다 그림 이름(`art`)·이야기. `life.html` 만 읽습니다 |
+| `SPEAK_SETS` | `js/speak-sentences.js` | 따라 말하기 문장 — 묶음 하나가 객체 하나, 문장은 `{ emoji, en, ko }`. `speak.html` 만 읽습니다 |
+| `SpeakEngine` | `js/speak-engine.js` | 따라 말하기의 받아쓰기·낱말 채점 (지금은 브라우저 Web Speech API, 나중에 Azure 발음 평가로 바꿀 자리) |
 | `RIDDLES` | `js/riddles.js` | 수수께끼·넌센스 문제 — 문제 하나가 객체 하나 (계속 늘어납니다). `riddle.html` 만 읽습니다 |
 | `UPDATES` | `js/updates.js` | 업데이트 내역 (`updates.html` — 홈 맨 아래 아주 작은 글씨로만 이어짐). **새 놀이·수업·과목을 더하면 여기 맨 위에 한 줄** 적으세요 — 어른이 읽는 말로, 문제 개수만 늘린 것·버그 수정은 빼기로 사용자와 정했습니다 |
 | `Catalog` | `js/catalog.js` | LESSONS+PAGES 를 과목별로 묶고 최고 기록을 붙임 |
@@ -154,6 +156,7 @@ index.html            과목 카드            home.js
       ├ shadow.html                         shadow.js   (과학: 그림자와 빛 — 그림자 크기(손전등 끌기)·빛이 통할까·해 그림자(서울의 진짜 해))
       ├ water.html                          water.js    (과학: 물의 세 모습 — 데우고 식히기(진짜 열량 비율)·빨래 말리기·퀴즈)
       ├ riddle.html                         riddle.js   (수수께끼·넌센스 — js/riddles.js 의 문제를 열 개씩, 보기 넉 장)
+      ├ speak.html                          speak.js    (따라 말하기 — 문장 듣기 → 🎤 받아쓰기 → 낱말마다 초록/빨강. 문장은 js/speak-sentences.js, 채점은 js/speak-engine.js)
       ├ wordquiz.html                       wordquiz.js (단어 퀴즈 — 영어 '단어 공부' 수업 + 몸 이름 + 마을 지도 장소 이름을 섞어 열 문제, 문제 모양 넷)
       ├ smash.html                          smash.js    (부수기 — 젤리 괴물을 한 번에 터뜨림, 연속. 카메라로 손을 씀)
       ├ fish.html                           fish.js     (낚시 — 하늘·바다·배·물고기를 캔버스에 그림, 단계·하트. 장애물 피하기와 같은 얼개)
@@ -300,6 +303,15 @@ index.html            과목 카드            home.js
   다리와 발 둘 다라 못 씁니다 — 발은 `I wear socks and shoes on these.`). **얼굴 칸은 옆으로 나란히 둡니다** —
   위아래로 쌓으면 한 칸이 손가락보다 얇아져서(코는 그림에서 세로 2%뿐) 눈·코·눈을 가로로 놓고 그 바깥에 귀를,
   아래에 입을 두었습니다. 폰에서도 돌아가지만(얼굴 칸 36~57px) 세계 지도처럼 **태블릿이 제격**입니다.
+
+  **따라 말하기(`speak.html`)** (2026-12-01) — 영어 '문장·놀이'. 사용자가 말하기 앱처럼 '듣고 따라 말하면 낱말마다 맞았나' 를 청했습니다
+  (다니는 **안드로이드 크롬**). 화면(`speak.js`)·문장(`speak-sentences.js`)·채점(`speak-engine.js`)을 셋으로 갈랐고, **화면은 `SpeakEngine` 의
+  `listen(target, {start, interim, result, error, end})` 와 결과 모양 `{ heard, score, words: [{ text, ok, acc }] }` 만 압니다** —
+  나중에 Azure 발음 평가로 올릴 때 엔진 하나만 더하고 `USE` 를 바꾸면 되게 하려는 것이니 화면에서 `webkitSpeechRecognition` 을 직접 부르지 마세요.
+  ⚠️ **Azure 키를 저장소에 적지 마세요** (main 이 그대로 공개) — 토큰을 내주는 작은 서버가 따로 필요하고, Speech SDK 대신 REST 로 부릅니다(외부 스크립트 없음 원칙).
+  채점은 정답·받아쓰기를 토큰으로 풀어(줄임말 풀기·숫자→글자·소리가 같은 낱말 묶기 `SAME_SOUND`) **LCS 로 차례대로 짝지은 것**입니다 —
+  받아쓰기는 문맥으로 철자를 고르므로 'by' 를 바르게 말해도 'buy' 로 적힐 수 있어서요. 받아쓰기 후보 다섯(`maxAlternatives`) 중 가장 높은 것을 씁니다.
+  **발음의 질은 못 봅니다**(받아쓰기가 너그러움) — README 에도 적었습니다. 녹음 전에 `TTS.cancel()` 을 해야 원어민 목소리를 받아 적지 않습니다.
 
   **단어 퀴즈(`wordquiz.html`)가 열다섯 번째**입니다 (2026-09-27) — 영어 '문장·놀이' 묶음. 수업 안의 놀이(`play.html`)는
   그 수업 낱말만 나오므로, **'단어 공부' 수업 전부 + 몸 이름(`BODY_PARTS`) + 마을 지도의 장소 이름(`TOWN_PLACES`)을 섞어** (뒤의 둘은 사용자 요청) 복습하는 화면을 따로 만들었습니다(사용자가 '전부 섞기만' 을 고름 —
@@ -559,6 +571,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.star.grown` | 끝까지 키워 본 별의 무게 목록 — 별 키우기의 👀 n/4 가 이것을 읽습니다 |
 | `daniland.best.riddle` | 수수께끼 최고 별 (카드의 ⭐ 는 이것을 읽습니다) |
 | `daniland.best.wordquiz` | 단어 퀴즈 최고 별 (카드의 ⭐ 는 이것을 읽습니다) |
+| `daniland.speak.score` | 따라 말하기 — `{ 문장 글(en): 가장 좋은 점수 }` |
+| `daniland.best.speak` | 따라 말하기에서 다 맞힌(100점) 문장 수 / 전체 문장 수 (카드의 ⭐) |
 | `daniland.best.earth.quiz` `daniland.best.earth` | 낮과 밤·계절 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것을 읽습니다 — 이야기·돌려 보기는 점수가 없습니다) |
 | `daniland.best.debris.clean` `daniland.best.debris.quiz` `daniland.best.debris.dodge` `daniland.best.debris` | 우주 쓰레기 청소하기·퀴즈·피하기 최고 별 (카드의 ⭐ 는 마지막 것 — 구경하기는 점수가 없습니다) |
 | `daniland.best.air.where` `daniland.best.air` | 대기권 어디에 있을까 최고 별 (카드의 ⭐ 는 뒤의 것 — 올라가 보기·왜 불탈까는 점수가 없습니다) |
@@ -598,7 +612,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.drawer` | 그림 그리기 도장 서랍 접힘 상태 |

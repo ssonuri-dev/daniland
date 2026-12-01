@@ -816,6 +816,17 @@ window.PAGES = [
     bestKey: 'daniland.best.wordquiz'
   },
 
+  // 문장은 js/speak-sentences.js 에 — 받아쓰기(Web Speech API)로 낱말마다 견줍니다. 안드로이드 크롬 + 인터넷이 있어야 해요.
+  {
+    subject: '영어',
+    group: '문장·놀이',
+    title: '따라 말하기',
+    icon: '🎤',
+    meta: '듣고 따라 말하면 낱말마다 맞았나 봐요',
+    href: 'speak.html',
+    bestKey: 'daniland.best.speak'
+  },
+
   {
     subject: '영어',
     group: '책 읽기',
