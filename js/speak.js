@@ -142,6 +142,11 @@
 
   function openSentence(i) {
     stopListening();
+    // 폰의 뒤로 가기(제스처·단추)가 페이지를 떠나지 않고 문장 목록으로 오게 한 칸 쌓아 둡니다.
+    // 앞·다음 문장으로 옮길 때는 더 쌓지 않습니다 — 그래야 뒤로 한 번이면 목록입니다.
+    if (state.index < 0) {
+      try { history.pushState({ speak: 'sentence' }, ''); } catch (e) { /* 무시 */ }
+    }
     state.index = i;
     var it = current();
     el.listView.hidden = true;
@@ -288,13 +293,23 @@
 
   // ← 는 연습 중이면 목록으로, 목록이면 영어 묶음 페이지로
   el.backBtn.addEventListener('click', function () {
-    if (state.index >= 0) { showList(); return; }
+    if (state.index >= 0) {
+      // 쌓아 둔 칸을 걷어 내야 다음 뒤로 가기가 묶음 페이지로 갑니다 (popstate 가 목록을 띄웁니다)
+      if (history.state && history.state.speak) history.back();
+      else showList();
+      return;
+    }
     stopListening();
     if (ttsOk) TTS.cancel();
     window.location.href = Catalog.backHref('speak.html');
   });
 
   window.addEventListener('pagehide', stopListening);
+
+  // 폰의 뒤로 가기 — 문장을 보고 있었으면 목록으로
+  window.addEventListener('popstate', function () {
+    if (state.index >= 0) showList();
+  });
 
   /* ---------- 시작 ---------- */
 
