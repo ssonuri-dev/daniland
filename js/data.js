@@ -1003,6 +1003,15 @@ window.PAGES = [
 
   {
     subject: '우주',
+    title: '로켓 만들기',
+    icon: '🔧',
+    meta: '단·연료통·엔진을 골라 쏘아 올리기 · 어떻게 날까 · 로켓 속',
+    href: 'rocket.html',
+    bestKey: 'daniland.best.rocket'
+  },
+
+  {
+    subject: '우주',
     title: '로켓 쏘기',
     icon: '🚀',
     meta: '옆으로 쏘면 떨어질까 돌까 · 임무',

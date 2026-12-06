@@ -5338,6 +5338,7 @@ button {
   accent-color: var(--yellow);
 }
 .space-body .earth-ctrl .chip.orbit-go,
+.space-body .earth-ctrl .chip.rocket-go,
 .space-body .earth-ctrl .chip.jump-go { color: #10131f; background: var(--yellow); font-weight: 800; }
 
 /* 우주 쓰레기·행성에서 점프 퀴즈 — 보기 넉 장은 손가락 높이만큼만, 남는 높이는 위 그림이 가집니다
@@ -5708,3 +5709,13 @@ button {
 .speak-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .speak-nav .chip { min-height: 52px; font-size: 16px; line-height: inherit; }
 .speak-nav .chip:disabled { opacity: 0.35; }
+
+/* =========================================================================
+ * 로켓 만들기 (rocket.html) — 로켓 쏘기와 같은 뼈대. 만들기 단추는 못 쓸 때 흐리게,
+ * '어떻게 날까' 의 맞혀 보기 단추는 손가락 최소 64px 를 지킵니다.
+ * ========================================================================= */
+.earth-ctrl .chip:disabled { opacity: 0.35; }
+.earth-ctrl .chip.big-chip { min-height: 64px; padding: 10px 20px; font-size: 18px; line-height: inherit; }
+@media (max-width: 599px) {
+  .earth-ctrl .chip.big-chip { min-height: 64px; padding: 8px 14px; font-size: 16px; }
+}

@@ -143,6 +143,7 @@ index.html            과목 카드            home.js
       ├ earth.html                          earth.js    (낮과 밤·계절 — 자전·공전·기울기, 서울의 해 뜨는 시각. 데이터는 js/earth-story.js)
       ├ debris.html                         debris.js   (우주 쓰레기 — 진짜 높이 비율의 궤도 위 쓰레기·위성, 구경하기·그물로 청소하기·퀴즈·피하기)
       ├ atmosphere.html                     atmosphere.js (대기권 — 땅에서 우주까지 세로 하늘, 올라가 보기·왜 불탈까·어디에 있을까)
+      ├ rocket.html                         rocket.js   (로켓 만들기 — 단·연료통·엔진 골라 쏘기, 어떻게 날까(풍선 맞히기), 로켓 속)
       ├ orbit.html                          orbit.js    (로켓 쏘기 — 뉴턴의 대포, 쏘아 보기·임무)
       ├ jump.html                           jump.js     (행성에서 점프 — 같은 힘으로 뛰기, 뛰어 보기·나란히·퀴즈)
       ├ moon.html                           moon.js     (달 — 달의 모양·일식·월식·퀴즈)
@@ -426,6 +427,11 @@ index.html            과목 카드            home.js
     높이·방위를 계산해 누운 시점(위 북쪽·왼쪽 동쪽)으로 그립니다. 획(`strokes`)은 같은 별을 다시 지나도 됩니다. 다 이어 본 것은 `daniland.sky.drawn`.
   - **우주정거장의 하루(`iss.html`)** — **둥둥 뜨는 까닭을 '무중력' 으로 쓰지 마세요** — 다 같이 떨어지고 있어서(자유 낙하)이고, 로켓 쏘기와 이어집니다.
     사진 없이 캔버스 그림 + 이모지 소품. 둥둥 놀이는 끌어 던지기와 '🌍 지구라면?' 중력 켜기.
+  - **로켓 만들기(`rocket.html`, 2026-12-06)** — 다은이가 '로켓 만드는 것' 을 궁금해해서, 사용자가 후보 셋(부품 조립·발사 / 어떻게 나나 / 로켓 속)을
+    다 넣자고 했습니다. 로켓 쏘기 바로 앞 카드. **만들어 쏘기의 결과는 손으로 정하지 않고 로켓 방정식으로 셈합니다**(`analyze()`, 숫자는 파일 머리 주석).
+    이 숫자로 조합을 다 돌리면 '단 하나는 못 돎 · 위성은 단 둘이면 돎 · 우주인은 단 둘을 잘 짜야 겨우 · 달은 위성+단 셋을 잘 짜야만' 이 되고 이것이
+    목표 다섯의 뼈대입니다 — 엔진·연료통 숫자를 바꾸면 이 넷이 그대로인지 다시 돌려 보세요. 돌지 못하는 로켓은 곧게 위로 날린 셈(`flySim()`, 중력만)이고,
+    도는 로켓의 휘어 가는 길은 그림일 뿐입니다. 어떻게 날까의 답은 늘 '뿜는 쪽의 반대' 이고 🤚 가만히는 틀린 보기입니다. 로켓 속 그림은 가로 화면이면 눕혀 그립니다(`cutFrame`).
   - **우주 쓰레기에 🛰️ 피하기(`act: 'dodge'`)** — 옆에서 본 세 길. 쓰레기는 늘 정거장이 있는 길로 오고(가끔 다른 길에도 하나, 한 길은 늘 비움),
     다섯째에 쓰레기끼리 부딪혀 조각이 느는 모습(`kessler()`, 보여 주기만 — 정거장과 안 부딪힘)이 한 번 나옵니다.
 
@@ -576,6 +582,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.earth.quiz` `daniland.best.earth` | 낮과 밤·계절 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것을 읽습니다 — 이야기·돌려 보기는 점수가 없습니다) |
 | `daniland.best.debris.clean` `daniland.best.debris.quiz` `daniland.best.debris.dodge` `daniland.best.debris` | 우주 쓰레기 청소하기·퀴즈·피하기 최고 별 (카드의 ⭐ 는 마지막 것 — 구경하기는 점수가 없습니다) |
 | `daniland.best.air.where` `daniland.best.air` | 대기권 어디에 있을까 최고 별 (카드의 ⭐ 는 뒤의 것 — 올라가 보기·왜 불탈까는 점수가 없습니다) |
+| `daniland.best.rocket.build` `daniland.best.rocket.why` `daniland.best.rocket` | 로켓 만들기 — 만들어 쏘기(이룬 목표 수/5)·어떻게 날까(맞힌 수/5) 최고 별 (카드의 ⭐ 는 마지막 것 — 로켓 속은 점수 없음) |
+| `daniland.rocket.seen` | 로켓 속에서 눌러 본 곳 id 목록 (👀 n/9) |
 | `daniland.best.orbit.mission` `daniland.best.orbit` | 로켓 쏘기 임무 최고 별 (카드의 ⭐ 는 뒤의 것) |
 | `daniland.best.jump.quiz` `daniland.best.jump` | 행성에서 점프 퀴즈 최고 별 |
 | `daniland.best.moon.quiz` `daniland.best.moon` | 달 퀴즈 최고 별 |
@@ -612,7 +620,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.drawer` | 그림 그리기 도장 서랍 접힘 상태 |
