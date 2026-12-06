@@ -1138,6 +1138,16 @@ window.PAGES = [
   },
 
   {
+    subject: '과학',
+    group: '지구',
+    title: '물의 순환',
+    icon: '🌧️',
+    meta: '방울이 여행 (바다 → 하늘 → 땅 → 바다) · 작은 하늘 실험 · 퀴즈',
+    href: 'cycle.html',
+    bestKey: 'daniland.best.cycle'
+  },
+
+  {
     subject: '한글',
     group: '글자 쓰기·만들기',
     title: '글자 쓰기',
