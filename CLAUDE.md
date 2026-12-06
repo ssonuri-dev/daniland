@@ -135,7 +135,7 @@ index.html            과목 카드            home.js
       ├ sudoku.html                         sudoku.js   (스도쿠 4×4·6×6·9×9 — 판을 매번 생성, 답이 하나인 판만)
       ├ dodge.html                          dodge.js    (장애물 피하기 — 흐르는 길을 캔버스에 그림, 단계·하트)
       ├ book.html                           book.js     (영어 그림책 — js/books.js 의 책을 book.jpg 위에, 읽기·만들기)
-      ├ country.html?country=sweden         country.js  (나라 한 곳 깊이 — 이야기 카드 18장·퀴즈. 데이터는 js/countries/<id>.js: 스웨덴·그리스·독일·프랑스·노르웨이·스페인·덴마크·일본·미국·멕시코·이탈리아. 옛 주소 sweden.html 은 2026-09-29 지움)
+      ├ country.html?country=sweden         country.js  (나라 한 곳 깊이 — 이야기 카드 18장(이탈리아 24장)·퀴즈. 데이터는 js/countries/<id>.js: 스웨덴·그리스·독일·프랑스·노르웨이·스페인·덴마크·일본·미국·멕시코·이탈리아. 옛 주소 sweden.html 은 2026-09-29 지움)
       ├ europe.html                         europe.js   (유럽 — 나라 모양 svg 지도(europe-map.js) 위 국기 핀 18개, 놀이 4종)
       ├ space.html                          space.js    (태양계 — 까만 화면에 3D 로 공전. 행성을 누르면 아래로)
       │  └ planet.html?planet=jupiter       planet.js   (행성 한 곳 — 사진·숫자 칩·이야기 카드. 데이터는 js/planets.js)

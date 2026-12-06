@@ -246,7 +246,7 @@
 
   /* ---------- 카드 크기 맞추기 ----------
    * 카드 줄이 화면 아래로 넘치지 않게 높이를 정합니다 (스크롤이 생기면 안 됩니다).
-   * 알아보기는 열여덟 장이라 넉 줄 넘게 서므로 여기서 줄여 주고, 손가락 최소 64px 아래로는 안 갑니다. */
+   * 알아보기는 열여덟 장(이탈리아는 스물넉 장)이라 넉 줄 넘게 서므로 여기서 줄여 주고, 손가락 최소 64px 아래로는 안 갑니다. */
   function fitCards() {
     var wrapEl = document.querySelector('.wrap');
     var toolsEl = document.querySelector('.tools');
