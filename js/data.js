@@ -69,7 +69,8 @@ window.SUBJECTS = [
     groups: [
       { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛' },
       { name: '물질',       icon: '🧪', desc: '뜨고 가라앉고, 녹고 얼고' },
-      { name: '생명',       icon: '🌱', desc: '자라고 살아가요' }
+      { name: '생명',       icon: '🌱', desc: '자라고 살아가요' },
+      { name: '지구',       icon: '🌋', desc: '땅이 흔들리고 불을 뿜어요' }
     ] },
   { name: '놀이', icon: '🎨', desc: '자유롭게 놀아요' }
 ];
@@ -1124,6 +1125,16 @@ window.PAGES = [
     meta: '얼음·물·수증기 데우고 식히기 · 빨래 말리기 · 퀴즈',
     href: 'water.html',
     bestKey: 'daniland.best.water'
+  },
+
+  {
+    subject: '과학',
+    group: '지구',
+    title: '지진과 화산',
+    icon: '🌋',
+    meta: '땅속 구경 · 지진 만들기 · 화산 터뜨리기 · 쓰나미 · 퀴즈',
+    href: 'quake.html',
+    bestKey: 'daniland.best.quake'
   },
 
   {

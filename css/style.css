@@ -5719,3 +5719,7 @@ button {
 @media (max-width: 599px) {
   .earth-ctrl .chip.big-chip { min-height: 64px; padding: 8px 14px; font-size: 16px; }
 }
+
+/* 지진과 화산 (quake.html) — 꾹 누르는 단추(밀기·채우기). 누르는 동안 눌린 모양, 길게 눌러도 글자 고르기가 안 뜨게 */
+.sci-ctrl .chip.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sci-ctrl .chip.hold.pressing { transform: translateY(2px); filter: brightness(0.88); }
