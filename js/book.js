@@ -515,7 +515,7 @@
   function say(text) {
     if (!text || !window.TTS || !TTS.supported) return;
     el.speakBtn.classList.add('speaking');
-    TTS.speak(text, LANG, { onend: function () { el.speakBtn.classList.remove('speaking'); } });
+    TTS.speak(text, LANG, { onend: function () { el.speakBtn.classList.remove('speaking'); }, wait: false });
     setTimeout(function () { el.speakBtn.classList.remove('speaking'); }, 900 + text.length * 90);
   }
 

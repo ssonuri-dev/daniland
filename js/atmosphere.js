@@ -1237,7 +1237,7 @@
     }
     if (!text || !window.TTS || !TTS.supported) { setTimeout(once, 900 + (text || '').length * 110); return; }
     el.speakBtn.classList.add('speaking');
-    TTS.speak(text, LANG, { onend: once });
+    TTS.speak(text, LANG, { onend: once, wait: !!then });
     setTimeout(once, TTS.holdMs ? TTS.holdMs(text, 1000 + text.length * 200) : 1000 + text.length * 200);
   }
 
