@@ -8,7 +8,7 @@
  *
  * 놀이 5가지
  *   inside  : 땅속 탐험 — ⛏️ 꾹 눌러 다니의 굴착기로 지구 한가운데까지 파 내려갑니다. 지렁이·화석·지하수·광산·
- *             지진이 생기는 곳·마그마·핵을 하나씩 만나고(👀 n/13), 깊이·온도가 진짜 값으로 오릅니다.
+ *             지진이 생기는 곳·마그마·핵을 하나씩 만나고(👀 n/14), 깊이·온도가 진짜 값으로 오릅니다.
  *             다 파면 잘라 본 지구(껍질·맨틀·바깥 핵·안쪽 핵, 반지름 비율 진짜)에 판 길을 그리고, 층을 누르면 설명.
  *   quake   : 지진 만들기 — 👉 꾹 눌러 판을 밀면 힘이 모여 땅이 휘다가, 견디는 힘을 넘으면 한꺼번에 미끄러져 흔들립니다.
  *             🪨 꽉 붙은 땅(오래 모았다가 크게) / 🧈 미끄러운 땅(자주 작게). 미끄러진 만큼 땅에 턱이 쌓입니다
@@ -226,6 +226,9 @@
       say: '50센티미터 — 흙 속에 지렁이와 풀뿌리가 살아요.' },
     { d: 0.01,   e: '🦴', name: '화석', art: 'fossil', wow: '우와, 공룡 뼈다!',
       say: '10미터 — 아주 옛날 동물의 뼈가 돌처럼 굳은 화석이 묻혀 있기도 해요.' },
+    // 지하철 — 서울 지하철은 대개 땅속 10~30m 로 다니고, 서울 지하철에서 가장 깊은 역은 8호선 산성역(땅에서 55m 쯤)입니다 (2026-12-08, 사용자 요청)
+    { d: 0.02,   e: '🚇', name: '지하철', art: 'subway', wow: '지하철이다! 덜컹덜컹~',
+      say: '20미터 — 땅속 굴로 지하철이 달려요. 지하철은 대개 이만큼 깊은 데로 다녀요. 서울 지하철에서 가장 깊은 역은 55미터쯤 내려가요.' },
     { d: 0.1,    e: '💧', name: '지하수', art: 'water', wow: '물이 똑똑!',
       say: '100미터 — 돌 틈에 물이 스며 있어요. 땅속의 물, 지하수예요. 우물물이 여기서 와요.' },
     { d: 1,      e: '♨️', name: '따뜻한 돌', art: 'warm', wow: '어, 따뜻해!',
@@ -409,6 +412,7 @@
     dig.cheerT = 4;
     bubble(s.wow);
     if (s.art === 'quake') { dig.shake = 1.6; if (window.SFX) SFX.rumble(); }
+    else if (s.art === 'subway') { dig.shake = 0.5; if (window.SFX) SFX.rumble(); }
     else if (window.SFX) SFX.pop();
     el.score.textContent = '👀 ' + i + '/' + LAST_STOP;
     el.bar.style.width = Math.round(i / LAST_STOP * 100) + '%';
@@ -684,6 +688,49 @@
       blob(35, -10, 3.2, 3, '#7a6a55');
       for (var k = 0; k < 4; k++) line([32 + k * 4, 1, 33 + k * 4, 4], bone, 1.4);
       if (f < 2) for (var q = 0; q < 4; q++) sparkle(-30 + q * 22, -24 + (q % 2) * 40, 5, 0.9 * (1 - f / 2));
+    },
+
+    subway: function () {
+      // 둥근 굴 — 콘크리트 테두리 · 어두운 속 · 벽 등
+      blob(0, 4, 52, 40, '#a49d93');
+      blob(0, 4, 46, 34, '#3e3a44');
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(0, 4, 46, 34, 0, 0, TWO_PI); ctx.clip();
+      for (var l = 0; l < 4; l++) {
+        var lx = -36 + l * 24;
+        blob(lx, -20, 3, 2, '#ffe9a0');
+        var lg = ctx.createRadialGradient(lx, -20, 1, lx, -20, 14);
+        lg.addColorStop(0, 'rgba(255,230,150,0.35)'); lg.addColorStop(1, 'rgba(255,230,150,0)');
+        ctx.fillStyle = lg; ctx.fillRect(lx - 14, -34, 28, 28);
+      }
+      // 바닥 · 레일
+      ctx.fillStyle = '#4a454c'; ctx.fillRect(-50, 26, 100, 14);
+      line([-50, 27, 50, 27], '#c8c8c8', 1.6);
+      for (var k = -48; k < 50; k += 8) line([k, 29, k + 3, 33], '#6b5a48', 2);
+      // 달리는 열차 (왼쪽 → 오른쪽, 되풀이)
+      var tx = ((clock * 28) % 150) - 118;
+      var tg = ctx.createLinearGradient(0, -6, 0, 26);
+      tg.addColorStop(0, '#f2f4f6'); tg.addColorStop(1, '#b9c0c8');
+      for (var c = 0; c < 2; c++) {
+        var cx = tx + c * 46;
+        ctx.fillStyle = tg; roundRect(cx, -6, 44, 32, 6); ctx.fill();
+        ctx.fillStyle = '#2fa84f'; ctx.fillRect(cx, 14, 44, 4);           // 초록 띠
+        for (var w = 0; w < 3; w++) { ctx.fillStyle = '#9fd7ff'; roundRect(cx + 4 + w * 13, -1, 10, 9, 2); ctx.fill(); }
+        blob(cx + 10, 25, 3, 3, '#333'); blob(cx + 34, 25, 3, 3, '#333');
+      }
+      // 앞 유리 · 불빛
+      var fx = tx + 90;
+      ctx.fillStyle = '#5a6a78'; roundRect(fx - 6, -2, 6, 10, 2); ctx.fill();
+      var hl = ctx.createLinearGradient(fx, 0, fx + 40, 0);
+      hl.addColorStop(0, 'rgba(255,250,200,0.6)'); hl.addColorStop(1, 'rgba(255,250,200,0)');
+      ctx.fillStyle = hl; poly([fx, 8, fx + 40, -2, fx + 40, 26], hl);
+      ctx.restore();
+      // 굴 테두리 이음매
+      ctx.strokeStyle = 'rgba(60,55,50,0.4)'; ctx.lineWidth = 1.2;
+      for (var a = 0; a < 8; a++) {
+        var an = a * TWO_PI / 8;
+        line([Math.cos(an) * 46, 4 + Math.sin(an) * 34, Math.cos(an) * 52, 4 + Math.sin(an) * 40], 'rgba(60,55,50,0.4)', 1.2);
+      }
     },
 
     water: function () {
