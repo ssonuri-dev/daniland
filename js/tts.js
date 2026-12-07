@@ -117,14 +117,17 @@
    *   - 꺼진 우리말은 그 글이 화면에 안 보이면 자막(.tts-caption)으로 띄웁니다 — '듣고 찾기' 의 낱말도
    *     이렇게 글자가 되어 '읽고 찾기' 가 됩니다. 놀이마다 따로 고칠 필요가 없게 여기 한 곳에서 합니다.
    *   - 🔊 가 적힌 단추를 누른 직후의 말은 그대로 소리 냅니다 (막히면 들어 볼 수 있게).
-   *   - 소리를 안 내도 onend 는 '읽을 시간' 이 지난 뒤 부릅니다 — 읽기가 끝나야 넘어가는 화면이
-   *     너무 빨리 넘어가지 않게. 화면들의 안전 타이머도 holdMs() 로 같은 시간을 기다립니다.
+   *   - 소리를 안 내면 기다리는 시간이 없습니다 — 아이가 다 읽고 **화면 아무 곳이나 누르면** 자막이 꺼지고
+   *     onend 를 불러 다음으로 넘어갑니다 (2026-12-07 사용자가 정함: 읽는 빠르기는 아이마다 달라서).
+   *     넘어갈 것이 있는 동안에는 '👆 다 읽으면 화면을 눌러요' 를 같이 띄웁니다. onend 가 넘어가는 일이 아니면
+   *     (단추 반짝임 끄기 등) speak 에 wait: false 를 주세요 — 안 그러면 쓸데없이 '눌러요' 가 뜹니다.
+   *     화면들의 안전 타이머는 holdMs() 가 아주 길게 늘여서 저절로 넘어가지 않습니다.
    * 켜고 끄기는 홈의 단추와 🎤 목소리 패널. 저장 키 daniland.quietKo ('1' 이면 끔). */
 
   var QUIET_KEY = 'daniland.quietKo';
   var forceUntil = 0;
-  var pending = null;       // 소리 없이 읽는 중인 말의 { onend, timer }
-  var caption = null, captionTimer = 0;
+  var pending = null;       // 소리 없이 읽는 중인 말의 { onend } — 화면을 누르면 부릅니다
+  var caption = null, capText = null, capHint = null;
 
   function isQuiet() {
     try { return localStorage.getItem(QUIET_KEY) === '1'; } catch (e) { return false; }
@@ -135,15 +138,8 @@
   }
   function muted(text, lang) { return isQuiet() && isKo(text, lang) && Date.now() > forceUntil; }
 
-  // 한글을 막 읽기 시작한 아이가 읽을 시간 (글자 하나에 0.3초)
-  function readMs(text) {
-    var n = (String(text || '').match(/\S/g) || []).length;
-    return Math.min(25000, Math.max(2500, 1200 + n * 300));
-  }
-
   function flushPending() {
     if (!pending) return;
-    clearTimeout(pending.timer);
     var f = pending.onend;
     pending = null;
     if (f) f();
@@ -151,33 +147,51 @@
 
   function norm(t) { return String(t || '').replace(/[\s.,!?~…·'"“”‘’()\-]/g, ''); }
 
-  function showCaption(text) {
+  function hideCaption() { if (caption) caption.hidden = true; }
+
+  // 자막: 화면에 이미 적힌 말이면 글은 빼고, 넘어갈 것이 있으면 '눌러요' 만 띄웁니다
+  function showCaption(text, waiting) {
     if (!document.body) return;
     if (!caption) {
       caption = document.createElement('div');
       caption.className = 'tts-caption';
-      caption.hidden = true;
+      capText = document.createElement('div');
+      capHint = document.createElement('div');
+      capHint.className = 'tts-caption-hint';
+      capHint.textContent = '👆 다 읽으면 화면을 눌러요';
+      caption.appendChild(capText);
+      caption.appendChild(capHint);
       document.body.appendChild(caption);
     }
     caption.hidden = true;
     var want = norm(text);
-    if (want.length < 2) return;
-    // 이미 화면에 적혀 있는 말이면 자막을 또 띄우지 않습니다
-    var page = norm(document.body.innerText);
-    if (page.indexOf(want.slice(0, 24)) >= 0) return;
-    caption.textContent = text;
+    var onPage = want.length < 2 || norm(document.body.innerText).indexOf(want.slice(0, 24)) >= 0;
+    if (onPage && !waiting) return;
+    capText.textContent = onPage ? '' : text;
+    capText.hidden = onPage;
+    capHint.hidden = !waiting;
+    caption.classList.toggle('hint-only', onPage);
     caption.hidden = false;
-    clearTimeout(captionTimer);
-    captionTimer = setTimeout(function () { caption.hidden = true; }, readMs(text) + 1500);
   }
 
   // 🔊 단추를 누른 직후에는 우리말도 소리를 냅니다
-  function markForce(e) {
+  function isSpeakBtn(e) {
     var b = e.target && e.target.closest ? e.target.closest('button, .speak-btn') : null;
-    if (b && (b.textContent || '').indexOf('🔊') >= 0) forceUntil = Date.now() + 800;
+    return !!(b && (b.textContent || '').indexOf('🔊') >= 0);
+  }
+  function markForce(e) {
+    if (isSpeakBtn(e)) forceUntil = Date.now() + 800;
   }
   document.addEventListener('pointerdown', markForce, true);
   document.addEventListener('click', markForce, true);
+
+  // 다 읽고 화면 아무 곳이나 누르면 자막을 끄고 넘어갑니다 (🔊 단추는 다시 듣기라 빼고)
+  document.addEventListener('pointerdown', function (e) {
+    if (isSpeakBtn(e)) return;
+    if (!pending && (!caption || caption.hidden)) return;
+    hideCaption();
+    flushPending();
+  }, true);
 
   /* ---------- 말하기 ---------- */
 
@@ -192,11 +206,13 @@
     if (muted(text, lang)) {
       ++speakSeq;
       if (synth) { try { synth.cancel(); } catch (e) { /* 무시 */ } }
-      showCaption(text);
-      pending = { onend: options.onend, timer: setTimeout(function () { var f = pending && pending.onend; pending = null; if (f) f(); }, readMs(text)) };
+      // wait:false — 끝나고 넘어갈 것이 없는 말(단추 반짝임만 끄는 등)은 누르기를 기다리지 않습니다
+      if (options.onend && options.wait === false) { setTimeout(options.onend, 0); options = {}; }
+      pending = options.onend ? { onend: options.onend } : null;
+      showCaption(text, !!pending);
       return;
     }
-    if (caption) caption.hidden = true;
+    hideCaption();
     if (!synth) return;
 
     var list = candidates(lang);
@@ -275,7 +291,7 @@
 
     cancel: function () {
       flushPending();
-      if (caption) caption.hidden = true;
+      hideCaption();
       if (synth) { try { synth.cancel(); } catch (e) { /* 무시 */ } }
     },
 
@@ -283,11 +299,11 @@
     isQuiet: isQuiet,
     setQuiet: function (on) {
       try { localStorage.setItem(QUIET_KEY, on ? '1' : '0'); } catch (e) { /* 무시 */ }
-      if (on && caption) caption.hidden = true;
+      if (!on) { hideCaption(); flushPending(); }
     },
-    // 화면의 '다 읽었나' 안전 타이머 — 우리말을 끈 동안에는 아이가 읽을 시간만큼 기다립니다
+    // 화면의 '다 읽었나' 안전 타이머 — 우리말을 끈 동안에는 화면을 누를 때까지 저절로 넘어가지 않게 아주 길게
     holdMs: function (text, ms) {
-      return muted(text, null) ? Math.max(ms, readMs(text) + 300) : ms;
+      return muted(text, null) ? 24 * 3600 * 1000 : ms;
     }
   };
 })();

@@ -813,7 +813,8 @@
     if (btn) btn.classList.add("speaking");
 
     TTS.speak(word, lesson.lang || "en-US", {
-      onend: function () { if (btn) btn.classList.remove("speaking"); }
+      onend: function () { if (btn) btn.classList.remove("speaking"); },
+      wait: false   // 끝나고 넘어갈 것이 없음 — 우리말을 끈 동안 '화면을 눌러요' 를 띄우지 않게
     });
     setTimeout(function () { if (btn) btn.classList.remove("speaking"); }, 2500);
   }
@@ -824,7 +825,8 @@
     if (btn) btn.classList.add('speaking');
 
     TTS.speak(cardText(state.target), cardLang(), {
-      onend: function () { if (btn) btn.classList.remove('speaking'); }
+      onend: function () { if (btn) btn.classList.remove('speaking'); },
+      wait: false
     });
     // 혹시 끝 신호가 오지 않는 브라우저를 위한 안전장치
     setTimeout(function () { if (btn) btn.classList.remove('speaking'); }, 2500);
