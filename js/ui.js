@@ -133,3 +133,49 @@
     }
   };
 })();
+
+/* ---------- 놀이 중의 뒤로 가기는 놀이 고르기로 (2026-12-07) ----------
+ *
+ * 시작 화면(#startOverlay)이 있는 놀이 화면 모두에 저절로 붙습니다 — 화면마다 따로 짜지 마세요.
+ * 놀이를 시작하면(아이가 눌러서 시작 화면이 닫히면) history 에 한 칸 쌓아, 폰의 뒤로 가기(제스처·단추)와
+ * 위 ← 가 페이지를 떠나지 않고 시작 화면으로 옵니다. 시작 화면에서 한 번 더 뒤로 가면 묶음 페이지입니다.
+ * 시작 화면으로 돌아오는 방법은 페이지를 다시 여는 것입니다 — 화면마다 도는 타이머·애니메이션을 하나하나
+ * 멈추지 않아도 되고, 고른 놀이는 화면들이 localStorage 에 기억해 두어 그대로 골라져 있습니다.
+ * 따라 말하기(speak.js)는 시작 화면이 없어 따로 같은 일을 합니다. */
+(function () {
+  function init() {
+    var start = document.getElementById('startOverlay');
+    if (!start || !document.getElementById('backBtn') || !window.MutationObserver) return;
+    var lastTouch = 0, started = false;
+    function touched() { lastTouch = Date.now(); }
+    document.addEventListener('pointerdown', touched, true);
+    document.addEventListener('keydown', touched, true);
+    // 아이가 눌러서 닫혔을 때만 — 저절로 닫히는 화면이면 뒤로 가기가 다시 여는 것을 되풀이합니다
+    new MutationObserver(function () {
+      if (start.hidden && !started && Date.now() - lastTouch < 1500) {
+        started = true;
+        try { history.pushState({ dlPlay: 1 }, ''); } catch (e) { /* 무시 */ }
+      }
+    }).observe(start, { attributes: true, attributeFilter: ['hidden'] });
+
+    function toStart() {
+      if (window.TTS) TTS.cancel();
+      location.reload();
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#backBtn') : null;
+      if (!b || !started || !start.hidden) return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (history.state && history.state.dlPlay) history.back();   // popstate 가 시작 화면을 엽니다
+      else toStart();
+    }, true);
+    window.addEventListener('popstate', function () {
+      if (!started) return;
+      if (start.hidden) toStart();
+      else history.back();   // '다른 놀이' 로 이미 시작 화면이면 한 칸 더 — 묶음 페이지로
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
