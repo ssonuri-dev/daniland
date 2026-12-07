@@ -130,6 +130,21 @@
       tone(120, 0, 0.08, 'sine', 0.10);
     },
 
+    // 지진과 화산 › 땅속 탐험 — 땅마다 다른 파는 소리
+    dig: function (kind) {
+      if (kind === 'soil') { burst(0.07, 0.07); tone(110, 0, 0.07, 'sine', 0.08); }
+      else if (kind === 'rock') { burst(0.04, 0.09); tone(170 + Math.random() * 50, 0, 0.05, 'square', 0.03); }
+      else if (kind === 'mantle') { burst(0.18, 0.05); tone(80, 0, 0.12, 'sine', 0.06); }   // 지글
+      else if (kind === 'outer') { sweep(140, 320, 0, 0.14, 'sine', 0.07); }               // 꿀렁
+      else { tone(1200 + Math.random() * 400, 0, 0.04, 'triangle', 0.04); burst(0.03, 0.06); }   // 쨍
+    },
+
+    // 땅이 우르르 흔들릴 때
+    rumble: function () {
+      burst(0.7, 0.22);
+      sweep(90, 38, 0, 0.7, 'sine', 0.22);
+    },
+
     wrong: function () {
       tone(300, 0,    0.14, 'sine', 0.12);
       tone(220, 0.12, 0.22, 'sine', 0.12);
