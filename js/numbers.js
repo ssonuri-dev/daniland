@@ -339,6 +339,11 @@
     else if (state.act === 'order') makeOrder();
     else if (state.act === 'pattern') makePattern();
     else makeMore();
+    // 우리말을 스스로 읽는 동안에는 읽어 주던 물음을 안내 줄에 그대로 적습니다 — 자막 상자를 따로 끼우면
+    // 그림이 많은 판(1~20)에서 보기 카드가 화면 밖으로 밀려납니다
+    var quiet = !!(window.TTS && TTS.isQuiet && TTS.isQuiet() && state.prompt);
+    if (quiet) el.questLabel.textContent = state.prompt + step();
+    el.questLabel.classList.toggle('quiet-read', quiet);
 
     el.bar.style.width = Math.round((state.round / ROUNDS) * 100) + '%';
     setTimeout(speakPrompt, 400);
@@ -882,7 +887,8 @@
     if (btn) btn.classList.add('speaking');
 
     TTS.speak(text, LANG, {
-      onend: function () { if (btn) btn.classList.remove('speaking'); }
+      onend: function () { if (btn) btn.classList.remove('speaking'); },
+      wait: false
     });
     setTimeout(function () { if (btn) btn.classList.remove('speaking'); }, 3000);
   }

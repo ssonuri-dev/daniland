@@ -524,7 +524,8 @@
     el.speakBtn.classList.add('speaking');
 
     TTS.speak(text, LANG, {
-      onend: function () { el.speakBtn.classList.remove('speaking'); }
+      onend: function () { el.speakBtn.classList.remove('speaking'); },
+      wait: false
     });
     setTimeout(function () { el.speakBtn.classList.remove('speaking'); }, 3000);
   }

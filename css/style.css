@@ -5757,6 +5757,12 @@ button {
 @keyframes tts-hint { 50% { opacity: 0.45; } }
 @keyframes tts-caption-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (max-width: 600px) { .tts-caption { font-size: 20px; top: 64px; padding: 10px 16px; } }
+/* 우리말 스스로 읽기 — 화면이 읽어 주던 물음을 안내 줄에 직접 적을 때 (numbers.js) */
+.quiet-read { font-size: 21px !important; color: #3a2f3a !important; font-weight: 700; }
+.tts-caption.inline { position: static; transform: none; margin: 0 auto 8px; max-width: min(100%, 720px); width: fit-content; font-size: 22px; padding: 8px 18px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); animation: none; flex: none; }
+@media (max-width: 600px) { .tts-caption.inline { font-size: 19px; padding: 6px 12px; } }
+.tts-caption-hint .short { display: none; }
+@media (max-width: 600px) { .tts-caption.hint-only .long { display: none; } .tts-caption.hint-only .short { display: inline; } }
 @media (max-width: 600px) { .tts-caption.hint-only { padding: 5px 10px; right: 8px; bottom: 8px; } .tts-caption.hint-only .tts-caption-hint { font-size: 12px; } }
 
 /* 홈 · 🎤 패널의 '우리말 스스로 읽기' 단추 */

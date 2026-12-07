@@ -826,7 +826,8 @@
 
     TTS.speak(cardText(state.target), cardLang(), {
       onend: function () { if (btn) btn.classList.remove('speaking'); },
-      wait: false
+      wait: false,
+      caption: true   // 우리말을 끈 동안 찾을 낱말 — 카드 이름표에 같은 글이 있어도 자막으로 꼭 보여 줌
     });
     // 혹시 끝 신호가 오지 않는 브라우저를 위한 안전장치
     setTimeout(function () { if (btn) btn.classList.remove('speaking'); }, 2500);

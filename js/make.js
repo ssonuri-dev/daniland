@@ -395,7 +395,8 @@
     if (!state.item || !window.TTS || !TTS.supported) return;
     el.soundBtn.classList.add('speaking');
     TTS.speak(state.item.word, LANG, {
-      onend: function () { el.soundBtn.classList.remove('speaking'); }
+      onend: function () { el.soundBtn.classList.remove('speaking'); },
+      wait: false
     });
     setTimeout(function () { el.soundBtn.classList.remove('speaking'); }, 2500);
   }

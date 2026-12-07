@@ -147,10 +147,36 @@
 
   function norm(t) { return String(t || '').replace(/[\s.,!?~…·'"“”‘’()\-]/g, ''); }
 
-  function hideCaption() { if (caption) caption.hidden = true; }
+  // 자막이 생기거나 없어지면 화면들이 자리를 다시 재도록 (화면마다 resize 에 배치 함수가 걸려 있습니다)
+  function relayout() {
+    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 무시 */ }
+  }
 
-  // 자막: 화면에 이미 적힌 말이면 글은 빼고, 넘어갈 것이 있으면 '눌러요' 만 띄웁니다
-  function showCaption(text, waiting) {
+  // 읽어 줄 말이 이미 화면에 적혀 있나 — 문장 조각마다 찾아서 글자의 3/4 이상이 보이면 적힌 것으로 칩니다
+  // ('목성이에요. 가장 큰 행성 — …' 처럼 앞에 짧은 말만 덧붙인 것도 자막을 또 띄우지 않게)
+  function onScreen(text) {
+    var page = norm(document.body.innerText);
+    var parts = String(text).split(/[.!?…—:]+/), seen = 0, total = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var p = norm(parts[i]);
+      if (!p) continue;
+      total += p.length;
+      if (page.indexOf(p.slice(0, 24)) >= 0) seen += p.length;
+    }
+    return total > 0 && seen / total >= 0.75;
+  }
+
+  function hideCaption() {
+    if (!caption || caption.hidden) return;
+    caption.hidden = true;
+    if (caption.classList.contains('inline')) relayout();
+  }
+
+  // 자막: 화면에 이미 적힌 말이면 글은 빼고, 넘어갈 것이 있으면 '눌러요' 만 띄웁니다.
+  // 글 자막은 떠 있는 상자가 아니라 **안내 줄(#questLabel 이 든 줄) 바로 아래에 끼워 넣습니다** — 어디에 띄워도
+  // 무언가(🔊 다시 · 백 판 · 보기 카드 · 시계)를 가려서, 아래 내용을 밀어 내리는 쪽으로 정했습니다.
+  // 안내 줄이 없는 화면은 data-caption-after 칸 아래, 그것도 없으면 위에 떠 있는 상자로, '눌러요' 한 줄은 오른쪽 아래 구석에 띄웁니다.
+  function showCaption(text, waiting, force) {   // force: 화면에 같은 글이 있어도 띄움 (듣고 찾기의 낱말)
     if (!document.body) return;
     if (!caption) {
       caption = document.createElement('div');
@@ -158,20 +184,32 @@
       capText = document.createElement('div');
       capHint = document.createElement('div');
       capHint.className = 'tts-caption-hint';
-      capHint.textContent = '👆 다 읽으면 화면을 눌러요';
+      capHint.innerHTML = '👆 <span class="long">다 읽으면 화면을 눌러요</span><span class="short">다 읽으면 톡</span>';
       caption.appendChild(capText);
       caption.appendChild(capHint);
+      caption.hidden = true;
       document.body.appendChild(caption);
     }
+    var wasInline = !caption.hidden && caption.classList.contains('inline');
     caption.hidden = true;
     var want = norm(text);
-    var onPage = want.length < 2 || norm(document.body.innerText).indexOf(want.slice(0, 24)) >= 0;
-    if (onPage && !waiting) return;
+    var onPage = !force && (want.length < 2 || onScreen(text));
+    if (onPage && !waiting) { if (wasInline) relayout(); return; }
     capText.textContent = onPage ? '' : text;
     capText.hidden = onPage;
     capHint.hidden = !waiting;
     caption.classList.toggle('hint-only', onPage);
+
+    // 안내 줄이 없는 화면은 data-caption-after 를 붙인 칸 아래에 (planet.html)
+    var q = document.getElementById('questLabel');
+    var row = q && q.offsetParent ? q.parentElement : null;
+    if (!row) { var spot = document.querySelector('[data-caption-after]'); if (spot && spot.offsetParent) row = spot; }
+    var inline = !onPage && !!row;
+    caption.classList.toggle('inline', inline);
+    if (inline) { if (caption.previousSibling !== row) row.parentNode.insertBefore(caption, row.nextSibling); }
+    else if (caption.parentNode !== document.body) document.body.appendChild(caption);
     caption.hidden = false;
+    if (inline || wasInline) relayout();
   }
 
   // 🔊 단추를 누른 직후에는 우리말도 소리를 냅니다
@@ -209,7 +247,7 @@
       // wait:false — 끝나고 넘어갈 것이 없는 말(단추 반짝임만 끄는 등)은 누르기를 기다리지 않습니다
       if (options.onend && options.wait === false) { setTimeout(options.onend, 0); options = {}; }
       pending = options.onend ? { onend: options.onend } : null;
-      showCaption(text, !!pending);
+      showCaption(text, !!pending, !!options.caption);
       return;
     }
     hideCaption();
