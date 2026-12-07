@@ -1132,7 +1132,7 @@ window.PAGES = [
     group: '지구',
     title: '지진과 화산',
     icon: '🌋',
-    meta: '땅속 구경 · 지진 만들기 · 화산 터뜨리기 · 쓰나미 · 퀴즈',
+    meta: '땅속 탐험 · 지진 만들기 · 화산 터뜨리기 · 쓰나미 · 퀴즈',
     href: 'quake.html',
     bestKey: 'daniland.best.quake'
   },

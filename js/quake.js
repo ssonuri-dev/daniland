@@ -7,8 +7,9 @@
  * 뼈대는 다른 과학 화면과 같습니다(.sci-page · 캔버스 한 장 · .sci-ctrl). 글은 짧게, 그림 위주.
  *
  * 놀이 5가지
- *   inside  : 땅속 구경 — 지구를 반으로 자른 그림(껍질·맨틀·바깥 핵·안쪽 핵, 반지름 비율 진짜). 누르면 이름·하는 일.
- *             🔍 껍질 가까이 — 판이 맨틀 위에서 벌어지고 부딪히는 그림
+ *   inside  : 땅속 탐험 — ⛏️ 꾹 눌러 다니의 굴착기로 지구 한가운데까지 파 내려갑니다. 지렁이·화석·지하수·광산·
+ *             지진이 생기는 곳·마그마·핵을 하나씩 만나고(👀 n/13), 깊이·온도가 진짜 값으로 오릅니다.
+ *             다 파면 잘라 본 지구(껍질·맨틀·바깥 핵·안쪽 핵, 반지름 비율 진짜)에 판 길을 그리고, 층을 누르면 설명.
  *   quake   : 지진 만들기 — 👉 꾹 눌러 판을 밀면 힘이 모여 땅이 휘다가, 견디는 힘을 넘으면 한꺼번에 미끄러져 흔들립니다.
  *             🪨 꽉 붙은 땅(오래 모았다가 크게) / 🧈 미끄러운 땅(자주 작게). 미끄러진 만큼 땅에 턱이 쌓입니다
  *   volcano : 화산 — 🔥 꾹 눌러 마그마를 채우면 가스 힘이 모입니다. 🍯 끈적한 마그마는 가스가 못 빠져 쾅 터지고(화산재·돌),
@@ -18,6 +19,7 @@
  *
  * 진짜인 것
  *   - 땅속 층의 반지름 비율(6371 · 3480 · 1220km). 껍질은 진짜로는 1픽셀도 안 돼서 굵게 그리고 그렇게 말합니다.
+ *   - 땅속 탐험의 깊이와 온도(`STOPS` · `TEMPS`). 만나는 곳 사이의 화면 거리는 같게 둬서 진짜 비율이 아닙니다.
  *   - 쓰나미 빠르기 = √(중력 × 바다 깊이) — 깊은 바다 4000m 에서 1시간에 700km(비행기), 얕아지면 느려집니다.
  *     높이는 그린의 법칙(깊이의 -¼ 제곱)으로 커지고, 물결 폭은 빠르기에 비례해 좁아집니다(`stepWave`). 높이는 화면에서 부풀렸습니다.
  *   - 끈적한/묽은 마그마의 터지는 모습과 산 모양(성층 화산 / 방패 화산)의 짝.
@@ -37,7 +39,7 @@
   var PRAISE = ['지구 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'inside',  name: '땅속 구경',   icon: '🌍', desc: '지구를 반으로 잘라 봐요 — 누르면 이름과 하는 일' },
+    { id: 'inside',  name: '땅속 탐험',   icon: '⛏️', desc: '꾹 눌러 땅을 파요 — 지구 한가운데까지 무엇을 만날까?' },
     { id: 'quake',   name: '지진 만들기', icon: '🫨', desc: '땅 조각을 꾹 밀어 봐요 — 언제 미끄러질까?' },
     { id: 'volcano', name: '화산',       icon: '🌋', desc: '마그마를 채워 화산을 터뜨려 봐요 — 끈적한 것과 묽은 것' },
     { id: 'tsunami', name: '쓰나미',     icon: '🌊', desc: '바다 밑에서 지진이 나면 바닷물은 어떻게 될까?' },
@@ -90,15 +92,8 @@
     { id: 'inner', name: '안쪽 핵', r: 1220 / 6371, c1: '#fff6c9', c2: '#ffd24a',
       say: '지구의 한가운데예요. 해의 겉만큼, 5000도 넘게 뜨거워요. 그런데 너무 세게 눌려서 녹지 못하고 딱딱한 쇠 공이에요.' }
   ];
-  var DEPTHS = [[35, '35km'], [2900, '2900km'], [5150, '5100km'], [6371, '6400km · 한가운데']];
+  var DEPTHS = [[35, '35km'], [2900, '2900km'], [5150, '5150km'], [6371, '6371km · 한가운데']];   // 땅속 탐험의 STOPS 와 같은 숫자
 
-  // 가까이 본 껍질 — 누르는 곳
-  var ZOOM_PARTS = {
-    plate:  { name: '판', say: '땅 껍질 조각이에요. 맨틀 위에 떠서 1년에 손톱이 자라는 만큼 움직여요.' },
-    mantle: { name: '맨틀', say: '뜨거운 맨틀이 아주 천천히 빙글빙글 돌아요. 그 위의 판이 같이 끌려가요.' },
-    apart:  { name: '벌어지는 곳', say: '판과 판이 서로 멀어지는 곳이에요. 틈으로 마그마가 올라와 새 땅이 생겨요.' },
-    meet:   { name: '부딪히는 곳', say: '판과 판이 부딪혀서 한쪽이 아래로 파고들어요. 여기서 지진이 많이 나고, 화산도 생겨요.' }
-  };
 
   var el = {
     stage: document.getElementById('stage'),
@@ -213,34 +208,437 @@
   }
 
   /* =====================================================================
-   * 🌍 땅속 구경
+   * ⛏️ 땅속 탐험 — 다니가 굴착기를 타고 지구 한가운데까지 파고 내려갑니다
+   *
+   * 처음의 '땅속 구경'(잘라 본 지구를 누르면 설명)은 다은이에게 와닿지 않았습니다 (2026-12-07, 사용자) —
+   * 할 거리가 없고, 말이 어렵고, 그림이 밋밋하고, 지진·화산과 왜 이어지는지 몰랐습니다.
+   * 그래서 '지진과 화산은 땅속 어디서 생길까?' 를 찾으러 아이가 직접 꾹 눌러 파 내려가게 바꿨습니다.
+   * 만나는 곳(`STOPS`)마다 멈춰 한두 문장만 읽고, 다 읽으면 (단추를 누르고 있으면) 저절로 다시 팝니다.
+   * 칸과 칸 사이는 화면에서 같은 거리라 깊어질수록 깊이 숫자가 빨리 돕니다 — 그게 '얼마나 깊은지' 의 그림이고,
+   * 오른쪽 위 작은 지구의 점이 껍질을 다 지나도록 거의 안 움직이는 것이 '껍질은 아주 얇다' 의 그림입니다.
+   * 깊이·온도는 진짜 값입니다 (광산 4km 60도 · 콜라 시추공 12.262km 180도 · 대륙 껍질 35km · 핵 경계 2900km ·
+   * 안쪽 핵 5150km · 한가운데 6371km). 끝나면 잘라 본 지구에 판 길을 그려 보여 주고, 층을 누르면 다시 설명합니다.
    * ===================================================================== */
 
-  var inside = { sel: null, zoom: false, zt: 0, hits: [] };
+  var STOPS = [
+    { d: 0,      e: '🏠', name: '우리 집' },
+    { d: 0.0005, e: '🪱', name: '지렁이',
+      say: '50센티미터 — 흙 속에 지렁이와 풀뿌리가 살아요.' },
+    { d: 0.01,   e: '🦴', name: '화석',
+      say: '10미터 — 아주 옛날 동물의 뼈가 돌처럼 굳은 화석이 묻혀 있기도 해요.' },
+    { d: 0.1,    e: '💧', name: '지하수',
+      say: '100미터 — 돌 틈에 물이 스며 있어요. 땅속의 물, 지하수예요. 우물물이 여기서 와요.' },
+    { d: 1,      e: '♨️', name: '따뜻한 돌',
+      say: '1킬로미터 — 어, 따뜻해요! 땅은 깊이 갈수록 뜨거워져요. 그래서 온천이 생겨요.' },
+    { d: 4,      e: '⛏️', name: '가장 깊은 광산',
+      say: '4킬로미터 — 사람이 걸어서 가 본 가장 깊은 곳, 금을 캐는 광산이에요. 돌이 60도나 뜨거워서 얼음으로 식혀요.' },
+    { d: 12.262, e: '🕳️', name: '가장 깊은 구멍',
+      say: '12킬로미터 — 사람이 판 가장 깊은 구멍은 여기서 멈췄어요. 돌이 180도나 뜨거웠거든요. 이제부터는 아무도 못 가 본 곳이에요!' },
+    { d: 15,     e: '💥', name: '지진이 생기는 곳',
+      say: '지진은 대부분 이런 땅 껍질 속에서 생겨요. 꽉 붙어 밀리던 돌이 한꺼번에 미끄러지면 땅이 흔들려요.' },
+    { d: 35,     e: '🍎', name: '껍질 끝',
+      say: '35킬로미터 — 땅 껍질 끝! 지구에 비하면 사과 껍질만큼 얇아요. 여기부터는 뜨거운 맨틀이에요.' },
+    { d: 100,    e: '🔥', name: '마그마가 생기는 곳',
+      say: '100킬로미터 — 화산 밑 이쯤에서 맨틀이 조금 녹으면 마그마가 돼요. 가벼운 마그마는 위로 올라가 화산으로 나와요.' },
+    { d: 1000,   e: '🐌', name: '천천히 흐르는 돌',
+      say: '1000킬로미터 — 맨틀은 딱딱한 돌인데 엿처럼 아주 천천히 흘러요. 그 위에 얹힌 판도 같이 움직여서 지진과 화산이 생겨요.' },
+    { d: 2900,   e: '🧲', name: '바깥 핵',
+      say: '2900킬로미터 — 녹아서 출렁이는 쇠예요! 이 쇠가 움직여서 지구가 커다란 자석이 돼요. 그래서 나침반이 북쪽을 가리켜요.' },
+    { d: 5150,   e: '⚪', name: '안쪽 핵',
+      say: '5150킬로미터 — 딱딱한 쇠 공이에요. 해의 겉만큼 뜨거운데, 너무 세게 눌려서 녹지 못해요.' },
+    { d: 6371,   e: '🎯', name: '지구 한가운데',
+      say: '도착! 지구 한가운데, 6371킬로미터예요. 자동차로 쉬지 않고 달려도 사흘쯤 걸리는 길이에요.' }
+  ];
+  var LAST_STOP = STOPS.length - 1;
+  // 땅속 온도 [깊이 km, 도] — 사이는 곧게 잇습니다
+  var TEMPS = [[0, 15], [1, 40], [4, 60], [12.262, 180], [35, 600], [100, 1300], [670, 1900], [2900, 3700], [5150, 5000], [6371, 5400]];
+  var DIG_SPEED = 1 / 2.2;          // 한 칸을 2.2초에
+  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-basic.png 에서 얼굴 칸
+  var kidImg = new Image();
+  kidImg.src = 'dress/costume-basic.png';
+
+  var dig = { v: 0, found: 0, hold: false, pause: false, done: false, spin: 0, thudT: 0, pop: 0, bits: [], hits: [], sel: null };
+
+  function digDepth(v) {
+    if (v <= 0) return 0;
+    if (v >= LAST_STOP) return STOPS[LAST_STOP].d;
+    var i = Math.floor(v), f = v - i, a = STOPS[i].d, b = STOPS[i + 1].d;
+    if (a <= 0) return b * f;
+    return a * Math.pow(b / a, f);
+  }
+
+  function tempAt(d) {
+    for (var i = 1; i < TEMPS.length; i++) {
+      if (d <= TEMPS[i][0]) {
+        var a = TEMPS[i - 1], b = TEMPS[i];
+        return lerp(a[1], b[1], (d - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return TEMPS[TEMPS.length - 1][1];
+  }
+
+  function fmtDepth(d) {
+    if (d < 0.001) return Math.round(d * 100000) + 'cm';
+    if (d < 1) return Math.round(d * 1000) + 'm';
+    if (d < 10) return (Math.round(d * 10) / 10) + 'km';
+    return Math.round(d) + 'km';
+  }
+
+  function fmtTemp(t) {
+    if (t < 100) return Math.round(t) + '도';
+    if (t < 1000) return Math.round(t / 10) * 10 + '도';
+    return Math.round(t / 100) * 100 + '도';
+  }
+
+  function hexRgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function mix(c1, c2, k) {
+    var a = hexRgb(c1), b = hexRgb(c2);
+    k = clamp(k, 0, 1);
+    return 'rgb(' + Math.round(lerp(a[0], b[0], k)) + ',' + Math.round(lerp(a[1], b[1], k)) + ',' + Math.round(lerp(a[2], b[2], k)) + ')';
+  }
+
+  // 깊이 → 땅 색과 종류
+  function groundAt(d) {
+    if (d < 0.003) return { kind: 'soil', c: '#8d5f3d' };
+    if (d < 35) return { kind: 'rock', c: mix('#a39282', '#8a5a4a', Math.log(d / 0.003) / Math.log(35 / 0.003)) };
+    if (d < 2900) return { kind: 'mantle', c: mix('#f08a3c', '#c9441f', Math.log(d / 35) / Math.log(2900 / 35)) };
+    if (d < 5150) return { kind: 'outer', c: mix('#ffb733', '#ff9a1f', (d - 2900) / 2250) };
+    return { kind: 'inner', c: '#ffeaa0' };
+  }
+
+  // 같은 b·k 면 늘 같은 값 (꾸밈 자리)
+  function rnd(b, k) { var s = Math.sin(b * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
+
+  function digGeom() {
+    var sw = clamp(W * 0.12, 46, 78);
+    var mr = clamp(Math.min(W, H) * 0.12, 30, 64);
+    return {
+      sw: sw,
+      sx: W > H ? W * 0.42 : W * 0.4,
+      tipY: H * 0.46,
+      seg: Math.max(H * 0.7, 220),
+      mr: mr, mx: W - mr - 12, my: mr + 12
+    };
+  }
 
   function startInside() {
-    inside.sel = null;
-    inside.zoom = false;
-    el.score.textContent = '🌍';
+    dig.v = 0; dig.found = 0; dig.hold = false; dig.pause = false; dig.done = false;
+    dig.spin = 0; dig.pop = 0; dig.bits = []; dig.sel = null; cut.sel = null;
+    el.score.textContent = '👀 0/' + LAST_STOP;
+    el.bar.style.width = '0%';
     hideSay();
-    setLabel('🌍 지구를 반으로 잘랐어요 — 눌러 봐요');
-    state.prompt = '지구를 반으로 잘라 봤어요. 궁금한 곳을 눌러 봐요.';
+    setLabel('⛏️ 꾹 눌러서 땅을 파 봐요');
+    state.prompt = '지진과 화산은 땅속 어디에서 생길까요? 다니와 함께 지구 한가운데까지 파고 내려가 봐요! 파기 단추를 꾹 누르세요.';
     setTimeout(function () { speak(state.prompt); }, 300);
-    ctrlInside();
+    ctrlDig();
   }
 
-  function ctrlInside() {
-    buildCtrl([
-      { text: inside.zoom ? '🌍 지구 전체' : '🔍 껍질 가까이', on: inside.zoom, fn: function () {
-        inside.zoom = !inside.zoom;
-        inside.sel = null;
-        if (window.SFX) SFX.tap();
-        ctrlInside();
-        if (inside.zoom) say('땅 껍질을 가까이 봐요. 껍질은 여러 조각(판)으로 갈라져서 움직여요. 눌러 봐요.');
-        else say('지구를 반으로 잘라 봤어요. 궁금한 곳을 눌러 봐요.');
-      } }
-    ]);
+  function ctrlDig() {
+    if (dig.done) {
+      buildCtrl([{ text: '🔁 다시 파기', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); startInside(); } }]);
+      return;
+    }
+    buildCtrl([{ text: '⛏️ 꾹 파기', big: true, go: true, hold: function (on) { dig.hold = on; } }]);
   }
+
+  function stepDig(dt) {
+    dig.pop += dt;
+    // 튀는 흙 부스러기
+    for (var i = dig.bits.length - 1; i >= 0; i--) {
+      var p = dig.bits[i];
+      p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt;
+      if (p.t > 0.7) dig.bits.splice(i, 1);
+    }
+    if (dig.done || dig.pause || !dig.hold) return;
+    var next = dig.found + 1;
+    dig.v = Math.min(next, dig.v + dt * DIG_SPEED);
+    dig.spin += dt;
+    dig.thudT -= dt;
+    if (dig.thudT <= 0) { if (window.SFX) SFX.thud(); dig.thudT = 0.3; }
+    if (dig.bits.length < 30) {
+      var g = digGeom(), side = Math.random() < 0.5 ? -1 : 1;
+      dig.bits.push({ x: g.sx + side * g.sw * 0.3, y: g.tipY - 4, vx: side * (60 + Math.random() * 90), vy: -120 - Math.random() * 120, t: 0,
+                      c: groundAt(digDepth(dig.v)).c });
+    }
+    if (dig.v >= next) arrive(next);
+  }
+
+  function arrive(i) {
+    var s = STOPS[i];
+    dig.found = i;
+    dig.pause = true;
+    dig.pop = 0;
+    dig.sel = i;
+    if (window.SFX) SFX.pop();
+    el.score.textContent = '👀 ' + i + '/' + LAST_STOP;
+    el.bar.style.width = Math.round(i / LAST_STOP * 100) + '%';
+    state.prompt = s.say;
+    setLabel(s.e + ' ' + s.name);
+    speak(s.say, function () {
+      if (i === LAST_STOP) return finishDig();
+      setTimeout(function () { dig.pause = false; }, 400);
+    });
+  }
+
+  function finishDig() {
+    dig.done = true;
+    dig.hold = false;
+    dig.sel = null;
+    if (window.SFX) SFX.finish();
+    ctrlDig();
+    say('이만큼 파고 내려왔어요! 계속 파면 지구 반대편, 남아메리카 우루과이 근처 바다가 나와요. 층을 눌러 봐요.');
+  }
+
+  function drawInside() {
+    if (dig.done) return drawCut();
+    drawDig();
+  }
+
+  function drawDig() {
+    var g = digGeom(), sw = g.sw, sx = g.sx, seg = g.seg;
+    var cam = dig.v;
+    var surfY = g.tipY - cam * seg;   // v=0 (땅 위) 의 화면 높이
+    function yOf(v) { return g.tipY + (v - cam) * seg; }
+    function vOf(y) { return cam + (y - g.tipY) / seg; }
+
+    // 하늘
+    if (surfY > 0) {
+      var sky = ctx.createLinearGradient(0, surfY - H, 0, surfY);
+      sky.addColorStop(0, '#8fd0ff');
+      sky.addColorStop(1, '#dff3ff');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, surfY);
+      emoji('☀️', W * 0.12, surfY - H * 0.32, 34);
+    }
+    // 땅 — 줄마다 그 깊이의 색
+    var y0 = Math.max(0, Math.floor(surfY));
+    for (var y = y0; y < H; y += 3) {
+      ctx.fillStyle = groundAt(digDepth(vOf(y + 1.5))).c;
+      ctx.fillRect(0, y, W, 3);
+    }
+    // 꾸밈 — 깊이마다 다른 것
+    var bTop = Math.floor(vOf(Math.max(0, surfY)) * 6), bBot = Math.ceil(vOf(H) * 6);
+    for (var b = Math.max(0, bTop); b <= bBot; b++) {
+      for (var k = 0; k < 4; k++) {
+        var v = (b + rnd(b, k)) / 6, yy = yOf(v), d = digDepth(v), gr = groundAt(d);
+        var xx = rnd(b, k + 9) * W;
+        if (Math.abs(xx - sx) < sw * 0.8) continue;
+        if (gr.kind === 'soil' || gr.kind === 'rock') {
+          ctx.fillStyle = 'rgba(60,40,30,0.25)';
+          ctx.beginPath(); ctx.ellipse(xx, yy, 5 + rnd(b, k + 3) * 9, 3 + rnd(b, k + 4) * 5, rnd(b, k + 5) * 3, 0, TWO_PI); ctx.fill();
+          if (gr.kind === 'rock' && k === 0) {   // 돌 켜
+            ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, yy);
+            for (var sxp = 0; sxp <= W; sxp += 40) ctx.lineTo(sxp, yy + Math.sin(sxp * 0.02 + b) * 6);
+            ctx.stroke();
+          }
+        } else if (gr.kind === 'mantle') {        // 천천히 올라가는 뜨거운 덩어리
+          var rise = (clock * 6 + rnd(b, k + 7) * 40) % 40;
+          ctx.fillStyle = 'rgba(255,220,120,0.28)';
+          ctx.beginPath(); ctx.arc(xx, yy - rise, 8 + rnd(b, k + 3) * 14, 0, TWO_PI); ctx.fill();
+        } else if (gr.kind === 'outer') {         // 출렁이는 쇳물
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (var wx = -20; wx <= 60; wx += 4) {
+            var px = xx + wx + Math.sin(clock * 1.5 + b) * 20;
+            var py = yy + Math.sin(wx * 0.12 + clock * 3 + k) * 5;
+            if (wx === -20) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        } else {                                  // 반짝이는 쇠 알갱이
+          var tw = 0.4 + 0.6 * Math.abs(Math.sin(clock * 2 + b + k));
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.7 * tw) + ')';
+          ctx.save(); ctx.translate(xx, yy); ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-5, -5, 10, 10);
+          ctx.restore();
+        }
+      }
+    }
+    // 풀뿌리 (땅 바로 밑)
+    if (surfY > -seg) {
+      ctx.strokeStyle = '#6b4a2a';
+      ctx.lineWidth = 2;
+      for (var r = 0; r < 7; r++) {
+        var rx = (r + 0.5) * W / 7;
+        if (Math.abs(rx - sx) < sw) continue;
+        ctx.beginPath(); ctx.moveTo(rx, surfY);
+        ctx.quadraticCurveTo(rx + 10, surfY + seg * 0.25, rx - 6, surfY + seg * (0.35 + rnd(r, 1) * 0.3));
+        ctx.stroke();
+      }
+      // 땅 위: 풀·우리 집
+      ctx.fillStyle = '#7cbf5a';
+      ctx.fillRect(0, surfY - 6, W, 8);
+      emoji('🏠', sx + sw * 0.5 + 70, surfY - 30, 52);
+      emoji('🌳', sx - sw * 0.5 - 70, surfY - 34, 58);
+    }
+    // 파 온 굴
+    var shTop = Math.max(0, surfY), shBot = g.tipY - sw * 0.6;
+    if (shBot > shTop) {
+      ctx.fillStyle = 'rgba(30,18,14,0.55)';
+      ctx.fillRect(sx - sw / 2, shTop, sw, shBot - shTop);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(sx - sw / 2, shTop, 4, shBot - shTop);
+      ctx.fillRect(sx + sw / 2 - 4, shTop, 4, shBot - shTop);
+    }
+    // 층이 바뀌는 곳 — 점선과 이름
+    [[35, '땅 껍질 ↑   맨틀 ↓'], [2900, '맨틀 ↑   바깥 핵 ↓'], [5150, '바깥 핵 ↑   안쪽 핵 ↓']].forEach(function (L) {
+      for (var i = 1; i <= LAST_STOP; i++) {
+        if (STOPS[i].d !== L[0]) continue;
+        var ly = yOf(i);
+        if (ly < -20 || ly > H + 20) return;
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke();
+        ctx.setLineDash([]);
+        // 그 칸의 그림과 반대쪽에 (그림은 짝수 칸이 왼쪽)
+        if (i % 2 === 0) tag(L[1], W - 8, ly - 16, { align: 'right', size: 12 });
+        else tag(L[1], 8, ly - 16, { align: 'left', size: 12 });
+      }
+    });
+    // 만난 것들 (다음 것은 ❓)
+    dig.hits = [];
+    var es = clamp(sw * 0.85, 36, 60);
+    for (var j = 1; j <= Math.min(LAST_STOP, dig.found + 1); j++) {
+      var sy = yOf(j);
+      if (sy < -es || sy > H + es) continue;
+      var left = j % 2 === 0;
+      var ex = left ? sx - sw / 2 - es * 0.95 : sx + sw / 2 + es * 0.95;
+      if (j > dig.found) {
+        ctx.globalAlpha = 0.45 + 0.2 * Math.sin(clock * 4);
+        ctx.fillStyle = '#000';
+        emoji('❓', ex, sy, es * 0.8);
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      var s = STOPS[j];
+      var pop = j === dig.found ? 1 + 0.35 * Math.max(0, 1 - dig.pop * 2.5) * Math.sin(Math.min(1, dig.pop * 2.5) * Math.PI) : 1;
+      if (dig.sel === j) {
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.arc(ex, sy, es * 0.72, 0, TWO_PI); ctx.fill();
+      }
+      ctx.fillStyle = '#000';   // 크롬은 이모지에도 fillStyle 의 투명도를 먹입니다
+      emoji(s.e, ex, sy, es * pop);
+      var t = tag(s.name, ex, sy + es * 0.72 + 4, { size: 12 });
+      dig.hits.push({ i: j, x: ex - es * 0.7, y: sy - es * 0.7, w: es * 1.4, h: es * 1.4 + t.h + 4 });
+    }
+    // 부스러기
+    dig.bits.forEach(function (p) {
+      ctx.fillStyle = p.c;
+      ctx.globalAlpha = 1 - p.t / 0.7;
+      ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+    });
+    ctx.globalAlpha = 1;
+    // 굴착기
+    var digging = dig.hold && !dig.pause && !dig.done;
+    drawDrill(sx + (digging ? (Math.random() - 0.5) * 2 : 0), g.tipY, sw * 0.9);
+    // 뜨거우면 가장자리가 붉게
+    var d0 = digDepth(dig.v), t0 = tempAt(d0);
+    if (t0 > 150) {
+      var heat = clamp(Math.log(t0 / 150) / Math.log(5400 / 150), 0, 1) * 0.35;
+      var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      vg.addColorStop(0, 'rgba(255,60,0,0)');
+      vg.addColorStop(1, 'rgba(255,60,0,' + heat + ')');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+    // 깊이 · 온도
+    tag('⬇️ 깊이 ' + fmtDepth(d0), 8, 20, { align: 'left', size: 15 });
+    tag('🌡️ ' + fmtTemp(t0), 8, 50, { align: 'left', size: 15, color: t0 > 100 ? '#c23a10' : '#3a2f3a' });
+    drawMiniEarth(g, d0);
+  }
+
+  // 굴착기: 노란 몸통 · 창 안의 다니 · 돌아가는 송곳
+  function drawDrill(x, tipY, w) {
+    var coneH = w * 0.7, bodyH = w * 1.1, top = tipY - coneH - bodyH;
+    // 송곳
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.42, tipY - coneH);
+    ctx.lineTo(x + w * 0.42, tipY - coneH);
+    ctx.lineTo(x, tipY);
+    ctx.closePath();
+    ctx.fillStyle = '#9aa4ae';
+    ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = '#5d6670';
+    ctx.lineWidth = 3;
+    var off = (dig.spin * 60) % 12;
+    for (var yy = tipY - coneH - 12 + off; yy < tipY + 12; yy += 12) {
+      ctx.beginPath(); ctx.moveTo(x - w, yy - w * 0.25); ctx.lineTo(x + w, yy + w * 0.25); ctx.stroke();
+    }
+    ctx.restore();
+    // 몸통
+    ctx.fillStyle = '#ffc93c';
+    roundRect(x - w / 2, top, w, bodyH, w * 0.22);
+    ctx.fill();
+    ctx.strokeStyle = '#c98a00';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // 창 + 다니
+    var wr = w * 0.34, wy = top + bodyH * 0.48;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, wy, wr, 0, TWO_PI);
+    ctx.fillStyle = '#d6f0ff';
+    ctx.fill();
+    ctx.clip();
+    if (kidImg.complete && kidImg.naturalWidth) {
+      var hs = wr * 2.2;
+      ctx.drawImage(kidImg, KID_HEAD.x, KID_HEAD.y, KID_HEAD.w, KID_HEAD.h, x - hs / 2, wy - hs * 0.46, hs, hs * KID_HEAD.h / KID_HEAD.w);
+    } else {
+      emoji('👧', x, wy, wr * 1.5);
+    }
+    ctx.restore();
+    ctx.strokeStyle = '#7a5a00';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, wy, wr, 0, TWO_PI); ctx.stroke();
+    // 위 불빛
+    ctx.fillStyle = Math.sin(clock * 6) > 0 ? '#ff5a4a' : '#ffb0a0';
+    ctx.beginPath(); ctx.arc(x, top - 4, 5, 0, TWO_PI); ctx.fill();
+  }
+
+  // 오른쪽 위 작은 잘라 본 지구 — 다니가 지금 어디쯤인지 (반지름 비율 진짜라 껍질에선 점이 거의 안 움직입니다)
+  function drawMiniEarth(g, d) {
+    var cx = g.mx, cy = g.my, R = g.mr;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, TWO_PI); ctx.fill();
+    [[1, '#8fbf6a'], [(6371 - 35) / 6371, '#f08a3c'], [3480 / 6371, '#ffb733'], [1220 / 6371, '#ffeaa0']].forEach(function (L) {
+      ctx.fillStyle = L[1];
+      ctx.beginPath(); ctx.arc(cx, cy, R * L[0], 0, TWO_PI); ctx.fill();
+    });
+    var py = cy - R + R * d / 6371;
+    ctx.strokeStyle = '#d0281a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy - R - 2); ctx.lineTo(cx, py); ctx.stroke();
+    ctx.fillStyle = '#d0281a';
+    ctx.beginPath(); ctx.arc(cx, py, 4.5, 0, TWO_PI); ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    tag('다니는 여기', cx, cy + R + 16, { size: 11, bold: false });
+  }
+
+  function tapDig(x, y) {
+    for (var i = 0; i < dig.hits.length; i++) {
+      var h = dig.hits[i];
+      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
+        if (dig.pause) return;   // 처음 읽는 중에는 끊지 않습니다
+        var s = STOPS[h.i];
+        dig.sel = h.i;
+        if (window.SFX) SFX.tap();
+        state.prompt = s.say;
+        setLabel(s.e + ' ' + s.name);
+        speak(s.say);
+        return;
+      }
+    }
+  }
+
+  /* ---------- 다 파고 나서: 잘라 본 지구에 판 길 ---------- */
+
+  var cut = { sel: null };
 
   function earthGeom() {
     var R = Math.min(W * 0.36, H * 0.42);
@@ -248,10 +646,9 @@
     return { cx: cx, cy: H * 0.52, R: R };
   }
 
-  function drawInside() {
+  function drawCut() {
     ctx.fillStyle = '#eef7ff';
     ctx.fillRect(0, 0, W, H);
-    if (inside.zoom) return drawZoom();
     var g = earthGeom(), cx = g.cx, cy = g.cy, R = g.R;
     // 껍질 — 진짜로는 1픽셀도 안 돼서 굵게
     var crustPx = Math.max(5, R * 0.03);
@@ -262,7 +659,7 @@
       grad.addColorStop(1, L.c2);
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, TWO_PI); ctx.fill();
-      if (inside.sel === L.id) {
+      if (cut.sel === L.id) {
         ctx.save();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 3;
@@ -278,41 +675,42 @@
       var a0 = k * TWO_PI / 6 + clock * 0.05, rm = R * 0.78;
       ctx.beginPath(); ctx.arc(cx + Math.cos(a0) * rm, cy + Math.sin(a0) * rm, R * 0.12, 0, Math.PI * 1.4); ctx.stroke();
     }
-    // 위에 우리 집 — 크기 비교
-    emoji('🏠', cx, cy - R - 10, 18);
-    // 깊이 자 — 꼭대기에서 가운데로
-    ctx.strokeStyle = 'rgba(58,47,58,0.6)';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
+    // 다니가 판 길 — 우리 집에서 한가운데까지
+    ctx.strokeStyle = '#3a2016';
+    ctx.lineWidth = Math.max(5, R * 0.04);
     ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + R); ctx.stroke();
     ctx.setLineDash([]);
+    emoji('🏠', cx, cy - R - 14, 24);
+    var bob = Math.sin(clock * 3) * 3;
+    if (kidImg.complete && kidImg.naturalWidth) {
+      var hs = Math.max(30, R * 0.2);
+      ctx.drawImage(kidImg, KID_HEAD.x, KID_HEAD.y, KID_HEAD.w, KID_HEAD.h, cx - hs / 2, cy - hs / 2 + bob, hs, hs * KID_HEAD.h / KID_HEAD.w);
+    } else {
+      emoji('👧', cx, cy + bob, Math.max(26, R * 0.16));
+    }
+    tag('반대편 🌊', cx, cy + R + 14, { size: 12, bold: false });
+    // 깊이 자
     var right = cx + R + 8 < W - 90;
     DEPTHS.forEach(function (d, j) {
       var y = cy - R + R * d[0] / 6371;
       if (j === 0) y = cy - R + crustPx;
-      ctx.fillStyle = '#3a2f3a';
-      ctx.fillRect(cx - 4, y - 1, 8, 2);
       if (right) {
         ctx.strokeStyle = 'rgba(58,47,58,0.35)';
-        ctx.beginPath(); ctx.moveTo(cx + 4, y); ctx.lineTo(cx + R + 12, y); ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx + 6, y); ctx.lineTo(cx + R + 12, y); ctx.stroke();
         tag(d[1], cx + R + 14, y, { align: 'left', size: 11, bold: false });
-      } else {
-        tag(d[1], cx + 8, y + (j === 0 ? 10 : 0), { align: 'left', size: 11, bold: false });
       }
     });
-    // 이름표
-    if (inside.sel) {
-      var L2 = layerById(inside.sel);
-      tag('👆 ' + L2.name, W / 2, 18, { size: 15 });
-    } else {
-      tag('진짜 껍질은 이보다 훨씬 얇아요', W / 2, H - 16, { size: 11, bold: false });
-    }
+    if (cut.sel) tag('👆 ' + layerById(cut.sel).name, W / 2, 18, { size: 15 });
   }
 
   function layerById(id) { for (var i = 0; i < LAYERS.length; i++) if (LAYERS[i].id === id) return LAYERS[i]; return null; }
 
-  function tapInside(x, y) {
-    if (inside.zoom) return tapZoom(x, y);
+  function tapCut(x, y) {
     var g = earthGeom(), d = Math.sqrt(Math.pow(x - g.cx, 2) + Math.pow(y - g.cy, 2));
     if (d > g.R + 16) return;
     var crustPx = Math.max(5, g.R * 0.03);
@@ -322,112 +720,15 @@
     else if (d >= g.R * LAYERS[2].r) id = 'mantle';
     else if (d >= g.R * LAYERS[3].r) id = 'outer';
     else id = 'inner';
-    inside.sel = id;
+    cut.sel = id;
     if (window.SFX) SFX.tap();
     var L = layerById(id);
     say(L.name + ' — ' + L.say);
   }
 
-  // 가까이 본 껍질: 왼쪽에서 벌어지고(바다 밑 산맥), 오른쪽에서 부딪혀 파고듭니다
-  function zoomGeom() {
-    return { top: H * 0.3, plateH: Math.max(18, H * 0.08), apartX: W * 0.3, meetX: W * 0.72 };
-  }
-
-  function drawZoom() {
-    var z = zoomGeom(), top = z.top, ph = z.plateH;
-    // 하늘·바다
-    ctx.fillStyle = '#cfe8ff';
-    ctx.fillRect(0, 0, W, top);
-    ctx.fillStyle = '#5aa7e0';
-    ctx.fillRect(0, top - ph * 0.6, z.meetX, ph * 0.6);
-    // 맨틀
-    var mg = ctx.createLinearGradient(0, top, 0, H);
-    mg.addColorStop(0, '#ffb36b');
-    mg.addColorStop(1, '#e0703a');
-    ctx.fillStyle = mg;
-    ctx.fillRect(0, top, W, H - top);
-    // 맨틀 흐름 — 벌어지는 곳 아래에서 올라와 양쪽으로
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.lineWidth = 2.5;
-    [[z.apartX - W * 0.15, -1], [z.apartX + W * 0.2, 1]].forEach(function (c) {
-      var r = Math.min(W * 0.14, (H - top) * 0.32), mx = c[0], my = top + ph + r + 10;
-      ctx.beginPath(); ctx.ellipse(mx, my, r * 1.1, r, 0, 0, TWO_PI); ctx.stroke();
-      // 도는 화살 머리
-      var a = (clock * 0.6 * c[1]) % TWO_PI;
-      var px = mx + Math.cos(a) * r * 1.1, py = my + Math.sin(a) * r;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(px, py, 4, 0, TWO_PI); ctx.fill();
-    });
-    // 판 셋: [0, apartX] 왼쪽으로, [apartX, meetX] 오른쪽으로(바다 판, 오른쪽 끝에서 파고듦), [meetX, W] 대륙 판
-    var drift = (clock * 12) % 40;
-    // 바다 판 (오른쪽으로)
-    ctx.fillStyle = '#6b5a4a';
-    ctx.beginPath();
-    ctx.moveTo(z.apartX + 3, top);
-    ctx.lineTo(z.meetX, top);
-    ctx.quadraticCurveTo(z.meetX + W * 0.08, top + ph, z.meetX + W * 0.12, top + ph * 4);
-    ctx.lineTo(z.meetX + W * 0.12 - ph * 0.9, top + ph * 4.2);
-    ctx.quadraticCurveTo(z.meetX + W * 0.04 - ph * 0.5, top + ph * 1.6, z.meetX - ph * 0.6, top + ph);
-    ctx.lineTo(z.apartX + 3, top + ph);
-    ctx.closePath();
-    ctx.fill();
-    // 왼쪽 바다 판 (왼쪽으로)
-    ctx.fillRect(0, top, z.apartX - 3, ph);
-    // 대륙 판
-    ctx.fillStyle = '#8a7055';
-    ctx.beginPath();
-    ctx.moveTo(z.meetX + 4, top - ph * 0.6);
-    ctx.lineTo(W, top - ph * 0.6);
-    ctx.lineTo(W, top + ph * 1.4);
-    ctx.lineTo(z.meetX + W * 0.06, top + ph * 1.4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#7cbf5a';
-    ctx.fillRect(z.meetX + 4, top - ph * 0.6 - 5, W - z.meetX, 6);
-    // 판 위 무늬가 흐릅니다 — 움직임
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    for (var x1 = z.apartX - 10 - drift; x1 > 4; x1 -= 40) ctx.fillRect(x1, top + ph * 0.42, 10, 3);
-    for (var x2 = z.apartX + 10 + drift; x2 < z.meetX - 10; x2 += 40) ctx.fillRect(x2, top + ph * 0.42, 10, 3);
-    // 벌어지는 틈의 마그마
-    ctx.fillStyle = '#ff6a2a';
-    ctx.fillRect(z.apartX - 3, top - 2, 6, ph + 4);
-    // 부딪히는 곳 위의 화산
-    var vx = z.meetX + W * 0.11, vy = top - ph * 0.6 - 4;
-    ctx.fillStyle = '#7a5a45';
-    ctx.beginPath(); ctx.moveTo(vx - 34, vy + 2); ctx.lineTo(vx - 6, vy - 34); ctx.lineTo(vx + 6, vy - 34); ctx.lineTo(vx + 34, vy + 2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(120,120,120,0.5)';
-    ctx.beginPath(); ctx.arc(vx + 4 + Math.sin(clock) * 2, vy - 44, 8, 0, TWO_PI); ctx.arc(vx + 12, vy - 54, 10, 0, TWO_PI); ctx.fill();
-    // 지진 반짝
-    var flick = (Math.sin(clock * 3) > 0.6);
-    if (flick) emoji('💥', z.meetX + W * 0.05, top + ph * 1.3, 20);
-
-    // 화살 · 이름표
-    emoji('⬅️', z.apartX - W * 0.13, top + ph * 0.5, 18);
-    emoji('➡️', z.apartX + W * 0.13, top + ph * 0.5, 18);
-    tag('벌어지는 곳', z.apartX, top - ph - 14, { size: 12 });
-    tag('부딪히는 곳', z.meetX, top + ph * 2.4 + 16, { size: 12 });
-    tag('판', z.apartX + (z.meetX - z.apartX) * 0.55, top + ph * 0.5, { size: 12 });
-    tag('맨틀', W * 0.2, H - 20, { size: 12 });
-    inside.hits = [
-      { id: 'apart', x: z.apartX - 40, y: top - ph - 30, w: 80, h: ph * 2 + 30 },
-      { id: 'meet', x: z.meetX - 40, y: top - ph, w: W * 0.2, h: ph * 4 },
-      { id: 'plate', x: 0, y: top - 6, w: W, h: ph + 12 },
-      { id: 'mantle', x: 0, y: top + ph, w: W, h: H - top - ph }
-    ];
-    if (inside.sel) tag('👆 ' + ZOOM_PARTS[inside.sel].name, W / 2, 18, { size: 15 });
-  }
-
-  function tapZoom(x, y) {
-    for (var i = 0; i < inside.hits.length; i++) {
-      var h = inside.hits[i];
-      if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) {
-        inside.sel = h.id;
-        if (window.SFX) SFX.tap();
-        var p = ZOOM_PARTS[h.id];
-        say(p.name + ' — ' + p.say);
-        return;
-      }
-    }
+  function tapInside(x, y) {
+    if (dig.done) tapCut(x, y);
+    else tapDig(x, y);
   }
 
   /* =====================================================================
@@ -1115,7 +1416,8 @@
     last = now;
     clock += dt;
     if (state.playing) {
-      if (state.act === 'quake') stepQuake(dt);
+      if (state.act === 'inside') stepDig(dt);
+      else if (state.act === 'quake') stepQuake(dt);
       else if (state.act === 'volcano') stepVolcano(dt);
       else if (state.act === 'tsunami') stepTsunami(dt);
     }
