@@ -2,7 +2,8 @@
  * 다니랜드 - 소리 (sound.html) — 과학 › ⚡ 힘과 에너지
  *
  * 2026-12-01 사용자가 남긴 할 일(과학 카드 '소리')을 2026-12-08 만들었습니다. 놀이 넷은 사용자가 다 골랐습니다.
- * 뼈대는 다른 과학 화면과 같고(.sci-page · 캔버스 한 장 · .sci-ctrl), 다니 얼굴이 말풍선으로 거듭니다(`KID_HEAD`).
+ * 뼈대는 다른 과학 화면과 같고(.sci-page · 캔버스 한 장 · .sci-ctrl), 다니(js/dani.js, 온몸)가 그림 안에서 북채를 들고 치고,
+ * 물병을 채로 두드리고, 귀를 기울여 듣습니다 (사용자 '재밌게, 다니 캐릭터 넣으면 베스트', 2026-12-08).
  * 소리 파일은 없습니다 — 이 화면의 소리는 모두 WebAudio 로 그 자리에서 만듭니다(`Synth`). 효과음 모듈(sfx.js)과 따로 둔 까닭은
  * '꽉 잡기' 로 울리는 소리를 바로 멈춰야 해서입니다(SFX 는 멈출 수 없음).
  *
@@ -297,53 +298,30 @@
 
   function blob(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TWO_PI); ctx.fill(); }
 
-  /* ---------- 다니 얼굴 + 말풍선 ---------- */
+  /* ---------- 다니 (온몸 — js/dani.js) ---------- */
 
-  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-basic.png 에서 얼굴 칸 (땅속 탐험과 같음)
-  var kidImg = new Image();
-  kidImg.src = 'dress/costume-basic.png';
-  var dani = { text: '', t: 99 };
+  // act: 'jump' 폴짝 · 'cheer' 세 번 폴짝 · 'shake' 도리도리. hold: 잠깐 손에 드는 것 { e, until, hand, rot }
+  var dani = { text: '', t: 99, jumpT: 9, jumps: 0, shakeT: 9, hold: null, swingT: 9 };
 
-  function daniSay(text) { dani.text = text; dani.t = 0; }
-
-  function kidHead(cx, cy, hs, ring) {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, hs / 2, 0, TWO_PI);
-    ctx.fillStyle = '#fff3d6'; ctx.fill();
-    ctx.clip();
-    if (kidImg.complete && kidImg.naturalWidth) {
-      var s = hs * 1.15;
-      ctx.drawImage(kidImg, KID_HEAD.x, KID_HEAD.y, KID_HEAD.w, KID_HEAD.h, cx - s / 2, cy - s * 0.46, s, s * KID_HEAD.h / KID_HEAD.w);
-    } else emoji('👧', cx, cy, hs * 0.8);
-    ctx.restore();
-    ctx.strokeStyle = ring || '#ffb347'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, hs / 2, 0, TWO_PI); ctx.stroke();
+  function daniSay(text, act) {
+    dani.text = text; dani.t = 0;
+    if (act === 'jump') { dani.jumpT = 0; dani.jumps = 1; }
+    else if (act === 'cheer') { dani.jumpT = 0; dani.jumps = 3; }
+    else if (act === 'shake') dani.shakeT = 0;
   }
 
-  function bubbleAt(x, y, text, side, t) {
-    if (!text || t > 4) return;
-    var size = W < 500 ? 15 : 17;
-    ctx.font = size + 'px "Jua", "Nanum Gothic", sans-serif';
-    var w = Math.min(ctx.measureText(text).width + 22, W - 20), h = size + 16;
-    var bx = side > 0 ? x : x - w;
-    bx = clamp(bx, 4, W - w - 4);
-    var sc = t < 0.15 ? 0.6 + t / 0.15 * 0.4 : 1;
-    ctx.save();
-    ctx.globalAlpha = t > 3.6 ? (4 - t) / 0.4 : 1;
-    ctx.translate(bx + w / 2, y); ctx.scale(sc, sc); ctx.translate(-(bx + w / 2), -y);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(58,47,58,0.25)'; ctx.lineWidth = 2;
-    roundRect(bx, y - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3a2f3a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + 11, y + 1, w - 22);
-    ctx.restore();
+  function daniLift() {
+    var n = Math.floor(dani.jumpT / 0.45);
+    return n >= dani.jumps ? 0 : Dani.hop(dani.jumpT - n * 0.45, 1, 0.45);
   }
 
-  // 구석의 다니 (pos: 'bl' 왼쪽 아래 / 'tl' 왼쪽 위)
-  function drawDani(pos) {
-    var hs = clamp(Math.min(W, H) * 0.15, 42, 76);
-    var cx = 10 + hs / 2, cy = pos === 'tl' ? 10 + hs / 2 : H - hs / 2 - 8;
-    kidHead(cx, cy, hs);
-    bubbleAt(cx + hs / 2 + 10, cy, dani.text, 1, dani.t);
+  function drawDaniAt(x, footY, h, side, extra) {
+    var lift = daniLift() * h * 0.16;
+    var o = { jump: lift, shake: dani.shakeT < 0.6 ? 1 - dani.shakeT / 0.6 : 0, clock: clock };
+    if (dani.hold && clock < dani.hold.until) o.hold = { e: dani.hold.e, hand: dani.hold.hand || 'r', rot: dani.hold.rot || 0, size: dani.hold.size };
+    if (extra) for (var k in extra) o[k] = extra[k];
+    Dani.draw(ctx, x, footY, h, o);
+    Dani.bubble(ctx, x + side * h * 0.12, footY - h - 18 - lift, dani.text, side, dani.t, W);
   }
 
   /* =====================================================================
@@ -397,7 +375,7 @@
         var t = '다 해 봤어요! 소리는 떨림이에요. 세게 떨면 큰 소리, 빨리 떨면 높은 소리. 떨림이 멈추면 소리도 멈춰요.';
         setLabel('🏆 소리는 떨림이에요!');
         state.prompt = t;
-        daniSay('소리는 떨림이야!');
+        daniSay('소리는 떨림이야!', 'cheer');
         speak(t);
       }, 900);
     }
@@ -406,12 +384,15 @@
   function vibeGeom() {
     var wide = W > H * 1.1;
     var scopeH = clamp(H * 0.16, 50, 90);
-    var top = scopeH + 34, bottom = H - (wide ? 16 : clamp(Math.min(W, H) * 0.15, 42, 76) + 20);
+    var top = scopeH + 34, bottom = H - 16;
     var g = {};
     g.scope = { x: 10, y: 8, w: W - 20, h: scopeH };
     if (wide) {
-      g.gt = { x: W * 0.05, y: top + (bottom - top) * 0.25, w: W * 0.48, h: (bottom - top) * 0.5 };
-      g.dr = { cx: W * 0.78, top: top + (bottom - top) * 0.3, rx: Math.min(W * 0.16, (bottom - top) * 0.45), h: (bottom - top) * 0.55 };
+      // 가로 화면 — 고무줄 상자 · 북 · 오른쪽 끝에 다니
+      g.gt = { x: W * 0.04, y: top + (bottom - top) * 0.25, w: W * 0.42, h: (bottom - top) * 0.5 };
+      g.dr = { cx: W * 0.64, top: top + (bottom - top) * 0.3, rx: Math.min(W * 0.13, (bottom - top) * 0.45), h: (bottom - top) * 0.55 };
+      g.dh = clamp(bottom - top + 20, 100, 280);
+      g.dx = W - g.dh * 0.3 - 8;
     } else {
       // 세로 화면 — 위에 고무줄 상자(아래 이름표 자리까지), 그 밑에 북 (북 윗면 타원이 이름표에 닿지 않게)
       var mid = top + (bottom - top) * 0.42;
@@ -419,7 +400,10 @@
       var rx = Math.min(W * 0.28, (bottom - mid) * 0.42);
       var dTop = mid + 12 + rx * 0.3;
       g.dr = { cx: W * 0.6, top: dTop, rx: rx, h: Math.max(30, bottom - dTop - rx * 0.3 - 6) };
+      g.dh = clamp(bottom - mid, 90, 230);          // 다니는 북 왼쪽에
+      g.dx = Math.min(g.dh * 0.3 + 8, g.dr.cx - rx - g.dh * 0.22);
     }
+    g.foot = H - 8;
     var gt = g.gt;
     g.sy = gt.y + gt.h * 0.42;
     g.x0 = gt.x + gt.w * 0.07;
@@ -435,7 +419,7 @@
     mark('pluck');
     if (vb.strong) mark('loud');
     if (vb.len === 'short') mark('high');
-    daniSay(vb.len === 'short' ? '높은 소리! 띵~' : (vb.strong ? '띠잉~ 크다!' : '띵~'));
+    daniSay(vb.len === 'short' ? '높은 소리! 띵~' : (vb.strong ? '띠잉~ 크다!' : '띵~'), vb.strong ? 'jump' : null);
   }
 
   function hitDrum() {
@@ -444,7 +428,8 @@
     Synth.drum(vol);
     vb.grains.forEach(function (gr) { gr.v = (vb.strong ? 260 : 110) * (0.7 + Math.random() * 0.6); });
     mark('drum');
-    daniSay(vb.strong ? '쿵! 쌀알이 펄쩍!' : '퉁! 쌀알이 톡톡');
+    dani.hold = { e: '🥢', until: clock + 0.6, hand: 'l', rot: -0.4 };
+    daniSay(vb.strong ? '쿵! 쌀알이 펄쩍!' : '퉁! 쌀알이 톡톡', vb.strong ? 'cheer' : 'jump');
   }
 
   function grab() {
@@ -454,6 +439,7 @@
     if (window.SFX && !was) SFX.tap();
     if (was || n) {
       mark('grab');
+      dani.hold = { e: '✋', until: clock + 1.5, hand: 'r', size: 150 };
       daniSay('떨림이 멈추니까 소리도 뚝!');
       setLabel('🤚 떨림이 멈추면 소리도 멈춰요');
     } else {
@@ -575,21 +561,22 @@
       ctx.restore();
     });
     if (W > H * 1.1) tag('🥁 북 위의 쌀알', d.cx, d.top + d.h + d.rx * 0.3 + 18, { size: 12 });
-    drawDani('bl');
+    drawDaniAt(g.dx, g.foot, g.dh, W > H * 1.1 ? -1 : 1);
   }
 
   /* =====================================================================
    * 🍾 물병 실로폰
    * ===================================================================== */
 
-  var bt = { fills: [], ring: [], drag: null, song: null, pos: 0 };
+  var bt = { fills: [], ring: [], drag: null, song: null, pos: 0, last: null };
+  Dani.preload('astro');
 
   function tuneBottles() { bt.fills = NOTES.map(function (n) { return fillFor(n.f); }); }
 
   function startBottle() {
     tuneBottles();
     bt.ring = NOTES.map(function () { return -9; });
-    bt.drag = null; bt.song = null; bt.pos = 0;
+    bt.drag = null; bt.song = null; bt.pos = 0; bt.last = null;
     el.score.textContent = '🍾';
     el.bar.style.width = '0%';
     ctrlBottle();
@@ -626,21 +613,24 @@
     speak(t);
   }
 
+  // 왼쪽에 다니가 채를 들고 서고, 병 여덟은 그 오른쪽에
   function bottleGeom() {
-    var n = NOTES.length, sp = (W - 20) / n;
-    var bw = Math.min(sp * 0.72, 74);
-    var top = clamp(Math.min(W, H) * 0.15, 42, 76) + 34;
-    var bottom = H - 34;
+    var n = NOTES.length;
+    var top = 40, bottom = H - 34;
     var bh = Math.min(bottom - top, 260);
+    var dh = clamp(bh * 1.05, 90, 250), left = dh * 0.42 + 12;
+    var sp = (W - left - 10) / n;
+    var bw = Math.min(sp * 0.72, 74);
     var y0 = bottom - bh;
-    return { n: n, sp: sp, bw: bw, y0: y0, bh: bh, bottom: bottom, neck: bh * 0.28 };
+    return { n: n, sp: sp, bw: bw, y0: y0, bh: bh, bottom: bottom, neck: bh * 0.28, left: left, dh: dh };
   }
+  function bottleX(g, i) { return g.left + g.sp * (i + 0.5); }
 
   function bottleAt(x, y) {
     var g = bottleGeom();
-    var i = Math.floor((x - 10) / g.sp);
+    var i = Math.floor((x - g.left) / g.sp);
     if (i < 0 || i >= g.n) return -1;
-    var cx = 10 + g.sp * (i + 0.5);
+    var cx = bottleX(g, i);
     if (Math.abs(x - cx) > g.bw * 0.6 || y < g.y0 - 10 || y > g.bottom + 10) return -1;
     return i;
   }
@@ -660,6 +650,8 @@
 
   function ringBottle(i) {
     bt.ring[i] = clock;
+    dani.swingT = 0;
+    bt.last = i;
     Synth.glass(bottleFreq(bt.fills[i]), 0.35);
     if (bt.song != null) {
       var song = SONGS[bt.song];
@@ -675,7 +667,7 @@
           var t = name + ' 연주 끝! 정말 잘했어요.';
           setLabel('👏 ' + t);
           state.prompt = t;
-          daniSay('짝짝짝! 멋진 연주!');
+          daniSay('짝짝짝! 멋진 연주!', 'cheer');
           setTimeout(function () { speak(t); }, 900);
         }
       }
@@ -715,7 +707,7 @@
     ctx.fillStyle = '#c99a6b'; ctx.fillRect(0, g.bottom, W, 10);
     var next = bt.song != null ? SONGS[bt.song].notes[bt.pos] : -1;
     for (var i = 0; i < g.n; i++) {
-      var cx = 10 + g.sp * (i + 0.5), bw = g.bw;
+      var cx = bottleX(g, i), bw = g.bw;
       var rt = clock - bt.ring[i];
       var wob = rt < 0.6 ? Math.sin(rt * 60) * 2 * (1 - rt / 0.6) : 0;
       var bodyTop = g.y0 + g.neck, nw = bw * 0.38;
@@ -770,7 +762,20 @@
       }).join(' ');
       tag('🎵 ' + txt, W - 8, 20, { align: 'right', size: W < 500 ? 12 : 14 });
     }
-    drawDani('tl');
+    // 다니 — 채를 휘두르며, 노래할 때는 몸을 흔들흔들
+    var sw = dani.swingT < 0.25 ? Math.sin(dani.swingT / 0.25 * Math.PI) : 0;
+    var lean = bt.last != null && dani.swingT < 0.4 ? 0.06 : 0;
+    drawDaniAt(g.left * 0.48, g.bottom + 4, g.dh, 1, {
+      walk: bt.song != null ? clock * 0.35 : 0, tilt: lean,
+      hold: { e: '🥢', hand: 'r', rot: -1.1 + sw * 1.3, size: 190 }
+    });
+    // 친 병에서 다니 쪽으로 날아오는 음표
+    if (bt.last != null && clock - bt.ring[bt.last] < 1) {
+      var k = clock - bt.ring[bt.last];
+      ctx.globalAlpha = 1 - k;
+      emoji('🎵', lerp(bottleX(g, bt.last), g.left * 0.6, k * 0.6), g.y0 - 10 - k * 40, 22);
+      ctx.globalAlpha = 1;
+    }
   }
 
   /* =====================================================================
@@ -814,9 +819,11 @@
     setLabel('👀 소리가 어떻게 가는지 봐요');
   }
 
+  // 듣는 다니는 오른쪽에 온몸으로 섭니다 (책상만 귀를 대고 얼굴만)
   function mediumGeom() {
     var hs = clamp(Math.min(W, H) * 0.22, 60, 120);
-    return { sx: W * 0.14, lx: W - 14 - hs / 2, y: H * 0.5, hs: hs, x0: W * 0.24, x1: W - hs - 30 };
+    var dh = clamp(H * 0.62, 100, 280), dx = W - dh * 0.28 - 10, foot = H * 0.5 + dh * 0.5;
+    return { sx: W * 0.14, lx: W - 14 - hs / 2, y: H * 0.5, hs: hs, x0: W * 0.24, x1: dx - dh * 0.32, dh: dh, dx: dx, foot: foot };
   }
 
   // 파동이 끝까지 가는 데 걸리는 시간 (초) — 빠르기가 빠를수록 짧음
@@ -830,11 +837,11 @@
     if (!md.heard && it.hear && md.t >= T) {
       md.heard = true;
       Synth.blip(it.id === 'water' || it.id === 'desk' ? 'knock' : 'hello');
-      daniSay('들려!');
+      daniSay('들려!', 'cheer');
     }
     if (md.t >= Math.max(T, reach) + 1.2) {
       md.phase = 'done';
-      if (!it.hear) daniSay(it.id === 'loose' ? '…잘 안 들려' : '…? 하나도 안 들려');
+      if (!it.hear) daniSay(it.id === 'loose' ? '…잘 안 들려' : '…? 하나도 안 들려', 'shake');
       if (md.right) { state.stars += 1; UI.confettiAt(el.stage); if (window.SFX) SFX.correct(); }
       el.score.textContent = '⭐ ' + state.stars;
       var t = (md.right ? '맞았어요! ' : '정답은 ' + it.a[0].replace(/^\S+\s/, '') + '. ') + it.why;
@@ -957,13 +964,20 @@
     // 빠르기 이름표
     if (it.speed && going) tag('💨 ' + it.speed, W / 2, 20, { size: 13 });
     tag(it.name, 8, 20, { align: 'left', size: 13 });
-    // 듣는 다니
-    var ly = it.id === 'desk' ? y : g.y;
-    kidHead(g.lx, ly, g.hs, md.heard ? '#3fbf6a' : (md.phase === 'done' && !it.hear ? '#bbb' : '#ffb347'));
-    emoji('👂', g.lx - g.hs * 0.55, ly, g.hs * 0.3);
-    if (md.phase === 'done' && !it.hear) emoji('❓', g.lx + g.hs * 0.35, ly - g.hs * 0.5, g.hs * 0.3);
-    if (md.heard) emoji('🎵', g.lx + g.hs * 0.35, ly - g.hs * 0.5 - Math.abs(Math.sin(clock * 4)) * 6, g.hs * 0.3);
-    bubbleAt(g.lx - g.hs / 2 - 6, ly - g.hs * 0.7, dani.text, -1, dani.t);
+    // 듣는 다니 — 책상은 귀를 댄 얼굴만, 나머지는 온몸 (우주에서는 우주복)
+    var hx, hy, hr;
+    if (it.id === 'desk') {
+      hx = g.lx; hy = y; hr = g.hs / 2;
+      Dani.head(ctx, g.lx, y, g.hs, md.heard ? '#3fbf6a' : '#ffb347');
+      Dani.bubble(ctx, g.lx - g.hs / 2, y - g.hs * 0.75, dani.text, -1, dani.t, W);
+    } else {
+      drawDaniAt(g.dx, g.foot, g.dh, -1, it.id === 'space' ? { costume: 'astro' } : null);
+      var lift = daniLift() * g.dh * 0.16;
+      hx = g.dx; hy = g.foot - g.dh * 0.8 - lift; hr = g.dh * 0.16;
+    }
+    emoji('👂', hx - hr * 1.15, hy, hr * 0.6);
+    if (md.phase === 'done' && !it.hear) emoji('❓', hx + hr * 0.8, hy - hr * 1.1, hr * 0.6);
+    if (md.heard) emoji('🎵', hx + hr * 0.8, hy - hr * 1.1 - Math.abs(Math.sin(clock * 4)) * 6, hr * 0.6);
   }
 
   /* =====================================================================
@@ -1078,7 +1092,7 @@
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
     clock += dt;
-    dani.t += dt;
+    dani.t += dt; dani.jumpT += dt; dani.shakeT += dt; dani.swingT += dt;
     if (state.playing) {
       if (state.act === 'vibe') stepVibe(dt);
       else if (state.act === 'medium') stepMedium(dt);

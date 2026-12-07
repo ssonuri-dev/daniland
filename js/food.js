@@ -2,8 +2,8 @@
  * 다니랜드 - 먹이사슬 (food.html) — 과학 › 🌱 생명
  *
  * 2026-12-01 사용자가 남긴 할 일(과학 카드 '먹이사슬')을 2026-12-08 만들었습니다. 놀이 넷은 사용자가 다 골랐습니다.
- * 뼈대는 다른 과학 화면과 같습니다(.sci-page · 캔버스 한 장 · .sci-ctrl). 왼쪽 아래 다니 얼굴이 말풍선으로 거듭니다
- * (다은이가 놀이 속 다니 얼굴을 좋아함 — 땅속 탐험·바다 탐험과 같은 `KID_HEAD`).
+ * 뼈대는 다른 과학 화면과 같습니다(.sci-page · 캔버스 한 장 · .sci-ctrl). 다니(js/dani.js, 온몸)가 그림 안에 서서 말풍선으로 거들고,
+ * 맞히면 폴짝 · 틀리면 도리도리 · 들판에는 토끼·여우를 휙 던져 넣습니다 (사용자 '재밌게, 다니 캐릭터 넣으면 베스트', 2026-12-08).
  *
  * 놀이 4가지
  *   chain  : 누가 누구를 먹을까 — 흩어진 생물을 '먹히는 것 → 먹는 것' 차례로 누르면 화살표가 이어집니다.
@@ -211,46 +211,31 @@
     ctx.fillStyle = fill; ctx.fill();
   }
 
-  /* ---------- 다니 (왼쪽 아래 얼굴 + 말풍선) ---------- */
+  /* ---------- 다니 (온몸 — js/dani.js) ---------- */
 
-  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-basic.png 에서 얼굴 칸 (땅속 탐험과 같음)
-  var kidImg = new Image();
-  kidImg.src = 'dress/costume-basic.png';
-  var dani = { text: '', t: 99, hop: 0 };
+  // act: 'jump' 폴짝 · 'cheer' 세 번 폴짝 · 'shake' 도리도리
+  var dani = { text: '', t: 99, jumpT: 9, jumps: 0, shakeT: 9, toss: [] };
 
-  function daniSay(text) { dani.text = text; dani.t = 0; dani.hop = 0; }
-
-  function drawDani() {
-    var hs = clamp(Math.min(W, H) * 0.16, 44, 80);
-    var cx = 10 + hs / 2, cy = H - hs / 2 - 8;
-    var hop = dani.hop < 0.4 ? -Math.sin(dani.hop / 0.4 * Math.PI) * hs * 0.15 : 0;
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy + hop, hs / 2, 0, TWO_PI);
-    ctx.fillStyle = '#fff3d6'; ctx.fill();
-    ctx.clip();
-    if (kidImg.complete && kidImg.naturalWidth) {
-      var s = hs * 1.15;
-      ctx.drawImage(kidImg, KID_HEAD.x, KID_HEAD.y, KID_HEAD.w, KID_HEAD.h, cx - s / 2, cy + hop - s * 0.46, s, s * KID_HEAD.h / KID_HEAD.w);
-    } else emoji('👧', cx, cy + hop, hs * 0.8);
-    ctx.restore();
-    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy + hop, hs / 2, 0, TWO_PI); ctx.stroke();
-    if (!dani.text || dani.t > 4) return;
-    var size = W < 500 ? 15 : 17;
-    ctx.font = size + 'px "Jua", "Nanum Gothic", sans-serif';
-    var w = Math.min(ctx.measureText(dani.text).width + 22, W - hs - 30), h = size + 16;
-    var bx = cx + hs / 2 + 10, by = cy - hs * 0.2;
-    var sc = dani.t < 0.15 ? 0.6 + dani.t / 0.15 * 0.4 : 1;
-    ctx.save();
-    ctx.globalAlpha = dani.t > 3.6 ? (4 - dani.t) / 0.4 : 1;
-    ctx.translate(bx, by); ctx.scale(sc, sc); ctx.translate(-bx, -by);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(58,47,58,0.25)'; ctx.lineWidth = 2;
-    roundRect(bx, by - h / 2, w, h, h / 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(bx + 4, by - 5); ctx.lineTo(bx - 10, by + 6); ctx.lineTo(bx + 6, by + 5); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#3a2f3a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(dani.text, bx + 11, by + 1, w - 22);
-    ctx.restore();
+  function daniSay(text, act) {
+    dani.text = text; dani.t = 0;
+    if (act === 'jump') { dani.jumpT = 0; dani.jumps = 1; }
+    else if (act === 'cheer') { dani.jumpT = 0; dani.jumps = 3; }
+    else if (act === 'shake') dani.shakeT = 0;
   }
+
+  function daniLift() {
+    var n = Math.floor(dani.jumpT / 0.45);
+    return n >= dani.jumps ? 0 : Dani.hop(dani.jumpT - n * 0.45, 1, 0.45);
+  }
+
+  // 발끝 (x, footY), 키 h. side 는 말풍선이 뻗는 쪽 (1 오른쪽 · -1 왼쪽)
+  function drawDaniAt(x, footY, h, side) {
+    var lift = daniLift() * h * 0.18;
+    Dani.draw(ctx, x, footY, h, { jump: lift, shake: dani.shakeT < 0.6 ? 1 - dani.shakeT / 0.6 : 0, clock: clock });
+    Dani.bubble(ctx, x + side * h * 0.12, footY - h - 18 - lift, dani.text, side, dani.t, W);
+  }
+
+  function chainDaniH() { return W > H * 1.2 ? clamp(H * 0.5, 100, 260) : clamp(H * 0.3, 90, 180); }
 
   /* ---------- 생물 그림 ---------- */
 
@@ -332,15 +317,18 @@
     var cols = W > H * 1.2 ? n : Math.ceil(n / 2) + (n % 2 ? 0 : 0);
     var rows = W > H * 1.2 ? 1 : 2;
     if (n <= 3) { cols = n; rows = 1; }
-    var top = H * 0.16, bottom = H - clamp(Math.min(W, H) * 0.16, 44, 80) - 24;
-    var cw = W / cols, rh = (bottom - top) / rows;
+    // 가로 화면은 다니가 왼쪽에 서고, 세로 화면은 다니가 아래에 섭니다
+    var dh = chainDaniH(), wide = W > H * 1.2;
+    var left = wide ? dh * 0.5 + 16 : 0;
+    var top = H * 0.16, bottom = wide ? H - 24 : H - dh - 30;
+    var cw = (W - left) / cols, rh = (bottom - top) / rows;
     var r = clamp(Math.min(cw, rh) * 0.3, 26, 70);
     var pts = [];
     for (var k = 0; k < n; k++) {
       var row = rows === 1 ? 0 : (k < cols ? 0 : 1);
       var col = rows === 1 ? k : (k < cols ? k : k - cols);
       var inRow = rows === 1 ? n : (row === 0 ? cols : n - cols);
-      var x = (col + 0.5) * W / inRow;
+      var x = left + (col + 0.5) * (W - left) / inRow;
       // 지그재그로 살짝 흔들어 놓기 (줄을 맞춰 놓으면 순서처럼 보임)
       var y = top + (row + 0.5) * rh + (rnd(k, ch.idx + 3) - 0.5) * rh * 0.25;
       pts.push({ x: x, y: y });
@@ -368,8 +356,8 @@
       ch.mistakes += 1;
       ch.shake[i] = clock;
       if (window.SFX) SFX.wrong();
-      if (ch.step === 0) daniSay(josa(items[i].n, '은', '는') + ' 스스로 양분을 못 만들어요');
-      else daniSay('음… ' + josa(items[ch.step - 1].n, '을', '를') + ' 먹는 건 누굴까?');
+      if (ch.step === 0) daniSay(josa(items[i].n, '은', '는') + ' 스스로 양분을 못 만들어요', 'shake');
+      else daniSay('음… ' + josa(items[ch.step - 1].n, '을', '를') + ' 먹는 건 누굴까?', 'shake');
       return;
     }
     ch.order.push(i);
@@ -381,7 +369,7 @@
     var t = josa(prev, '을', '를') + ' 먹는 것은 누구일까요?';
     setLabel('👆 ' + t);
     state.prompt = t;
-    daniSay(ch.step === 1 ? '맞아, ' + josa(prev, '이', '가') + ' 처음이야!' : '냠냠! 다음은?');
+    daniSay(ch.step === 1 ? '맞아, ' + josa(prev, '이', '가') + ' 처음이야!' : '냠냠! 다음은?', 'jump');
     speak(t);
   }
 
@@ -396,7 +384,7 @@
     var t = '햇빛, ' + names.join(', ') + '. 화살표는 먹혀서 힘이 옮겨 가는 쪽이에요. 햇빛에서 온 힘이 차례로 옮겨 가요!';
     setLabel('☀️ → ' + names.join(' → '));
     state.prompt = t;
-    daniSay(clean ? '한 번에 다 이었어!' : '다 이었다!');
+    daniSay(clean ? '한 번에 다 이었어!' : '다 이었다!', 'cheer');
     speak(t, function () {
       buildCtrl([{ text: ch.idx + 1 >= ch.list.length ? '끝 ▶' : '다음 먹이사슬 ▶', big: true, go: true, fn: function () {
         if (window.SFX) SFX.tap();
@@ -432,7 +420,7 @@
     bg.addColorStop(0, c ? c.bg[0] : '#e8f7e8');
     bg.addColorStop(1, c ? c.bg[1] : '#bfe7a0');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    if (!c) return drawDani();
+    if (!c) return;
     var g = chainGeom();
     // 해
     var sunX = W - 40, sunY = 34;
@@ -478,7 +466,8 @@
       }
     }
     tag('🌱 ' + c.name, 8, 18, { align: 'left', size: 14 });
-    drawDani();
+    var dh = chainDaniH();
+    drawDaniAt(W > H * 1.2 ? dh * 0.3 + 8 : dh * 0.3 + 10, H - 6, dh, 1);
   }
 
   /* =====================================================================
@@ -654,7 +643,7 @@
       var t = (van.right ? '맞았어요! ' : '정답은 ' + van.item.a[0].replace(/^\S+\s/, '') + '. ') + van.item.why;
       setLabel(t);
       state.prompt = t;
-      daniSay(van.right ? '내 생각이 맞았어!' : '아하, 그렇구나!');
+      daniSay(van.right ? '내 생각이 맞았어!' : '아하, 그렇구나!', van.right ? 'cheer' : 'jump');
       speak(t, function () {
         buildCtrl([{ text: van.idx + 1 >= van.rounds.length ? '끝 ▶' : '다음 ▶', big: true, go: true, fn: function () {
           if (window.SFX) SFX.tap();
@@ -676,17 +665,17 @@
 
   function drawVanish() {
     ctx.fillStyle = '#f4fbef'; ctx.fillRect(0, 0, W, H);
-    if (!van.s) return drawDani();
+    if (!van.s) return;
     var gh = clamp(H * 0.3, 90, 170);
     var fh = H - gh - 10;
     var c = van.item.change;
     var fadeR = van.phase === 'go' && c === 'rabbit' ? van.fade : 1;
     var fadeF = van.phase === 'go' && c === 'fox' ? van.fade : 1;
     drawField(van.s, 0, fh, { dry: van.K < 100 || (van.phase === 'go' && c === 'drought') ? 1 : 0, fadeR: fadeR, fadeF: fadeF });
-    var hs = clamp(Math.min(W, H) * 0.16, 44, 80);
-    drawGraph(van.hist, hs + 20, fh + 4, W - hs - 28, gh - 8, VAN_DAYS);
+    drawGraph(van.hist, 8, fh + 4, W - 16, gh - 8, VAN_DAYS);
     if (van.phase === 'run' || van.phase === 'done') tag('📅 ' + Math.round(van.day) + '일', W / 2, 16, { size: 14 });
-    drawDani();
+    var d = fieldDani(fh);
+    drawDaniAt(d.x, d.foot, d.h, -1);
   }
 
   /* =====================================================================
@@ -715,9 +704,9 @@
       return;
     }
     buildCtrl([
-      { text: '🌿 풀 심기', big: true, fn: function () { eco.s.G = Math.min(100, eco.s.G + 20); if (window.SFX) SFX.pop(); daniSay('쑥쑥 자라라!'); } },
-      { text: '🐇 토끼 두 마리', big: true, fn: function () { eco.s.R = Math.min(80, eco.s.R + 2); eco.had.R = true; if (window.SFX) SFX.pop(); daniSay('깡충깡충!'); } },
-      { text: '🦊 여우 한 마리', big: true, fn: function () { eco.s.F = Math.min(25, eco.s.F + 1); eco.had.F = true; if (window.SFX) SFX.pop(); daniSay('여우야, 안녕!'); } },
+      { text: '🌿 풀 심기', big: true, fn: function () { eco.s.G = Math.min(100, eco.s.G + 20); toss('🌱', 3); if (window.SFX) SFX.pop(); daniSay('쑥쑥 자라라!', 'jump'); } },
+      { text: '🐇 토끼 두 마리', big: true, fn: function () { eco.s.R = Math.min(80, eco.s.R + 2); eco.had.R = true; toss('🐇', 2); if (window.SFX) SFX.pop(); daniSay('깡충깡충!', 'jump'); } },
+      { text: '🦊 여우 한 마리', big: true, fn: function () { eco.s.F = Math.min(25, eco.s.F + 1); eco.had.F = true; toss('🦊', 1); if (window.SFX) SFX.pop(); daniSay('여우야, 안녕!', 'jump'); } },
       { text: '🔁', fn: function () { if (window.SFX) SFX.tap(); startEco(); } }
     ]);
   }
@@ -733,6 +722,25 @@
     if (s.F > 0 && s.R < 8) return '여우가 너무 많아서 토끼가 모자라요';
     if (s.R > 45) return '토끼가 너무 많아서 풀이 모자라요';
     return '셋이 사이좋게 살고 있어요!';
+  }
+
+  // 다니가 들판에 서는 자리 (하나가 사라지면? · 다니의 들판)
+  function fieldDani(fh) { var h = clamp(fh * 0.55, 80, 240); return { x: W - h * 0.3 - 8, foot: fh - 6, h: h }; }
+
+  // 다니가 데려온 것을 들판으로 휙 던집니다 (보이기만 — 수는 이미 더했음)
+  function toss(e, n) {
+    for (var i = 0; i < n; i++) dani.toss.push({ e: e, t: -i * 0.12, tx: 30 + Math.random() * (W * 0.6), ty: 0.45 + Math.random() * 0.45 });
+  }
+
+  function drawToss(fh, d) {
+    var hp = Dani.hand(d.x, d.foot, d.h, 'l');
+    dani.toss = dani.toss.filter(function (p) { return p.t < 0.8; });
+    dani.toss.forEach(function (p) {
+      if (p.t < 0) return;
+      var k = p.t / 0.8, ty = p.ty * fh;
+      var x = lerp(hp.x, p.tx, k), y = lerp(hp.y, ty, k) - Math.sin(k * Math.PI) * fh * 0.35;
+      emoji(p.e, x, y, 26 + 6 * Math.sin(k * Math.PI));
+    });
   }
 
   function stepEco(dt) {
@@ -754,7 +762,7 @@
     if (eco.hintT <= 0) {
       eco.hintT = 2.5;
       var h = ecoHint();
-      if (h !== eco.lastHint) { eco.lastHint = h; daniSay(h); setLabel('🌿 ' + h); state.prompt = h; }
+      if (h !== eco.lastHint) { eco.lastHint = h; daniSay(h, /사이좋게|많아졌어요/.test(h) ? 'jump' : (/사라졌|모자라|너무|없어요/.test(h) ? 'shake' : null)); setLabel('🌿 ' + h); state.prompt = h; }
     }
     if (eco.together >= ECO_GOAL) {
       eco.done = true;
@@ -765,22 +773,23 @@
       var t = '50일 동안 풀과 토끼와 여우가 함께 살았어요! 먹고 먹히면서 수가 알맞게 맞춰졌어요. 이렇게 맞춰진 것을 균형이라고 해요.';
       setLabel('🏆 균형을 맞췄어요!');
       state.prompt = t;
-      daniSay('우리 들판 최고!');
+      daniSay('우리 들판 최고!', 'cheer');
       speak(t);
     }
   }
 
   function drawEco() {
     ctx.fillStyle = '#f4fbef'; ctx.fillRect(0, 0, W, H);
-    if (!eco.s) return drawDani();
+    if (!eco.s) return;
     var gh = clamp(H * 0.3, 90, 170);
     var fh = H - gh - 10;
     drawField(eco.s, 0, fh);
-    var hs = clamp(Math.min(W, H) * 0.16, 44, 80);
     var shown = eco.hist.length ? eco.hist.map(function (p) { return { d: p.d - Math.max(0, eco.day - ECO_DAYS), G: p.G, R: p.R, F: p.F }; }) : [];
-    drawGraph(shown, hs + 20, fh + 4, W - hs - 28, gh - 8, ECO_DAYS);
+    drawGraph(shown, 8, fh + 4, W - 16, gh - 8, ECO_DAYS);
     tag('📅 ' + Math.floor(eco.day) + '일째', W / 2, 16, { size: 14 });
-    drawDani();
+    var d = fieldDani(fh);
+    drawDaniAt(d.x, d.foot, d.h, -1);
+    drawToss(fh, d);
   }
 
   /* =====================================================================
@@ -884,7 +893,8 @@
     var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
     last = now;
     clock += dt;
-    dani.t += dt; dani.hop += dt;
+    dani.t += dt; dani.jumpT += dt; dani.shakeT += dt;
+    dani.toss.forEach(function (p) { p.t += dt; });
     if (state.playing) {
       if (state.act === 'vanish') stepVanish(dt);
       else if (state.act === 'eco') stepEco(dt);
