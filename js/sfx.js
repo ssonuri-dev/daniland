@@ -145,6 +145,21 @@
       sweep(90, 38, 0, 0.7, 'sine', 0.22);
     },
 
+    // 바다 탐험 — 잠수함 공기 방울(보글) · 만나는 곳의 수중 음파(핑) · 깊은 데서 몸통이 눌리는 소리(끼익)
+    bubble: function () {
+      sweep(260 + Math.random() * 120, 700, 0, 0.07, 'sine', 0.06);
+      sweep(380 + Math.random() * 120, 900, 0.09, 0.06, 'sine', 0.04);
+    },
+
+    ping: function () {
+      tone(1320, 0, 0.45, 'sine', 0.10);
+      tone(1320, 0.3, 0.5, 'sine', 0.03);
+    },
+
+    creak: function () {
+      sweep(110, 70, 0, 0.5, 'sawtooth', 0.025);
+    },
+
     wrong: function () {
       tone(300, 0,    0.14, 'sine', 0.12);
       tone(220, 0.12, 0.22, 'sine', 0.12);

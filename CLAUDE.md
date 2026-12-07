@@ -158,6 +158,7 @@ index.html            과목 카드            home.js
       ├ water.html                          water.js    (과학: 물의 세 모습 — 데우고 식히기(진짜 열량 비율)·빨래 말리기·퀴즈)
       ├ quake.html                          quake.js    (과학: 지진과 화산 — 땅속 탐험·지진 만들기·화산·쓰나미·퀴즈)
       ├ cycle.html                          cycle.js    (과학: 물의 순환 — 방울이 여행·작은 하늘(냄비와 차가운 뚜껑)·퀴즈)
+      ├ sea.html                            sea.js      (과학: 바다 탐험 — 잠수함 타고 마리아나 해구 바닥까지·퀴즈)
       ├ riddle.html                         riddle.js   (수수께끼·넌센스 — js/riddles.js 의 문제를 열 개씩, 보기 넉 장)
       ├ speak.html                          speak.js    (따라 말하기 — 문장 듣기 → 🎤 받아쓰기 → 낱말마다 초록/빨강. 문장은 js/speak-sentences.js, 채점은 js/speak-engine.js)
       ├ wordquiz.html                       wordquiz.js (단어 퀴즈 — 영어 '단어 공부' 수업 + 몸 이름 + 마을 지도 장소 이름을 섞어 열 문제, 문제 모양 넷)
@@ -448,7 +449,7 @@ index.html            과목 카드            home.js
 **전기 회로 · 뜰까 가라앉을까 · 한살이** 이고, **우주 카드(낮과 밤·대기권 등)는 우주에 그대로 둡니다**(사용자가 정함 — 과학으로 옮기지 마세요).
 2026-12-01 사용자가 남은 후보에서 **자석 · 그림자와 빛 · 물의 세 모습**을 골라 일곱 장이 됐습니다.
 일곱 장이 되면서 사용자가 묶음 셋으로 나누기로 했습니다(2026-12-01) — ⚡ **힘과 에너지**(전기 회로·자석·그림자와 빛) · 🧪 **물질**(뜰까 가라앉을까·물의 세 모습) · 🌱 **생명**(한살이·우리 몸).
-2026-12-06 넷째 묶음 🌋 **지구**를 사용자가 새로 만들었습니다(지진과 화산 · 물의 순환).
+2026-12-06 넷째 묶음 🌋 **지구**를 사용자가 새로 만들었습니다(지진과 화산 · 물의 순환 · 2026-12-07 바다 탐험).
 새 과학 카드에는 `group` 을 꼭 적으세요(먹이사슬 → 생명, 소리 → 힘과 에너지가 자연스럽습니다. 어디에도 안 맞으면 새 묶음을 사용자에게 물어보세요).
 남은 후보(사용자에게 보여 준 것): 소리 · 색 섞기 · 먹이사슬 (먹은 음식의 여행은 '우리 몸', 화산과 지진은 '지진과 화산', 물의 순환은 '물의 순환' 으로 만듦).
 
@@ -515,6 +516,12 @@ index.html            과목 카드            home.js
   구름 속 작은 물방울 다섯을 하나씩 톡(`minis`) — **단추로도 똑같이 되게 둡니다**(손이 서툴러도 막히면 안 됨). 비 갠 뒤 무지개, 다섯째 물방울에 번개+`SFX.rumble`.
   수증기는 그때도 점선(얼굴은 흐리게)이고 '보이지 않는 수증기' 이름표를 지킵니다.
   작은 하늘(냄비)은 지진과 화산처럼 꾹 누르는 단추를 쓰고, 맺힌 방울끼리 합쳐 커지면(반지름 5px) 떨어집니다.
+- **바다 탐험(`sea.js`)** — 🌋 지구 묶음 셋째(2026-12-07). 땅속 탐험의 굴착기 창에 다니 얼굴이 나오는 것을 다은이가 좋아해서 사용자가 '바다도 땅속처럼, 잠수함으로' 를 청했고
+  새 카드 + 퀴즈로 정했습니다. **땅속 탐험과 같은 뼈대**(꾹 잠수 · `STOPS` 열세 곳에서 멈춰 읽기 · 칸 사이 같은 화면 거리 · 다니 얼굴은 `dress/costume-basic.png` 의 `KID_HEAD`)라
+  한쪽을 고치면 다른 쪽도 보세요. **깊이·물 온도·누르는 힘(1 + 깊이/10)은 진짜 값**이고, 다 내려간 뒤 단면(`drawMap`)의 세로와 그 안의 에베레스트도 진짜 비율입니다
+  (오른쪽 위 깊이 막대도 진짜 비율이라 얕은 곳에선 점이 거의 안 움직임 — 그게 '깊다' 의 그림). 200m(`LIGHT_STOP`)에서 잠수함 불을 켜고, 불빛은 생물보다 먼저 그립니다(`drawSubLight` —
+  뒤에 그리면 오른쪽 생물이 빛에 덮임). 폰에서는 깊이 막대를 오른쪽 생물 위에서 끝냅니다(`diveGeom` 의 `gh`). 생물은 전부 캔버스 그림(`ART`)이고, 확인이 어려운 '가장 ~' 은 쓰지 않았습니다
+  (대왕오징어는 '눈이 농구공만 하다' 까지만). 바다 밑 굴뚝은 진짜로는 해구가 아니라 바다 밑 산줄기에 있다고 README 에 적었습니다.
 
 ### 글자 쓰기는 획 하나씩 본다 (write.js)
 
@@ -632,6 +639,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.water.quiz` `daniland.best.water.dry` `daniland.best.water` | 물의 세 모습 퀴즈·빨래 말리기 최고 별 (카드의 ⭐ 인 마지막 것은 퀴즈만 — 데우고 식히기는 점수 없음) |
 | `daniland.best.quake.quiz` `daniland.best.quake` | 지진과 화산 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 나머지 넷은 점수 없음) |
 | `daniland.best.cycle.quiz` `daniland.best.cycle` | 물의 순환 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 방울이 여행·작은 하늘은 점수 없음) |
+| `daniland.best.sea.quiz` `daniland.best.sea` | 바다 탐험 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 잠수함 탐험은 점수 없음) |
 | `daniland.cycle.paths` | 방울이 여행에서 가 본 길 id 목록 — rain·snow·river·ground·tree (🧭 n/5) |
 | `daniland.earth.read` | 낮과 밤·계절 이야기를 끝까지 본 적 있음 (시작 화면의 📖 다 봤어요) |
 | `daniland.riddle.done` | 수수께끼에서 맞혀 본 문제의 `q` 목록 — 안 풀어 본 문제부터 내는 데 씁니다 |
@@ -654,7 +662,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (홈 단추 · 🎤 패널, `js/tts.js`) |

@@ -1148,6 +1148,16 @@ window.PAGES = [
   },
 
   {
+    subject: '과학',
+    group: '지구',
+    title: '바다 탐험',
+    icon: '🐋',
+    meta: '잠수함 타고 바다에서 가장 깊은 곳까지 · 퀴즈',
+    href: 'sea.html',
+    bestKey: 'daniland.best.sea'
+  },
+
+  {
     subject: '한글',
     group: '글자 쓰기·만들기',
     title: '글자 쓰기',
