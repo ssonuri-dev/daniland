@@ -594,7 +594,7 @@
 
     el.speakBtn.classList.add('speaking');
     TTS.speak(text, lang || LANG, { onend: once });
-    setTimeout(once, 1000 + text.length * 200);
+    setTimeout(once, TTS.holdMs ? TTS.holdMs(text, 1000 + text.length * 200) : 1000 + text.length * 200);
   }
 
   // 그 나라 말은 그 목소리가 있는 기기에서만 읽어 줍니다 (없으면 바로 then).

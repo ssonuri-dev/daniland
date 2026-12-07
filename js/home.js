@@ -37,4 +37,21 @@
     d.textContent = text;
     parent.appendChild(d);
   }
+
+  /* ---------- 우리말 스스로 읽기 (js/tts.js 의 daniland.quietKo) ---------- */
+  var quietBtn = document.getElementById('quietBtn');
+  if (quietBtn) {
+    var paintQuiet = function () {
+      var on = false;
+      try { on = localStorage.getItem('daniland.quietKo') === '1'; } catch (e) { /* 무시 */ }
+      quietBtn.textContent = on ? '📖 우리말은 내가 읽어요 (켜짐)' : '🔊 우리말도 읽어 줘요';
+      quietBtn.classList.toggle('on', on);
+    };
+    quietBtn.addEventListener('click', function () {
+      var on = false;
+      try { on = localStorage.getItem('daniland.quietKo') === '1'; localStorage.setItem('daniland.quietKo', on ? '0' : '1'); } catch (e) { /* 무시 */ }
+      paintQuiet();
+    });
+    paintQuiet();
+  }
 })();

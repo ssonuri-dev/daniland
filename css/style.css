@@ -5723,3 +5723,38 @@ button {
 /* 지진과 화산 (quake.html) — 꾹 누르는 단추(밀기·채우기). 누르는 동안 눌린 모양, 길게 눌러도 글자 고르기가 안 뜨게 */
 .sci-ctrl .chip.hold { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .sci-ctrl .chip.hold.pressing { transform: translateY(2px); filter: brightness(0.88); }
+
+/* =========================================================================
+ * 우리말 스스로 읽기 (js/tts.js) — 우리말 목소리를 끈 동안, 화면에 안 적힌 말을 자막으로 띄웁니다.
+ * 누르는 것을 막지 않게 pointer-events 를 끕니다. 막 읽기 시작한 아이가 읽으니 글자를 크게.
+ * ========================================================================= */
+.tts-caption {
+  position: fixed;
+  left: 50%;
+  top: 76px;
+  transform: translateX(-50%);
+  z-index: 900;
+  max-width: min(92vw, 720px);
+  padding: 12px 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #3a2f3a;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  border: 3px solid #ffcf6a;
+  font-size: 24px;
+  line-height: 1.45;
+  font-weight: 700;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  animation: tts-caption-in 0.2s ease-out;
+}
+.tts-caption[hidden] { display: none; }
+@keyframes tts-caption-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (max-width: 600px) { .tts-caption { font-size: 20px; top: 64px; padding: 10px 16px; } }
+
+/* 홈 · 🎤 패널의 '우리말 스스로 읽기' 단추 */
+.quiet-row { display: flex; justify-content: center; margin: 14px 0 4px; }
+.quiet-btn { font-size: 16px; padding: 10px 18px; line-height: inherit; }
+.quiet-btn.on { background: #ffe9a8; color: #6a4500; }
+.panel .quiet-row { margin: 4px 0 10px; }

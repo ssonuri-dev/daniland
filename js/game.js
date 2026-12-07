@@ -361,6 +361,8 @@
 
   function questTitle() {
     if (state.mode === 'word') return '그림에 맞는 글자를 눌러요';
+    // 우리말 스스로 읽기 — 낱말이 소리 대신 글자(자막)로 나옵니다 (js/tts.js)
+    if (window.TTS && TTS.isQuiet && TTS.isQuiet() && /^ko/i.test(cardLang())) return state.mode === 'sound' ? '잘 읽고 단어를 눌러요' : '잘 읽고 그림을 눌러요';
     if (state.mode === 'sound') return '잘 듣고 단어를 눌러요';
     return '잘 듣고 그림을 눌러요';
   }

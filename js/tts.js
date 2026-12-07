@@ -110,6 +110,75 @@
     try { localStorage.setItem('daniland.rate', String(rate)); } catch (e) { /* 무시 */ }
   }
 
+  /* ---------- 우리말 스스로 읽기 (2026-12-07) ----------
+   *
+   * 다은이가 한글을 읽기 시작해서, 우리말은 소리 대신 글자로 읽게 하는 모드입니다 (사용자가 정한 것):
+   *   - 우리말(ko)만 끕니다. 영어는 아직 못 읽으니 그대로 소리 냅니다.
+   *   - 꺼진 우리말은 그 글이 화면에 안 보이면 자막(.tts-caption)으로 띄웁니다 — '듣고 찾기' 의 낱말도
+   *     이렇게 글자가 되어 '읽고 찾기' 가 됩니다. 놀이마다 따로 고칠 필요가 없게 여기 한 곳에서 합니다.
+   *   - 🔊 가 적힌 단추를 누른 직후의 말은 그대로 소리 냅니다 (막히면 들어 볼 수 있게).
+   *   - 소리를 안 내도 onend 는 '읽을 시간' 이 지난 뒤 부릅니다 — 읽기가 끝나야 넘어가는 화면이
+   *     너무 빨리 넘어가지 않게. 화면들의 안전 타이머도 holdMs() 로 같은 시간을 기다립니다.
+   * 켜고 끄기는 홈의 단추와 🎤 목소리 패널. 저장 키 daniland.quietKo ('1' 이면 끔). */
+
+  var QUIET_KEY = 'daniland.quietKo';
+  var forceUntil = 0;
+  var pending = null;       // 소리 없이 읽는 중인 말의 { onend, timer }
+  var caption = null, captionTimer = 0;
+
+  function isQuiet() {
+    try { return localStorage.getItem(QUIET_KEY) === '1'; } catch (e) { return false; }
+  }
+  function isKo(text, lang) {
+    if (lang) return /^ko/i.test(lang);
+    return /[가-힣]/.test(text || '');
+  }
+  function muted(text, lang) { return isQuiet() && isKo(text, lang) && Date.now() > forceUntil; }
+
+  // 한글을 막 읽기 시작한 아이가 읽을 시간 (글자 하나에 0.3초)
+  function readMs(text) {
+    var n = (String(text || '').match(/\S/g) || []).length;
+    return Math.min(25000, Math.max(2500, 1200 + n * 300));
+  }
+
+  function flushPending() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    var f = pending.onend;
+    pending = null;
+    if (f) f();
+  }
+
+  function norm(t) { return String(t || '').replace(/[\s.,!?~…·'"“”‘’()\-]/g, ''); }
+
+  function showCaption(text) {
+    if (!document.body) return;
+    if (!caption) {
+      caption = document.createElement('div');
+      caption.className = 'tts-caption';
+      caption.hidden = true;
+      document.body.appendChild(caption);
+    }
+    caption.hidden = true;
+    var want = norm(text);
+    if (want.length < 2) return;
+    // 이미 화면에 적혀 있는 말이면 자막을 또 띄우지 않습니다
+    var page = norm(document.body.innerText);
+    if (page.indexOf(want.slice(0, 24)) >= 0) return;
+    caption.textContent = text;
+    caption.hidden = false;
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(function () { caption.hidden = true; }, readMs(text) + 1500);
+  }
+
+  // 🔊 단추를 누른 직후에는 우리말도 소리를 냅니다
+  function markForce(e) {
+    var b = e.target && e.target.closest ? e.target.closest('button, .speak-btn') : null;
+    if (b && (b.textContent || '').indexOf('🔊') >= 0) forceUntil = Date.now() + 800;
+  }
+  document.addEventListener('pointerdown', markForce, true);
+  document.addEventListener('click', markForce, true);
+
   /* ---------- 말하기 ---------- */
 
   // speak() 를 부를 때마다 하나씩 올라갑니다.
@@ -117,9 +186,18 @@
   var speakSeq = 0;
 
   function speak(text, lang, options) {
-    if (!synth) return;
     options = options || {};
     lang = lang || 'en-US';
+    flushPending();
+    if (muted(text, lang)) {
+      ++speakSeq;
+      if (synth) { try { synth.cancel(); } catch (e) { /* 무시 */ } }
+      showCaption(text);
+      pending = { onend: options.onend, timer: setTimeout(function () { var f = pending && pending.onend; pending = null; if (f) f(); }, readMs(text)) };
+      return;
+    }
+    if (caption) caption.hidden = true;
+    if (!synth) return;
 
     var list = candidates(lang);
     var forced = options.voice || null;   // 미리듣기에서 특정 목소리를 지정할 때
@@ -196,7 +274,20 @@
     },
 
     cancel: function () {
+      flushPending();
+      if (caption) caption.hidden = true;
       if (synth) { try { synth.cancel(); } catch (e) { /* 무시 */ } }
+    },
+
+    // 우리말 스스로 읽기
+    isQuiet: isQuiet,
+    setQuiet: function (on) {
+      try { localStorage.setItem(QUIET_KEY, on ? '1' : '0'); } catch (e) { /* 무시 */ }
+      if (on && caption) caption.hidden = true;
+    },
+    // 화면의 '다 읽었나' 안전 타이머 — 우리말을 끈 동안에는 아이가 읽을 시간만큼 기다립니다
+    holdMs: function (text, ms) {
+      return muted(text, null) ? Math.max(ms, readMs(text) + 300) : ms;
     }
   };
 })();

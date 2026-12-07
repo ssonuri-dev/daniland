@@ -652,6 +652,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
+| `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (홈 단추 · 🎤 패널, `js/tts.js`) |
 | `daniland.drawer` | 그림 그리기 도장 서랍 접힘 상태 |
 | `daniland.pass` | 비밀번호를 맞힌 기기 표시 (`js/gate.js`) |
 
@@ -666,7 +667,13 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 
 ### 소리
 
-TTS 는 브라우저 내장 `speechSynthesis` 뿐이고 오디오 자산이 없습니다. `tts.js` 의 `score()` 가
+TTS 는 브라우저 내장 `speechSynthesis` 뿐이고 오디오 자산이 없습니다.
+
+**📖 우리말 스스로 읽기 (2026-12-07, `daniland.quietKo`)** — 다은이가 한글을 읽기 시작해서 사용자가 청했습니다. 정한 것: **우리말만 끔**(영어는 그대로),
+**🔊 단추는 소리 남**, **듣기 놀이는 글자로**, 스위치는 **홈 + 🎤 패널**. 전부 `tts.js` 한 곳에서 합니다 — 꺼진 우리말은 화면(`innerText`)에 그 글이 없으면
+자막(`.tts-caption`)으로 띄우고, `onend` 는 읽을 시간(`readMs`, 글자당 0.3초) 뒤에 부릅니다. 🔊 가 적힌 단추를 누른 직후 0.8초 안의 말은 소리를 냅니다(`markForce`).
+화면들의 '다 읽었나' 안전 타이머는 `TTS.holdMs(text, ms)` 로 감쌌습니다 — **새 화면의 speak() 를 짤 때도 이 모양을 따르세요**(안 그러면 꺼진 동안 읽기 전에 넘어감).
+놀이 화면에 우리말 '듣고 …' 안내가 있으면 꺼진 동안 '읽고 …' 로 바꿔 주세요(`game.js` 의 `questTitle()` 이 선례). `tts.js` 의 `score()` 가
 `Natural`/`Neural`/`Online`/`Google` 이 붙은 목소리를 위로 올리고, 재생에 실패하면 다음 후보로
 자동 폴백합니다. 첫 사용자 제스처에서 `TTS.unlock()`/`SFX.unlock()` 을 호출해야 모바일에서 소리가 납니다.
 

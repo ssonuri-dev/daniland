@@ -718,6 +718,6 @@
 
     el.speakBtn.classList.add('speaking');
     TTS.speak(text, LANG, { onend: once });
-    setTimeout(once, 900 + text.length * 90);
+    setTimeout(once, TTS.holdMs ? TTS.holdMs(text, 900 + text.length * 90) : 900 + text.length * 90);
   }
 })();

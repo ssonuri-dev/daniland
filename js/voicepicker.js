@@ -17,6 +17,7 @@
     overlay.innerHTML =
       '<div class="panel">' +
         '<h3>🎤 목소리 고르기</h3>' +
+        '<div class="quiet-row"><button class="chip quiet-btn"></button></div>' +
         '<p class="hint">눌러서 들어보고, 아이가 알아듣기 좋은 목소리를 골라 주세요.</p>' +
         '<div class="rate-row">' +
           '<span>느리게</span>' +
@@ -35,6 +36,13 @@
     hintEl = overlay.querySelector('.vp-hint');
     rateInput = overlay.querySelector('input[type=range]');
     rateVal = overlay.querySelector('.rate-val b');
+
+    // 우리말 스스로 읽기 — 켜면 우리말은 소리 대신 글자로 (영어는 그대로)
+    var quietBtn = overlay.querySelector('.quiet-btn');
+    quietBtn.addEventListener('click', function () {
+      TTS.setQuiet(!TTS.isQuiet());
+      paintQuiet();
+    });
 
     rateInput.addEventListener('input', function () {
       TTS.setRate(this.value);
@@ -105,6 +113,12 @@
         '윈도우 설정 → 시간 및 언어 → 음성 에서 목소리를 추가할 수도 있어요.';
   }
 
+  function paintQuiet() {
+    var b = overlay.querySelector('.quiet-btn'), on = TTS.isQuiet();
+    b.textContent = on ? '📖 우리말은 스스로 읽어요 (켜짐)' : '🔊 우리말도 읽어 줘요';
+    b.classList.toggle('on', on);
+  }
+
   function prettyName(v) {
     var name = (v.name || '').replace(/\s*-\s*(English|Korean)[^-]*$/i, '');
     return name.split(' - ')[0].trim() || v.name;
@@ -121,6 +135,7 @@
 
       if (!overlay) build();
 
+      paintQuiet();
       rateInput.value = TTS.getRate();
       rateVal.textContent = TTS.getRate().toFixed(2);
       buildList();
