@@ -153,8 +153,10 @@ index.html            과목 카드            home.js
       ├ float.html                          float.js    (과학: 뜰까 가라앉을까 — 물통 하나, 밀도로 뜨고 잠기는 깊이가 정해짐)
       ├ life.html                           life.js     (과학: 한살이 — 별의 일생과 같은 뼈대, 그림은 전부 캔버스. 데이터는 js/life-cycles.js)
       ├ insides.html                        insides.js  (과학: 우리 몸 — 몸 속 기관·핏줄을 캔버스에, 음식의 여행·심장과 피·퀴즈)
+      ├ food.html                           food.js     (과학: 먹이사슬 — 사슬 잇기·하나가 사라지면?·다니의 들판(풀/토끼/여우 계산)·퀴즈)
       ├ magnet.html                         magnet.js   (과학: 자석 — 붙을까?·두 자석(끌어서)·철가루와 나침반, 극을 점으로 본 힘 계산)
       ├ shadow.html                         shadow.js   (과학: 그림자와 빛 — 그림자 크기(손전등 끌기)·빛이 통할까·해 그림자(서울의 진짜 해))
+      ├ sound.html                          sound.js    (과학: 소리 — 고무줄·북 떨림·물병 실로폰·무엇을 타고 갈까·퀴즈, 소리는 WebAudio 로 만듦)
       ├ water.html                          water.js    (과학: 물의 세 모습 — 데우고 식히기(진짜 열량 비율)·빨래 말리기·퀴즈)
       ├ quake.html                          quake.js    (과학: 지진과 화산 — 땅속 탐험·지진 만들기·화산·쓰나미·퀴즈)
       ├ cycle.html                          cycle.js    (과학: 물의 순환 — 방울이 여행·작은 하늘(냄비와 차가운 뚜껑)·퀴즈)
@@ -450,8 +452,9 @@ index.html            과목 카드            home.js
 2026-12-01 사용자가 남은 후보에서 **자석 · 그림자와 빛 · 물의 세 모습**을 골라 일곱 장이 됐습니다.
 일곱 장이 되면서 사용자가 묶음 셋으로 나누기로 했습니다(2026-12-01) — ⚡ **힘과 에너지**(전기 회로·자석·그림자와 빛) · 🧪 **물질**(뜰까 가라앉을까·물의 세 모습) · 🌱 **생명**(한살이·우리 몸).
 2026-12-06 넷째 묶음 🌋 **지구**를 사용자가 새로 만들었습니다(지진과 화산 · 물의 순환 · 2026-12-07 바다 탐험).
-새 과학 카드에는 `group` 을 꼭 적으세요(먹이사슬 → 생명, 소리 → 힘과 에너지가 자연스럽습니다. 어디에도 안 맞으면 새 묶음을 사용자에게 물어보세요).
-남은 후보(사용자에게 보여 준 것): 소리 · 색 섞기 · 먹이사슬 (먹은 음식의 여행은 '우리 몸', 화산과 지진은 '지진과 화산', 물의 순환은 '물의 순환' 으로 만듦).
+2026-12-08 **먹이사슬**(생명)과 **소리**(힘과 에너지)를 더했습니다 — 놀이 넷씩, 사용자가 후보를 다 골랐습니다.
+새 과학 카드에는 `group` 을 꼭 적으세요(어디에도 안 맞으면 새 묶음을 사용자에게 물어보세요).
+남은 후보(사용자에게 보여 준 것): 색 섞기 (먹은 음식의 여행은 '우리 몸', 화산과 지진은 '지진과 화산', 물의 순환은 '물의 순환' 으로 만듦).
 
 - **우주와 달리 밝은 화면**입니다 (`<body>` 에 `space-body` 를 붙이지 않음). 뼈대는 대기권과 같고 이름만 `sci-` 입니다 —
   `.sci-page` · `.sci-stage`(캔버스 칸) · `.sci-say`(그림 위 말풍선) · `.sci-ctrl`(단추 줄, 맞혀 보기 단추는 `.chip.big` 으로 64px 이상) ·
@@ -516,6 +519,16 @@ index.html            과목 카드            home.js
   구름 속 작은 물방울 다섯을 하나씩 톡(`minis`) — **단추로도 똑같이 되게 둡니다**(손이 서툴러도 막히면 안 됨). 비 갠 뒤 무지개, 다섯째 물방울에 번개+`SFX.rumble`.
   수증기는 그때도 점선(얼굴은 흐리게)이고 '보이지 않는 수증기' 이름표를 지킵니다.
   작은 하늘(냄비)은 지진과 화산처럼 꾹 누르는 단추를 쓰고, 맺힌 방울끼리 합쳐 커지면(반지름 5px) 떨어집니다.
+- **먹이사슬(`food.js`)** — 🌱 생명 셋째(2026-12-08). 놀이 넷(사슬 잇기 · 하나가 사라지면? · 다니의 들판 · 퀴즈)을 사용자가 다 골랐습니다.
+  **들판의 수는 계산**입니다(`stepSim` — 로지스틱 풀 + 로트카-볼테라 토끼·여우, `SIM` 은 평형 풀 60·토끼 20·여우 5). '하나가 사라지면?' 의 답
+  (여우가 떠나면 토끼가 늘었다가 조금 줄어 멈춤 · 토끼가 떠나면 여우 줄고 풀 무성 · 가뭄이면 여우 줄어듦)이 이 계산에서 나오므로 `SIM` 을 바꾸면 셋을 다시 돌려 보세요.
+  가뭄 때 토끼는 줄었다 되돌아오므로 토끼를 묻는 가뭄 문제는 넣지 마세요. 동물이 '떠난다' 고 씁니다('죽는다' 대신 — 다섯 살). 사슬의 맨 위는 그 먹이를 진짜로 먹는 동물
+  (뱀 → 수리부엉이, 작은 새 → 참매 — 교과서의 '매' 는 뱀을 잘 안 먹어 뺐음). 다니의 들판에서 여우는 토끼가 20 넘을 때만 늘 수 있습니다(평형 토끼 수) — 다니 혼잣말(`ecoHint`)이 이것을 알려 줍니다.
+  왼쪽 아래 다니 얼굴(`KID_HEAD`)+말풍선은 모든 놀이에 있습니다.
+- **소리(`sound.js`)** — ⚡ 힘과 에너지 넷째(2026-12-08). 놀이 넷(떨려야 소리가 나요 · 물병 실로폰 · 무엇을 타고 갈까 · 퀴즈)을 사용자가 다 골랐습니다.
+  소리는 화면 안의 `Synth`(WebAudio)로 만듭니다 — `SFX` 를 안 쓰는 것은 🤚 꽉 잡기로 울리는 소리를 바로 멈춰야 해서입니다(`Synth.stopAll`). 페이지를 나갈 때도 멈춥니다.
+  **짧은 줄은 정확히 반 길이 · 두 배 높이(196 → 392Hz)** 이고, **두드리는 물병은 물이 많을수록 낮습니다**(`bottleFreq` — 불면 반대라 헷갈리기 쉬움). 노래는 `SONGS` 에 음 번호(0 도 … 7 높은 도)로.
+  '무엇을 타고 갈까' 의 공기 뺀 병은 '거의 안 들려요' 가 정답입니다(진짜도 완전히 0 은 아님). 세로 화면의 고무줄 상자·북 배치(`vibeGeom`)는 북 윗면 타원이 줄 이름표에 닿지 않게 맞춘 것입니다.
 - **바다 탐험(`sea.js`)** — 🌋 지구 묶음 셋째(2026-12-07). 땅속 탐험의 굴착기 창에 다니 얼굴이 나오는 것을 다은이가 좋아해서 사용자가 '바다도 땅속처럼, 잠수함으로' 를 청했고
   새 카드 + 퀴즈로 정했습니다. **땅속 탐험과 같은 뼈대**(꾹 잠수 · `STOPS` 에서 멈춰 읽기 · 칸 사이 같은 화면 거리 · 다니 얼굴은 `dress/costume-basic.png` 의 `KID_HEAD`)라
   한쪽을 고치면 다른 쪽도 보세요. **깊이·물 온도·누르는 힘(1 + 깊이/10)은 진짜 값**이고, 다 내려간 뒤 단면(`drawMap`)의 세로와 그 안의 에베레스트도 진짜 비율입니다
@@ -639,6 +652,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.water.quiz` `daniland.best.water.dry` `daniland.best.water` | 물의 세 모습 퀴즈·빨래 말리기 최고 별 (카드의 ⭐ 인 마지막 것은 퀴즈만 — 데우고 식히기는 점수 없음) |
 | `daniland.best.quake.quiz` `daniland.best.quake` | 지진과 화산 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 나머지 넷은 점수 없음) |
 | `daniland.best.cycle.quiz` `daniland.best.cycle` | 물의 순환 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 방울이 여행·작은 하늘은 점수 없음) |
+| `daniland.best.food.chain` `daniland.best.food.vanish` `daniland.best.food.eco` `daniland.best.food.quiz` `daniland.best.food` | 먹이사슬 — 사슬 잇기(틀리지 않은 사슬 /3)·하나가 사라지면(/4)·다니의 들판(해냄 1/1)·퀴즈 (카드의 ⭐ 는 마지막 것 = 퀴즈) |
+| `daniland.best.sound.vibe` `daniland.best.sound.medium` `daniland.best.sound.quiz` `daniland.best.sound` | 소리 — 떨림 할 일(5/5)·무엇을 타고 갈까(/7)·퀴즈 (카드의 ⭐ 는 마지막 것 = 퀴즈, 물병 실로폰은 점수 없음) |
 | `daniland.best.sea.quiz` `daniland.best.sea` | 바다 탐험 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것 — 잠수함 탐험은 점수 없음) |
 | `daniland.cycle.paths` | 방울이 여행에서 가 본 길 id 목록 — rain·snow·river·ground·tree (🧭 n/5) |
 | `daniland.earth.read` | 낮과 밤·계절 이야기를 끝까지 본 적 있음 (시작 화면의 📖 다 봤어요) |
@@ -662,7 +677,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.foodAct` `daniland.soundAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (홈 단추 · 🎤 패널, `js/tts.js`) |

@@ -67,7 +67,7 @@ window.SUBJECTS = [
   { name: '우주', icon: '🪐', desc: '별과 행성을 봐요' },
   { name: '과학', icon: '🔬', desc: '해 보고 알아봐요',
     groups: [
-      { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛' },
+      { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛·소리' },
       { name: '물질',       icon: '🧪', desc: '뜨고 가라앉고, 녹고 얼고' },
       { name: '생명',       icon: '🌱', desc: '자라고 살아가요' },
       { name: '지구',       icon: '🌋', desc: '땅이 흔들리고 불을 뿜어요' }
@@ -1099,6 +1099,16 @@ window.PAGES = [
 
   {
     subject: '과학',
+    group: '생명',
+    title: '먹이사슬',
+    icon: '🐸',
+    meta: '누가 누구를 먹을까 · 하나가 사라지면? · 다니의 들판 · 퀴즈',
+    href: 'food.html',
+    bestKey: 'daniland.best.food'
+  },
+
+  {
+    subject: '과학',
     group: '힘과 에너지',
     title: '자석',
     icon: '🧲',
@@ -1115,6 +1125,16 @@ window.PAGES = [
     meta: '그림자 크기 · 빛이 통할까 · 해 그림자',
     href: 'shadow.html',
     bestKey: 'daniland.best.shadow'
+  },
+
+  {
+    subject: '과학',
+    group: '힘과 에너지',
+    title: '소리',
+    icon: '🥁',
+    meta: '떨려야 소리가 나요 · 물병 실로폰 · 무엇을 타고 갈까 · 퀴즈',
+    href: 'sound.html',
+    bestKey: 'daniland.best.sound'
   },
 
   {
