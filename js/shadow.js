@@ -122,7 +122,25 @@
   var pageEl = document.querySelector('.sci-page');
 
   // 방(손전등·물건·벽) — 옆에서 본 모습
-  var room = { floor: 0, xo: 0, yo: 0, ho: 0, xw0: 0, ww: 0, sk: 0, top: 0, real: 0 };
+  var room = { floor: 0, xo: 0, yo: 0, ho: 0, xw0: 0, ww: 0, sk: 0, top: 0, real: 0, wb: 0, q: null, bg: null };
+
+  /* ---------- 그림 (사용자가 그려 줌, sci/shadow/ — 2026-12-08 WebP) ----------
+     어두운 방(room)의 흰 스크린 네 모서리(SCREEN — 그림 비율)에 그림자를 비추고, 손전등·받침대 그림, 해 그림자는 운동장(yard)의
+     흙 타원(YARD_O) 위에. 그림을 바꾸면 비율을 다시 재세요. 그림을 못 받았으면 예전 캔버스 그림으로. */
+  var IMG = {};
+  function img(n) { if (!IMG[n]) { var im = new Image(); im.src = 'sci/shadow/' + n + '.webp'; IMG[n] = im; } return IMG[n]; }
+  function ok(im) { return im && im.complete && im.naturalWidth; }
+  ['room', 'yard', 'flashlight', 'stand'].forEach(function (n) { img(n).onload = function () { fit(); }; });
+  var SCREEN = { tl: [0.643, 0.179], tr: [0.970, 0.112], br: [0.970, 0.630], bl: [0.643, 0.598] };
+  var YARD_O = { cx: 0.5, cy: 0.615, rx: 0.47 };
+  function coverRect(name, fu, tx) {
+    var im = img(name), iw = im.naturalWidth || 1536, ih = im.naturalHeight || 1024, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k;
+    return { x: Math.min(0, Math.max(W - w, W * tx - fu * w)), y: (H - h) * 0.5, w: w, h: h };
+  }
+  function wallPath() {
+    var q = room.q;
+    ctx.beginPath(); ctx.moveTo(q.tl.x, q.tl.y); ctx.lineTo(q.tr.x, q.tr.y); ctx.lineTo(q.br.x, q.br.y); ctx.lineTo(q.bl.x, q.bl.y); ctx.closePath();
+  }
   var lamp = { x: 0, y: 0, on: true, glow: 1, fx: 0.32, fy: 0.5 };  // fx·fy: 화면 크기가 바뀌어도 같은 자리에 두려고 비율로 기억
 
   function fit() {
@@ -137,15 +155,29 @@
     el.canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     S = Math.max(40, Math.min(110, w / 7, h / 4.2));
-    room.floor = h * 0.9;
-    room.ww = Math.max(72, w * 0.17);
-    room.xw0 = w - room.ww - w * 0.03;
-    room.sk = Math.min(h * 0.08, room.ww * 0.5);
-    room.top = h * 0.04 + room.sk;
-    room.real = (room.floor - room.top) * 1.1;   // 벽의 진짜 가로 길이 (비스듬히 보여 ww 로 줄어듦)
+    if (ok(img('room'))) {
+      // 방 그림의 스크린에 맞춤 (세로 화면은 스크린이 보이게 오른쪽으로 당김)
+      var rb = w < h ? coverRect('room', 0.70, 0.5) : coverRect('room', 0.62, 0.55); room.bg = rb;
+      var P = function (uv) { return { x: rb.x + uv[0] * rb.w, y: rb.y + uv[1] * rb.h }; };
+      room.q = { tl: P(SCREEN.tl), tr: P(SCREEN.tr), br: P(SCREEN.br), bl: P(SCREEN.bl) };
+      room.xw0 = room.q.tl.x; room.ww = room.q.tr.x - room.q.tl.x;
+      room.top = room.q.tl.y; room.sk = room.q.tl.y - room.q.tr.y; room.wb = room.q.bl.y;
+      room.floor = Math.min(h - 6, rb.y + 0.88 * rb.h);
+    } else {
+      room.bg = null;
+      room.floor = h * 0.9;
+      room.ww = Math.max(72, w * 0.17);
+      room.xw0 = w - room.ww - w * 0.03;
+      room.sk = Math.min(h * 0.08, room.ww * 0.5);
+      room.top = h * 0.04 + room.sk;
+      room.wb = room.floor;
+      room.q = { tl: { x: room.xw0, y: room.top }, tr: { x: room.xw0 + room.ww, y: room.top - room.sk },
+                 br: { x: room.xw0 + room.ww, y: room.floor - room.sk }, bl: { x: room.xw0, y: room.floor } };
+    }
+    room.real = (room.wb - room.top) * 1.1;   // 벽의 진짜 가로 길이 (비스듬히 보여 ww 로 줄어듦)
     room.xo = Math.min(w * 0.52, room.xw0 - S * 1.6);
-    room.yo = h * 0.5;
-    room.ho = Math.max(36, Math.min(S * 1.05, h * 0.24));
+    room.yo = (room.top + room.wb) / 2;
+    room.ho = Math.max(32, Math.min(S * 1.05, h * 0.24, (room.wb - room.top) * 0.32));
     placeLamp();
   }
 
@@ -198,6 +230,10 @@
   var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
   function drawWall(lit) {
+    if (room.bg) {   // 그림의 흰 스크린 — 불이 꺼지면 어둡게
+      if (!lit) { ctx.fillStyle = 'rgba(30,28,40,0.45)'; wallPath(); ctx.fill(); }
+      return;
+    }
     var x0 = room.xw0, ww = room.ww, sk = room.sk;
     ctx.fillStyle = lit ? '#fffdf6' : '#d9d6cf';
     ctx.beginPath();
@@ -216,12 +252,7 @@
   function drawSpot(alpha) {
     if (alpha <= 0) return;
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(room.xw0, room.top);
-    ctx.lineTo(room.xw0 + room.ww, room.top - room.sk);
-    ctx.lineTo(room.xw0 + room.ww, room.floor - room.sk);
-    ctx.lineTo(room.xw0, room.floor);
-    ctx.closePath();
+    wallPath();
     ctx.clip();
     wallXf();
     var cy = wallY(room.yo);
@@ -238,12 +269,7 @@
   function drawShadowOnWall(dark, drawFn) {
     if (dark <= 0.01) return;
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(room.xw0, room.top);
-    ctx.lineTo(room.xw0 + room.ww, room.top - room.sk);
-    ctx.lineTo(room.xw0 + room.ww, room.floor - room.sk);
-    ctx.lineTo(room.xw0, room.floor);
-    ctx.closePath();
+    wallPath();
     ctx.clip();
     wallXf();
     ctx.globalAlpha = dark;
@@ -278,6 +304,14 @@
     ctx.save();
     ctx.translate(lamp.x, lamp.y);
     ctx.rotate(a);
+    var fl = img('flashlight');
+    if (ok(fl)) {   // 손전등 그림은 오른쪽을 비춤 — 렌즈 끝이 (0, 0)
+      var FL = S * 1.15, FH = FL * fl.naturalHeight / fl.naturalWidth;
+      ctx.drawImage(fl, -FL, -FH / 2, FL, FH);
+      if (on > 0) { var lg = ctx.createRadialGradient(0, 0, 1, 0, 0, FH * 0.7); lg.addColorStop(0, 'rgba(255,250,200,' + (0.9 * on).toFixed(2) + ')'); lg.addColorStop(1, 'rgba(255,240,160,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(0, 0, FH * 0.7, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      return;
+    }
     var L = S * 0.9, R = S * 0.22;
     ctx.fillStyle = '#4b6fa8';
     ctx.fillRect(-L, -R * 0.7, L * 0.75, R * 1.4);
@@ -297,12 +331,15 @@
   }
 
   function drawStand(topY) {
+    var st = img('stand');
+    if (ok(st)) { var sh = room.floor - topY + 4, sw = sh * st.naturalWidth / st.naturalHeight; ctx.drawImage(st, room.xo - sw / 2, topY - 4, sw, sh); return; }
     ctx.fillStyle = '#b48a5e';
     ctx.fillRect(room.xo - 4, topY, 8, room.floor - topY);
     ctx.fillRect(room.xo - S * 0.35, room.floor - 6, S * 0.7, 6);
   }
 
   function drawFloor(lit) {
+    if (room.bg) return;
     ctx.fillStyle = lit ? '#e7d3b4' : '#b9ab95';
     ctx.fillRect(0, room.floor, W, H - room.floor);
   }
@@ -400,12 +437,17 @@
 
   // 방 한 장 — 바닥·벽·빛·그림자·물건 순서로 그립니다
   function drawRoom(lit, shadowFn, objectFn, dark) {
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
     var dim = 1 - lit;
-    bg.addColorStop(0, mix('#f4f1ea', '#5d5a66', dim * 0.75));
-    bg.addColorStop(1, mix('#ebe6dc', '#4d4a55', dim * 0.75));
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    if (room.bg) {
+      ctx.drawImage(img('room'), room.bg.x, room.bg.y, room.bg.w, room.bg.h);
+      if (dim > 0.01) { ctx.fillStyle = 'rgba(20,18,30,' + (dim * 0.35).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
+    } else {
+      var bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, mix('#f4f1ea', '#5d5a66', dim * 0.75));
+      bg.addColorStop(1, mix('#ebe6dc', '#4d4a55', dim * 0.75));
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+    }
     drawFloor(lit > 0.5);
     drawCone(lit);
     drawWall(lit > 0.5);
@@ -657,6 +699,14 @@
   var yard = { cx: 0, cy: 0, k: 0, R: 0, pole: 0 };
 
   function placeYard() {
+    if (ok(img('yard'))) {   // 운동장 그림의 흙 타원에 맞춤
+      var yb = coverRect('yard', 0.5, 0.5); yard.bg = yb;
+      yard.cx = yb.x + YARD_O.cx * yb.w; yard.cy = yb.y + YARD_O.cy * yb.h;
+      yard.R = Math.min(W * 0.46, YARD_O.rx * yb.w);
+      yard.pole = Math.max(30, Math.min(H * 0.2, yard.R * 0.3));
+      return;
+    }
+    yard.bg = null;
     yard.cx = W / 2;
     yard.cy = H * 0.66;
     yard.R = Math.min(W * 0.46, H * 0.62);
@@ -789,12 +839,18 @@
     var up = p.alt > 0;
     var day = Math.max(0, Math.min(1, p.alt / 12));
     // 하늘 — 해가 낮으면 노을빛, 지면 어두움
-    var g = ctx.createLinearGradient(0, 0, 0, yard.cy);
-    g.addColorStop(0, mix('#2b3156', '#7cc0f2', day));
-    g.addColorStop(1, mix('#8a6f8f', '#d9efff', day));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
     var horizon = yard.cy - yard.R * 0.42 - S * 0.25;
+    if (yard.bg) {   // 운동장 그림 — 해가 낮으면 저녁빛을 덮음
+      ctx.drawImage(img('yard'), yard.bg.x, yard.bg.y, yard.bg.w, yard.bg.h);
+      if (day < 1) { ctx.fillStyle = 'rgba(40,40,90,' + ((1 - day) * 0.5).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
+      horizon = Math.min(horizon, yard.bg.y + 0.25 * yard.bg.h);
+    } else {
+      var g = ctx.createLinearGradient(0, 0, 0, yard.cy);
+      g.addColorStop(0, mix('#2b3156', '#7cc0f2', day));
+      g.addColorStop(1, mix('#8a6f8f', '#d9efff', day));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
     // 해 — 하늘 둥근 지붕 위의 자리 (남쪽을 보고 섰으니 동쪽이 왼쪽)
     if (p.alt > -6) {
       var az = p.az * RAD, al = p.alt * RAD;
@@ -809,13 +865,15 @@
       ctx.fillStyle = '#ffd23f';
       ctx.beginPath(); ctx.arc(sx, sy, S * 0.24, 0, Math.PI * 2); ctx.fill();
     }
-    // 땅
-    ctx.fillStyle = mix('#53603f', '#a8d48a', Math.max(0.15, day));
-    ctx.fillRect(0, horizon, W, H - horizon);
-    ctx.fillStyle = mix('#6b6a4a', '#d8cfa0', Math.max(0.15, day));
-    ctx.beginPath();
-    ctx.ellipse(yard.cx, yard.cy, yard.R, yard.R * 0.42, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // 땅 (그림이 없을 때만)
+    if (!yard.bg) {
+      ctx.fillStyle = mix('#53603f', '#a8d48a', Math.max(0.15, day));
+      ctx.fillRect(0, horizon, W, H - horizon);
+      ctx.fillStyle = mix('#6b6a4a', '#d8cfa0', Math.max(0.15, day));
+      ctx.beginPath();
+      ctx.ellipse(yard.cx, yard.cy, yard.R, yard.R * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // 동서남북
     ctx.font = 'bold ' + Math.round(Math.max(14, S * 0.24)) + 'px sans-serif';
     ctx.textAlign = 'center';
