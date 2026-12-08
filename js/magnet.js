@@ -129,10 +129,44 @@
 
   var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
+  /* ---------- 그림 (사용자가 그려 줌, sci/magnet/ — 2026-12-08 WebP) ----------
+     책상 배경(책상 윗면은 그림 높이의 DESK_V) · 말굽자석·막대자석(왼쪽 S 파랑·오른쪽 N 빨강) · 나침반 몸통과 바늘 · 물건 열다섯.
+     N·S 글자는 그림 위에 얹습니다. 그림이 아직 안 왔으면 예전 캔버스 그림으로. */
+  var IMG = {};
+  function img(n) { if (!IMG[n]) { var im = new Image(); im.src = 'sci/magnet/' + n + '.webp'; IMG[n] = im; } return IMG[n]; }
+  function ok(im) { return im && im.complete && im.naturalWidth; }
+  var NAME_IMG = { '클립': 'clip', '옷핀': 'pin', '쇠 나사': 'screw', '못': 'nail', '통조림 캔': 'tincan', '병뚜껑': 'cap', '음료수 캔': 'soda',
+                   '동전': 'coin', '금반지': 'ring', '연필': 'pencil', '스펀지': 'sponge', '유리구슬': 'marble', '곰 인형': 'bear', '나무토막': 'wood', '종이': 'paper' };
+  ['desk', 'horseshoe', 'bar', 'compass', 'needle'].forEach(img);
+  Object.keys(NAME_IMG).forEach(function (k) { img(NAME_IMG[k]); });
+  var DESK_V = 0.707;
+  function deskRect() {
+    var im = img('desk'), iw = im.naturalWidth || 1536, ih = im.naturalHeight || 1024, k = Math.max(W / iw, H / ih);
+    var w = iw * k, h = ih * k;
+    return { x: (W - w) / 2, y: Math.min(0, Math.max(H - h, H * 0.86 - DESK_V * h)), w: w, h: h };
+  }
+  function deskTop() { var r = deskRect(); return r.y + DESK_V * r.h; }
+  function poleLabel(t, x, y, size) {
+    ctx.font = 'bold ' + Math.round(size) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, size * 0.18); ctx.strokeStyle = 'rgba(60,40,30,0.55)'; ctx.strokeText(t, x, y);
+    ctx.fillStyle = '#fff'; ctx.fillText(t, x, y);
+  }
+
   /* ---------- 자석 그리기 ---------- */
 
   // 막대자석 — 가운데 (x, y), 길이 len, 굵기 th. left 는 왼쪽 끝의 극('N'/'S')
   function drawBar(x, y, len, th, left, squash) {
+    var bp = img('bar');
+    if (ok(bp)) {   // 그림은 왼쪽 S · 오른쪽 N — 왼쪽이 N 이면 좌우로 뒤집음
+      var bh = len * bp.naturalHeight / bp.naturalWidth;
+      ctx.save(); ctx.translate(x, y);
+      ctx.scale((squash != null ? squash : 1) * (left === 'N' ? -1 : 1), 1);
+      ctx.drawImage(bp, -len / 2, -bh / 2, len, bh);
+      ctx.restore();
+      var sq = squash != null ? Math.abs(squash) : 1;
+      if (sq > 0.4) { poleLabel(left, x - len * 0.3 * sq, y + 1, bh * 0.5); poleLabel(left === 'N' ? 'S' : 'N', x + len * 0.3 * sq, y + 1, bh * 0.5); }
+      return;
+    }
     ctx.save();
     ctx.translate(x, y);
     if (squash != null) ctx.scale(squash, 1);
@@ -176,6 +210,14 @@
 
   // 말굽자석 — 가운데 위쪽이 (x, y), 다리 끝이 아래. 왼쪽 다리 끝 N, 오른쪽 S
   function drawHorseshoe(x, y, w, h) {
+    var hp = img('horseshoe');
+    if (ok(hp)) {   // 그림의 다리 끝: 왼쪽 빨강(N) · 오른쪽 파랑(S)
+      var hw = Math.min(w * 1.05, h * hp.naturalWidth / hp.naturalHeight), hh = hw * hp.naturalHeight / hp.naturalWidth;
+      ctx.drawImage(hp, x - hw / 2, y + h - hh, hw, hh);
+      poleLabel('N', x - hw * 0.3, y + h - hh * 0.12, hw * 0.16);
+      poleLabel('S', x + hw * 0.3, y + h - hh * 0.12, hw * 0.16);
+      return;
+    }
     var th = w * 0.3;
     var r = (w - th) / 2;
     var legTop = y + r + th / 2;
@@ -228,7 +270,7 @@
 
   function magW() { return S * 1.35; }
   function magH() { return S * 1.45; }
-  function tableY() { return H * 0.86; }
+  function tableY() { return deskTop(); }
   function objSize() { return S * 1.05; }
   function magHome() { return Math.max(8, H * 0.08); }
 
@@ -349,10 +391,7 @@
   function drawStick() {
     // 책상
     var ty = tableY();
-    ctx.fillStyle = '#e7d3b4';
-    ctx.fillRect(0, ty, W, H - ty);
-    ctx.fillStyle = '#d6bf9b';
-    ctx.fillRect(0, ty, W, 5);
+    if (!ok(img('desk'))) { ctx.fillStyle = '#e7d3b4'; ctx.fillRect(0, ty, W, H - ty); }
     // 자석 줄
     ctx.strokeStyle = 'rgba(90,80,70,0.6)';
     ctx.lineWidth = 2;
@@ -390,6 +429,12 @@
 
   // 물건 하나 — 이모지이거나, 이모지가 없는 것(못·병뚜껑·음료수 캔)은 직접 그립니다
   function drawThing(o, x, y, size) {
+    var tp = img(NAME_IMG[o.n]);
+    if (ok(tp)) {
+      var k = Math.min(size * 0.85 / tp.naturalWidth, size * 0.85 / tp.naturalHeight), tw = tp.naturalWidth * k, th2 = tp.naturalHeight * k;
+      ctx.drawImage(tp, x - tw / 2, y - th2 / 2, tw, th2);
+      return;
+    }
     if (o.draw === 'nail') {
       ctx.save();
       ctx.translate(x, y);
@@ -475,7 +520,7 @@
     pole.len = Math.min(W * 0.3, S * 3.4);
     pole.th = Math.max(34, Math.min(S * 0.75, pole.len * 0.26));
     pole.xL = W * 0.06 + pole.len / 2;
-    pole.y = H * 0.55;
+    pole.y = Math.min(H * 0.62, deskTop() - pole.th * 0.45);   // 막대자석이 책상 위에 놓이게
     if (!pole.xR || pole.xR > W - pole.len / 2 - 6) pole.xR = W - W * 0.06 - pole.len / 2;
     if (pole.stuck) pole.xR = pole.xL + pole.len;
     // 힘이 닿는 거리 — 처음 놓인 자리에서는 서로 끌리지 않아야 아이가 직접 다가가게 할 수 있습니다
@@ -595,10 +640,7 @@
   }
 
   function drawPoles() {
-    ctx.fillStyle = '#e7d3b4';
-    ctx.fillRect(0, pole.y + pole.th / 2 + 4, W, H);
-    ctx.fillStyle = '#d6bf9b';
-    ctx.fillRect(0, pole.y + pole.th / 2 + 4, W, 5);
+    if (!ok(img('desk'))) { ctx.fillStyle = '#e7d3b4'; ctx.fillRect(0, pole.y + pole.th / 2 + 4, W, H); }
     drawBar(pole.xL, pole.y, pole.len, pole.th, 'S');
     var squash = pole.flip ? Math.cos(pole.flip * Math.PI * 2 * 0.5) : null;
     if (squash != null && Math.abs(squash) < 0.03) squash = 0.03;
@@ -818,8 +860,7 @@
   }
 
   function drawField() {
-    ctx.fillStyle = '#fbf8f1';
-    ctx.fillRect(0, 0, W, H);
+    if (!ok(img('desk'))) { ctx.fillStyle = '#fbf8f1'; ctx.fillRect(0, 0, W, H); }
     // 철가루
     ctx.lineCap = 'round';
     fld.filings.forEach(function (f) {
@@ -842,7 +883,16 @@
 
   function drawCompass(c) {
     if (!c) return;
-    var r = compassR();
+    var r = compassR(), cb = img('compass'), nd = img('needle');
+    if (ok(cb) && ok(nd)) {   // 몸통 그림의 눈금판 가운데는 (0.5, 0.578), 바깥 테두리 반지름은 너비의 0.498
+      var cw = r * 1.15 / 0.498, chh = cw * cb.naturalHeight / cb.naturalWidth;
+      ctx.drawImage(cb, c.x - cw / 2, c.y - chh * 0.578, cw, chh);
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a + Math.PI / 2);   // 바늘 그림은 빨강(N)이 위 — c.a 는 N 이 가리키는 쪽
+      var nh = r * 1.7, nw = nh * nd.naturalWidth / nd.naturalHeight;
+      ctx.drawImage(nd, -nw / 2, -nh / 2, nw, nh);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.fillStyle = 'rgba(40,40,60,0.15)';
@@ -941,11 +991,9 @@
 
   function draw() {
     if (!W) return;
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#f1f8ff');
-    bg.addColorStop(1, '#e3f0fb');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    var dk = img('desk');
+    if (ok(dk)) { var dr = deskRect(); ctx.drawImage(dk, dr.x, dr.y, dr.w, dr.h); }
+    else { ctx.fillStyle = '#eef5fc'; ctx.fillRect(0, 0, W, H); }
     if (state.act === 'stick') drawStick();
     else if (state.act === 'poles') drawPoles();
     else drawField();
