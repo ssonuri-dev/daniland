@@ -35,12 +35,23 @@
   var gate = document.createElement('div');
   gate.className = 'gate';
 
+  // 홈 배너와 같은 그림 — 아이보리 바탕 · 아래 마을 그림 · 무지개 글자 · 얇은 테두리의 흰 카드
+  var scene = document.createElement('div');
+  scene.className = 'gate-scene';
+
   var dani = document.createElement('img');
+  dani.className = 'gate-dani';
   dani.src = 'art/dani.webp';
   dani.alt = '다니';
 
+  var card = document.createElement('div');
+  card.className = 'gate-card';
+
   var title = document.createElement('h2');
-  title.textContent = '다니랜드 🎈';
+  var mark = document.createElement('img');
+  mark.src = 'art/daniland-rainbow.webp';
+  mark.alt = '다니랜드';
+  title.appendChild(mark);
 
   var hint = document.createElement('p');
   hint.className = 'hint';
@@ -66,11 +77,18 @@
     pad.appendChild(b);
   });
 
-  gate.appendChild(dani);
-  gate.appendChild(title);
-  gate.appendChild(hint);
-  gate.appendChild(dots);
-  gate.appendChild(pad);
+  card.appendChild(title);
+  card.appendChild(hint);
+  card.appendChild(dots);
+  card.appendChild(pad);
+
+  var row = document.createElement('div');
+  row.className = 'gate-row';
+  row.appendChild(dani);
+  row.appendChild(card);
+
+  gate.appendChild(scene);
+  gate.appendChild(row);
   document.body.appendChild(gate);
 
   drawDots();

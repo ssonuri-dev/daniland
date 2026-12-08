@@ -268,6 +268,54 @@ button {
 
 .icon-btn:active { transform: translateY(3px); }
 
+.header-nav {
+  z-index: 1;
+  border: 1px solid #ecd8c9;
+  border-radius: 16px;
+  background: #fff8f2;
+  color: #8c5149;
+  box-shadow: 0 2px 0 #edddcf;
+  transition: background-color .15s ease;
+}
+.header-nav:active { transform: translateY(1px); background: #fceee3; }
+.header-nav-icon {
+  position: relative;
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+.header-nav-icon::before,
+.header-nav-icon::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+}
+.header-nav-icon::before {
+  inset: 1px 0;
+  clip-path: polygon(50% 0, 100% 43%, 87% 43%, 87% 95%, 62% 95%, 62% 66%, 38% 66%, 38% 95%, 13% 95%, 13% 43%, 0 43%);
+}
+.header-nav--back .header-nav-icon::before {
+  inset: 6px auto auto 4px;
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  border-radius: 1px;
+  background: none;
+  clip-path: none;
+  transform: rotate(45deg);
+}
+.header-nav--back .header-nav-icon::after {
+  top: 11px;
+  left: 4px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+}
+@media (hover: hover) {
+  .header-nav:hover { background: #fceee3; }
+}
+
 .progress {
   flex: 1;
   height: 16px;
@@ -583,31 +631,72 @@ button {
   inset: 0;
   z-index: 100;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 24px;
+  padding: 20px 16px;
+  overflow: hidden;
   text-align: center;
-  background: linear-gradient(160deg, #fff6f9 0%, #f3f7ff 55%, #f6fff8 100%);
+  background: #fffefa;
   transition: opacity 0.3s ease;
 }
 
-.gate img {
-  width: 110px;
-  height: 110px;
+/* 홈 배너의 마을 그림을 바닥에 깔고 위쪽은 아이보리로 흐리게 */
+.gate-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* 그림이 512px 높이라 그보다 키우면 흐려집니다 */
+  height: min(max(32vh, 50vw), 512px);
+  /* 그림 왼쪽 ⅓ 은 홈에서 글자를 놓으려고 비운 곳이라 오른쪽에 붙여 잘라 냅니다 */
+  background: linear-gradient(#fffefa, rgba(255, 254, 250, 0) 40%),
+              url('../art/storybook-village.webp') right bottom / auto 100% no-repeat;
+  pointer-events: none;
+}
+
+.gate-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gate-dani {
+  width: 96px;
+  height: 96px;
   object-fit: contain;
 }
 
-.gate h2 {
-  margin: 4px 0;
-  font-size: 30px;
-  color: var(--pink);
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 28px 26px;
+  background: #fff;
+  border: 1px solid #e8e3da;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(89, 69, 55, 0.08);
+}
+
+.gate h2 { margin: 0; line-height: 0; }
+
+.gate h2 img {
+  display: block;
+  width: min(280px, 64vw);
+  height: auto;
+}
+
+.gate .hint {
+  margin: 12px 0 0;
+  color: #71445c;
+  font-weight: 700;
 }
 
 .gate.open { opacity: 0; pointer-events: none; }
 
-.gate.wrong { animation: gate-shake 0.45s ease; }
+/* 틀려도 혼내지 않고 카드만 한 번 흔듭니다 */
+.gate.wrong .gate-card { animation: gate-shake 0.45s ease; }
 
 @keyframes gate-shake {
   0%, 100% { transform: translateX(0); }
@@ -616,45 +705,68 @@ button {
   75%      { transform: translateX(-5px); }
 }
 
-/* 몇 자리를 눌렀는지 보여 주는 점 */
+/* 몇 자리를 눌렀는지 보여 주는 점 — 채워지면 무지개 글자 색으로 */
 .gate-dots {
   display: flex;
   gap: 14px;
-  margin: 10px 0 18px;
+  margin: 12px 0 18px;
 }
 
 .gate-dot {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: inset 0 2px 4px rgba(64, 50, 58, 0.12);
+  background: #f4efe7;
+  box-shadow: inset 0 1px 3px rgba(89, 69, 55, 0.15);
+  transition: background 0.15s ease, transform 0.15s ease;
 }
 
-.gate-dot.on { background: var(--pink); box-shadow: none; }
+.gate-dot.on { box-shadow: none; transform: scale(1.12); background: #ff8fab; }
+.gate-dot.on:nth-child(4n+2) { background: #ffb347; }
+.gate-dot.on:nth-child(4n+3) { background: #6dd47e; }
+.gate-dot.on:nth-child(4n+4) { background: #5eb1ff; }
 
 .gate-pad {
   display: grid;
-  grid-template-columns: repeat(3, 78px);
+  grid-template-columns: repeat(3, 76px);
   gap: 12px;
 }
 
 .gate-key {
-  height: 78px;
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--ink);
-  background: #fff;
+  height: 76px;
+  font: 800 28px/1 'Nanum Gothic', 'Malgun Gothic', sans-serif;
+  color: #594537;
+  background: #fffaf0;
+  border: 1px solid #eee6d8;
   border-radius: 50%;
-  box-shadow: var(--shadow);
+  box-shadow: 0 3px 0 #efe6d6;
 }
 
-.gate-key:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(64, 50, 58, 0.12); }
+.gate-key:active { transform: translateY(3px); box-shadow: none; background: #ffeef3; }
+
+/* 가로가 넉넉하면 다니가 카드 왼쪽, 화면 바닥(마을 풀밭)에 섭니다 — 허리까지 그린 그림이라 바닥에 붙여야 떠 보이지 않음 */
+@media (min-width: 700px) {
+  .gate-row { position: static; }
+  .gate-card { position: relative; z-index: 1; }
+  .gate-dani {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - 400px);
+    width: 250px;
+    height: 250px;
+  }
+}
 
 @media (max-height: 640px) {
-  .gate img { width: 76px; height: 76px; }
-  .gate-pad { grid-template-columns: repeat(3, 66px); gap: 10px; }
-  .gate-key { height: 66px; font-size: 24px; }
+  .gate-dani { width: 72px; height: 72px; }
+  .gate-card { padding: 16px 22px 18px; }
+  .gate h2 img { width: min(220px, 60vw); }
+  .gate-pad { grid-template-columns: repeat(3, 64px); gap: 10px; }
+  .gate-key { height: 64px; font-size: 24px; }
+}
+
+@media (min-width: 700px) and (max-height: 640px) {
+  .gate-dani { width: 190px; height: 190px; left: calc(50% - 330px); }
 }
 
 /* ---------- 폭죽 ---------- */
@@ -5981,10 +6093,83 @@ button {
   clip-path: polygon(50% 0%, 62% 34%, 100% 36%, 70% 60%, 80% 98%, 50% 77%, 20% 98%, 30% 60%, 0% 36%, 38% 34%);
 }
 .overlay { background-color: rgba(255, 245, 250, .97); }
-.overlay h2, .gate h2 { color: #a52862; }
-.gate { background: linear-gradient(150deg, #ffe0ed, #fff6fb 60%, #f3e0ff); }
+.overlay h2 { color: #a52862; }
 .big-btn:not(.ghost) { background: linear-gradient(180deg, #c63e78, #ad2d65); box-shadow: 0 4px 0 #912351; }
 .mode-btn.on, .level-btn.on { background-color: #ffe2f0; color: #832650; border-color: #cc5d90; }
+
+/* 영어 단어 놀이에 홈 과목 카드와 같은 밝은 색을 씁니다. */
+.english-lesson {
+  background: #fffefa;
+  color: #3d332c;
+}
+.english-lesson .overlay {
+  gap: 10px;
+  background: #fffefa;
+}
+.english-lesson .overlay > img {
+  width: clamp(74px, 15vh, 120px);
+  height: auto;
+  background: #fceee3;
+  border-radius: 50%;
+}
+.english-lesson .overlay h2 {
+  color: #523a31;
+  font-size: clamp(26px, 6vw, 36px);
+}
+.english-lesson #startTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.lesson-title-art {
+  flex: none;
+}
+.overlay .lesson-title-art {
+  width: clamp(44px, 10vw, 54px);
+  height: auto;
+}
+.english-lesson .overlay p,
+.english-lesson .quest .label { color: #66594c; }
+.english-lesson .overlay .hint { margin: 6px 0 0; }
+.english-lesson :is(.mode-btn, .level-btn, .big-btn.ghost, .chip) {
+  border: 1px solid #e8e3da;
+  color: #514438;
+  background: #fff;
+  box-shadow: none;
+}
+.english-lesson :is(.mode-btn.on, .level-btn.on, .chip.on) {
+  border-color: #70a392;
+  color: #285b4d;
+  background: #e9f5ef;
+}
+.english-lesson .big-btn:not(.ghost) {
+  color: #fff;
+  background: #287360;
+  box-shadow: 0 3px 0 #1d5c4b;
+}
+.english-lesson .speak-btn {
+  background: #2f6b88;
+  box-shadow: 0 3px 0 #25536a;
+}
+.english-lesson .progress {
+  background: #e9efe9;
+  box-shadow: none;
+}
+.english-lesson .progress-bar { background: linear-gradient(90deg, #72b89d, #62a6c8); }
+.english-lesson .score { color: #795018; }
+.english-lesson .choice { box-shadow: none; }
+.english-lesson .choice:not(.correct, .wrong, .done) { border-color: #e8e3da; }
+.english-lesson .choice.mem:not(.flipped) {
+  border-color: #e7c5b3;
+  background: #fceee3;
+}
+.english-lesson .choice.mem .back { color: #8c5149; }
+@media (max-width: 440px) {
+  .english-lesson .overlay { padding: 16px 12px; }
+  .english-lesson .mode-btn { min-width: 82px; padding-inline: 9px; }
+}
+
 :where(button, a):focus-visible { outline: 3px solid #166e76; outline-offset: 3px; }
 @media (hover: hover) {
   .catalog-page :is(.subject-card, .lesson-card):hover { border-color: #c2a68b; transform: translateY(-2px); }
