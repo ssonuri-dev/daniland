@@ -67,7 +67,8 @@
   // 그림이 있는 가게는 그 선반 위에 물건을 올리고, 아직 없는 가게는 캔버스 선반을 그립니다.
   var BG = {
     stationery: { src: 'shop/stationery.jpg', shelf: 0.414, counter: 0.70 },
-    fruit: { src: 'shop/fruit.jpg', shelf: 0.414, counter: 0.70 }
+    fruit: { src: 'shop/fruit.jpg', shelf: 0.414, counter: 0.70 },
+    bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true }   // 제빵사가 그림 안에 있음 — 이모지 주인을 안 얹음
   };
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
   function bgOf(shop) {
@@ -298,7 +299,7 @@
       ctx.fillStyle = '#c47f3c'; [x0 + 18, x1 - 30].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(bx, y + th); ctx.lineTo(bx + 12, y + th); ctx.lineTo(bx + 12, y + th * 3); ctx.fill(); });
     }
     sh.items.forEach(function (it, k) { drawItem(g, it, k, false); });
-    K.emoji(sh.shop.keeper, W - (g.tall ? 70 : 150), g.counter - (g.tall ? 22 : 34), g.tall ? 44 : 70);
+    if (!b.keeper) K.emoji(sh.shop.keeper, W - (g.tall ? 70 : 150), g.counter - (g.tall ? 22 : 34), g.tall ? 44 : 70);
   }
   function drawItem(g, it, k, ledge) {
     var p = g.pos[k], c = K.clock();
