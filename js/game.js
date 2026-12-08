@@ -226,7 +226,9 @@
 
     if (!want || !want.length) {
       var hasArt = (lesson.items || []).some(function (it) { return !!it.emoji; });
-      want = hasArt ? ['listen', 'word', 'memory'] : ['sound', 'order'];
+      // 짝 맞추기('memory')는 2026-12-09 사용자가 뺐습니다 — 긴 낱말이 카드에서 잘리고 작아져서.
+      // 놀이 과목에 따로 기억력 게임을 만들 예정이라, 코드는 남겨 두고 수업에서만 안 씁니다.
+      want = hasArt ? ['listen', 'word'] : ['sound', 'order'];
     }
 
     var out = MODES.filter(function (m) { return want.indexOf(m.id) >= 0; });
