@@ -314,9 +314,16 @@
     var o = {}, dh = ddh * (1 + H_.age * 0.06), dx = tall ? ddh * 0.3 + 8 : g.dx + (H_.i >= 1 ? W * 0.12 : 0);
     if (H_.hanbok) o.wear = 'hanbok';
     if (acting && s.act === 'wear' && k < 0.6) for (var sp = 0; sp < 6; sp++) K.emoji('✨', dx + Math.cos(sp + c * 3) * dh * 0.3, g.foot - dh * 0.5 + Math.sin(sp * 2 + c * 3) * dh * 0.35, 22);
-    if (acting && s.act === 'bow') { var b = Math.sin(K.clamp(H_.t / 1.6, 0, 1) * Math.PI); dh *= 1 - b * 0.35; o.tilt = b * 0.5; }
+    // 세배: 무릎 꿇고 앉아(0.35초) → 모은 손 위로 이마를 숙여 큰절(0.6~1.9초 머무름) → 일어나 다시 섭니다
+    var bowAng = null;
+    if (acting && s.act === 'bow') {
+      var bt = H_.t;
+      if (bt < 0.35) dh *= 1 - bt / 0.35 * 0.12;
+      else if (bt < 2.6) { var be = bt < 0.6 ? 0 : (bt < 1.1 ? (bt - 0.6) / 0.5 : (bt < 1.9 ? 1 : (bt < 2.3 ? 1 - (bt - 1.9) / 0.4 : 0))); bowAng = be; }
+    }
     if (acting && s.act === 'money' && H_.t > 2.0) o.hold = { e: '👛', hand: 'r', size: 150 };
-    K.dani(dx, g.foot, dh, 1, o);
+    if (bowAng != null) { dx = Math.max(dx, dh * 0.36 + 6); Dani.kneel(ctx, dx, g.foot, dh, { wear: 'hanbok', bow: bowAng }); K.dani(dx, g.foot, dh * 0.62, 1, { alpha: 0 }); }
+    else K.dani(dx, g.foot, dh, 1, o);
     if (acting && s.act === 'eat') { tteokguk(dx + dh * (tall ? 0.36 : 0.42), g.foot, dh * (tall ? 0.45 : 0.6)); if (k > 0.5) K.tag('🎂 한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' }); }
   }
 

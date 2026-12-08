@@ -15,6 +15,7 @@
  *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 일옷 (costume-dani-<일옷>.png 로 바꿔 그림)
  *     opt.jump     위로 뜬 높이(px) · opt.walk 걷는 박자(초, 0 이면 서 있음) · opt.shake 도리도리 세기(0~1)
  *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot } 손에 든 것 · opt.alpha
+ *   Dani.kneel(ctx, x, footY, h, opt)  무릎 꿇고 앉은 다니 — opt.bow 숙인 정도(0 꼿꼿이 앉음 ~ 1 큰절) · opt.wear · opt.alpha (세배)
  *   Dani.head(ctx, cx, cy, size, ring)  얼굴만 동그랗게
  *   Dani.bubble(ctx, x, y, text, side, t, W)  말풍선 (t 는 띄운 뒤 흐른 초 — 4초면 사라짐)
  *   Dani.hand(x, footY, h, which, flip)  손 자리 (화면 좌표) — 무엇을 던지거나 칠 때
@@ -107,6 +108,87 @@
     ctx.restore();
   }
 
+  // 무릎 꿇고 앉아 절하기 (세배) — 서 있는 그림을 둘로 나눠, 치마(아래)는 납작하게 바닥에 퍼뜨리고 윗몸(머리~소매 끝)을 얹습니다.
+  // opt.bow(0~1)만큼 앞(보는 사람 쪽)으로 숙이는데, 숙일수록 윗몸이 내려앉고 납작해지다가 '정수리가 보이는 큰절' 그림
+  // (모은 손 위에 이마, 양갈래가 바닥으로 늘어짐 — 캔버스로 그림)으로 넘어갑니다. h 는 서 있을 때의 키.
+  // 2026-12-08 사용자 '세배하는 것처럼 보이게' — 그전엔 서 있는 그림을 기울이고 줄이기만 했고, 옆으로 숙여 보니 쓰러진 것 같았습니다.
+  var WAIST = 560, SKIRT = [120, 540, 360, 370];   // 그림에서 허리 · 치마 칸(x, y, w, h)
+  var SAEKDONG = ['#3d8bd8', '#ffffff', '#4fbf5a', '#ffd447', '#e8453c', '#8a5ac8'];
+  function smooth(k) { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+  function kneel(ctx, x, footY, h, opt) {
+    opt = opt || {};
+    var key = keyOf(opt.costume, opt.wear), im = img(key);
+    if (!ready(im)) im = img('dani');
+    if (!ready(im)) return;
+    var s = scaleOf(key, h), bow = opt.bow || 0;
+    var sw = SKIRT[2] * s * 1.2, sh = SKIRT[3] * s * 0.3;
+    ctx.save();
+    if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
+    var base = ctx.globalAlpha;
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(x, footY, sw * 0.55, h * 0.035, 0, 0, TWO_PI); ctx.fill();
+    ctx.drawImage(im, SKIRT[0], SKIRT[1], SKIRT[2], SKIRT[3], x - sw / 2, footY - sh, sw, sh);
+    // 꼿꼿이 앉은 윗몸 — 숙일수록 내려앉고 납작해지며 흐려짐
+    var up = 1 - smooth((bow - 0.5) / 0.08);   // 겹쳐 흐려 보이는 때를 짧게
+    if (up > 0) {
+      ctx.save(); ctx.globalAlpha = base * up;
+      ctx.translate(x, footY - sh * 0.8 + bow * 120 * s); ctx.scale(s, s * (1 - bow * 0.45));
+      ctx.drawImage(im, 0, 90, 600, 510, -300, 90 - WAIST, 600, 510);
+      ctx.fillStyle = '#fde0cc'; ctx.strokeStyle = '#7a4a3a'; ctx.lineWidth = 4;
+      [[-128, 62], [128, 62]].forEach(function (p) { ctx.beginPath(); ctx.ellipse(p[0], p[1], 30, 24, 0, 0, TWO_PI); ctx.fill(); ctx.stroke(); });
+      ctx.restore();
+    }
+    // 큰절 — 정수리가 보이게 엎드림
+    var dn = smooth((bow - 0.5) / 0.08);
+    if (dn > 0) {
+      ctx.save(); ctx.globalAlpha = base * dn;
+      ctx.translate(x, footY - sh * 0.5); ctx.scale(s * 1.25, s * 1.25);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      // 등 (노란 저고리)
+      ctx.fillStyle = '#f7c948'; ctx.strokeStyle = '#7a4a3a'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, -190, 170, 80, 0, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      // 양갈래 (바닥으로 늘어짐)
+      [-1, 1].forEach(function (d) {
+        ctx.fillStyle = '#5b3a2c'; ctx.beginPath();
+        ctx.moveTo(d * 90, -170);
+        ctx.bezierCurveTo(d * 200, -150, d * 170, -60, d * 230, 10);
+        ctx.bezierCurveTo(d * 200, 30, d * 150, 20, d * 140, -10);
+        ctx.bezierCurveTo(d * 120, -60, d * 110, -110, d * 70, -130); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(d * 130, -140); ctx.bezierCurveTo(d * 170, -100, d * 160, -40, d * 190, 0); ctx.stroke();
+      });
+      // 색동 소매 — 어깨에서 앞으로 모은 손까지
+      [-1, 1].forEach(function (d) {
+        var x0 = d * 150, y0 = -200, x1 = d * 105, y1 = -30, ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+        ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
+        for (var i = 0; i < 12; i++) { ctx.fillStyle = SAEKDONG[i % 6]; ctx.fillRect(i * len / 12, -42, len / 12 + 1, 84); }
+        ctx.strokeStyle = '#7a4a3a'; ctx.lineWidth = 5; ctx.strokeRect(0, -42, len, 84);
+        ctx.restore();
+      });
+      // 모은 손
+      ctx.fillStyle = '#fde0cc'; ctx.strokeStyle = '#7a4a3a'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(-48, -18, 58, 26, 0.12, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(48, -18, 58, 26, -0.12, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      // 머리 — 정수리와 가르마
+      ctx.fillStyle = '#5b3a2c'; ctx.strokeStyle = '#3e271d'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, -128, 108, 92, 0, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.ellipse(-30, -150, 70, 45, -0.4, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+      ctx.strokeStyle = '#3e271d'; ctx.lineWidth = 3;
+      for (var hl = -3; hl <= 3; hl++) { if (!hl) continue; ctx.beginPath(); ctx.moveTo(hl * 8, -210); ctx.quadraticCurveTo(hl * 34, -165, hl * 30, -45); ctx.stroke(); }
+      ctx.strokeStyle = '#f0c8b0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -212); ctx.lineTo(0, -120); ctx.stroke();
+      // 분홍 리본
+      [-1, 1].forEach(function (d) {
+        var rx = d * 110, ry = -175;
+        ctx.fillStyle = '#f7a8c0'; ctx.strokeStyle = '#c96a8a'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 40, ry - 28); ctx.lineTo(rx - 40, ry + 24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 40, ry - 28); ctx.lineTo(rx + 40, ry + 24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(rx, ry, 12, 0, TWO_PI); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function hand(x, footY, h, which, flip, key) {
     key = keyOf(key);
     var s = scaleOf(key, h), hp = HANDS[which || 'r'];
@@ -156,6 +238,6 @@
     return Math.sin(t / dur * Math.PI) * hmax;
   }
 
-  window.Dani = { draw: draw, head: head, bubble: bubble, hand: hand, hop: hop,
+  window.Dani = { draw: draw, kneel: kneel, head: head, bubble: bubble, hand: hand, hop: hop,
     preload: function (costume, wear) { return img(keyOf(costume, wear)); } };
 })();

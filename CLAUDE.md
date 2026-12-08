@@ -70,7 +70,7 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `UI` | `js/ui.js` | 섞기·이모지 개수 세기·URL 파라미터·폭죽·localStorage |
 | `TTS` | `js/tts.js` | 브라우저 speechSynthesis 래퍼 (목소리 순위 매기기 포함) |
 | `SFX` | `js/sfx.js` | WebAudio 로 만든 효과음 (오디오 파일 없음) |
-| `Dani` | `js/dani.js` | 캔버스 화면 공용 다니 캐릭터 — 기본은 `dress/costume-dani.png`(양갈래·블라우스·분홍 멜빵 치마), 다른 옷은 코디 놀이 그림(`dress/costume-*.png`)을 온몸으로 그리고 폴짝·걷기·도리도리·손에 든 것. 일옷(소방관·경찰관·요리사·한복)·의사·우주복은 양갈래 다니 그림 `costume-dani-<옷>.png` 로 바꿔 그림. 말풍선 `Dani.bubble` |
+| `Dani` | `js/dani.js` | 캔버스 화면 공용 다니 캐릭터 — 기본은 `dress/costume-dani.png`(양갈래·블라우스·분홍 멜빵 치마), 다른 옷은 코디 놀이 그림(`dress/costume-*.png`)을 온몸으로 그리고 폴짝·걷기·도리도리·손에 든 것. 무릎 꿇고 앉기·큰절은 `Dani.kneel`(그림을 윗몸·치마로 나눠 앉히고, 깊이 숙이면 정수리가 보이는 큰절 그림으로 — 설날 세배). 일옷(소방관·경찰관·요리사·한복)·의사·우주복은 양갈래 다니 그림 `costume-dani-<옷>.png` 로 바꿔 그림. 말풍선 `Dani.bubble` |
 | `Kit` | `js/playkit.js` | 사회 화면 넷이 같이 쓰는 틀 — 캔버스 맞추기·단추 줄·읽어 주기(holdMs·wait)·시작/결과 화면·퀴즈·다니 반응(`K.say(t,'jump'\|'cheer'\|'shake')`). 화면 js 는 `Kit.create({ acts, start, step, draw, tap … })` 에 놀이만 적습니다 |
 | `Hand` | `js/hand.js` | 앞 카메라 영상에서 손이 어디 있나 찾기 (라이브러리 없음 — 아래 '카메라') |
 | `VoicePicker` | `js/voicepicker.js` | 목소리·속도 고르는 패널 (게임 화면 공용) |
