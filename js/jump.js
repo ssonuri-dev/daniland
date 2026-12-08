@@ -87,7 +87,7 @@
   var ctx = el.canvas.getContext('2d');
 
   var kid = new Image();
-  kid.src = 'dress/costume-basic.png';
+  kid.src = 'dress/costume-dani.png';
   var KID_SRC = { x: 100, y: 100, w: 400, h: 885 };   // 그림에서 아이가 있는 칸
 
   var state = {

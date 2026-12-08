@@ -82,7 +82,7 @@
   var ctx = el.canvas.getContext('2d');
 
   var dani = new Image();
-  dani.src = 'dress/costume-basic.png';
+  dani.src = 'dress/costume-dani.png';
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,

@@ -3,11 +3,13 @@
  *
  * 다은이는 놀이 속에 다니(자기 캐릭터)가 나오면 아주 좋아합니다 (사용자, 2026-12-07 '다니 얼굴 나오니까 좋아해',
  * 2026-12-08 '다니 캐릭터 넣으면 베스트'). 그래서 캔버스 화면들이 같은 다니를 쓰도록 여기 한 곳에 모았습니다.
- * 그림은 코디 놀이의 다니(`dress/costume-<옷>.png`, 600×1000 투명 png)를 그대로 쓰고, 움직임(폴짝·걷기·도리도리·
- * 깜짝)과 일 모자·옷(소방관·경찰관·요리사·한복)은 캔버스로 그 위에 얹습니다 — 새 그림 파일을 만들지 않았습니다.
+ * 기본 다니는 `dress/costume-dani.png`(600×1000 투명 png) — 코디 놀이의 평상복 다니(`costume-basic`)에 양갈래 머리
+ * (`hair-twin`)를 얹고 흰 티 + 분홍 주름치마 + 빨간 운동화로 바꿔 만든 그림입니다 (사용자 2026-12-08: 단발·무지옷이
+ * 밋밋하다, 다니는 양갈래에 핑크~레드 옷 · 드레스는 너무 화려해서 투피스로). 다른 옷(`opt.costume`)은 코디 놀이 그림 그대로라
+ * 단발입니다. 움직임(폴짝·걷기·도리도리·깜짝)과 일 모자·옷(소방관·경찰관·요리사·한복)은 캔버스로 그 위에 얹습니다.
  *
  *   Dani.draw(ctx, x, footY, h, opt)   발끝 가운데가 (x, footY), 머리끝~발끝 높이 h
- *     opt.costume  'basic'(기본) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.png)
+ *     opt.costume  'dani'(기본) · 'basic'(단발 평상복) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.png)
  *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 옷 위에 캔버스로 얹는 일옷
  *     opt.jump     위로 뜬 높이(px) · opt.walk 걷는 박자(초, 0 이면 서 있음) · opt.shake 도리도리 세기(0~1)
  *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot } 손에 든 것 · opt.alpha
@@ -20,20 +22,20 @@
   var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   var TWO_PI = Math.PI * 2;
   var TOP = 110;                                   // 그림에서 머리끝
-  var FOOT = { basic: 980, doctor: 923, hero: 916, astro: 926, sailor: 965 };   // 그림에서 발끝 (옷마다 조금 다름)
+  var FOOT = { dani: 980, basic: 980, doctor: 923, hero: 916, astro: 926, sailor: 965 };   // 그림에서 발끝 (옷마다 조금 다름)
   var HANDS = { l: [150, 640], r: [455, 640] };     // 그림에서 손 (보는 사람 기준 왼쪽 · 오른쪽)
   var HEAD = { x: 150, y: 100, w: 300, h: 310 };   // 얼굴 칸
   var imgs = {};
 
   function img(key) {
-    key = key || 'basic';
+    key = key || 'dani';
     if (!imgs[key]) { var im = new Image(); im.src = 'dress/costume-' + key + '.png'; imgs[key] = im; }
     return imgs[key];
   }
-  img('basic');
+  img('dani');
 
   function ready(im) { return im.complete && im.naturalWidth; }
-  function footOf(key) { return FOOT[key || 'basic'] || 960; }
+  function footOf(key) { return FOOT[key || 'dani'] || 960; }
   function scaleOf(key, h) { return h / (footOf(key) - TOP); }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -115,7 +117,7 @@
 
   function draw(ctx, x, footY, h, opt) {
     opt = opt || {};
-    var key = opt.costume || 'basic';
+    var key = opt.costume || 'dani';
     var im = img(key);
     var s = scaleOf(key, h);
     var walk = opt.walk || 0;
@@ -160,7 +162,7 @@
   }
 
   function head(ctx, cx, cy, size, ring) {
-    var im = img('basic');
+    var im = img('dani');
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, size / 2, 0, TWO_PI);
     ctx.fillStyle = '#fff3d6'; ctx.fill();

@@ -225,9 +225,9 @@
   // 물 빛깔 [깊이 m, 색] — 깊이의 로그로 섞습니다
   var WATER = [[0, '#6fd0f2'], [30, '#329fd6'], [200, '#12558f'], [1000, '#082545'], [4000, '#04172d'], [11000, '#020b18']];
   var DIVE_SPEED = 1 / 2.4;         // 한 칸을 2.4초에
-  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-basic.png 에서 얼굴 칸 (땅속 탐험과 같음)
+  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-dani.png 에서 얼굴 칸 (땅속 탐험과 같음)
   var kidImg = new Image();
-  kidImg.src = 'dress/costume-basic.png';
+  kidImg.src = 'dress/costume-dani.png';
 
   var dive = { v: 0, found: 0, hold: false, pause: false, done: false, spin: 0, pop: 0, bits: [], hits: [], sel: null,
                bubble: null, cheerT: 3, started: false, lights: false, lightT: 0, blubT: 0, creakT: 6 };

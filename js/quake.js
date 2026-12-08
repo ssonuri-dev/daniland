@@ -256,9 +256,9 @@
   // 땅속 온도 [깊이 km, 도] — 사이는 곧게 잇습니다
   var TEMPS = [[0, 15], [1, 40], [4, 60], [12.262, 180], [35, 600], [100, 1300], [670, 1900], [2900, 3700], [5150, 5000], [6371, 5400]];
   var DIG_SPEED = 1 / 2.2;          // 한 칸을 2.2초에
-  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-basic.png 에서 얼굴 칸
+  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-dani.png 에서 얼굴 칸
   var kidImg = new Image();
-  kidImg.src = 'dress/costume-basic.png';
+  kidImg.src = 'dress/costume-dani.png';
 
   var dig = { v: 0, found: 0, hold: false, pause: false, done: false, spin: 0, thudT: 0, pop: 0, bits: [], hits: [], sel: null,
               shake: 0, bubble: null, cheerT: 3, started: false, steamT: 0 };
