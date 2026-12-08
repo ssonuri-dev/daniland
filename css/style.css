@@ -6249,3 +6249,6 @@ button {
   }
   .home-hero .home-mascot { left: 36%; }
 }
+
+/* 난이도 단추의 자라는 그림 (UI.levelName — art/level/1~4.webp) */
+.lv-art, .overlay img.lv-art { display: inline-block; width: 1.5em; height: 1.5em; max-width: none; max-height: none; margin: 0 3px 0 0; vertical-align: -0.35em; object-fit: contain; animation: none; }

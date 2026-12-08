@@ -35,9 +35,9 @@
 
   // 크기별 빈칸 수 — 4×4 는 빈칸 12(남은 것 4)까지가 답이 하나인 한계쯤입니다
   var LEVELS = [
-    { id: 1, name: '🌱 1단계', blanks: { 4: 4,  6: 10, 9: 36 } },
-    { id: 2, name: '🌿 2단계',  blanks: { 4: 7,  6: 16, 9: 46 } },
-    { id: 3, name: '🌳 3단계',  blanks: { 4: 10, 6: 22, 9: 56 } }
+    { id: 1, name: UI.levelName(1), blanks: { 4: 4,  6: 10, 9: 36 } },
+    { id: 2, name: UI.levelName(2),  blanks: { 4: 7,  6: 16, 9: 46 } },
+    { id: 3, name: UI.levelName(3),  blanks: { 4: 10, 6: 22, 9: 56 } }
   ];
 
   // 그림은 색과 모양이 다 다른 동물로 (과일은 🍎🍓 처럼 빨강이 겹쳤습니다)
@@ -638,7 +638,7 @@
       el.endStars.textContent = stars(k);
       el.endTitle.textContent = k === 3 ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '다 채웠어요!';
       var slips = state.mistakes + state.hints;
-      el.endText.textContent = sz.name + ' ' + state.level.name.replace(/^\S+ /, '') + ' 판을 ' +
+      el.endText.textContent = sz.name + ' ' + state.level.id + '단계' + ' 판을 ' +
         (slips === 0 ? '한 번도 안 틀리고 채웠어요!'
                      : '다 채웠어요. ' + (state.mistakes ? '틀린 것 ' + state.mistakes + '번' : '') +
                        (state.mistakes && state.hints ? ' · ' : '') +

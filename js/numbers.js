@@ -42,7 +42,7 @@
   ];
 
   // 단계 이름은 값이 아니라 순서로 붙입니다 (놀이마다 숫자 범위가 다르므로)
-  var LEVEL_NAMES = ['🌱 1단계', '🌿 2단계', '🌳 3단계'];
+  var LEVEL_NAMES = [UI.levelName(1), UI.levelName(2), UI.levelName(3)];
 
   var ACTS = [
     { id: 'count',   name: '세어 보기',     icon: '🔢', desc: '그림이 몇 개인지 세어요',

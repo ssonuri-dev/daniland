@@ -12,6 +12,11 @@
 
   window.UI = {
 
+    // 난이도 단추의 이름 — 새싹(1)에서 큰 나무(4)로 자라는 그림 + 'n단계' (html)
+    levelName: function (n) {
+      return '<img class="lv-art" src="art/level/' + n + '.webp" alt="">' + n + '단계';
+    },
+
     // 배열 섞기
     shuffle: function (arr) {
       for (var i = arr.length - 1; i > 0; i--) {
