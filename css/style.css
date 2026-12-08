@@ -6262,3 +6262,5 @@ button {
 }
 .level-btn > .lv-art, .overlay .level-btn > img.lv-art { display: block; width: min(32px, 45%); height: auto; aspect-ratio: 1; margin: 0 auto 4px; }
 .level-btn:has(> .lv-art) .lb { font-size: 0.85em; }
+/* 낱말 쓰기(수업)의 낱말 그림 — art/study 그림을 가운데에 */
+.write-art.study-art { margin-inline: auto; }

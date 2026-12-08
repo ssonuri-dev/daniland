@@ -152,7 +152,7 @@ index.html            과목 카드            home.js
       ├ trip.html                           trip.js     (풍경 그림 trip.jpg 위, 놀이 2종 — 영어 문장·대화)
       ├ body.html                           body.js     (몸 그림 dress/costume-basic.png 위, 놀이 3종 — 몸의 부위 영어 이름)
       ├ write.html                          write.js    (글자 따라 쓰기, 묶음 8종 — 한글 자음·모음·숫자·낱말 + 영어 대문자·소문자·세 글자·네 글자.
-      │                                                 영어 카드는 ?lang=en (알파벳) · ?lang=en&kind=word (단어 쓰기))
+      │                                                 영어 카드는 ?lang=en (알파벳) · 영어 낱말 수업의 '낱말 쓰기' 놀이는 ?lang=en&kind=word&lesson=<id>)
       ├ make.html                           make.js     (자음+모음으로 글자 조립)
       ├ maze.html                           maze.js     (미로를 매번 생성, 캔버스에 그림)
       ├ sudoku.html                         sudoku.js   (스도쿠 4×4·6×6·9×9 — 판을 매번 생성, 답이 하나인 판만)
@@ -621,6 +621,14 @@ index.html            과목 카드            home.js
 글자 수가 곧 칸 수라 **세 글자·네 글자만** 씁니다 — 다섯 글자는 폰에서 칸이 손가락보다 작아집니다.
 `fitCells()` 가 한 줄에 다 놓으면 `CELL_MIN`(120px) 아래로 떨어질 때 **줄을 나눕니다** (폰 세로에서 네 글자면 2 + 2 로
 174px, 태블릿은 한 줄 189px). 아이는 태블릿을 주로 쓰므로 낱말은 대개 한 줄로 보입니다.
+
+**'단어 쓰기' 카드는 2026-12-09 없앴습니다 — 영어 낱말 수업마다의 셋째 놀이 '낱말 쓰기' 가 됐습니다** (사용자: 과일·직업처럼 분류별
+단어 공부 사이에 쓰기만 뜬금없이 따로 있었음). `game.js` 의 `write` 놀이를 고르고 시작하면 `write.html?lang=en&kind=word&lesson=<id>`
+로 갑니다(`CARD = 'lesson'`). **태블릿 이상(가로 700px)에서만 보입니다** — 폰은 칸이 손가락보다 작아지므로(`lessonModes()`).
+그 수업 낱말을 **길이 상관없이, 대소문자 그대로**(Monday — `LETTERS` 에 대문자 획도 있음) 쓰고, 띄어 쓰는 낱말(police officer)만 뺍니다.
+한 판은 낱말 수가 아니라 **글자 20개 안팎**(`letterBudget`)으로 끊습니다 — 긴 낱말이 연달아 나와도 지치지 않게.
+기록은 `daniland.best.<수업 id>.write` 라 카드의 ⭐ 가 다른 놀이와 같이 읽습니다(`catalog.js` 의 `MODE_IDS`). ← 는 그 수업의 놀이 고르기로.
+그림은 이모지 대신 `StudyArt`(art/study). 옛 주소 `?kind=word`(세 글자·네 글자)는 그대로 돌지만 카드는 없습니다.
 
 ### 다니 캐릭터 (`js/dani.js`)
 

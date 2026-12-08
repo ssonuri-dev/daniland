@@ -32,7 +32,15 @@
   //   ko  : 한글 '글자 쓰기'   (write.html)                 자음 · 모음 · 숫자 · 낱말
   //   abc : 영어 '알파벳 쓰기' (write.html?lang=en)          대문자 · 소문자
   //   enw : 영어 '단어 쓰기'   (write.html?lang=en&kind=word) 세 글자 · 네 글자
+  //   lesson : 영어 낱말 수업 안의 '낱말 쓰기' 놀이 (…&kind=word&lesson=en-fruits) — 그 수업 낱말만, 길이 상관없이
+  //            (2026-12-09 단어 쓰기 카드를 수업마다의 놀이로 옮김. 태블릿 이상에서만 고를 수 있습니다 — game.js)
+  var LESSON = (function (id) {
+    if (!id) return null;
+    return (window.LESSONS || []).filter(function (l) { return l.id === id; })[0] || null;
+  })(UI.getParam('lesson'));
+
   var CARD = UI.getParam('lang') !== 'en' ? 'ko'
+           : LESSON ? 'lesson'
            : (UI.getParam('kind') === 'word' ? 'enw' : 'abc');
 
   var CARDS = {
@@ -40,6 +48,11 @@
     abc: { first: 'upper', best: 'daniland.best.write.en',  title: '알파벳 쓰기', icon: '✏️', href: 'write.html?lang=en' },
     enw: { first: 'enw3', best: 'daniland.best.write.enw', title: '단어 쓰기',   icon: '✏️', href: 'write.html?lang=en&kind=word' }
   };
+  if (LESSON) {
+    // 기록은 수업의 놀이 기록 자리에 — 카드의 ⭐ 가 다른 놀이와 같이 읽습니다 (catalog.js 의 MODE_IDS).
+    CARDS.lesson = { first: 'lesson', best: 'daniland.best.' + LESSON.id + '.write', title: '낱말 쓰기',
+                     icon: '', href: 'play.html?lesson=' + encodeURIComponent(LESSON.id), back: true };
+  }
   var CELL_MIN = 120;      // 칸이 이보다 작아지면 손가락으로 못 씁니다
   var CELL_MAX = 420;
   var BORDER = 4;          // css 의 .write-cell 테두리 두께
@@ -342,6 +355,16 @@
 
   var LETTERS = {};   // 'a' → 획 목록 (영어 낱말은 이 소문자 획을 이어 붙입니다)
   LOWER.forEach(function (it) { LETTERS[it.ch] = it.strokes; });
+  // 수업 낱말 쓰기는 대문자도 씁니다 (Monday — 사용자 2026-12-09). 'A' 와 'a' 는 키가 달라 안 겹칩니다.
+  UPPER.forEach(function (it) { LETTERS[it.ch] = it.strokes; });
+
+  // 수업 하나의 낱말 — 대소문자 그대로, 길이 상관없이. 띄어 쓰는 낱말·글자 아닌 것이 든 낱말은 뺍니다.
+  function lessonWords(lesson) {
+    return (lesson.items || []).filter(function (it) {
+      var w = it.word || '';
+      return w && w.split('').every(function (c) { return !!LETTERS[c]; });
+    }).map(function (it) { return { emoji: it.emoji, word: it.word, ko: it.ko, src: it.src }; });
+  }
 
   /* =======================================================================
    * 낱말 — 글자를 자모 획으로 조립합니다
@@ -470,6 +493,10 @@
   }
 
   var SETS = [
+    // 수업 낱말 쓰기 — 한 판은 낱말 수가 아니라 글자 수(letterBudget)로 끊습니다 (strawberry 가 몇 개 나와도 안 지치게).
+    { id: 'lesson', name: '낱말 쓰기', icon: '', hint: '그림을 보고 낱말을 획순대로 써요',
+      items: LESSON ? lessonWords(LESSON) : [], lang: 'en-US', lines: [0.14, 0.46, 0.78],
+      card: 'lesson', letters: LETTERS, letterBudget: 20 },
     { id: 'cons',  name: '자음', icon: 'ㄱ',  hint: 'ㄱ 부터 ㅎ 까지 열네 자를 획순대로 써요', items: CONSONANTS },
     { id: 'vowel', name: '모음', icon: 'ㅏ',  hint: 'ㅏ 부터 ㅣ 까지 열 자를 획순대로 써요',   items: VOWELS },
     { id: 'num',   name: '숫자', icon: '1',   hint: '1 부터 0 까지 획순대로 써요',            items: NUMBERS },
@@ -545,12 +572,21 @@
     pointerId: null
   };
 
+  if (CARD === 'lesson') state.set = 'lesson';
   if (!findSet(state.set)) state.set = CARDS[CARD].first;
   // 카드마다 자기 묶음만 보입니다. 마지막에 고른 묶음이 다른 카드 것이면 이 카드의 첫 묶음으로.
   if (cardOf(findSet(state.set)) !== CARD) state.set = CARDS[CARD].first;
   if (CARD !== 'ko') {
     document.title = CARDS[CARD].title + ' · 다니랜드 ✏️';
-    document.querySelector('#startOverlay h2').textContent = CARDS[CARD].icon + ' ' + CARDS[CARD].title;
+    document.querySelector('#startOverlay h2').textContent = (CARDS[CARD].icon ? CARDS[CARD].icon + ' ' : '') + CARDS[CARD].title;
+  }
+  if (CARD === 'lesson') {
+    // 고를 묶음이 하나뿐이라 묶음 줄은 감추고, 무엇을 쓰는지(과일 · 동물 …)만 적습니다.
+    el.setRow.hidden = true;
+    var setAsk = el.setRow.previousElementSibling;
+    if (setAsk && setAsk.classList.contains('hint')) setAsk.textContent = LESSON.title;
+    document.title = LESSON.title + ' · 낱말 쓰기 · 다니랜드';
+    el.endSets.hidden = true;
   }
   if (!window.TTS || !TTS.supported) { el.voiceBtn.hidden = true; el.soundBtn.hidden = true; }
 
@@ -628,7 +664,16 @@
   function startGame() {
     var set = findSet(state.set);
     var items = UI.shuffle(set.items.slice());
-    state.queue = items.slice(0, Math.min(set.rounds || ROUNDS, items.length));
+    if (set.letterBudget) {
+      // 글자를 budget 만큼 채울 때까지 낱말을 담습니다 (적어도 둘).
+      var sum = 0;
+      state.queue = [];
+      items.forEach(function (it) {
+        if (sum < set.letterBudget || state.queue.length < 2) { state.queue.push(it); sum += it.word.length; }
+      });
+    } else {
+      state.queue = items.slice(0, Math.min(set.rounds || ROUNDS, items.length));
+    }
     state.total = state.queue.length;
     state.round = 0;
     state.stars = 0;
@@ -654,6 +699,11 @@
     el.questLabel.textContent = state.item.label;
     el.stage.textContent = state.item.emoji;
     el.stage.className = state.item.emoji ? 'write-art' : '';
+    // 영어 수업 낱말은 이모지 대신 낱말 그림(art/study)으로 — 단어 공부 놀이와 같은 그림입니다.
+    if (CARD === 'lesson' && window.StudyArt) {
+      el.stage.className = 'write-art';
+      StudyArt.render(el.stage, raw, LESSON.id);
+    }
     el.hint.textContent = '파란 ① 부터 차례대로 그어 보세요';
 
     renderCells();
@@ -699,7 +749,7 @@
     updateBar(state.total);
 
     // 묶음별 기록과, 그중 제일 잘한 기록(들어온 카드의 ⭐ 가 읽는 것)을 함께 남깁니다.
-    UI.saveBest('daniland.best.write.' + state.set, state.stars, state.total);
+    if (CARD !== 'lesson') UI.saveBest('daniland.best.write.' + state.set, state.stars, state.total);
     UI.saveBest(CARDS[CARD].best, state.stars, state.total);
 
     el.endStars.textContent = UI.starLine(state.stars, state.total);
@@ -1215,7 +1265,9 @@
 
   // ← 는 들어온 카드의 묶음 페이지로 돌아갑니다 (한글 · 알파벳 · 단어 쓰기).
   function bindHome() {
-    var back = window.Catalog ? Catalog.backHref(CARDS[CARD].href) : 'index.html';
+    // 수업 낱말 쓰기는 그 수업의 놀이 고르기 화면으로 돌아갑니다.
+    var back = CARDS[CARD].back ? CARDS[CARD].href
+             : window.Catalog ? Catalog.backHref(CARDS[CARD].href) : 'index.html';
 
     [el.backBtn, el.startHome, el.endHome].forEach(function (btn) {
       if (!btn) return;

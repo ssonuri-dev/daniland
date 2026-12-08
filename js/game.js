@@ -69,6 +69,13 @@
         { value: 5, text: UI.levelName(2) + '<br>5개' },
         { value: 7, text: UI.levelName(3) + '<br>7개' }
       ]
+    },
+    // 2026-12-09 단어 쓰기 카드를 수업마다의 놀이로 옮김 — 누르면 write.html 로 갑니다 (태블릿 이상만, lessonModes).
+    {
+      id: 'write', name: '낱말 쓰기', icon: '✏️',
+      art: 'art/english/mode-write.webp',
+      levelLabel: '',
+      levels: []
     }
   ];
 
@@ -179,6 +186,10 @@
     // 첫 소리는 반드시 사용자의 터치 안에서 시작해야 태블릿에서도 잘 나옵니다.
     if (window.TTS) TTS.unlock();
     if (window.SFX) SFX.unlock();
+    if (state.mode === 'write') {
+      window.location.href = 'write.html?lang=en&kind=word&lesson=' + encodeURIComponent(lesson.id);
+      return;
+    }
     el.startOverlay.hidden = true;
     startGame();
   });
@@ -224,13 +235,20 @@
   // 이 수업에서 할 수 있는 놀이들
   // js/data.js 에 modes 를 적었으면 그대로, 안 적었으면 그림 유무를 보고 정합니다.
   function lessonModes() {
-    var want = lesson.modes;
+    var want = (lesson.modes || []).slice();
 
     if (!want || !want.length) {
       var hasArt = (lesson.items || []).some(function (it) { return !!it.emoji; });
       // 짝 맞추기('memory')는 2026-12-09 사용자가 뺐습니다 — 긴 낱말이 카드에서 잘리고 작아져서.
       // 놀이 과목에 따로 기억력 게임을 만들 예정이라, 코드는 남겨 두고 수업에서만 안 씁니다.
       want = hasArt ? ['listen', 'word'] : ['sound', 'order'];
+    }
+
+    // 낱말 쓰기는 영어 낱말 수업에서 태블릿 이상(가로 700px)일 때만 — 폰은 칸이 손가락보다 작아집니다.
+    // 띄어 쓰는 낱말(police officer)은 못 쓰므로, 쓸 낱말이 셋은 있어야 붙입니다. 쓰기 화면은 write.html.
+    if (isEnglishLesson && window.matchMedia && matchMedia('(min-width: 700px)').matches &&
+        (lesson.items || []).filter(function (it) { return /^[A-Za-z]+$/.test(it.word || ''); }).length >= 3) {
+      want.push('write');
     }
 
     var out = MODES.filter(function (m) { return want.indexOf(m.id) >= 0; });
@@ -278,6 +296,9 @@
     var def = modeDef(state.mode);
     el.levelHint.textContent = def.levelLabel;
     el.levelRow.innerHTML = '';
+
+    // 낱말 쓰기처럼 단계가 없는 놀이는 단계 줄을 감춥니다.
+    el.levelRow.hidden = el.levelHint.hidden = !def.levels.length;
 
     def.levels.forEach(function (lv) {
       var b = document.createElement('button');
