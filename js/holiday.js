@@ -63,6 +63,7 @@
     start: start, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;
+  Dani.preload(null, 'hanbok');
 
   function start(act) {
     H_.act = act; H_.t = 0; H_.phase = '';

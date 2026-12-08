@@ -7,11 +7,12 @@
  * (`hair-twin`)를 얹고 유치원 원복처럼 둥근 깃 블라우스(빨간 리본·퍼프 소매) + 분홍 멜빵 주름치마 + 빨간 운동화로
  * 바꿔 만든 그림입니다 (사용자 2026-12-08: 단발·무지옷이 밋밋하다, 다니는 양갈래에 핑크~레드 옷 · 드레스는 너무 화려해서
  * 투피스로 · 처음의 흰 티는 '직각 네모라 밋밋' 해서 블라우스로). 다른 옷(`opt.costume`)은 코디 놀이 그림 그대로라
- * 단발입니다. 움직임(폴짝·걷기·도리도리·깜짝)과 일 모자·옷(소방관·경찰관·요리사·한복)은 캔버스로 그 위에 얹습니다.
+ * 단발입니다. 일옷(소방관·경찰관·요리사·한복)과 의사·우주복도 양갈래 다니 그림이 따로 있습니다(`costume-dani-<옷>.png` — 처음엔
+ * 일옷을 캔버스 네모로 얹었는데 '직각 네모라 밋밋' 해서 그림으로 바꿈). 움직임(폴짝·걷기·도리도리·깜짝)만 캔버스로 합니다.
  *
  *   Dani.draw(ctx, x, footY, h, opt)   발끝 가운데가 (x, footY), 머리끝~발끝 높이 h
  *     opt.costume  'dani'(기본) · 'basic'(단발 평상복) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.png)
- *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 옷 위에 캔버스로 얹는 일옷
+ *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 일옷 (costume-dani-<일옷>.png 로 바꿔 그림)
  *     opt.jump     위로 뜬 높이(px) · opt.walk 걷는 박자(초, 0 이면 서 있음) · opt.shake 도리도리 세기(0~1)
  *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot } 손에 든 것 · opt.alpha
  *   Dani.head(ctx, cx, cy, size, ring)  얼굴만 동그랗게
@@ -24,6 +25,15 @@
   var TWO_PI = Math.PI * 2;
   var TOP = 110;                                   // 그림에서 머리끝
   var FOOT = { dani: 980, basic: 980, doctor: 923, hero: 916, astro: 926, sailor: 965 };   // 그림에서 발끝 (옷마다 조금 다름)
+  // 양갈래 다니가 따로 있는 옷 — dress/costume-dani-<옷>.png (의사·우주복은 코디 놀이 그림에 양갈래만 얹은 것,
+  // 일옷 넷은 다니 그림 위에 옷을 그리고 양갈래·모자를 얹은 것). 발끝은 바탕 그림과 같습니다.
+  var TWIN = { doctor: 'doctor', astro: 'astro' };
+  var WEAR = { fire: 1, police: 1, chef: 1, hanbok: 1 };
+  function keyOf(costume, wear) {
+    if (wear && WEAR[wear]) return 'dani-' + wear;
+    if (costume && TWIN[costume]) return 'dani-' + costume;
+    return costume || 'dani';
+  }
   var HANDS = { l: [150, 640], r: [455, 640] };     // 그림에서 손 (보는 사람 기준 왼쪽 · 오른쪽)
   var HEAD = { x: 150, y: 100, w: 300, h: 310 };   // 얼굴 칸
   var imgs = {};
@@ -36,7 +46,11 @@
   img('dani');
 
   function ready(im) { return im.complete && im.naturalWidth; }
-  function footOf(key) { return FOOT[key || 'dani'] || 960; }
+  function footOf(key) {
+    key = key || 'dani';
+    if (key.indexOf('dani-') === 0) key = WEAR[key.slice(5)] ? 'dani' : key.slice(5);
+    return FOOT[key] || 960;
+  }
   function scaleOf(key, h) { return h / (footOf(key) - TOP); }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -53,72 +67,9 @@
     ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, a0 || 0, a1 == null ? TWO_PI : a1); ctx.fill();
   }
 
-  // 일옷 — 그림 좌표(600×1000)로 그립니다
-  function wear(ctx, kind) {
-    if (kind === 'fire') {
-      // 방화복 윗도리 (반사띠 둘)
-      ctx.fillStyle = '#c9822f'; roundRect(ctx, 178, 418, 246, 215, 26); ctx.fill();
-      ctx.fillStyle = '#f2e14b'; ctx.fillRect(178, 520, 246, 16); ctx.fillRect(178, 590, 246, 16);
-      ctx.fillStyle = '#dcdcdc'; ctx.fillRect(178, 524, 246, 6); ctx.fillRect(178, 594, 246, 6);
-      ctx.fillStyle = '#8c5a1e'; ctx.fillRect(296, 430, 8, 200);
-      // 헬멧
-      ell(ctx, 300, 232, 205, 32, '#b8231d');
-      ell(ctx, 300, 226, 158, 128, '#e0322a', Math.PI, TWO_PI);
-      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(232, 160, 40, 22, -0.5, 0, TWO_PI); ctx.fill();
-      ctx.fillStyle = '#f5c542'; ctx.beginPath(); ctx.moveTo(300, 128); ctx.lineTo(332, 148); ctx.lineTo(324, 196); ctx.lineTo(300, 208); ctx.lineTo(276, 196); ctx.lineTo(268, 148); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#b8231d'; ctx.font = '700 34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('119', 300, 170);
-    } else if (kind === 'police') {
-      ctx.fillStyle = '#2f4a7a'; roundRect(ctx, 178, 418, 246, 215, 26); ctx.fill();
-      ctx.fillStyle = '#e8eef8'; ctx.beginPath(); ctx.moveTo(262, 418); ctx.lineTo(300, 470); ctx.lineTo(338, 418); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#1d2f52'; ctx.beginPath(); ctx.moveTo(285, 440); ctx.lineTo(315, 440); ctx.lineTo(308, 540); ctx.lineTo(300, 550); ctx.lineTo(292, 540); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#f5c542'; ctx.beginPath(); ctx.arc(370, 470, 14, 0, TWO_PI); ctx.fill();
-      ctx.fillStyle = '#1d2f52'; ctx.fillRect(178, 600, 246, 18);
-      // 모자
-      ell(ctx, 300, 160, 178, 66, '#2f4a7a');
-      ctx.fillStyle = '#1d2f52'; roundRect(ctx, 158, 172, 284, 56, 10); ctx.fill();
-      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(300, 226, 150, 28, 0, 0, Math.PI); ctx.fill();
-      ctx.fillStyle = '#f5c542'; ctx.beginPath(); ctx.arc(300, 178, 22, 0, TWO_PI); ctx.fill();
-      ctx.fillStyle = '#2f4a7a'; ctx.beginPath(); ctx.arc(300, 178, 10, 0, TWO_PI); ctx.fill();
-    } else if (kind === 'chef') {
-      ctx.fillStyle = '#ffffff'; roundRect(ctx, 178, 418, 246, 215, 26); ctx.fill();
-      ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 4; ctx.stroke();
-      ctx.fillStyle = '#e04a4a'; [455, 505, 555].forEach(function (y) { ctx.beginPath(); ctx.arc(270, y, 8, 0, TWO_PI); ctx.fill(); ctx.beginPath(); ctx.arc(330, y, 8, 0, TWO_PI); ctx.fill(); });
-      ctx.fillStyle = '#e04a4a'; ctx.beginPath(); ctx.moveTo(250, 420); ctx.lineTo(300, 455); ctx.lineTo(350, 420); ctx.closePath(); ctx.fill();
-      // 요리사 모자
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dcdcdc'; ctx.lineWidth = 4;
-      [[215, 100, 62], [300, 72, 75], [385, 100, 62], [258, 128, 55], [342, 128, 55]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, TWO_PI); ctx.fill(); ctx.stroke(); });
-      roundRect(ctx, 172, 140, 256, 90, 14); ctx.fill(); ctx.stroke();
-    } else if (kind === 'hanbok') {
-      // 치마 (발목까지)
-      var sk = ctx.createLinearGradient(0, 590, 0, 900);
-      sk.addColorStop(0, '#e8455c'); sk.addColorStop(1, '#c42a45');
-      ctx.fillStyle = sk;
-      ctx.beginPath(); ctx.moveTo(205, 560); ctx.lineTo(395, 560); ctx.quadraticCurveTo(470, 760, 460, 905);
-      ctx.lineTo(140, 905); ctx.quadraticCurveTo(130, 760, 205, 560); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3;
-      [230, 270, 330, 370].forEach(function (x) { ctx.beginPath(); ctx.moveTo(x + (x - 300) * 0.1, 600); ctx.lineTo(x + (x - 300) * 0.6, 900); ctx.stroke(); });
-      ctx.fillStyle = '#f5c542'; ctx.fillRect(145, 870, 312, 14);
-      // 저고리 (노랑) + 색동 소매
-      ctx.fillStyle = '#ffd84a'; roundRect(ctx, 182, 418, 238, 160, 30); ctx.fill();
-      var bands = ['#e8455c', '#ffd84a', '#3fa0e0', '#7ccf5a', '#ffffff', '#b46ad8'];
-      [[176, 430, -1], [424, 430, 1]].forEach(function (s) {
-        for (var i = 0; i < 6; i++) {
-          ctx.fillStyle = bands[i];
-          ctx.save(); ctx.translate(s[0], s[1]); ctx.rotate(s[2] * 0.42);
-          ctx.fillRect(s[2] > 0 ? 0 : -60, 18 + i * 22, 60, 22);
-          ctx.restore();
-        }
-      });
-      // 깃 · 고름
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(250, 418); ctx.lineTo(300, 490); ctx.lineTo(310, 480); ctx.lineTo(268, 418); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#c42a45'; ctx.beginPath(); ctx.moveTo(300, 490); ctx.quadraticCurveTo(330, 540, 318, 600); ctx.lineTo(332, 600); ctx.quadraticCurveTo(342, 540, 308, 486); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(296, 500, 18, 10, 0.4, 0, TWO_PI); ctx.fill();
-    }
-  }
-
   function draw(ctx, x, footY, h, opt) {
     opt = opt || {};
-    var key = opt.costume || 'dani';
+    var key = keyOf(opt.costume, opt.wear);
     var im = img(key);
     var s = scaleOf(key, h);
     var walk = opt.walk || 0;
@@ -137,12 +88,12 @@
     if (opt.flip) ctx.scale(-1, 1);
     ctx.scale(s, s);
     ctx.translate(-300, -footOf(key));
+    if (!ready(im) && key.indexOf('dani-') === 0 && ready(img('dani'))) im = img('dani');   // 옷 그림을 받는 동안은 기본 다니
     if (ready(im)) ctx.drawImage(im, 0, 0, 600, 1000);
     else {
       ctx.font = '600px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
       ctx.fillText('👧', 300, 560);
     }
-    if (opt.wear) wear(ctx, opt.wear);
     if (opt.hold) {
       var hp = HANDS[opt.hold.hand || 'r'];
       ctx.save();
@@ -157,6 +108,7 @@
   }
 
   function hand(x, footY, h, which, flip, key) {
+    key = keyOf(key);
     var s = scaleOf(key, h), hp = HANDS[which || 'r'];
     var dx = (hp[0] - 300) * s * (flip ? -1 : 1);
     return { x: x + dx, y: footY - (footOf(key) - hp[1]) * s };
@@ -204,5 +156,6 @@
     return Math.sin(t / dur * Math.PI) * hmax;
   }
 
-  window.Dani = { draw: draw, head: head, bubble: bubble, hand: hand, hop: hop, preload: img };
+  window.Dani = { draw: draw, head: head, bubble: bubble, hand: hand, hop: hop,
+    preload: function (costume, wear) { return img(keyOf(costume, wear)); } };
 })();

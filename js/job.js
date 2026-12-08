@@ -2,7 +2,7 @@
  * 다니랜드 - 다니의 직업 체험 (job.html) — 사회
  *
  * 2026-12-08 사용자가 고른 사회 카드 넷 중 하나. 다니(js/dani.js)가 그 일의 옷을 입고 직접 일을 해 봅니다.
- * 소방관·경찰관·요리사 옷은 dani.js 가 캔버스로 얹고(`wear`), 의사는 코디 놀이의 의사 가운 그림(costume-doctor)을 씁니다.
+ * 소방관·경찰관·요리사 옷(`wear`)과 의사 가운(`costume: 'doctor'`)은 dani.js 가 양갈래 다니 그림(costume-dani-<옷>.png)으로 그립니다.
  * 뼈대는 js/playkit.js.
  *
  * 놀이
@@ -71,6 +71,7 @@
   });
   var ctx = K.ctx;
   Dani.preload('doctor');
+  ['fire', 'police', 'chef'].forEach(function (w) { Dani.preload(null, w); });
 
   function start(job) {
     J.job = job; J.phase = ''; J.t = 0; J.puffs = [];
