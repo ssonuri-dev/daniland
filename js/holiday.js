@@ -6,6 +6,7 @@
  * 놀이
  *   seol  : 🎍 설날 아침 — 한복 입기 → 세배 → 새해 인사 → 세뱃돈과 덕담 → 떡국(한 살 더!) 다섯 걸음, 걸음마다 셋 중 하나 ⭐
  *   song  : 🌕 송편 빚기 — 반죽 떼기 · 동글동글 · 꾹 · 소 넣기(깨·콩·밤) · 오므리기를 눌러서, 다섯 개 빚어 찌면 보름달이 떠요 (해냄 🏆)
+ *           그림은 song/ 폴더(사용자가 그려 줌) — 아래 '송편 빚기' 머리 주석
  *   yut   : 🎲 윷놀이 — 할머니와 한 말씩, 바깥 길 20칸을 먼저 한 바퀴 돌면 이김. 윷가락은 하나하나 평평한 쪽(배)이 0.6 으로 엎어지고
  *           배 개수로 도·개·걸·윷·모(모는 배가 0). 윷·모는 한 번 더, 상대 말을 잡으면 상대는 처음으로 가고 한 번 더 (이기면 🏆)
  *           진짜 윷판은 지름길(가운데로 가로지르는 길)이 있지만 다섯 살용으로 바깥 길만 씁니다 — 화면에 적어 둠.
@@ -328,15 +329,46 @@
     if (acting && s.act === 'eat') { tteokguk(dx + dh * (tall ? 0.36 : 0.42), g.foot, dh * (tall ? 0.45 : 0.6)); if (k > 0.5) K.tag('🎂 한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' }); }
   }
 
-  /* ===== 🌕 송편 빚기 ===== */
+  /* ===== 🌕 송편 빚기 =====
+   * 그림은 전부 사용자가 그려 준 것(2026-12-08, song/ 폴더) — 처음엔 흰 타원·갈색 네모로 그렸다가 '허접' 해서 바꿨습니다.
+   *   bg-day.jpg 송편 빚는 마루(큰 상) · bg-night.jpg 추석 밤 마당(보름달)
+   *   dough-<w|p|g>-<1~4>.png 반죽(흰·분홍·쑥) 덩어리 → 공 → 오목한 그릇 → 반달 송편
+   *   fill-<sesame|bean|chestnut>.png 소 더미(오목한 반죽 위에 얹음) · fill-bowls.png 소 그릇(세 칸 — 칸을 눌러 고름)
+   *   dough-bowl.png 반죽 그릇(눌러서 반죽을 뗌) · tray.png 쟁반 · steamer.png 솔잎 깐 찜기 · steamer-lid.png · pine.png
+   * 배경 위 자리는 그림 기준 비율(u, v)로 적고 `bgFit()` 이 화면에 맞춥니다(가로가 넉넉하면 위를 잘라 상이 보이게). */
   // 한 개 빚는 걸음: tear(1번) → roll(3번) → press(1번) → fill(고르기) → pinch(2번)
   var SONG_STEPS = [
-    { id: 'tear', n: 1, say: '반죽을 조금 떼어요 — 반죽을 눌러요' },
+    { id: 'tear', n: 1, say: '반죽 그릇을 눌러 반죽을 조금 떼어요' },
     { id: 'roll', n: 3, say: '동글동글 굴려요 — 세 번 눌러요' },
     { id: 'press', n: 1, say: '엄지로 꾹 눌러 오목하게 — 눌러요' },
-    { id: 'fill', n: 0, say: '소를 넣어요 — 깨·콩·밤 중에 골라요' },
+    { id: 'fill', n: 0, say: '소를 넣어요 — 그릇에서 깨·콩·밤 중에 골라요' },
     { id: 'pinch', n: 2, say: '꼭꼭 오므려 반달 모양으로 — 두 번 눌러요' }
   ];
+  var DOUGH_KEY = ['w', 'p', 'g'];
+  var FILL_KEY = { '깨': 'sesame', '콩': 'bean', '밤': 'chestnut' };
+  var FILL_SPOT = { '깨': [0.3, 0.33], '콩': [0.7, 0.33], '밤': [0.5, 0.72] };   // fill-bowls 그림 안 칸 자리
+  var SP = {};
+  function sp(name) {
+    if (!SP[name]) { var im = new Image(); im.src = 'song/' + name; SP[name] = im; }
+    return SP[name];
+  }
+  ['bg-day.jpg', 'bg-night.jpg', 'dough-bowl.png', 'fill-bowls.png', 'tray.png', 'steamer.png', 'steamer-lid.png', 'pine.png',
+   'fill-sesame.png', 'fill-bean.png', 'fill-chestnut.png'].forEach(sp);
+  DOUGH_KEY.forEach(function (k) { for (var i = 1; i <= 4; i++) sp('dough-' + k + '-' + i + '.png'); });
+  function ok(im) { return im.complete && im.naturalWidth; }
+  // 그림 im 을 가운데 (x, y)에 너비 w 로 (sy 는 세로 눌림)
+  function put(name, x, y, w, sy, rot) {
+    var im = sp(name); if (!ok(im)) return;
+    var h = w * im.naturalHeight / im.naturalWidth;
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(1, sy || 1);
+    ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+  // 1536×1024 배경을 화면에 덮어 그리는 자리 — 넘치는 쪽을 ax(가로)·ay(세로, 1 이면 아래를 맞춤 — 상이 보이게) 비율로 자름
+  function bgFit(W, H, ax, ay) {
+    var s = Math.max(W / 1536, H / 1024), w = 1536 * s, h = 1024 * s, x = (W - w) * ax, y = (H - h) * (ay == null ? 1 : ay);
+    return { s: s, w: w, k: w, P: function (u, v) { return { x: x + u * w, y: y + v * h }; }, draw: function (name, a) {
+      var im = sp(name); if (!ok(im)) return; ctx.globalAlpha = a == null ? 1 : a; ctx.drawImage(im, x, y, w, h); ctx.globalAlpha = 1; } };
+  }
   function startSong() {
     H_.songs = []; H_.moon = 0; H_.phase = 'make';
     K.score('🥟 0/' + SONG_N);
@@ -346,31 +378,75 @@
     newSong();
   }
   function newSong() {
-    H_.cur = { step: 0, taps: 0, color: DOUGH[H_.songs.length % 3], fill: null, pop: 0 };
+    var ci = H_.songs.length % 3;
+    H_.cur = { step: 0, taps: 0, ci: ci, color: DOUGH[ci], fill: null, pop: 9, fly: 9 };
     songStep();
   }
   function songStep() {
     var st = SONG_STEPS[H_.cur.step];
     K.label('🥟 ' + (H_.songs.length + 1) + '번째 송편: ' + st.say);
-    if (st.id === 'fill') {
-      K.ctrl(FILL.map(function (f) { return { text: (f.n === '깨' ? '⚫ ' : (f.n === '콩' ? '🫘 ' : '🌰 ')) + f.n, big: true, fn: function () { H_.cur.fill = f; if (window.SFX) SFX.pop(); K.say(f.n + ' 쏙!', 'jump'); H_.cur.step += 1; H_.cur.taps = 0; songStep(); } }; }));
-    } else K.ctrl([]);
+    if (st.id === 'fill') K.ctrl(FILL.map(function (f) { return { text: (f.n === '깨' ? '⚫ ' : (f.n === '콩' ? '🫘 ' : '🌰 ')) + f.n, big: true, fn: function () { pickFill(f); } }; }));
+    else K.ctrl([]);
   }
+  function pickFill(f) {
+    if (!H_.cur || SONG_STEPS[H_.cur.step].id !== 'fill') return;
+    H_.cur.fill = f; H_.cur.pop = 0;
+    if (window.SFX) SFX.pop();
+    K.say(f.n + ' 쏙!', 'jump');
+    H_.cur.step += 1; H_.cur.taps = 0; songStep();
+  }
+  // 놀이 자리 (화면 좌표)
   function songGeom() {
-    var g = geom(), W = g.W, H = g.H;
-    return { g: g, cx: Math.max(g.left + (W - g.left) * 0.4, W * 0.45), cy: H * 0.5, r: K.clamp(Math.min(W, H) * 0.14, 34, 80) };
+    var g = geom(), W = g.W, H = g.H, tall = W < H * 1.2;
+    var bf = bgFit(W, H, tall ? 0.62 : 0.5), k = bf.k;
+    if (tall) { g.dh = Math.min(g.dh, H * 0.42, W * 0.62); g.dx = g.dh * 0.28 + 4; }
+    var o = { g: g, bf: bf, k: k };
+    o.bowl = bf.P(0.40, 0.58); o.bowlW = k * 0.17;
+    o.work = bf.P(0.60, 0.62); o.workW = k * 0.13;
+    o.fills = bf.P(0.45, 0.78); o.fillsW = k * 0.13;
+    o.tray = bf.P(0.80, 0.76); o.trayW = k * 0.25;
+    o.steam = bf.P(0.86, 0.52); o.steamW = k * 0.17;
+    // 세로(폰)는 배경 자리를 따르면 물건이 화면 밖으로 나가고 다니와 겹쳐서, 화면 비율로 따로 놓습니다(다니는 왼쪽 아래)
+    if (tall) {
+      o.k = k = W * 1.6;
+      o.bowl = { x: W * 0.26, y: H * 0.3 }; o.bowlW = W * 0.36;
+      o.steam = { x: W * 0.78, y: H * 0.27 }; o.steamW = W * 0.32;
+      o.work = { x: W * 0.56, y: H * 0.52 }; o.workW = W * 0.32;
+      o.fills = { x: W * 0.5, y: H * 0.8 }; o.fillsW = W * 0.27;
+      o.tray = { x: W * 0.8, y: H * 0.72 }; o.trayW = W * 0.36;
+    }
+    return o;
   }
+  function trayPos(o, i) {
+    var th = o.trayW * 302 / 480, P = [[-0.27, -0.08], [0, -0.12], [0.27, -0.08], [-0.14, 0.14], [0.14, 0.14]][i];
+    return { x: o.tray.x + P[0] * o.trayW, y: o.tray.y + P[1] * th, w: o.trayW * 0.27 };
+  }
+  function steamPos(o, i) {
+    var sh = o.steamW * 377 / 420, P = [[-0.22, -0.2], [0, -0.24], [0.22, -0.2], [-0.11, -0.04], [0.11, -0.04]][i];
+    return { x: o.steam.x + P[0] * o.steamW, y: o.steam.y + P[1] * sh, w: o.steamW * 0.26 };
+  }
+  function near(x, y, p, r) { return (x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) < r * r; }
   function tapSong(x, y) {
+    if (H_.phase === 'ready') { var og = songGeom(); if (near(x, y, og.steam, Math.max(50, og.steamW * 0.7))) steam(); return; }   // 찜기를 눌러도 찜
     if (H_.phase !== 'make' || !H_.cur) return;
-    var sg = songGeom(), st = SONG_STEPS[H_.cur.step];
-    if (st.id === 'fill') return;
-    if (Math.sqrt((x - sg.cx) * (x - sg.cx) + (y - sg.cy) * (y - sg.cy)) > sg.r * 1.6) return;
+    var o = songGeom(), st = SONG_STEPS[H_.cur.step];
+    if (st.id === 'fill') {   // 소 그릇의 칸을 눌러 고름
+      var fh = o.fillsW * 360 / 396;
+      for (var i = 0; i < FILL.length; i++) {
+        var fs = FILL_SPOT[FILL[i].n], p = { x: o.fills.x + (fs[0] - 0.5) * o.fillsW, y: o.fills.y + (fs[1] - 0.5) * fh };
+        if (near(x, y, p, Math.max(30, o.fillsW * 0.22))) return pickFill(FILL[i]);
+      }
+      return;
+    }
+    var target = st.id === 'tear' ? o.bowl : o.work, rr = Math.max(48, (st.id === 'tear' ? o.bowlW : o.workW) * 0.75);
+    if (!near(x, y, target, rr)) return;
     H_.cur.taps += 1; H_.cur.pop = 0;
+    if (st.id === 'tear') H_.cur.fly = 0;
     if (window.SFX) SFX.tap();
     if (H_.cur.taps < st.n) return;
     H_.cur.step += 1; H_.cur.taps = 0;
     if (H_.cur.step >= SONG_STEPS.length) {
-      H_.songs.push({ color: H_.cur.color, fill: H_.cur.fill });
+      H_.songs.push({ ci: H_.cur.ci, fill: H_.cur.fill, land: 0 });
       if (window.SFX) SFX.correct();
       K.score('🥟 ' + H_.songs.length + '/' + SONG_N);
       K.bar(H_.songs.length / SONG_N);
@@ -378,8 +454,8 @@
       if (H_.songs.length >= SONG_N) {
         H_.cur = null;
         H_.phase = 'ready';
-        K.label('🍃 솔잎을 깔고 쪄요!');
-        K.ctrl([{ text: '🍃 솔잎 깔고 찌기', big: true, go: true, fn: steam }]);
+        K.label('🍃 솔잎 깐 찜기에 넣고 쪄요!');
+        K.ctrl([{ text: '🍃 찜기에 넣고 찌기', big: true, go: true, fn: steam }]);
         return;
       }
       return newSong();
@@ -389,13 +465,14 @@
   function steam() {
     H_.phase = 'steam'; H_.t = 0;
     K.ctrl([]);
-    K.label('♨️ 칙칙… 송편을 쪄요');
+    K.label('♨️ 칙칙… 솔잎 향기 나게 송편을 쪄요');
     K.say('솔잎 냄새 좋다!', 'jump');
     if (window.SFX) SFX.pop();
   }
   function stepSong(dt) {
-    if (H_.cur) H_.cur.pop += dt;
-    if (H_.phase === 'steam' && H_.t > 3) {
+    if (H_.cur) { H_.cur.pop += dt; H_.cur.fly += dt; }
+    H_.songs.forEach(function (s) { s.land += dt; });
+    if (H_.phase === 'steam' && H_.t > 4.2) {
       H_.phase = 'moon'; H_.t = 0;
       UI.saveBest('daniland.best.holiday.song', 1, 1);
       if (window.SFX) SFX.finish();
@@ -405,55 +482,87 @@
       K.speak(t, function () { K.finish(1, 1, '송편 ' + SONG_N + '개를 빚었어요! 소원도 빌었어요.'); });
     }
   }
-  function songpyeon(x, y, r, color, fill, shape) {
-    // shape: 0 덩어리 · 1 공 · 2 오목 · 3 소 넣음 · 4 반달
-    ctx.save(); ctx.translate(x, y);
-    if (shape >= 4) {
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, r * 0.25, r, Math.PI, 0); ctx.quadraticCurveTo(0, r * 0.55, -r, r * 0.25); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.beginPath(); ctx.moveTo(-r * 0.8, r * 0.05); ctx.quadraticCurveTo(0, -r * 0.15, r * 0.8, r * 0.05); ctx.stroke();
-    } else {
-      var squ = shape === 0 ? 0.75 : 1;
-      K.blob(0, 0, r * (shape === 0 ? 1.1 : 1), r * squ, color);
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, r * (shape === 0 ? 1.1 : 1), r * squ, 0, 0, K.TWO_PI); ctx.stroke();
-      if (shape >= 2) K.blob(0, -r * 0.05, r * 0.5, r * 0.32, 'rgba(0,0,0,0.12)');
-      if (shape >= 3 && fill) for (var i = 0; i < 6; i++) K.blob((i % 3 - 1) * r * 0.18, -r * 0.05 + (i < 3 ? -1 : 1) * r * 0.08, r * 0.08, r * 0.06, fill.c);
+  // 송편 한 개 — stage 1 덩어리 · 2 공 · 3 오목(소가 있으면 얹음) · 4 반달
+  function songpyeon(x, y, w, ci, stage, fill, sy, rot) {
+    put('dough-' + DOUGH_KEY[ci] + '-' + stage + '.png', x, y, w * (stage === 4 ? 1.1 : 1), sy, rot);
+    if (stage === 3 && fill) put('fill-' + FILL_KEY[fill.n] + '.png', x, y - w * 0.08 * (sy || 1), w * 0.5, sy);
+  }
+  function hand(x, y, c) { K.emoji('👆', x, y + Math.sin(c * 6) * 5, 34); }
+  function steamWisps(x, y, w, c, a) {
+    ctx.save(); ctx.lineCap = 'round';
+    for (var i = 0; i < 4; i++) {
+      var ph = (c * 0.5 + i / 4) % 1, sx = x + (i - 1.5) * w * 0.18;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.75 * (1 - ph) * a) + ')'; ctx.lineWidth = w * 0.05 * (1 + ph);
+      ctx.beginPath(); ctx.moveTo(sx, y - ph * w * 0.6);
+      ctx.bezierCurveTo(sx + w * 0.08, y - w * 0.15 - ph * w * 0.6, sx - w * 0.08, y - w * 0.3 - ph * w * 0.6, sx + w * 0.03, y - w * 0.45 - ph * w * 0.6);
+      ctx.stroke();
     }
     ctx.restore();
   }
   function drawSong() {
-    var sg = songGeom(), g = sg.g, W = g.W, H = g.H, c = K.clock();
-    var night = H_.phase === 'moon' ? K.clamp(H_.t / 2, 0, 1) : 0;
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, night ? 'rgba(20,30,70,1)' : '#fbeedd'); bg.addColorStop(1, night ? '#3a3f6a' : '#f6e2c2');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    if (night) {
-      for (var s = 0; s < 30; s++) K.blob(K.rnd(s, 1) * W, K.rnd(s, 2) * H * 0.5, 1.4, 1.4, 'rgba(255,255,255,' + night + ')');
-      var my = K.lerp(H * 0.6, H * 0.22, night);
-      var gl = ctx.createRadialGradient(W * 0.75, my, 10, W * 0.75, my, 90);
-      gl.addColorStop(0, 'rgba(255,240,170,1)'); gl.addColorStop(0.5, 'rgba(255,230,150,0.9)'); gl.addColorStop(1, 'rgba(255,230,150,0)');
-      ctx.fillStyle = gl; ctx.fillRect(W * 0.75 - 90, my - 90, 180, 180);
-      K.blob(W * 0.75, my, 50, 50, '#fff3b0');
+    var o = songGeom(), g = o.g, W = g.W, H = g.H, c = K.clock();
+    var night = H_.phase === 'moon' ? K.clamp(H_.t / 1.5, 0, 1) : 0;
+    ctx.fillStyle = '#f6e2c2'; ctx.fillRect(0, 0, W, H);
+    o.bf.draw('bg-day.jpg');
+    if (night > 0) {
+      var nf = bgFit(W, H, W < H * 1.2 ? 0.45 : 0.5, 0.1);   // 보름달이 잘리지 않게 위쪽을 맞춤
+      nf.draw('bg-night.jpg', night);
+      // 보름달이 살짝 숨 쉬듯 빛남
+      var mp = nf.P(0.56, 0.13), mr = nf.k * 0.09 * (1 + Math.sin(c * 2) * 0.04);
+      var gl = ctx.createRadialGradient(mp.x, mp.y, mr * 0.6, mp.x, mp.y, mr * 1.8);
+      gl.addColorStop(0, 'rgba(255,240,170,' + (0.35 * night) + ')'); gl.addColorStop(1, 'rgba(255,240,170,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(mp.x, mp.y, mr * 1.8, 0, K.TWO_PI); ctx.fill();
+      // 마당에 놓인 송편 쟁반
+      var tw = Math.min(nf.k * 0.22, W * 0.4), tp = { x: Math.max(W * 0.6, g.dx + g.dh * 0.3 + tw * 0.55), y: H - tw * 0.4 };
+      put('tray.png', tp.x, tp.y, tw);
+      for (var mi = 0; mi < H_.songs.length; mi++) {
+        var P = [[-0.27, -0.08], [0, -0.12], [0.27, -0.08], [-0.14, 0.14], [0.14, 0.14]][mi];
+        songpyeon(tp.x + P[0] * tw, tp.y + P[1] * tw * 0.63, tw * 0.27, H_.songs[mi].ci, 4);
+      }
+      K.dani(g.dx, g.foot, g.dh, 1, { wear: 'hanbok', hold: { e: '🙏', hand: 'r', size: 150, rot: -0.3 } });
+      return;
     }
-    // 상 · 쟁반
-    ctx.fillStyle = '#b07a4a'; ctx.fillRect(g.left - 10, H * 0.72, W - g.left, H * 0.28);
-    var plateX = W - Math.min(W * 0.3, 240) - 10, plateY = H * 0.8, pw = Math.min(W * 0.3, 240);
-    K.blob(plateX + pw / 2, plateY, pw / 2, 18, '#ffffff');
-    if (H_.phase === 'steam' || H_.phase === 'moon') for (var l = 0; l < 10; l++) { ctx.strokeStyle = '#3f8f2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(plateX + 10 + l * pw / 10, plateY - 4); ctx.lineTo(plateX + 20 + l * pw / 10, plateY - 14); ctx.stroke(); }
-    H_.songs.forEach(function (s, i) { songpyeon(plateX + pw * (0.15 + i * 0.17), plateY - 14, 16, s.color, s.fill, 4); });
-    if (H_.phase === 'steam') for (var st = 0; st < 5; st++) { var ph = (c * 0.6 + st / 5) % 1; K.blob(plateX + pw * (0.2 + st * 0.15), plateY - 30 - ph * 60, 10 + ph * 12, 8 + ph * 8, 'rgba(255,255,255,' + (0.8 * (1 - ph)) + ')'); }
-    // 빚는 중
-    if (H_.cur) {
-      var stp = SONG_STEPS[H_.cur.step], squish = H_.cur.pop < 0.2 ? 1 - Math.sin(H_.cur.pop / 0.2 * Math.PI) * 0.15 : 1;
-      var shape = { tear: 0, roll: 1, press: 2, fill: 2, pinch: 3 }[stp.id];
-      if (stp.id === 'roll') shape = H_.cur.taps > 0 ? 1 : 0;
-      if (stp.id === 'pinch' && H_.cur.taps > 0) shape = 4;
-      if (stp.id === 'tear') { K.blob(sg.cx, sg.cy + sg.r * 0.3, sg.r * 1.4, sg.r * 0.8, H_.cur.color); K.tag('👆 반죽', sg.cx, sg.cy - sg.r, { size: 13 }); }
-      else songpyeon(sg.cx, sg.cy, sg.r * squish, H_.cur.color, H_.cur.fill, shape);
-      if (stp.id !== 'fill') K.emoji('👆', sg.cx + sg.r * 0.9, sg.cy + sg.r * 0.9 + Math.sin(c * 6) * 4, 30);
-      if (stp.n > 1) K.tag(H_.cur.taps + '/' + stp.n, sg.cx, sg.cy + sg.r * 1.4, { size: 13 });
+    // 찜기 (뒤) — 찌는 동안 뚜껑이 내려와 덮이고 김이 남
+    var steaming = H_.phase === 'steam', st = H_.t;
+    put('steamer.png', o.steam.x, o.steam.y, o.steamW);
+    if (H_.phase === 'ready') { put('pine.png', o.steam.x + o.steamW * 0.45, o.steam.y - o.steamW * 0.35 + Math.sin(c * 3) * 4, o.steamW * 0.45, 1, -0.3); hand(o.steam.x, o.steam.y - o.steamW * 0.55, c); }
+    // 쟁반과 다 빚은 송편 — 찌기 시작하면 하나씩 폴짝 찜기로
+    put('tray.png', o.tray.x, o.tray.y, o.trayW);
+    H_.songs.forEach(function (s, i) {
+      var a = trayPos(o, i), land = K.clamp(s.land / 0.35, 0, 1);
+      if (!steaming) { songpyeon(a.x, a.y - (1 - land) * 30, a.w, s.ci, 4, null, 0.9 + land * 0.1); return; }
+      var k = K.clamp((st - i * 0.18) / 0.45, 0, 1), b = steamPos(o, i);
+      songpyeon(K.lerp(a.x, b.x, k), K.lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * o.k * 0.08, K.lerp(a.w, b.w, k), s.ci, 4);
+    });
+    if (steaming) {
+      var lk = K.clamp((st - 1.3) / 0.4, 0, 1);
+      if (lk > 0) put('steamer-lid.png', o.steam.x, o.steam.y - o.steamW * 0.08 - (1 - lk) * o.k * 0.12, o.steamW * 1.02);
+      if (st > 1.6) steamWisps(o.steam.x, o.steam.y - o.steamW * 0.3, o.steamW, c, K.clamp((st - 1.6) / 0.5, 0, 1));
     }
-    K.dani(g.dx, g.foot, g.dh, 1, { wear: 'hanbok', hold: H_.phase === 'moon' ? { e: '🙏', hand: 'r', size: 150, rot: -0.3 } : null });
+    // 반죽 그릇 · 소 그릇
+    var cur = H_.cur, stp = cur ? SONG_STEPS[cur.step] : null;
+    var bowlSq = stp && stp.id === 'tear' && cur.pop < 0.2 ? 1 - Math.sin(cur.pop / 0.2 * Math.PI) * 0.08 : 1;
+    put('dough-bowl.png', o.bowl.x, o.bowl.y, o.bowlW, bowlSq);
+    put('fill-bowls.png', o.fills.x, o.fills.y, o.fillsW);
+    // 빚는 중인 송편
+    if (cur) {
+      var stage = { tear: 0, roll: 1, press: 2, fill: 3, pinch: 3 }[stp.id];
+      if (stp.id === 'roll' && cur.taps > 0) stage = 2;
+      if (stp.id === 'pinch' && cur.taps > 0) stage = 4;
+      var squish = cur.pop < 0.22 ? 1 - Math.sin(cur.pop / 0.22 * Math.PI) * 0.18 : 1;
+      var rot = stp.id === 'roll' && cur.pop < 0.4 ? Math.sin(cur.pop / 0.4 * Math.PI * 2) * 0.25 : 0;
+      if (stage > 0) {
+        var fly = K.clamp(cur.fly / 0.35, 0, 1);   // 그릇에서 떼어 낸 덩어리가 날아옴
+        var px = K.lerp(o.bowl.x, o.work.x, fly), py = K.lerp(o.bowl.y, o.work.y, fly) - Math.sin(fly * Math.PI) * o.k * 0.06;
+        ctx.fillStyle = 'rgba(80,40,10,0.18)'; ctx.beginPath(); ctx.ellipse(o.work.x, o.work.y + o.workW * 0.32, o.workW * 0.45, o.workW * 0.1, 0, 0, K.TWO_PI); ctx.fill();
+        songpyeon(px, py, o.workW, cur.ci, stage, cur.fill, squish, rot);
+      }
+      if (stp.id === 'tear') hand(o.bowl.x + o.bowlW * 0.25, o.bowl.y + o.bowlW * 0.2, c);
+      else if (stp.id === 'fill') hand(o.fills.x + o.fillsW * 0.35, o.fills.y + o.fillsW * 0.3, c);
+      else hand(o.work.x + o.workW * 0.45, o.work.y + o.workW * 0.35, c);
+      if (stp.n > 1) K.tag(cur.taps + '/' + stp.n, o.work.x, o.work.y + o.workW * 0.62, { size: 13 });
+    }
+    K.dani(g.dx, g.foot, g.dh, 1, { wear: 'hanbok' });
   }
 
   /* ===== 🎲 윷놀이 ===== */
