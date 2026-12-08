@@ -381,6 +381,12 @@
     }
   }
 
+  // 그림 (사용자가 그려 줌, sci/sound/ — 2026-12-08 WebP): 상자 기타(세로 그림을 눕혀 씀, 고무줄은 캔버스로 떨림) · 북(윗면 가죽 가운데가
+  // 그림의 (0.5, 0.272), 가죽 가로 반지름이 그림 너비의 0.43)
+  var VIMG = {};
+  function vimg(n) { if (!VIMG[n]) { var im = new Image(); im.src = 'sci/sound/' + n + '.webp'; VIMG[n] = im; } return VIMG[n]; }
+  function vok(im) { return im && im.complete && im.naturalWidth; }
+  ['boxguitar', 'drum', 'stick'].forEach(vimg);
   function vibeGeom() {
     var wide = W > H * 1.1;
     var scopeH = clamp(H * 0.16, 50, 90);
@@ -501,10 +507,16 @@
       var t = tag((vb.done[MISSIONS[m].id] ? '✅' : '⬜') + MISSIONS[m].e, mx, g.scope.y + g.scope.h + 16, { align: 'right', size: 12 });
       mx = t.x - 4;
     }
-    // 고무줄 상자 (휴지 상자 기타)
-    ctx.fillStyle = '#c98a4b'; roundRect(gt.x, gt.y, gt.w, gt.h, 14); ctx.fill();
-    ctx.strokeStyle = '#9a6332'; ctx.lineWidth = 3; ctx.stroke();
-    blob(gt.x + gt.w * 0.5, gt.y + gt.h * 0.6, Math.min(gt.w * 0.14, gt.h * 0.3), Math.min(gt.w * 0.14, gt.h * 0.3) * 0.8, '#4a2e18');
+    // 고무줄 상자 (상자 기타) — 세로 그림을 눕혀 상자 칸에 맞춤
+    var bxi = vimg('boxguitar');
+    if (vok(bxi)) {
+      ctx.save(); ctx.translate(gt.x + gt.w / 2, gt.y + gt.h / 2); ctx.rotate(-Math.PI / 2);
+      ctx.drawImage(bxi, -gt.h / 2, -gt.w / 2, gt.h, gt.w);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#c98a4b'; roundRect(gt.x, gt.y, gt.w, gt.h, 14); ctx.fill();
+      blob(gt.x + gt.w * 0.5, gt.y + gt.h * 0.6, Math.min(gt.w * 0.14, gt.h * 0.3), Math.min(gt.w * 0.14, gt.h * 0.3) * 0.8, '#4a2e18');
+    }
     // 못
     blob(g.x0, g.sy, 6, 6, '#777'); blob(g.x1, g.sy, 6, 6, '#777');
     // 연필 받침 (짧은 줄일 때)
@@ -536,15 +548,15 @@
     tag(vb.len === 'short' ? '✂️ 짧은 줄 — 높은 소리' : '📏 긴 줄 — 낮은 소리', gt.x + gt.w / 2, gt.y + gt.h + 18, { size: 12 });
     // 북
     var d = g.dr, dm = vb.d.a * Math.sin(vb.d.t * 14 * TWO_PI) * d.rx * 0.08;
-    ctx.fillStyle = '#e8553a'; ctx.fillRect(d.cx - d.rx, d.top, d.rx * 2, d.h);
-    blob(d.cx, d.top + d.h, d.rx, d.rx * 0.3, '#c8432c');
-    ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (var z = 0; z <= 8; z++) { var zx = d.cx - d.rx + z * d.rx / 4, zy = z % 2 ? d.top + d.h * 0.25 : d.top + d.h * 0.75; if (z === 0) ctx.moveTo(zx, zy); else ctx.lineTo(zx, zy); }
-    ctx.stroke();
-    ctx.fillStyle = '#fff6e6';
-    ctx.beginPath(); ctx.ellipse(d.cx, d.top + dm, d.rx, d.rx * 0.3, 0, 0, TWO_PI); ctx.fill();
-    ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 3; ctx.stroke();
+    var dri = vimg('drum');
+    if (vok(dri)) {   // 북 그림 — 가죽 가운데를 d.top 에, 칠 때 통째로 살짝 떨림
+      var dw = d.rx / 0.43, dhh = dw * dri.naturalHeight / dri.naturalWidth;
+      ctx.drawImage(dri, d.cx - dw / 2 + dm * 0.3, d.top - 0.272 * dhh, dw, dhh);
+    } else {
+      ctx.fillStyle = '#e8553a'; ctx.fillRect(d.cx - d.rx, d.top, d.rx * 2, d.h);
+      ctx.fillStyle = '#fff6e6';
+      ctx.beginPath(); ctx.ellipse(d.cx, d.top + dm, d.rx, d.rx * 0.3, 0, 0, TWO_PI); ctx.fill();
+    }
     if (vb.d.a > 0.05) {
       for (var r = 0; r < 2; r++) {
         var rr = ((vb.d.t * 1.5 + r * 0.5) % 1);
