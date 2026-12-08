@@ -59,6 +59,7 @@
         subject: page.subject || '기타',
         group: page.group || '',
         top: !!page.top,          // 묶음 안이 아니라 묶음 카드 옆에 (subject.js)
+        art: page.art,
         icon: page.icon || '🎲',
         title: page.title,
         meta: page.meta || '',
@@ -83,7 +84,7 @@
       (window.SUBJECTS || []).forEach(function (s) {
         if (seen[s.name]) return;
         seen[s.name] = true;
-        list.push({ name: s.name, icon: s.icon || '🎲', desc: s.desc || '', cards: [] });
+        list.push({ name: s.name, icon: s.icon || '🎲', art: s.art, desc: s.desc || '', cards: [] });
       });
 
       cards.forEach(function (card) {

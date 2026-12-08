@@ -68,7 +68,7 @@
     lastStamp: { x: 0, y: 0 },
     stampPage: 0,
     perPage: 24,
-    drawerOpen: localStorage.getItem('daniland.drawer') !== '0'
+    drawerOpen: UI.loadValue('daniland.drawer') !== '0'
   };
 
   var undoStack = [];
@@ -161,7 +161,7 @@
 
   document.getElementById('stampToggle').addEventListener('click', function () {
     state.drawerOpen = !state.drawerOpen;
-    try { localStorage.setItem('daniland.drawer', state.drawerOpen ? '1' : '0'); } catch (e) { /* 무시 */ }
+    UI.saveValue('daniland.drawer', state.drawerOpen ? '1' : '0');
     layout();
   });
 
@@ -281,12 +281,19 @@
 
   function fit(width, height) {
     if (!width || !height) return;
-    if (canvas.width === width * dpr && canvas.height === height * dpr) return;
+    var pixelWidth = Math.round(width * dpr);
+    var pixelHeight = Math.round(height * dpr);
+    if (canvas.width === pixelWidth && canvas.height === pixelHeight &&
+        canvas.style.width === width + 'px' && canvas.style.height === height + 'px') return;
 
-    var before = canvas.width ? canvas.toDataURL() : null;
+    // 크기를 바꾸면 캔버스가 지워지므로 픽셀을 먼저 복사합니다.
+    var before = document.createElement('canvas');
+    before.width = canvas.width;
+    before.height = canvas.height;
+    before.getContext('2d').drawImage(canvas, 0, 0);
 
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
 
@@ -297,11 +304,7 @@
     ctx.textBaseline = 'middle';
 
     // 크기가 바뀌어도 그리던 그림은 남겨 둡니다. (바탕은 투명 — 흰색은 .pad 가 칠합니다)
-    if (before) {
-      var img = new Image();
-      img.onload = function () { ctx.drawImage(img, 0, 0, width, height); };
-      img.src = before;
-    }
+    ctx.drawImage(before, 0, 0, width, height);
   }
 
   window.addEventListener('resize', layout);

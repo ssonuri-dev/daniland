@@ -5783,3 +5783,79 @@ button {
 .quiet-btn { font-size: 16px; padding: 10px 18px; line-height: inherit; }
 .quiet-btn.on { background: #ffe9a8; color: #6a4500; }
 .panel .quiet-row { margin: 4px 0 10px; }
+
+/* Illustrated subject shelf and matching activity controls. */
+.catalog-page {
+  background: #fffbf4;
+  color: #493931;
+}
+.catalog-page .wrap { max-width: 1080px; padding: clamp(12px, 3vw, 32px) 16px 44px; }
+.catalog-page .hero {
+  isolation: isolate;
+  position: relative;
+  border: 1px solid #ead8bd;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #fff0dd url('../sci/magnet/desk.webp') center / 100% 100% no-repeat;
+}
+.home-hero { min-height: clamp(150px, 21vw, 224px); padding: 20px 38% 22px 8%; }
+.home-hero img {
+  position: absolute;
+  right: 9%;
+  bottom: -3%;
+  width: auto;
+  height: 98%;
+  animation: none;
+}
+.catalog-page .hero h1 { color: #764635; font-size: clamp(32px, 5vw, 58px); text-shadow: 0 2px #fff7ec; }
+.catalog-page .hero p { color: #644a3d; font-weight: 700; word-break: keep-all; }
+.catalog-heading { font-size: clamp(22px, 3vw, 30px); margin: 24px 0 12px; }
+.catalog-page .subject-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.catalog-page :is(.subject-card, .lesson-card) {
+  background: #fffcf8;
+  border: 1px solid #e5d7c8;
+  box-shadow: 0 4px 0 #eadfce;
+  text-align: center;
+}
+.catalog-page .subject-card {
+  position: relative;
+  gap: 4px;
+  padding: 20px 8px 14px;
+  border-radius: 22px;
+}
+.subject-art {
+  display: inline-block;
+  width: clamp(68px, 8vw, 92px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 22%;
+  background: #fff5e7 url('../art/subjects.webp') var(--art-x, 0%) var(--art-y, 0%) / 400% 200% no-repeat;
+}
+.art-math, .art-science { --art-x: 33.3333%; }
+.art-korean, .art-society { --art-x: 66.6667%; }
+.art-world, .art-play { --art-x: 100%; }
+.art-space, .art-science, .art-society, .art-play { --art-y: 100%; }
+.catalog-page .subject-card .count, .catalog-page .lesson-card .count { color: #715447; opacity: 1; }
+.catalog-page :is(.desc, .meta) { color: #705e51; }
+.catalog-page .subject-hero { min-height: 128px; padding: 18px 60px; }
+.catalog-page .subject-hero .icon-btn { top: 10px; right: 10px; }
+.catalog-page .subject-hero .subject-art { animation: none; }
+.catalog-page .subject-hero h1 { font-size: clamp(26px, 4vw, 42px); }
+.lesson-art { width: 100%; height: 76px; object-fit: contain; border-radius: 12px; }
+.catalog-page .lesson-card .best { color: #845109; }
+.overlay { background-color: rgba(255, 249, 240, .97); }
+.overlay h2, .gate h2 { color: #894a53; }
+.gate { background: #fff0de url('../sci/magnet/desk.webp') center / 100% 100% no-repeat; }
+.big-btn:not(.ghost) { background: #aa405a; box-shadow: 0 4px 0 #743344; }
+.mode-btn.on, .level-btn.on { background-color: #fff2d8; color: #69462c; border-color: #b67938; }
+:where(button, a):focus-visible { outline: 3px solid #166e76; outline-offset: 3px; }
+@media (hover: hover) {
+  .catalog-page :is(.subject-card, .lesson-card):hover { border-color: #ba9574; transform: translateY(-2px); }
+}
+@media (max-width: 650px) {
+  .catalog-page .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .catalog-page .subject-card { min-height: 146px; }
+  .home-hero img { right: 1%; height: 86%; }
+  .home-hero { padding-left: 6%; padding-right: 39%; }
+  .catalog-page .subject-hero { gap: 8px; padding-left: 12px; }
+}

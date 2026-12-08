@@ -97,6 +97,7 @@
   };
 
   var lesson = findLesson(getParam('lesson'));
+  var canSpeak = !!(window.TTS && TTS.supported);
 
   var state = {
     mode: 'listen',
@@ -133,8 +134,7 @@
 
   state.mode = pickMode(getParam('mode') || loadValue('daniland.mode') || 'listen');
 
-  if (!window.TTS || !TTS.supported) {
-    state.showLabel = true;
+  if (!canSpeak) {
     el.voiceBtn.hidden = true;
     el.notice.innerHTML =
       '<p class="notice">이 브라우저는 소리 읽어주기를 지원하지 않아요. 대신 글자를 보여 드릴게요.</p>';
@@ -261,6 +261,7 @@
   /* ---------- 게임 시작 ---------- */
 
   function resetBoard() {
+    clearTimeout(state.repeatTimer);
     if (window.TTS) TTS.cancel();
     el.cards.innerHTML = '';
     el.stage.innerHTML = '';
@@ -328,6 +329,7 @@
       el.stage.appendChild(art);
     }
 
+    if (!canSpeak) return;
     var btn = document.createElement('button');
     btn.className = 'speak-btn' + (state.mode === 'word' ? ' small' : '');
     btn.id = 'speakBtn';
@@ -356,11 +358,13 @@
     updateBar(state.round, state.queue.length);
     el.questLabel.textContent = questTitle() + '  (' + (state.round + 1) + '/' + state.queue.length + ')';
 
-    setTimeout(speakTarget, 350);
+    if (canSpeak) state.repeatTimer = setTimeout(speakTarget, 350);
   }
 
   function questTitle() {
     if (state.mode === 'word') return '그림에 맞는 글자를 눌러요';
+    if (!canSpeak) return '🔎 ' + cardText(state.target) + ' · ' +
+      (state.mode === 'sound' ? '같은 단어를 눌러요' : '맞는 그림을 눌러요');
     // 우리말 스스로 읽기 — 낱말이 소리 대신 글자(자막)로 나옵니다 (js/tts.js)
     if (window.TTS && TTS.isQuiet && TTS.isQuiet() && /^ko/i.test(cardLang())) return state.mode === 'sound' ? '잘 읽고 단어를 눌러요' : '잘 읽고 그림을 눌러요';
     if (state.mode === 'sound') return '잘 듣고 단어를 눌러요';

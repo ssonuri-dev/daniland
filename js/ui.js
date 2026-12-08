@@ -59,8 +59,7 @@
 
     // 주소의 ?이름=값 읽기
     getParam: function (name) {
-      var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
-      return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+      return new URLSearchParams(window.location.search).get(name) || '';
     },
 
     // 카드 위에 ⭕ 같은 표시 달기
@@ -112,8 +111,7 @@
     // 최고 기록은 더 잘한 경우에만 덮어씁니다.
     saveBest: function (key, stars, total) {
       try {
-        var raw = localStorage.getItem(key);
-        var prev = raw ? JSON.parse(raw) : null;
+        var prev = UI.readBest(key);
         if (!prev || stars > prev.stars) {
           localStorage.setItem(key, JSON.stringify({ stars: stars, total: total }));
         }
@@ -125,7 +123,7 @@
         var raw = localStorage.getItem(key);
         if (!raw) return null;
         var v = JSON.parse(raw);
-        if (typeof v.stars !== 'number' || typeof v.total !== 'number' || !v.total) return null;
+        if (!v || !Number.isFinite(v.stars) || !Number.isFinite(v.total) || v.stars < 0 || v.total <= 0) return null;
         return v;
       } catch (e) {
         return null;

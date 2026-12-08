@@ -50,7 +50,10 @@
     group.cards.forEach(function (card) { grid.appendChild(makeCard(card)); });
   } else {
     document.title = subject.name + ' · 다니랜드 🐾';
-    el.icon.textContent = subject.icon;
+    if (subject.art) {
+      el.icon.classList.add('subject-art', 'art-' + subject.art);
+      el.icon.textContent = '';
+    } else el.icon.textContent = subject.icon;
     el.name.textContent = subject.name;
     el.desc.textContent = subject.desc;
 
@@ -83,7 +86,14 @@
     a.className = 'lesson-card';
     a.href = card.href;
 
-    add(a, 'icon', card.icon);
+    if (card.art) {
+      var picture = document.createElement('img');
+      picture.className = 'lesson-art';
+      picture.src = card.art;
+      picture.alt = '';
+      picture.loading = 'lazy';
+      a.appendChild(picture);
+    } else add(a, 'icon', card.icon);
     add(a, 'name', card.title);
     if (card.meta) add(a, 'meta', card.meta);
     if (card.best) {

@@ -86,7 +86,7 @@
   var ctx = el.canvas.getContext('2d');
 
   var dani = new Image();
-  dani.src = 'dani.png';
+  dani.src = 'art/dani.webp';
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,

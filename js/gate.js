@@ -36,7 +36,7 @@
   gate.className = 'gate';
 
   var dani = document.createElement('img');
-  dani.src = 'dani.png';
+  dani.src = 'art/dani.webp';
   dani.alt = '다니';
 
   var title = document.createElement('h2');

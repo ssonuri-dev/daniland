@@ -23,7 +23,7 @@
     a.className = 'subject-card';
     a.href = Catalog.href(subject.name);
 
-    add(a, 'icon', subject.icon);
+    add(a, subject.art ? 'icon subject-art art-' + subject.art : 'icon', subject.art ? '' : subject.icon);
     add(a, 'name', subject.name);
     if (subject.desc) add(a, 'desc', subject.desc);
     add(a, 'count', subject.cards.length + '가지');

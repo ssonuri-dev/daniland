@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ff8fab">
   <title>다니랜드 🐾</title>
-  <link rel="icon" href="dani.png">
+  <link rel="icon" href="art/dani.webp">
   <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,19 +13,20 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/analytics.js"></script>
 </head>
-<body>
+<body class="catalog-page">
   <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
   <script src="js/gate.js"></script>
 
   <div class="wrap">
-    <header class="hero">
-      <img src="dani.png" alt="다니">
+    <header class="hero home-hero">
+      <img src="art/dani.webp" alt="다니">
       <div>
         <h1>다니랜드</h1>
         <p>오늘 배운 걸 다니랑 같이 복습해요!</p>
       </div>
     </header>
 
+    <h2 class="catalog-heading">무엇을 배워 볼까요?</h2>
     <main id="subjects"></main>
 
     <!-- 우리말 스스로 읽기 — 켜면 우리말은 소리 대신 글자로 (영어는 그대로 들려줌, js/tts.js) -->

@@ -43,13 +43,13 @@
  * ========================================================================= */
 
 window.SUBJECTS = [
-  { name: '영어', icon: '🔤', desc: '듣고 찾고 짝 맞춰요',
+  { name: '영어', art: 'english', icon: '🔤', desc: '듣고 찾고 짝 맞춰요',
     groups: [
       { name: '단어 공부', icon: '📖', desc: '그림을 보고 낱말을 익혀요' },
       { name: '책 읽기',   icon: '📚', desc: '그림책을 읽고 만들어요' },
       { name: '문장·놀이', icon: '🎮', desc: '배운 문장으로 놀아요' }
     ] },
-  { name: '수학', icon: '🔢', desc: '세고 더해요',
+  { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
     groups: [
       { name: '세기·비교',          icon: '🔢', desc: '세어 보고 견줘요' },
       { name: '더하기·빼기·곱하기', icon: '➕', desc: '식을 세워요' },
@@ -58,22 +58,22 @@ window.SUBJECTS = [
       { name: '재고 견주기',        icon: '📏', desc: '길이·무게·들이를 견줘요' },
       { name: '시계',               icon: '🕒', desc: '몇 시인지 읽어요' }
     ] },
-  { name: '한글', icon: '🇰🇷', desc: '글자를 익혀요',
+  { name: '한글', art: 'korean', icon: '🇰🇷', desc: '글자를 익혀요',
     groups: [
       { name: '낱말 공부',        icon: '📖', desc: '그림을 보고 낱말을 익혀요' },
       { name: '글자 쓰기·만들기', icon: '✏️', desc: '획을 긋고 자모를 붙여요' }
     ] },
-  { name: '세계', icon: '🌍', desc: '나라를 만나요' },
-  { name: '우주', icon: '🪐', desc: '별과 행성을 봐요' },
-  { name: '과학', icon: '🔬', desc: '해 보고 알아봐요',
+  { name: '세계', art: 'world', icon: '🌍', desc: '나라를 만나요' },
+  { name: '우주', art: 'space', icon: '🪐', desc: '별과 행성을 봐요' },
+  { name: '과학', art: 'science', icon: '🔬', desc: '해 보고 알아봐요',
     groups: [
       { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛·소리' },
       { name: '물질',       icon: '🧪', desc: '뜨고 가라앉고, 녹고 얼고' },
       { name: '생명',       icon: '🌱', desc: '자라고 살아가요' },
       { name: '지구',       icon: '🌋', desc: '땅이 흔들리고 불을 뿜어요' }
     ] },
-  { name: '사회', icon: '🏘️', desc: '우리 동네·일·문화' },
-  { name: '놀이', icon: '🎨', desc: '자유롭게 놀아요' }
+  { name: '사회', art: 'society', icon: '🏘️', desc: '우리 동네·일·문화' },
+  { name: '놀이', art: 'play', icon: '🎨', desc: '자유롭게 놀아요' }
 ];
 
 
@@ -783,6 +783,7 @@ window.PAGES = [
     title: '마을 지도',
     icon: '🗺️',
     meta: '마을 시설 이름을 익혀요',
+    art: 'art/town.webp',
     href: 'town.html',
     bestKey: 'daniland.best.town'
   },
@@ -793,6 +794,7 @@ window.PAGES = [
     title: '할머니 섬 여행',
     icon: '🏝️',
     meta: '탈것을 골라 할머니 섬에 가요',
+    art: 'art/trip.webp',
     href: 'trip.html',
     bestKey: 'daniland.best.trip'
   },
@@ -844,6 +846,7 @@ window.PAGES = [
     title: '세계 지도',
     icon: '🗺️',
     meta: '나라 이름과 그곳에 있는 것',
+    art: 'art/world.webp',
     href: 'world.html',
     bestKey: 'daniland.best.world'
   },
@@ -853,6 +856,7 @@ window.PAGES = [
     title: '유럽',
     icon: '🇪🇺',
     meta: '지도에서 나라 열여덟 곳 찾기 · 나라 이야기 · 국기',
+    art: 'art/europe.webp',
     href: 'europe.html',
     bestKey: 'daniland.best.europe'
   },
@@ -862,6 +866,7 @@ window.PAGES = [
     title: '스웨덴',
     icon: '🇸🇪',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-sweden.webp',
     href: 'country.html?country=sweden',
     bestKey: 'daniland.best.sweden'
   },
@@ -871,6 +876,7 @@ window.PAGES = [
     title: '그리스',
     icon: '🇬🇷',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-greece.webp',
     href: 'country.html?country=greece',
     bestKey: 'daniland.best.greece'
   },
@@ -880,6 +886,7 @@ window.PAGES = [
     title: '독일',
     icon: '🇩🇪',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-germany.webp',
     href: 'country.html?country=germany',
     bestKey: 'daniland.best.germany'
   },
@@ -889,6 +896,7 @@ window.PAGES = [
     title: '프랑스',
     icon: '🇫🇷',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-france.webp',
     href: 'country.html?country=france',
     bestKey: 'daniland.best.france'
   },
@@ -898,6 +906,7 @@ window.PAGES = [
     title: '노르웨이',
     icon: '🇳🇴',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-norway.webp',
     href: 'country.html?country=norway',
     bestKey: 'daniland.best.norway'
   },
@@ -907,6 +916,7 @@ window.PAGES = [
     title: '스페인',
     icon: '🇪🇸',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-spain.webp',
     href: 'country.html?country=spain',
     bestKey: 'daniland.best.spain'
   },
@@ -916,6 +926,7 @@ window.PAGES = [
     title: '덴마크',
     icon: '🇩🇰',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-denmark.webp',
     href: 'country.html?country=denmark',
     bestKey: 'daniland.best.denmark'
   },
@@ -925,6 +936,7 @@ window.PAGES = [
     title: '일본',
     icon: '🇯🇵',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-japan.webp',
     href: 'country.html?country=japan',
     bestKey: 'daniland.best.japan'
   },
@@ -934,6 +946,7 @@ window.PAGES = [
     title: '미국',
     icon: '🇺🇸',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-usa.webp',
     href: 'country.html?country=usa',
     bestKey: 'daniland.best.usa'
   },
@@ -943,6 +956,7 @@ window.PAGES = [
     title: '멕시코',
     icon: '🇲🇽',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-mexico.webp',
     href: 'country.html?country=mexico',
     bestKey: 'daniland.best.mexico'
   },
@@ -952,6 +966,7 @@ window.PAGES = [
     title: '이탈리아',
     icon: '🇮🇹',
     meta: '알아보기 · 무엇이 있을까 · 퀴즈',
+    art: 'art/country-italy.webp',
     href: 'country.html?country=italy',
     bestKey: 'daniland.best.italy'
   },
@@ -972,6 +987,7 @@ window.PAGES = [
     title: '별의 일생',
     icon: '⭐',
     meta: '별 키우기 · 순서 맞추기 · 퀴즈',
+    art: 'art/star.webp',
     href: 'star.html',
     bestKey: 'daniland.best.star'
   },
@@ -1017,6 +1033,7 @@ window.PAGES = [
     title: '로켓 쏘기',
     icon: '🚀',
     meta: '옆으로 쏘면 떨어질까 돌까 · 임무',
+    art: 'art/orbit.webp',
     href: 'orbit.html',
     bestKey: 'daniland.best.orbit'
   },
@@ -1035,6 +1052,7 @@ window.PAGES = [
     title: '달',
     icon: '🌙',
     meta: '달의 모양 (오늘 달부터) · 일식·월식 · 퀴즈',
+    art: 'art/moon.webp',
     href: 'moon.html',
     bestKey: 'daniland.best.moon'
   },
@@ -1074,6 +1092,7 @@ window.PAGES = [
     title: '뜰까 가라앉을까',
     icon: '🛟',
     meta: '맞혀 보기 · 소금물 달걀 · 찰흙 배',
+    art: 'art/float.webp',
     href: 'float.html',
     bestKey: 'daniland.best.float'
   },
@@ -1084,6 +1103,7 @@ window.PAGES = [
     title: '한살이',
     icon: '🐛',
     meta: '나비·개구리·닭·강낭콩·잠자리가 자라는 차례',
+    art: 'art/life.webp',
     href: 'life.html',
     bestKey: 'daniland.best.life'
   },
@@ -1114,6 +1134,7 @@ window.PAGES = [
     title: '자석',
     icon: '🧲',
     meta: '붙을까 안 붙을까 · N극과 S극 · 철가루와 나침반',
+    art: 'art/magnet.webp',
     href: 'magnet.html',
     bestKey: 'daniland.best.magnet'
   },
@@ -1124,6 +1145,7 @@ window.PAGES = [
     title: '그림자와 빛',
     icon: '🔦',
     meta: '그림자 크기 · 빛이 통할까 · 해 그림자',
+    art: 'art/shadow.webp',
     href: 'shadow.html',
     bestKey: 'daniland.best.shadow'
   },
@@ -1134,6 +1156,7 @@ window.PAGES = [
     title: '소리',
     icon: '🥁',
     meta: '떨려야 소리가 나요 · 물병 실로폰 · 무엇을 타고 갈까 · 퀴즈',
+    art: 'art/sound.webp',
     href: 'sound.html',
     bestKey: 'daniland.best.sound'
   },
@@ -1144,6 +1167,7 @@ window.PAGES = [
     title: '물의 세 모습',
     icon: '💧',
     meta: '얼음·물·수증기 데우고 식히기 · 빨래 말리기 · 퀴즈',
+    art: 'art/water.webp',
     href: 'water.html',
     bestKey: 'daniland.best.water'
   },
@@ -1154,6 +1178,7 @@ window.PAGES = [
     title: '지진과 화산',
     icon: '🌋',
     meta: '땅속 탐험 · 지진 만들기 · 화산 터뜨리기 · 쓰나미 · 퀴즈',
+    art: 'art/quake.webp',
     href: 'quake.html',
     bestKey: 'daniland.best.quake'
   },
@@ -1184,6 +1209,7 @@ window.PAGES = [
     title: '다니의 안전 대장',
     icon: '🛡️',
     meta: '할머니 댁 가는 길 — 신호등·낯선 사람·불·지진 · 퀴즈',
+    art: 'art/safety.webp',
     href: 'safety.html',
     bestKey: 'daniland.best.safety'
   },
@@ -1192,6 +1218,7 @@ window.PAGES = [
     title: '다니의 시장 보기',
     icon: '🛒',
     meta: '심부름 쪽지 들고 가게 넷 — 100원으로 · 모아서 내기 · 거스름돈 · 퀴즈',
+    art: 'art/shop.webp',
     href: 'shop.html',
     bestKey: 'daniland.best.shop'
   },
@@ -1200,6 +1227,7 @@ window.PAGES = [
     title: '다니의 직업 체험',
     icon: '👷',
     meta: '소방관 · 의사 · 요리사 · 경찰관 · 퀴즈',
+    art: 'art/job.webp',
     href: 'job.html',
     bestKey: 'daniland.best.job'
   },
