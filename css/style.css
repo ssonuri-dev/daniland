@@ -5759,8 +5759,16 @@ button {
 @media (max-width: 600px) { .tts-caption { font-size: 20px; top: 64px; padding: 10px 16px; } }
 /* 우리말 스스로 읽기 — 화면이 읽어 주던 물음을 안내 줄에 직접 적을 때 (numbers.js) */
 .quiet-read { font-size: 21px !important; color: #3a2f3a !important; font-weight: 700; }
-.tts-caption.inline { position: static; transform: none; margin: 0 auto 8px; max-width: min(100%, 720px); width: fit-content; font-size: 22px; padding: 8px 18px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12); animation: none; flex: none; }
-@media (max-width: 600px) { .tts-caption.inline { font-size: 19px; padding: 6px 12px; } }
+/* 글 자막 — 화면을 반투명으로 덮고 가운데 카드에 (2026-12-08, 화면 배치가 흔들리지 않게). 아무 곳이나 누르면 닫힘 (js/tts.js) */
+.tts-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 30, 55, 0.45); display: flex; align-items: center; justify-content: center; padding: 18px; animation: tts-modal-in 0.18s ease-out; touch-action: none; }
+.tts-modal[hidden] { display: none; }
+.tts-find { font-size: 1.6em; color: #c2410c; margin-right: 6px; }   /* 듣고 찾기의 찾을 낱말 (우리말 스스로 읽기) */
+.tts-modal-card { background: #fffdf6; border: 3px solid #ffd27a; border-radius: 24px; padding: 22px 26px 16px; max-width: min(92vw, 720px); max-height: 80vh; overflow: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); text-align: center; }
+.tts-modal-text { font-size: 26px; line-height: 1.55; color: #3a2f3a; font-weight: 700; word-break: keep-all; }
+.tts-modal-foot { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; flex-wrap: wrap; }
+.tts-modal-hint { font-size: 16px; color: #a0782a; animation: tts-hint 1.6s ease-in-out infinite; }
+@keyframes tts-modal-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 600px) { .tts-modal-card { padding: 16px 16px 12px; } .tts-modal-text { font-size: 21px; } .tts-modal-hint { font-size: 14px; } }
 .tts-caption-hint .short { display: none; }
 @media (max-width: 600px) { .tts-caption.hint-only .long { display: none; } .tts-caption.hint-only .short { display: inline; } }
 @media (max-width: 600px) { .tts-caption.hint-only { padding: 5px 10px; right: 8px; bottom: 8px; } .tts-caption.hint-only .tts-caption-hint { font-size: 12px; } }

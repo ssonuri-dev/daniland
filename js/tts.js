@@ -114,8 +114,8 @@
    *
    * 다은이가 한글을 읽기 시작해서, 우리말은 소리 대신 글자로 읽게 하는 모드입니다 (사용자가 정한 것):
    *   - 우리말(ko)만 끕니다. 영어는 아직 못 읽으니 그대로 소리 냅니다.
-   *   - 꺼진 우리말은 그 글이 화면에 안 보이면 자막(.tts-caption)으로 띄웁니다 — '듣고 찾기' 의 낱말도
-   *     이렇게 글자가 되어 '읽고 찾기' 가 됩니다. 놀이마다 따로 고칠 필요가 없게 여기 한 곳에서 합니다.
+   *   - 꺼진 우리말은 그 글이 화면에 안 보이면 화면을 반투명으로 덮고 그 위 카드에 띄웁니다(.tts-modal, 2026-12-08) —
+   *     '듣고 찾기' 의 낱말은 안내 줄에 '🔎 낱말' 로 적어 '읽고 찾기' 가 됩니다. 놀이마다 따로 고칠 필요가 없게 여기 한 곳에서 합니다.
    *   - 🔊 가 적힌 단추를 누른 직후의 말은 그대로 소리 냅니다 (막히면 들어 볼 수 있게).
    *   - 소리를 안 내면 기다리는 시간이 없습니다 — 아이가 다 읽고 **화면 아무 곳이나 누르면** 자막이 꺼지고
    *     onend 를 불러 다음으로 넘어갑니다 (2026-12-07 사용자가 정함: 읽는 빠르기는 아이마다 달라서).
@@ -147,11 +147,6 @@
 
   function norm(t) { return String(t || '').replace(/[\s.,!?~…·'"“”‘’()\-]/g, ''); }
 
-  // 자막이 생기거나 없어지면 화면들이 자리를 다시 재도록 (화면마다 resize 에 배치 함수가 걸려 있습니다)
-  function relayout() {
-    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 무시 */ }
-  }
-
   // 읽어 줄 말이 이미 화면에 적혀 있나 — 문장 조각마다 찾아서 글자의 3/4 이상이 보이면 적힌 것으로 칩니다
   // ('목성이에요. 가장 큰 행성 — …' 처럼 앞에 짧은 말만 덧붙인 것도 자막을 또 띄우지 않게)
   function onScreen(text) {
@@ -166,50 +161,81 @@
     return total > 0 && seen / total >= 0.75;
   }
 
+  // 자막 두 가지 (2026-12-08 다시 정함 — 사용자: 바다 탐험에서 자막이 끼어들 때마다 화면이 내려갔다 올라감)
+  //   - 글 자막: 화면을 반투명으로 덮고 그 위 가운데 카드에 글을 띄웁니다(.tts-modal). 아무 곳이나 누르면 꺼지고
+  //     (넘어갈 것이 있으면 넘어가고), 그 누르기는 아래 화면에 닿지 않습니다. 화면 배치는 전혀 안 바뀝니다.
+  //     카드의 🔊 는 그 글을 소리로 들려줄 뿐 닫지 않습니다.
+  //   - '눌러요' 한 줄: 글이 이미 화면에 있고 넘어갈 것만 있으면 오른쪽 아래 구석에 작게(.tts-caption.hint-only) — 화면을 덮지 않음.
+  //   듣고 찾기의 낱말(caption: true)은 고르는 동안 계속 보여야 해서 덮지 않고 안내 줄(#questLabel) 앞에 '🔎 낱말' 로 적습니다.
+  var modal = null, modalText = null, modalHint = null, modalSay = { text: '', lang: '' };
+
   function hideCaption() {
-    if (!caption || caption.hidden) return;
-    caption.hidden = true;
-    if (caption.classList.contains('inline')) relayout();
+    if (caption && !caption.hidden) caption.hidden = true;
+    if (modal && !modal.hidden) modal.hidden = true;
   }
 
-  // 자막: 화면에 이미 적힌 말이면 글은 빼고, 넘어갈 것이 있으면 '눌러요' 만 띄웁니다.
-  // 글 자막은 떠 있는 상자가 아니라 **안내 줄(#questLabel 이 든 줄) 바로 아래에 끼워 넣습니다** — 어디에 띄워도
-  // 무언가(🔊 다시 · 백 판 · 보기 카드 · 시계)를 가려서, 아래 내용을 밀어 내리는 쪽으로 정했습니다.
-  // 안내 줄이 없는 화면은 data-caption-after 칸 아래, 그것도 없으면 위에 떠 있는 상자로, '눌러요' 한 줄은 오른쪽 아래 구석에 띄웁니다.
-  function showCaption(text, waiting, force) {   // force: 화면에 같은 글이 있어도 띄움 (듣고 찾기의 낱말)
+  function ensureModal() {
+    if (modal) return;
+    modal = document.createElement('div');
+    modal.className = 'tts-modal';
+    var card = document.createElement('div');
+    card.className = 'tts-modal-card';
+    modalText = document.createElement('div');
+    modalText.className = 'tts-modal-text';
+    var foot = document.createElement('div');
+    foot.className = 'tts-modal-foot';
+    var again = document.createElement('button');
+    again.className = 'speak-btn small tts-modal-speak';
+    again.textContent = '🔊 들어 보기';
+    again.addEventListener('click', function (e) {
+      e.stopPropagation();
+      speak(modalSay.text, modalSay.lang, { replay: true });
+    });
+    modalHint = document.createElement('div');
+    modalHint.className = 'tts-modal-hint';
+    foot.appendChild(again);
+    foot.appendChild(modalHint);
+    card.appendChild(modalText);
+    card.appendChild(foot);
+    modal.appendChild(card);
+    modal.hidden = true;
+    document.body.appendChild(modal);
+  }
+
+  function showCaption(text, waiting, force, lang) {   // force: 화면에 같은 글이 있어도 보여 줌 (듣고 찾기의 낱말)
     if (!document.body) return;
     if (!caption) {
       caption = document.createElement('div');
-      caption.className = 'tts-caption';
-      capText = document.createElement('div');
+      caption.className = 'tts-caption hint-only';
+      capText = null;
       capHint = document.createElement('div');
       capHint.className = 'tts-caption-hint';
       capHint.innerHTML = '👆 <span class="long">다 읽으면 화면을 눌러요</span><span class="short">다 읽으면 톡</span>';
-      caption.appendChild(capText);
       caption.appendChild(capHint);
       caption.hidden = true;
       document.body.appendChild(caption);
     }
-    var wasInline = !caption.hidden && caption.classList.contains('inline');
-    caption.hidden = true;
+    hideCaption();
+    var q = document.getElementById('questLabel');
+    if (force && q && q.offsetParent) {
+      var cur = q.textContent, base = cur.indexOf('🔎') === 0 ? (q.getAttribute('data-base') || '') : cur;
+      q.setAttribute('data-base', base);
+      q.textContent = '';
+      var big = document.createElement('b');
+      big.className = 'tts-find';
+      big.textContent = '🔎 ' + text;
+      q.appendChild(big);
+      if (base) q.appendChild(document.createTextNode('  ' + base));
+      return;
+    }
     var want = norm(text);
     var onPage = !force && (want.length < 2 || onScreen(text));
-    if (onPage && !waiting) { if (wasInline) relayout(); return; }
-    capText.textContent = onPage ? '' : text;
-    capText.hidden = onPage;
-    capHint.hidden = !waiting;
-    caption.classList.toggle('hint-only', onPage);
-
-    // 안내 줄이 없는 화면은 data-caption-after 를 붙인 칸 아래에 (planet.html)
-    var q = document.getElementById('questLabel');
-    var row = q && q.offsetParent ? q.parentElement : null;
-    if (!row) { var spot = document.querySelector('[data-caption-after]'); if (spot && spot.offsetParent) row = spot; }
-    var inline = !onPage && !!row;
-    caption.classList.toggle('inline', inline);
-    if (inline) { if (caption.previousSibling !== row) row.parentNode.insertBefore(caption, row.nextSibling); }
-    else if (caption.parentNode !== document.body) document.body.appendChild(caption);
-    caption.hidden = false;
-    if (inline || wasInline) relayout();
+    if (onPage) { if (waiting) caption.hidden = false; return; }
+    ensureModal();
+    modalSay.text = text; modalSay.lang = lang || 'ko-KR';
+    modalText.textContent = text;
+    modalHint.textContent = waiting ? '👆 다 읽으면 화면을 눌러요' : '👆 다 읽으면 눌러서 닫아요';
+    modal.hidden = false;
   }
 
   // 🔊 단추를 누른 직후에는 우리말도 소리를 냅니다
@@ -223,12 +249,15 @@
   document.addEventListener('pointerdown', markForce, true);
   document.addEventListener('click', markForce, true);
 
-  // 다 읽고 화면 아무 곳이나 누르면 자막을 끄고 넘어갑니다 (🔊 단추는 다시 듣기라 빼고)
+  // 다 읽고 화면 아무 곳이나 누르면 자막을 끄고 넘어갑니다 (🔊 단추는 다시 듣기라 빼고).
+  // 덮개(글 자막)를 닫는 누르기는 아래 화면으로 보내지 않습니다 — 닫으려다 카드를 고르면 안 되니까요.
   document.addEventListener('pointerdown', function (e) {
     if (isSpeakBtn(e)) return;
-    if (!pending && (!caption || caption.hidden)) return;
+    var covered = modal && !modal.hidden;
+    if (!pending && !covered && (!caption || caption.hidden)) return;
     hideCaption();
     flushPending();
+    if (covered) { e.stopPropagation(); e.preventDefault(); }
   }, true);
 
   /* ---------- 말하기 ---------- */
@@ -240,17 +269,20 @@
   function speak(text, lang, options) {
     options = options || {};
     lang = lang || 'en-US';
-    flushPending();
+    if (options.replay) {          // 덮개의 🔊 들어 보기 — 넘어가지도 닫지도 않고 소리만
+      forceUntil = Date.now() + 800;
+    } else flushPending();
     if (muted(text, lang)) {
       ++speakSeq;
       if (synth) { try { synth.cancel(); } catch (e) { /* 무시 */ } }
       // wait:false — 끝나고 넘어갈 것이 없는 말(단추 반짝임만 끄는 등)은 누르기를 기다리지 않습니다
+      var force = !!options.caption;
       if (options.onend && options.wait === false) { setTimeout(options.onend, 0); options = {}; }
       pending = options.onend ? { onend: options.onend } : null;
-      showCaption(text, !!pending, !!options.caption);
+      showCaption(text, !!pending, force, lang);
       return;
     }
-    hideCaption();
+    if (!options.replay) hideCaption();
     if (!synth) return;
 
     var list = candidates(lang);

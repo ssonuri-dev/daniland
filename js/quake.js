@@ -1934,6 +1934,9 @@
     if (clock - dig.pressAt < 0.3 && !dig.pause && !dig.done) bubble('꾹 누르고 있어 줘!');
   }
   el.stage.addEventListener('pointerup', releaseDani);
+  // 손을 어디서 떼든 꾹이 풀립니다 — 자막 덮개가 단추 위에 뜨면 단추가 떼는 것을 못 받아서 꾹이 남아 있었음 (2026-12-08)
+  document.addEventListener('pointerup', function () { if (dig.hold && !dig.daniHold) digPress(false); });
+  document.addEventListener('pointercancel', function () { if (dig.hold) digPress(false); dig.daniHold = false; });
   el.stage.addEventListener('pointercancel', releaseDani);
   el.stage.addEventListener('contextmenu', function (e) { if (state.act === 'inside') e.preventDefault(); });
   el.stage.style.touchAction = 'none';   // 꾹 누르는 동안 화면이 끌려가지 않게
