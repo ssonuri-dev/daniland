@@ -340,8 +340,8 @@
     el.score.textContent = '👀 0/' + LAST_STOP;
     el.bar.style.width = '0%';
     hideSay();
-    setLabel('⛏️ 꾹 눌러서 땅을 파 봐요');
-    state.prompt = '지진과 화산은 땅속 어디에서 생길까요? 다니와 함께 지구 한가운데까지 파고 내려가 봐요! 파기 단추를 꾹 누르세요.';
+    setLabel('⛏️ 다니를 꾹 누르면 땅을 파요');
+    state.prompt = '지진과 화산은 땅속 어디에서 생길까요? 다니와 함께 지구 한가운데까지 파고 내려가 봐요! 다니를 꾹 누르거나 아래 파기 단추를 꾹 누르세요.';
     setTimeout(function () { speak(state.prompt); }, 300);
     ctrlDig();
   }
@@ -351,10 +351,22 @@
       buildCtrl([{ text: '🔁 다시 파기', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); startInside(); } }]);
       return;
     }
-    buildCtrl([{ text: '⛏️ 꾹 파기', big: true, go: true, hold: function (on) {
-      dig.hold = on;
-      if (on && !dig.started) { dig.started = true; bubble('출발!'); }
-    } }]);
+    buildCtrl([{ text: '⛏️ 꾹 파기', big: true, go: true, hold: digPress }]);
+    dig.btn = el.ctrl.querySelector('.chip.hold');
+  }
+
+  // 파기 — 아래 단추를 꾹 눌러도, 굴착기(다니)를 꾹 눌러도 됩니다 (2026-12-08 사용자: 다은이가 다니 얼굴부터 누름).
+  // 어느 쪽으로 누르든 단추도 눌린 모양이 되어 '같은 단추' 라는 게 보입니다.
+  function digPress(on) {
+    dig.hold = on;
+    if (dig.btn) dig.btn.classList.toggle('pressing', on);
+    if (on && !dig.started) { dig.started = true; bubble('출발!'); }
+  }
+
+  // 굴착기를 누른 것인가 — 얼굴을 가리지 않게 굴착기보다 넉넉히, 그리고 위로 파 온 굴 줄기까지
+  function onDrill(x, y) {
+    var g = digGeom(), w = g.sw * 0.9;
+    return Math.abs(x - g.sx) < Math.max(w * 0.85, 44) && y < g.tipY + 24;
   }
 
   function bubble(text) { dig.bubble = { text: text, t: 0 }; }
@@ -604,6 +616,7 @@
     var d0 = digDepth(dig.v), t0 = tempAt(d0);
     drawDrill(sx, g.tipY, sw * 0.9, t0);
     ctx.restore();
+    drawPressHint(sx, g.tipY - sw * 0.9 * 0.95, sw * 0.9, dig.started, dig.hold && !dig.pause && !dig.done);
     // 다니의 말 — 그 칸 그림의 반대쪽
     if (dig.bubble) {
       var bs = dig.found % 2 === 0 ? 1 : -1;
@@ -1903,9 +1916,43 @@
 
   el.stage.addEventListener('pointerdown', function (e) {
     if (!state.playing || state.act !== 'inside') return;
-    var r = el.stage.getBoundingClientRect();
-    tapInside(e.clientX - r.left, e.clientY - r.top);
+    var r = el.stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (!dig.done && onDrill(x, y)) {
+      e.preventDefault();
+      try { el.stage.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+      dig.daniHold = true; dig.pressAt = clock;
+      digPress(true);
+      return;
+    }
+    tapInside(x, y);
   });
+  function releaseDani() {
+    if (!dig.daniHold) return;
+    dig.daniHold = false;
+    digPress(false);
+    // 톡 누르고 떼면 꾹 누르라고 알려 줍니다
+    if (clock - dig.pressAt < 0.3 && !dig.pause && !dig.done) bubble('꾹 누르고 있어 줘!');
+  }
+  el.stage.addEventListener('pointerup', releaseDani);
+  el.stage.addEventListener('pointercancel', releaseDani);
+  el.stage.addEventListener('contextmenu', function (e) { if (state.act === 'inside') e.preventDefault(); });
+  el.stage.style.touchAction = 'none';   // 꾹 누르는 동안 화면이 끌려가지 않게
+
+  // 굴착기·잠수함을 누를 수 있다는 표시 — 한 번도 안 눌렀을 땐 숨 쉬는 테두리와 👆 꾹!, 누르는 동안엔 노란 빛
+  function drawPressHint(x, cy, w, started, holding) {
+    if (!started) {
+      var p = 0.5 + 0.5 * Math.sin(clock * 4);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.4 * p) + ')';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(x, cy, w * (1.05 + 0.12 * p), 0, TWO_PI); ctx.stroke();
+      emoji('👆', x + w * 0.75, cy + w * 0.75 + Math.sin(clock * 6) * 5, Math.max(28, w * 0.45));
+      tag('꾹!', x - w * 0.95, cy - w * 0.9, { size: 15, bg: '#fff3bf' });
+    } else if (holding) {
+      ctx.strokeStyle = 'rgba(255,214,60,0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, cy, w * 1.08, 0, TWO_PI); ctx.stroke();
+    }
+  }
 
   /* ---------- 그리기 · 흐름 ---------- */
 

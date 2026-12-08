@@ -301,8 +301,8 @@
     el.score.textContent = '👀 0/' + LAST_STOP;
     el.bar.style.width = '0%';
     hideSay();
-    setLabel('⬇️ 꾹 눌러서 잠수해 봐요');
-    state.prompt = '바다는 얼마나 깊을까요? 다니와 잠수함을 타고 바다에서 가장 깊은 곳까지 내려가 봐요! 잠수 단추를 꾹 누르세요.';
+    setLabel('⬇️ 다니를 꾹 누르면 잠수해요');
+    state.prompt = '바다는 얼마나 깊을까요? 다니와 잠수함을 타고 바다에서 가장 깊은 곳까지 내려가 봐요! 다니를 꾹 누르거나 아래 잠수 단추를 꾹 누르세요.';
     setTimeout(function () { speak(state.prompt); }, 300);
     ctrlDive();
   }
@@ -312,10 +312,20 @@
       buildCtrl([{ text: '🔁 다시 잠수', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); startDive(); } }]);
       return;
     }
-    buildCtrl([{ text: '⬇️ 꾹 잠수', big: true, go: true, hold: function (on) {
-      dive.hold = on;
-      if (on && !dive.started) { dive.started = true; bubble('출발!'); if (window.SFX && SFX.bubble) SFX.bubble(); }
-    } }]);
+    buildCtrl([{ text: '⬇️ 꾹 잠수', big: true, go: true, hold: divePress }]);
+    dive.btn = el.ctrl.querySelector('.chip.hold');
+  }
+
+  // 잠수 — 아래 단추를 꾹 눌러도, 잠수함(다니)을 꾹 눌러도 됩니다 (땅속 탐험과 같은 규칙, 2026-12-08)
+  function divePress(on) {
+    dive.hold = on;
+    if (dive.btn) dive.btn.classList.toggle('pressing', on);
+    if (on && !dive.started) { dive.started = true; bubble('출발!'); if (window.SFX && SFX.bubble) SFX.bubble(); }
+  }
+
+  function onSub(x, y) {
+    var g = diveGeom();
+    return Math.abs(x - g.sx) < g.sw * 0.7 && Math.abs(y - g.subY) < g.sw * 0.55;
   }
 
   function bubble(text) { dive.bubble = { text: text, t: 0 }; }
@@ -503,6 +513,7 @@
     });
     // 잠수함
     drawSub(sx, g.subY + bob, sw, d0, tilt);
+    drawPressHint(sx, g.subY + bob, sw * 0.62, dive.started, diving);
     // 다니의 말 — 그 칸 그림의 반대쪽
     if (dive.bubble) {
       var bs = dive.found % 2 === 0 ? 1 : -1;
@@ -1367,9 +1378,42 @@
 
   el.stage.addEventListener('pointerdown', function (e) {
     if (!state.playing || state.act !== 'dive') return;
-    var r = el.stage.getBoundingClientRect();
-    tapDiveAct(e.clientX - r.left, e.clientY - r.top);
+    var r = el.stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (!dive.done && onSub(x, y)) {
+      e.preventDefault();
+      try { el.stage.setPointerCapture(e.pointerId); } catch (er) { /* 무시 */ }
+      dive.daniHold = true; dive.pressAt = clock;
+      divePress(true);
+      return;
+    }
+    tapDiveAct(x, y);
   });
+  function releaseDani() {
+    if (!dive.daniHold) return;
+    dive.daniHold = false;
+    divePress(false);
+    if (clock - dive.pressAt < 0.3 && !dive.pause && !dive.done) bubble('꾹 누르고 있어 줘!');
+  }
+  el.stage.addEventListener('pointerup', releaseDani);
+  el.stage.addEventListener('pointercancel', releaseDani);
+  el.stage.addEventListener('contextmenu', function (e) { if (state.act === 'dive') e.preventDefault(); });
+  el.stage.style.touchAction = 'none';
+
+  // 누를 수 있다는 표시 — 땅속 탐험과 같음
+  function drawPressHint(x, cy, w, started, holding) {
+    if (!started) {
+      var p = 0.5 + 0.5 * Math.sin(clock * 4);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.4 * p) + ')';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(x, cy, w * (1.05 + 0.12 * p), 0, TWO_PI); ctx.stroke();
+      emoji('👆', x + w * 0.75, cy + w * 0.75 + Math.sin(clock * 6) * 5, Math.max(28, w * 0.45));
+      tag('꾹!', x - w * 0.95, cy - w * 0.9, { size: 15, bg: '#fff3bf' });
+    } else if (holding) {
+      ctx.strokeStyle = 'rgba(255,214,60,0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, cy, w * 1.08, 0, TWO_PI); ctx.stroke();
+    }
+  }
 
   /* ---------- 그리기 · 흐름 ---------- */
 
