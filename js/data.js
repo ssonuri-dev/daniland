@@ -177,6 +177,7 @@ window.LESSONS = [
     group: '단어 공부',
     title: '숫자 세기',
     icon: '1️⃣',
+    modes: ['listen', 'word'],   // 짝 맞추기는 뺌 (사용자 2026-12-09)
     lang: 'en-US',
     items: [
       { emoji: '🍭',                     word: 'one',   ko: '하나' },
