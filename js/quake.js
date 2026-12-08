@@ -157,6 +157,19 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  /* 땅 위 소품 그림 (사용자가 그려 줌, sci/quake/ — 2026-12-08 WebP): 집·아파트·나무·배·등대·화산재.
+     땅과 산은 계산해서 그리는 그림이라 그대로이고 소품만 그림입니다. 그림이 없으면 이모지로 */
+  var QIMG = {};
+  function qimg(n) { if (!QIMG[n]) { var im = new Image(); im.src = 'sci/quake/' + n + '.webp'; QIMG[n] = im; } return QIMG[n]; }
+  ['house', 'apartment', 'tree', 'boat', 'lighthouse', 'ash'].forEach(qimg);
+  var PROP_IMG = { '🏠': 'house', '🏡': 'house', '🌳': 'tree', '🏫': 'apartment', '🏢': 'apartment', '🚢': 'boat' };
+  // 소품 하나 — 가운데 x, 밑동 bottom, 높이 h. 그림이 없으면 이모지 ch
+  function prop(ch, x, bottom, h) {
+    var im = qimg(PROP_IMG[ch] || ch);
+    if (im.complete && im.naturalWidth) { var w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, x - w / 2, bottom - h, w, h); }
+    else emoji(ch, x, bottom - h * 0.45, h);
+  }
+
   function emoji(ch, x, y, size) {
     ctx.font = Math.round(size) + 'px ' + EMOJI_FONT;
     ctx.textAlign = 'center';
@@ -532,8 +545,8 @@
       // 땅 위: 풀·우리 집
       ctx.fillStyle = '#7cbf5a';
       ctx.fillRect(0, surfY - 6, W, 8);
-      emoji('🏠', sx + sw * 0.5 + 70, surfY - 30, 52);
-      emoji('🌳', sx - sw * 0.5 - 70, surfY - 34, 58);
+      prop('🏠', sx + sw * 0.5 + 70, surfY - 2, 56);
+      prop('🌳', sx - sw * 0.5 - 70, surfY - 2, 64);
     }
     // 파 온 굴
     var shTop = Math.max(0, surfY), shBot = g.tipY - sw * 0.6;
@@ -1409,7 +1422,7 @@
       ctx.save();
       ctx.translate(x, base);
       ctx.rotate(rot);
-      emoji(h[1], 0, -sz * 0.45, sz);
+      prop(h[1], 0, 2, h[1] === '🌳' ? sz * 1.15 : sz * 1.05);
       ctx.restore();
     });
 
@@ -1637,7 +1650,11 @@
     });
     // 날리는 것들
     vol.parts.forEach(function (p) {
-      if (p.kind === 'ash') ctx.fillStyle = 'rgba(110,110,110,' + clamp(p.life / 3, 0, 0.75) + ')';
+      if (p.kind === 'ash') {   // 화산재 — 그림 구름이 퍼지며 옅어짐
+        var ai = qimg('ash');
+        if (ai.complete && ai.naturalWidth) { ctx.save(); ctx.globalAlpha = clamp(p.life / 3, 0, 0.85); ctx.drawImage(ai, p.x - p.r * 1.4, p.y - p.r, p.r * 2.8, p.r * 2.8 * ai.naturalHeight / ai.naturalWidth); ctx.restore(); return; }
+        ctx.fillStyle = 'rgba(110,110,110,' + clamp(p.life / 3, 0, 0.75) + ')';
+      }
       else if (p.kind === 'gas') ctx.fillStyle = 'rgba(255,255,255,' + clamp(p.life / 1.5, 0, 0.7) + ')';
       else if (p.kind === 'rock') ctx.fillStyle = '#3a2c28';
       else ctx.fillStyle = '#ff9a2a';
@@ -1809,10 +1826,12 @@
 
     // 배 — 깊은 바다에선 살짝만 들썩
     var shipX = W * 0.34;
-    emoji('🚢', shipX, surf(shipX) - 12, 26);
+    prop('🚢', shipX, surf(shipX) + 4, 30);
     // 바닷가 집과 사람
     var houseX = g.shore + W * 0.06;
-    emoji('🏠', houseX, g.sea - landLift(g, houseX) - 14, 26);
+    var lhX = g.shore + W * 0.018;
+    prop('lighthouse', lhX, g.sea - landLift(g, lhX) + 1, 40);   // 바닷가 등대
+    prop('🏠', houseX, g.sea - landLift(g, houseX) + 1, 28);
     var px0 = g.shore + W * 0.03, px1 = W * 0.95;
     [0, 1].forEach(function (i) {
       var px = lerp(px0 + i * 14, px1 - i * 16, ease(tsu.people));
