@@ -12,6 +12,7 @@
  *           진짜 판처럼 자리 29개와 지름길: 모서리(o5·o10)나 가운데(C)에 멈췄다가 출발하면 대각선으로 꺾음(가운데에서는 참먹이 쪽).
  *           내 말끼리 같은 자리면 업혀서 같이 감. 고를 말이 둘 이상이면 다니는 말을 눌러 고름(갈 길을 점선으로 보여 줌), 할머니는 grandmaPick.
  *           (2026-12-08 사용자가 '지름길 + 말 두 개씩' 을 고름 — 처음엔 바깥 길만 썼음. 빽도는 없음)
+ *           그림은 yut/ (사용자가 그려 줌 — 방·판·윷가락·말·결과 동물)
  *   quiz  : 열 문제
  * 사실: 설날은 음력 1월 1일, 추석은 음력 8월 15일. 떡국을 먹으면 한 살 더 먹는다고 해요. 세배 뒤 어른은 덕담과 세뱃돈.
  * 기록: daniland.best.holiday.<놀이> · daniland.best.holiday(카드의 ⭐ = 퀴즈)
@@ -30,7 +31,8 @@
   var DOUGH = ['#fbf7ee', '#f8c8d4', '#a8c98a'];
   var SONG_N = 5;
 
-  var YUT = [{ n: '모', e: '🐴', k: 5 }, { n: '도', e: '🐷', k: 1 }, { n: '개', e: '🐶', k: 2 }, { n: '걸', e: '🐑', k: 3 }, { n: '윷', e: '🐮', k: 4 }];   // 배 개수 0~4
+  var YUT = [{ n: '모', e: '🐴', k: 5, img: 'res-mo' }, { n: '도', e: '🐷', k: 1, img: 'res-do' }, { n: '개', e: '🐶', k: 2, img: 'res-gae' },
+             { n: '걸', e: '🐑', k: 3, img: 'res-geol' }, { n: '윷', e: '🐮', k: 4, img: 'res-yut' }];   // 배 개수 0~4 · 그림은 yut/<img>.webp
   var P_FLAT = 0.6, TRACK = 20;
 
   var QUIZ = [
@@ -486,6 +488,12 @@
     var i = +n.slice(1), side = Math.floor(i / 5), k = (i % 5) / 5;
     return [[1, 1 - k], [1 - k, 0], [0, k], [k, 1]][side];
   }
+  // 윷놀이 그림 (사용자가 그려 줌, yut/ — 2026-12-08 WebP). 판 그림 안의 네모(바깥 칸 줄)가 차지하는 비율
+  var YIMG = {};
+  function yimg(n) { if (!YIMG[n]) { var im = new Image(); im.src = 'yut/' + n + '.webp'; YIMG[n] = im; } return YIMG[n]; }
+  ['room', 'board', 'stick-flat', 'stick-round', 'piece-red', 'piece-blue', 'res-mo', 'res-do', 'res-gae', 'res-geol', 'res-yut'].forEach(yimg);
+  function yok(im) { return im.complete && im.naturalWidth; }
+  var BOARD_IN = { x0: 0.128, x1: 0.881, y0: 0.133, y1: 0.872 };
   function bigNode(n) { return n === 'C' || n === 'o0' || n === 'o5' || n === 'o10' || n === 'o15'; }
   // 한 칸 앞 — 움직임을 모서리(o5·o10)나 가운데(C)에서 시작하면 지름길로 꺾음. 가운데를 지나가기만 하면 곧장 감
   function nextNode(n, prev, first) {
@@ -670,32 +678,41 @@
   }
   function drawToken(who, x, y, r, count, glow) {
     if (glow) { var gp = 0.5 + 0.5 * Math.sin(K.clock() * 6); ctx.strokeStyle = 'rgba(255,170,40,' + (0.5 + gp * 0.5) + ')'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r * (1.35 + gp * 0.15), 0, K.TWO_PI); ctx.stroke(); }
-    K.blob(x, y + r * 0.15, r * 1.12, r * 1.05, 'rgba(60,30,10,0.25)');
-    K.blob(x, y, r * 1.12, r * 1.12, who === 0 ? '#e8455c' : '#3f7fd0');
-    if (who === 0) Dani.head(ctx, x, y, r * 2.05, '#ffd6dc'); else elderFace(x, y, r * 0.95);
+    var pc = yimg(who === 0 ? 'piece-red' : 'piece-blue'), pr = r * 1.25;
+    K.blob(x, y + r * 0.2, pr * 0.95, pr * 0.9, 'rgba(60,30,10,0.25)');
+    if (yok(pc)) ctx.drawImage(pc, x - pr, y - pr, pr * 2, pr * 2);
+    else K.blob(x, y, pr, pr, who === 0 ? '#e8455c' : '#3f7fd0');
+    if (who === 0) Dani.head(ctx, x, y, r * 1.55, '#fbeee0'); else elderFace(x, y, r * 0.72);
     if (count > 1) K.tag('×' + count, x + r * 1.1, y - r * 1.05, { size: 11, bg: '#fff3bf' });
   }
   function drawYut() {
     var g = yutGeom(), W = g.W, H = g.H, c = K.clock(), b = g.b, s = b.s, r = tokenR(b);
+    // 방(멍석) — 화면을 덮어 그림
+    var room = yimg('room');
     ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H);
-    // 판
-    ctx.fillStyle = 'rgba(120,70,30,0.18)'; K.rr(b.x - 22, b.y - 16, s + 44, s + 44, 16); ctx.fill();
-    ctx.fillStyle = '#f2d39f'; K.rr(b.x - 22, b.y - 22, s + 44, s + 44, 16); ctx.fill();
-    ctx.strokeStyle = '#b07a45'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.strokeStyle = '#a0703a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + s, b.y + s); ctx.moveTo(b.x + s, b.y); ctx.lineTo(b.x, b.y + s); ctx.stroke();
-    ctx.strokeRect(b.x, b.y, s, s);
+    if (yok(room)) { var rk = Math.max(W / room.naturalWidth, H / room.naturalHeight), rw = room.naturalWidth * rk, rh = room.naturalHeight * rk;
+      ctx.drawImage(room, (W - rw) / 2, (H - rh) * 0.7, rw, rh); }
+    // 판 — 그림 안의 네모가 b 에 꼭 맞게 (자리 29개는 그림에 있음)
+    var bd = yimg('board');
+    if (yok(bd)) {
+      var bw = s / (BOARD_IN.x1 - BOARD_IN.x0), bh = s / (BOARD_IN.y1 - BOARD_IN.y0);
+      ctx.save(); ctx.shadowColor = 'rgba(70,40,15,0.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+      ctx.drawImage(bd, b.x - BOARD_IN.x0 * bw, b.y - BOARD_IN.y0 * bh, bw, bh); ctx.restore();
+    } else {
+      ctx.fillStyle = '#f2d39f'; K.rr(b.x - 22, b.y - 22, s + 44, s + 44, 16); ctx.fill();
+      ctx.strokeStyle = '#a0703a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + s, b.y + s); ctx.moveTo(b.x + s, b.y); ctx.lineTo(b.x, b.y + s); ctx.stroke();
+      ctx.strokeRect(b.x, b.y, s, s);
+    }
     // 고르는 중이면 갈 길을 점선으로
     if (H_.choose) H_.choose.forEach(function (ch) {
       var pts = [ch.from].concat(ch.path).map(function (n, j) { return n === 'H' ? homeXY(0, ch.idxs[0], g) : (n === 'F' ? finishXY(0, 0, g) : nodeXY(n, b)); });
       ctx.save(); ctx.setLineDash([6, 6]); ctx.lineDashOffset = -c * 20; ctx.strokeStyle = 'rgba(232,69,92,0.8)'; ctx.lineWidth = 4;
       ctx.beginPath(); pts.forEach(function (p, j) { if (j) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.restore();
     });
-    NODES.forEach(function (n) {
+    if (!yok(bd)) NODES.forEach(function (n) {   // 판 그림을 못 받았을 때만
       var p = nodeXY(n, b), big = bigNode(n), rr = big ? r * 0.95 : r * 0.62;
-      K.blob(p.x, p.y + 2, rr, rr, 'rgba(90,50,20,0.25)');
       K.blob(p.x, p.y, rr, rr, big ? '#c0392b' : '#8a5a2a');
-      K.blob(p.x - rr * 0.25, p.y - rr * 0.3, rr * 0.35, rr * 0.25, 'rgba(255,255,255,0.35)');
     });
     var st = nodeXY('o0', b);
     K.tag('출발·도착', st.x, st.y + r * 1.9 + 8, { size: 11 });
@@ -727,19 +744,24 @@
       drawToken(mv.who, K.lerp(a.x, bb.x, fr), K.lerp(a.y, bb.y, fr) - Math.sin(fr * Math.PI) * r * 1.2, r * 1.1, mv.idxs.length, false);
     }
     // 윷가락
-    var sx = g.st.x, sw = g.st.w, sy = g.st.y, sh = g.st.h, stl = Math.min(84, sh * 0.5);
+    var sx = g.st.x, sw = g.st.w, sy = g.st.y, sh = g.st.h, stl = Math.min(110, sh * 0.38, sw * 0.9);
     if (H_.sticks && sw > 60) {
       var flying = H_.throwT < 1.2;
       for (var k = 0; k < 4; k++) {
         var x = sx + sw * (0.15 + k * 0.23), y = sy + sh * 0.35 + (flying ? -Math.sin(H_.throwT / 1.2 * Math.PI) * 60 : 0);
         ctx.save(); ctx.translate(x, y); ctx.rotate(flying ? H_.throwT * 9 + k : (k - 1.5) * 0.08);
         var flat = flying ? Math.sin(H_.throwT * 20 + k) > 0 : H_.sticks[k];
-        ctx.fillStyle = flat ? '#f6e2b8' : '#a0703a'; K.rr(-9, -stl / 2, 18, stl, 9); ctx.fill();
-        ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2; ctx.stroke();
-        if (flat) { ctx.strokeStyle = '#a0703a'; ctx.beginPath(); ctx.moveTo(-5, -20); ctx.lineTo(5, -10); ctx.moveTo(5, -20); ctx.lineTo(-5, -10); ctx.stroke(); }
+        var si = yimg(flat ? 'stick-flat' : 'stick-round');
+        if (yok(si)) { var sww = stl * si.naturalWidth / si.naturalHeight; ctx.drawImage(si, -sww / 2, -stl / 2, sww, stl); }
+        else { ctx.fillStyle = flat ? '#f6e2b8' : '#a0703a'; K.rr(-9, -stl / 2, 18, stl, 9); ctx.fill(); }
         ctx.restore();
       }
-      if (!flying) { K.emoji(H_.res.e, sx + sw / 2, sy + sh * 0.62, Math.min(50, sh * 0.25)); K.tag(H_.res.n + ' — ' + H_.res.k + '칸', sx + sw / 2, sy + sh * 0.8, { size: 16, bg: '#fff3bf' }); }
+      if (!flying) {
+        var ri = yimg(H_.res.img), rs = Math.min(110, sh * 0.26, sw * 0.5), pop = K.clamp((H_.throwT - 1.2) / 0.2, 0, 1);
+        if (yok(ri)) { var rsw = rs * (0.6 + 0.4 * pop), rsh = rsw * ri.naturalHeight / ri.naturalWidth; ctx.drawImage(ri, sx + sw / 2 - rsw / 2, sy + sh * 0.66 - rsh / 2, rsw, rsh); }
+        else K.emoji(H_.res.e, sx + sw / 2, sy + sh * 0.62, Math.min(50, sh * 0.25));
+        K.tag(H_.res.n + ' — ' + H_.res.k + '칸', sx + sw / 2, sy + sh * 0.66 + rs * 0.55 + 14, { size: 16, bg: '#fff3bf' });
+      }
     }
     if (H_.msg) K.tag(H_.msg, b.x + s / 2, 14, { size: 13 });
     if (W >= H * 0.9) elder(W - 52, H - 6, 96, 'gm', {});
