@@ -72,6 +72,7 @@ window.SUBJECTS = [
       { name: '생명',       icon: '🌱', desc: '자라고 살아가요' },
       { name: '지구',       icon: '🌋', desc: '땅이 흔들리고 불을 뿜어요' }
     ] },
+  { name: '사회', icon: '🏘️', desc: '우리 동네·일·문화' },
   { name: '놀이', icon: '🎨', desc: '자유롭게 놀아요' }
 ];
 
@@ -1175,6 +1176,40 @@ window.PAGES = [
     meta: '잠수함 타고 바다에서 가장 깊은 곳까지 · 퀴즈',
     href: 'sea.html',
     bestKey: 'daniland.best.sea'
+  },
+
+  // 사회 (2026-12-08) — 카드 넷 모두 다니가 주인공 (js/dani.js), 뼈대는 js/playkit.js
+  {
+    subject: '사회',
+    title: '다니의 안전 대장',
+    icon: '🛡️',
+    meta: '할머니 댁 가는 길 — 신호등·낯선 사람·불·지진 · 퀴즈',
+    href: 'safety.html',
+    bestKey: 'daniland.best.safety'
+  },
+  {
+    subject: '사회',
+    title: '다니의 시장 보기',
+    icon: '🛒',
+    meta: '심부름 쪽지 들고 가게 넷 — 100원으로 · 모아서 내기 · 거스름돈 · 퀴즈',
+    href: 'shop.html',
+    bestKey: 'daniland.best.shop'
+  },
+  {
+    subject: '사회',
+    title: '다니의 직업 체험',
+    icon: '👷',
+    meta: '소방관 · 의사 · 요리사 · 경찰관 · 퀴즈',
+    href: 'job.html',
+    bestKey: 'daniland.best.job'
+  },
+  {
+    subject: '사회',
+    title: '다니의 명절',
+    icon: '🎍',
+    meta: '설날 아침 · 송편 빚기 · 윷놀이 · 퀴즈',
+    href: 'holiday.html',
+    bestKey: 'daniland.best.holiday'
   },
 
   {
