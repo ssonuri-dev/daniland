@@ -35,9 +35,10 @@
   var PARTS = window.BODY_PARTS;
 
   var ACTS = [
-    { id: 'look',   name: '구경하기',   icon: '🔎', desc: '아무 데나 눌러 보세요 — 이름을 알려 줘요' },
-    { id: 'listen', name: '듣고 찾기',   icon: '👂', desc: '"Touch your nose!" 를 듣고 그 자리를 눌러요' },
-    { id: 'use',    name: '무엇을 할까', icon: '🤔', desc: '무엇을 하는 곳인지 듣고 찾아요' }
+    // art: 놀이 단추 그림 (다른 영어 낱말 수업과 같은 그림체 — 2026-12-09)
+    { id: 'look',   name: '구경하기',   icon: '🔎', art: 'art/english/mode-look.webp', desc: '아무 데나 눌러 보세요 — 이름을 알려 줘요' },
+    { id: 'listen', name: '듣고 찾기',   icon: '👂', art: 'art/english/mode-listen.webp', desc: '"Touch your nose!" 를 듣고 그 자리를 눌러요' },
+    { id: 'use',    name: '무엇을 할까', icon: '🤔', art: 'art/english/mode-use.webp', desc: '무엇을 하는 곳인지 듣고 찾아요' }
   ];
 
   var BEST_KEY = 'daniland.best.body';       // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)
@@ -139,7 +140,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 
