@@ -10,7 +10,7 @@
  *
  * 판은 매번 새로 만들고, **답이 하나뿐인 판만** 냅니다 (makePuzzle). 답이 둘인 판은
  * 아이가 맞게 넣어도 '틀렸어요' 가 나올 수 있어서입니다 — 빈칸을 하나 뺄 때마다 풀어서
- * 답이 둘이 되면 그 칸은 도로 채웁니다. 그래서 9×9 '어려워요' 는 빈칸이 목표보다 조금
+ * 답이 둘이 되면 그 칸은 도로 채웁니다. 그래서 9×9 3단계 는 빈칸이 목표보다 조금
  * 적을 때가 있습니다 (그 판에서 더 뺄 수 없는 것).
  *
  * 넣는 순간 답과 맞춰 봅니다. 틀리면 칸에 넣지 않고, 같은 것이 이미 있는 줄·네모의 그 칸을
@@ -35,9 +35,9 @@
 
   // 크기별 빈칸 수 — 4×4 는 빈칸 12(남은 것 4)까지가 답이 하나인 한계쯤입니다
   var LEVELS = [
-    { id: 1, name: '쉬워요',    blanks: { 4: 4,  6: 10, 9: 36 } },
-    { id: 2, name: '보통',      blanks: { 4: 7,  6: 16, 9: 46 } },
-    { id: 3, name: '어려워요',  blanks: { 4: 10, 6: 22, 9: 56 } }
+    { id: 1, name: '🌱 1단계', blanks: { 4: 4,  6: 10, 9: 36 } },
+    { id: 2, name: '🌿 2단계',  blanks: { 4: 7,  6: 16, 9: 46 } },
+    { id: 3, name: '🌳 3단계',  blanks: { 4: 10, 6: 22, 9: 56 } }
   ];
 
   // 그림은 색과 모양이 다 다른 동물로 (과일은 🍎🍓 처럼 빨강이 겹쳤습니다)
@@ -638,7 +638,7 @@
       el.endStars.textContent = stars(k);
       el.endTitle.textContent = k === 3 ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '다 채웠어요!';
       var slips = state.mistakes + state.hints;
-      el.endText.textContent = sz.name + ' ' + state.level.name + ' 판을 ' +
+      el.endText.textContent = sz.name + ' ' + state.level.name.replace(/^\S+ /, '') + ' 판을 ' +
         (slips === 0 ? '한 번도 안 틀리고 채웠어요!'
                      : '다 채웠어요. ' + (state.mistakes ? '틀린 것 ' + state.mistakes + '번' : '') +
                        (state.mistakes && state.hints ? ' · ' : '') +

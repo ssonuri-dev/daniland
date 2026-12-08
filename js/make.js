@@ -54,9 +54,9 @@
   /* ---------- 난이도 ---------- */
 
   var LEVELS = [
-    { value: 1, text: '쉬워요<br>3개 중에',   choices: 3, jong: false },
-    { value: 2, text: '보통<br>5개 중에',     choices: 5, jong: false },
-    { value: 3, text: '어려워요<br>받침까지', choices: 5, jong: true }
+    { value: 1, text: '🌱 1단계<br>3개 중에',   choices: 3, jong: false },
+    { value: 2, text: '🌿 2단계<br>5개 중에',     choices: 5, jong: false },
+    { value: 3, text: '🌳 3단계<br>받침까지', choices: 5, jong: true }
   ];
 
   var el = {

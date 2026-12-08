@@ -21,10 +21,10 @@
   var TREATS = ['🦴', '🍖', '🍎', '🍓', '🧁', '🍪', '🍩', '🍦'];
 
   var SIZES = [
-    { n: 5,  name: '쉬워요' },
-    { n: 7,  name: '보통' },
-    { n: 9,  name: '어려워요' },
-    { n: 11, name: '아주 어려워요' }
+    { n: 5,  name: '🌱 1단계' },
+    { n: 7,  name: '🌿 2단계' },
+    { n: 9,  name: '🌳 3단계' },
+    { n: 11, name: '🌲 4단계' }
   ];
 
   var BEST_KEY = 'daniland.best.maze';

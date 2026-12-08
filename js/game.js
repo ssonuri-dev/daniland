@@ -23,9 +23,9 @@
       art: 'art/english/mode-listen.webp',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
-        { value: 2, text: '쉬워요<br>2개' },
-        { value: 4, text: '보통<br>4개' },
-        { value: 6, text: '어려워요<br>6개' }
+        { value: 2, text: '🌱 1단계<br>2개' },
+        { value: 4, text: '🌿 2단계<br>4개' },
+        { value: 6, text: '🌳 3단계<br>6개' }
       ]
     },
     {
@@ -33,9 +33,9 @@
       art: 'art/english/mode-word.webp',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
-        { value: 2, text: '쉬워요<br>2개' },
-        { value: 3, text: '보통<br>3개' },
-        { value: 4, text: '어려워요<br>4개' }
+        { value: 2, text: '🌱 1단계<br>2개' },
+        { value: 3, text: '🌿 2단계<br>3개' },
+        { value: 4, text: '🌳 3단계<br>4개' }
       ]
     },
     {
@@ -43,9 +43,9 @@
       art: 'art/english/mode-memory.webp',
       levelLabel: '몇 짝을 맞출까요?',
       levels: [
-        { value: 3, text: '쉬워요<br>3짝' },
-        { value: 5, text: '보통<br>5짝' },
-        { value: 8, text: '어려워요<br>8짝' }
+        { value: 3, text: '🌱 1단계<br>3짝' },
+        { value: 5, text: '🌿 2단계<br>5짝' },
+        { value: 8, text: '🌳 3단계<br>8짝' }
       ]
     },
 
@@ -54,18 +54,18 @@
       id: 'sound', name: '듣고 단어 찾기', icon: '🔊',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
-        { value: 2, text: '쉬워요<br>2개' },
-        { value: 3, text: '보통<br>3개' },
-        { value: 4, text: '어려워요<br>4개' }
+        { value: 2, text: '🌱 1단계<br>2개' },
+        { value: 3, text: '🌿 2단계<br>3개' },
+        { value: 4, text: '🌳 3단계<br>4개' }
       ]
     },
     {
       id: 'order', name: '순서 맞추기', icon: '📅',
       levelLabel: '몇 개를 차례대로 놓을까요?',
       levels: [
-        { value: 3, text: '쉬워요<br>3개' },
-        { value: 5, text: '보통<br>5개' },
-        { value: 7, text: '어려워요<br>7개' }
+        { value: 3, text: '🌱 1단계<br>3개' },
+        { value: 5, text: '🌿 2단계<br>5개' },
+        { value: 7, text: '🌳 3단계<br>7개' }
       ]
     }
   ];
