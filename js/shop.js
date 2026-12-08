@@ -68,8 +68,10 @@
   var BG = {
     stationery: { src: 'shop/stationery.jpg', shelf: 0.414, counter: 0.70 },
     fruit: { src: 'shop/fruit.jpg', shelf: 0.414, counter: 0.70 },
-    bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true }   // 제빵사가 그림 안에 있음 — 이모지 주인을 안 얹음
+    bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true },   // 주인이 그림 안에 있음 — 이모지 주인을 안 얹음
+    veg: { src: 'shop/veg.jpg', shelf: 0.414, counter: 0.70, keeper: true }
   };
+  var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
   function bgOf(shop) {
     var b = shop && BG[shop.id];
@@ -140,8 +142,9 @@
       if (rows > 1) planks.push({ y: Math.min(surf + cell * 1.15, counter - 52 - cell2 * 0.2), x0: x2 - 4, x1: W - 6 });
       pos = sh.items.map(function (it, i) {
         var row = Math.floor(i / cols), c0 = i % cols;
-        if (row === 0) return { x: left + (c0 + 0.5) * cw, y: surf - cell * 0.2, s: cell };
-        return { x: x2 + (c0 + 0.5) * cw2, y: planks[1].y - cell2 * 0.2, s: cell2 };
+        var bt = bg.h * BOARD / 2;
+        if (row === 0) return { x: left + (c0 + 0.5) * cw, y: surf - cell * 0.2, s: cell, tagY: surf + bt };
+        return { x: x2 + (c0 + 0.5) * cw2, y: planks[1].y - cell2 * 0.2, s: cell2, tagY: planks[1].y + bt };
       });
     } else {
       pos = sh.items.map(function (it, i) {
@@ -292,7 +295,7 @@
     ctx.drawImage(b.im, r.x, r.y, r.w, r.h);
     // 폰의 둘째 줄 선반 — 그림의 선반과 같은 나무 판
     for (var k = 1; k < g.planks.length; k++) {
-      var y = g.planks[k].y, x0 = g.planks[k].x0, x1 = g.planks[k].x1, th = Math.max(6, r.h * 0.02);
+      var y = g.planks[k].y, x0 = g.planks[k].x0, x1 = g.planks[k].x1, th = Math.max(6, r.h * BOARD);
       ctx.fillStyle = 'rgba(120,70,20,0.18)'; ctx.fillRect(x0 + 4, y + th, x1 - x0 - 8, th * 0.8);
       ctx.fillStyle = '#d7924e'; K.rr(x0, y, x1 - x0, th, 2); ctx.fill();
       ctx.fillStyle = '#e9ad6c'; ctx.fillRect(x0 + 2, y, x1 - x0 - 4, th * 0.35);
@@ -307,7 +310,8 @@
     if (sh.got.indexOf(it) >= 0) { K.tag('✓', p.x, p.y, { size: 14, color: '#2f9e44' }); return; }
     var want = sh.phase === 'pick' && sh.want.indexOf(it) >= 0;
     K.emoji(it.e, p.x, p.y - p.s * 0.05 + (want ? Math.sin(c * 3 + k) * 2 : 0), K.clamp(36, p.s * 0.46, p.s * 0.6));   // 폰의 좁은 칸도 그림은 36px 이상
-    K.tag(won(it.p), p.x, p.y + p.s * 0.36, { size: K.clamp(p.s * 0.13, 11, 15), bg: '#fffbe6', color: '#c2410c' });
+    // 가격표 — 그림 가게는 선반 판 앞면에 붙은 이름표처럼, 캔버스 가게는 물건 아래
+    K.tag(won(it.p), p.x, p.tagY != null ? p.tagY : p.y + p.s * 0.36, { size: K.clamp(p.s * 0.13, 11, 15), bg: '#fffbe6', color: '#c2410c' });
   }
   function drawPlainShop(g) {
     var W = g.W, H = g.H;
