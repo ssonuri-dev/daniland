@@ -4016,14 +4016,50 @@ button {
 /* ---------- 단어 퀴즈 (wordquiz.html) ----------
  * 수수께끼의 riddle-* 를 그대로 쓰고 다른 것만 여기에. '듣고 그림 찾기' 는 보기가 그림뿐(.art-only)이라 그림을 크게,
  * '영어를 보고 뜻 고르기' 는 판 제목이 영어 낱말 하나라 더 크게 씁니다. */
-.wq-panel { background: linear-gradient(135deg, #e6f4ff 0%, #fff8d6 100%); }
+.wq-panel { background: #f1f7fc; }
 .wq-cards .ans-card.art-only .art { font-size: clamp(40px, calc(var(--ch, 96px) * 0.6), 96px); }
 .wq-cards .ans-card .text:lang(en) { word-break: normal; }
 .wq-panel.word-q .fact-title { font-size: 36px; line-height: 1.2; }
+.wq-category-art { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
+.wq-panel .fact-art.study-art { height: 88px; }
+.wq-panel .fact-art.study-art img { object-fit: contain; cursor: inherit; }
+.wq-cards .ans-card.art-only .study-art {
+  width: min(100%, 125px);
+  height: clamp(42px, calc(var(--ch, 96px) - 24px), 120px);
+}
 
 @media (max-width: 599px) {
   .wq-panel.word-q .fact-title { font-size: 28px; }
+  .wq-panel .fact-art.study-art { height: 48px; }
 }
+
+.study-art {
+  display: grid;
+  place-items: center;
+  width: var(--study-size, 76px);
+  height: var(--study-size, 76px);
+  max-width: 100%;
+}
+.study-art img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+}
+.choice .art.study-art {
+  --study-size: calc(var(--card, 150px) * .57);
+  display: grid;
+}
+.choice.mem .art.study-art { --study-size: calc(var(--card, 96px) * .54); }
+.big-art.study-art { --study-size: 96px; margin-inline: auto; }
+.study-swatch { width: 76%; aspect-ratio: 1; border: 1px solid #aca9a5; border-radius: 22%; }
+.study-count {
+  grid-template-columns: repeat(var(--study-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--study-rows), minmax(0, 1fr));
+}
+.choice .art.study-count { width: 85%; }
+.big-art.study-count { width: min(80%, 230px); }
 
 /* ---------- 코디 놀이 (dress.html) ----------
  * 배경 한 장 위에 옷(캐릭터)과 소품을 %로 겹치는 장면입니다 (그림책 장면과 비슷한 얼개지만
@@ -6112,6 +6148,17 @@ button {
   background: #fceee3;
   border-radius: 50%;
 }
+.english-lesson #startOverlay > img { display: none; }
+.english-lesson .overlay .lesson-path {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid #ebcfc0;
+  border-radius: 999px;
+  color: #674b3d;
+  background: #fff5ec;
+  font-size: 14px;
+  font-weight: 800;
+}
 .english-lesson .overlay h2 {
   color: #523a31;
   font-size: clamp(26px, 6vw, 36px);
@@ -6132,6 +6179,10 @@ button {
 .english-lesson .overlay p,
 .english-lesson .quest .label { color: #66594c; }
 .english-lesson .overlay .hint { margin: 6px 0 0; }
+.english-lesson .mode-btn .mode-art {
+  width: 42px;
+  height: 42px;
+}
 .english-lesson :is(.mode-btn, .level-btn, .big-btn.ghost, .chip) {
   border: 1px solid #e8e3da;
   color: #514438;
@@ -6167,7 +6218,15 @@ button {
 .english-lesson .choice.mem .back { color: #8c5149; }
 @media (max-width: 440px) {
   .english-lesson .overlay { padding: 16px 12px; }
-  .english-lesson .mode-btn { min-width: 82px; padding-inline: 9px; }
+  .english-lesson .mode-row:not([hidden]) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: min(100%, 360px);
+    gap: 8px;
+  }
+  .english-lesson .mode-btn { min-width: 0; justify-content: center; padding-inline: 5px; }
+  .english-lesson .mode-btn .mn { word-break: keep-all; }
 }
 
 :where(button, a):focus-visible { outline: 3px solid #166e76; outline-offset: 3px; }

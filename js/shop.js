@@ -19,7 +19,11 @@
     { id: 'stationery', name: '문방구', keeper: '👩', awn: '#ff6b6b',
       items: [{ e: '✏️', n: '연필' }, { e: '📒', n: '공책' }, { e: '🖍️', n: '크레파스' }, { e: '📏', n: '자' }, { e: '🎈', n: '풍선' }, { e: '🍬', n: '사탕' }] },
     { id: 'fruit', name: '과일 가게', keeper: '👨‍🌾', awn: '#ffa94d',
-      items: [{ e: '🍎', n: '사과' }, { e: '🍌', n: '바나나' }, { e: '🍊', n: '귤' }, { e: '🍇', n: '포도' }, { e: '🍓', n: '딸기' }, { e: '🍑', n: '복숭아' }] },
+      items: [
+        { e: '🍎', n: '사과', word: 'apple' }, { e: '🍌', n: '바나나', word: 'banana' },
+        { e: '🍊', n: '귤', word: 'mandarin' }, { e: '🍇', n: '포도', word: 'grapes' },
+        { e: '🍓', n: '딸기', word: 'strawberry' }, { e: '🍑', n: '복숭아', word: 'peach' }
+      ] },
     { id: 'bakery', name: '빵집', keeper: '🧑‍🍳', awn: '#c08552',
       items: [{ e: '🍞', n: '식빵' }, { e: '🥐', n: '크루아상' }, { e: '🍩', n: '도넛' }, { e: '🍰', n: '케이크' }, { e: '🍪', n: '쿠키' }, { e: '🥯', n: '베이글' }] },
     { id: 'veg', name: '채소 가게', keeper: '👵', awn: '#51cf66',
@@ -62,6 +66,16 @@
     start: startShop, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;
+  var itemArt = new Map();
+  SHOPS.forEach(function (shop) {
+    shop.items.forEach(function (item) {
+      var src = StudyArt.src(item.word);
+      if (!src || itemArt.has(item.word)) return;
+      var image = new Image();
+      image.src = src;
+      itemArt.set(item.word, image);
+    });
+  });
 
   // 가게 안 배경 그림 (사용자가 그려 준 것, shop/<id>.jpg — 1672×941 정면, 긴 선반 하나 + 아래 계산대).
   // 그림이 있는 가게는 그 선반 위에 물건을 올리고, 아직 없는 가게는 캔버스 선반을 그립니다.
@@ -106,7 +120,7 @@
     var L = LEVELS[sh.lv];
     sh.shop = sh.list[sh.idx];
     sh.items = UI.shuffle(sh.shop.items.slice()).map(function (it) {
-      return { e: it.e, n: it.n, p: (L.lo + Math.floor(Math.random() * (L.hi - L.lo + 1))) * 100 };
+      return { e: it.e, n: it.n, word: it.word, p: (L.lo + Math.floor(Math.random() * (L.hi - L.lo + 1))) * 100 };
     });
     var nWant = L.items === 2 ? 1 + Math.floor(Math.random() * 2) : 1;
     sh.want = sh.items.slice(0, nWant);
@@ -117,7 +131,7 @@
     var names = sh.want.map(function (w) { return w.n; });
     var t = sh.shop.name + '에 왔어요. 심부름 쪽지를 봐요. ' + (names.length > 1 ? K.josa(names[0], '과', '와') + ' ' + names[1] : names[0]) + '을 찾아서 눌러요!';
     t = t.replace(/(\S+)을 찾아서/, function (m, w) { return K.josa(w, '을', '를') + ' 찾아서'; });
-    K.label('📝 심부름: ' + sh.want.map(function (w) { return w.e + ' ' + w.n; }).join(' · ') + ' — 찾아서 눌러요');
+    K.label('📝 심부름: ' + sh.want.map(function (w) { return w.word ? w.n : w.e + ' ' + w.n; }).join(' · ') + ' — 찾아서 눌러요');
     K.say(sh.shop.name + '에 왔다!', 'jump');
     K.speak(t);
   }
@@ -171,7 +185,7 @@
         return;
       }
       sh.got.push(it);
-      sh.fly.push({ e: it.e, x: p.x, y: p.y, t: 0 });
+      sh.fly.push({ item: it, x: p.x, y: p.y, t: 0 });
       if (window.SFX) SFX.pop();
       K.say(it.n + ' ' + won(it.p) + '!', 'jump');
       if (sh.got.length === sh.want.length) setTimeout(toPay, 700);
@@ -310,9 +324,20 @@
     if (ledge) { ctx.fillStyle = '#c99a6b'; ctx.fillRect(p.x - p.s * 0.48, p.y + p.s * 0.28, p.s * 0.96, 5); }
     if (sh.got.indexOf(it) >= 0) { K.tag('✓', p.x, p.y, { size: 14, color: '#2f9e44' }); return; }
     var want = sh.phase === 'pick' && sh.want.indexOf(it) >= 0;
-    K.emoji(it.e, p.x, p.y - p.s * 0.05 + (want ? Math.sin(c * 3 + k) * 2 : 0), K.clamp(36, p.s * 0.46, p.s * 0.6));   // 폰의 좁은 칸도 그림은 36px 이상
+    drawItemArt(it, p.x, p.y - p.s * 0.05 + (want ? Math.sin(c * 3 + k) * 2 : 0), K.clamp(36, p.s * 0.46, p.s * 0.6));   // 폰의 좁은 칸도 그림은 36px 이상
     // 가격표 — 그림 가게는 선반 판 앞면에 붙은 이름표처럼, 캔버스 가게는 물건 아래
     K.tag(won(it.p), p.x, p.tagY != null ? p.tagY : p.y + p.s * 0.36, { size: K.clamp(p.s * 0.13, 11, 15), bg: '#fffbe6', color: '#c2410c' });
+  }
+  function drawItemArt(item, x, y, size) {
+    var image = itemArt.get(item.word);
+    if (!image || !image.complete || !image.naturalWidth) {
+      K.emoji(item.e, x, y, size);
+      return;
+    }
+    var scale = size / Math.max(image.naturalWidth, image.naturalHeight);
+    var width = image.naturalWidth * scale;
+    var height = image.naturalHeight * scale;
+    ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
   }
   function drawPlainShop(g) {
     var W = g.W, H = g.H;
@@ -339,7 +364,8 @@
     ctx.fillStyle = '#7a5a20'; ctx.font = '700 13px "Nanum Gothic", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText('📝 엄마 심부름', 8, 13);
     sh.want.forEach(function (w, k) {
-      ctx.font = '22px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillText(w.e, 8, 40 + k * 28);
+      drawItemArt(w, 19, 40 + k * 28, 22);
+      ctx.textAlign = 'left';
       ctx.font = '700 14px "Nanum Gothic", sans-serif'; ctx.fillStyle = sh.got.indexOf(w) >= 0 ? '#2f9e44' : '#3a2f3a';
       ctx.fillText((sh.got.indexOf(w) >= 0 ? '✓ ' : '') + w.n, 38, 40 + k * 28); ctx.fillStyle = '#7a5a20';
     });
@@ -363,7 +389,7 @@
     sh.fly.forEach(function (f) {
       if (f.t > 0.7) return;
       var k = f.t / 0.7;
-      K.emoji(f.e, K.lerp(f.x, hp.x, k), K.lerp(f.y, hp.y, k) - Math.sin(k * Math.PI) * 60, 40);
+      drawItemArt(f.item, K.lerp(f.x, hp.x, k), K.lerp(f.y, hp.y, k) - Math.sin(k * Math.PI) * 60, 40);
     });
     K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, { hold: { e: '🧺', hand: 'r', size: 200 } });
   }

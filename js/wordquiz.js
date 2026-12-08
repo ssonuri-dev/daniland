@@ -64,14 +64,14 @@
   });
   if (window.TOWN_PLACES) {
     LESSON_LIST.push({
-      icon: '🗺️', title: '마을 지도',
+      art: 'art/town.webp', title: '마을 지도',
       items: TOWN_PLACES.map(function (p) { return { emoji: p.icon, word: p.word, ko: p.ko }; })
     });
   }
   // 몸 이름(body.html)의 부위도 — 그림(icon)은 🎒 어깨·🧣 목처럼 빗댄 것이라 글자 문제로만 냅니다 (noPic).
   if (window.BODY_PARTS) {
     LESSON_LIST.push({
-      icon: '🧍', title: '몸 이름', noPic: true,
+      art: 'art/english/body.webp', title: '몸 이름', noPic: true,
       items: BODY_PARTS.map(function (p) { return { word: p.word, ko: p.ko }; })
     });
   }
@@ -216,7 +216,10 @@
       var b = document.createElement('button');
       if (q.kind === 'listen') {
         b.className = 'choice ans-card art-only';
-        b.innerHTML = '<div class="art">' + it.emoji + '</div>';
+        var picture = document.createElement('div');
+        picture.className = 'art';
+        StudyArt.render(picture, it, q.group.lesson.id);
+        b.appendChild(picture);
       } else {
         b.className = 'choice ans-card';
         b.innerHTML = '<div class="text"></div>';
@@ -231,21 +234,28 @@
       el.cards.appendChild(b);
     });
 
-    el.label.textContent = '문제 ' + (state.round + 1) + ' / ' + state.deck.length
-      + ' · ' + q.group.lesson.icon + ' ' + q.group.lesson.title;
+    el.label.textContent = '문제 ' + (state.round + 1) + ' / ' + state.deck.length + ' · ';
+    if (q.group.lesson.art) {
+      var category = document.createElement('img');
+      category.className = 'wq-category-art';
+      category.src = q.group.lesson.art;
+      category.alt = '';
+      el.label.append(category, ' ');
+    }
+    el.label.append(q.group.lesson.title);
 
     // 판에 보일 것과 읽어 줄 말 — 모양마다 다릅니다
     if (q.kind === 'listen') {
-      showPanel('👂', KINDS.listen.label, '');
+      showPanel({ src: 'art/english/mode-listen.webp' }, KINDS.listen.label, '');
       state.prompt = { text: a.word, lang: EN };
     } else if (q.kind === 'pic') {
-      showPanel(a.emoji, KINDS.pic.label, '');
+      showPanel(a, KINDS.pic.label, '', q.group.lesson.id);
       state.prompt = { text: '이건 영어로 무엇일까요?', lang: KO };
     } else if (q.kind === 'ko') {
-      showPanel('💬', '‘' + a.ko + '’', KINDS.ko.label);
+      showPanel({ src: 'art/english/sentences.webp' }, '‘' + a.ko + '’', KINDS.ko.label);
       state.prompt = { text: a.ko + ', 영어로 무엇일까요?', lang: KO };
     } else {
-      showPanel('🔤', a.word, KINDS.en.label);
+      showPanel({ src: 'art/english/mode-word.webp' }, a.word, KINDS.en.label);
       state.prompt = { text: a.word, lang: EN };
     }
 
@@ -266,7 +276,7 @@
     state.round += 1;
     el.bar.style.width = Math.round((state.round / state.deck.length) * 100) + '%';
 
-    showPanel(hasPic(a) ? a.emoji : '🎉', a.word, a.ko);
+    showPanel(a.emoji ? a : { src: 'art/dani.webp' }, a.word, a.ko, q.group.lesson.id);
     el.panel.classList.add('word-q');
     el.speakBtn.hidden = true;   // 읽고 나면 바로 다음 문제라, 여기서 끊으면 흐름이 멈춥니다
     speak(a.word, EN, function () { setTimeout(nextRound, 800); });
@@ -306,8 +316,8 @@
 
   /* ---------- 화면 ---------- */
 
-  function showPanel(art, title, text) {
-    el.panelArt.textContent = art;
+  function showPanel(item, title, text, lessonId) {
+    StudyArt.render(el.panelArt, item, lessonId);
     el.panelTitle.textContent = title || '';
     el.panelText.textContent = text || '';
     el.panel.classList.remove('pop');

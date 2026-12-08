@@ -20,6 +20,7 @@
   var MODES = [
     {
       id: 'listen', name: '듣고 찾기', icon: '👂',
+      art: 'art/english/mode-listen.webp',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
         { value: 2, text: '쉬워요<br>2개' },
@@ -29,6 +30,7 @@
     },
     {
       id: 'word', name: '글자 찾기', icon: '🔤',
+      art: 'art/english/mode-word.webp',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
         { value: 2, text: '쉬워요<br>2개' },
@@ -38,6 +40,7 @@
     },
     {
       id: 'memory', name: '짝 맞추기', icon: '🃏',
+      art: 'art/english/mode-memory.webp',
       levelLabel: '몇 짝을 맞출까요?',
       levels: [
         { value: 3, text: '쉬워요<br>3짝' },
@@ -130,7 +133,32 @@
   }
 
   document.title = lesson.title + ' · 다니랜드';
-  el.startTitle.textContent = (lesson.icon || '🎲') + ' ' + lesson.title;
+  el.startTitle.textContent = lesson.title;
+  if (lesson.art) {
+    var titleArt = document.createElement('img');
+    titleArt.className = 'lesson-title-art';
+    titleArt.src = lesson.art;
+    titleArt.alt = '';
+    el.startTitle.prepend(titleArt);
+  } else {
+    el.startTitle.textContent = (lesson.icon || '🎲') + ' ' + lesson.title;
+  }
+
+  var isEnglishLesson = lesson.subject === '영어' && lesson.group === '단어 공부';
+  if (isEnglishLesson) {
+    document.body.classList.add('english-lesson');
+    var lessonPath = document.createElement('p');
+    lessonPath.className = 'lesson-path';
+    lessonPath.textContent = lesson.subject + ' · ' + lesson.group;
+    el.startTitle.before(lessonPath);
+
+    var backIcon = document.createElement('span');
+    backIcon.className = 'header-nav-icon';
+    backIcon.setAttribute('aria-hidden', 'true');
+    el.backBtn.classList.add('header-nav', 'header-nav--back');
+    el.backBtn.setAttribute('aria-label', el.backBtn.title);
+    el.backBtn.replaceChildren(backIcon);
+  }
 
   state.mode = pickMode(getParam('mode') || loadValue('daniland.mode') || 'listen');
 
@@ -226,7 +254,10 @@
     usable.forEach(function (m) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (m.id === state.mode ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + m.icon + '</span><span class="mn">' + m.name + '</span>';
+      var modeIcon = isEnglishLesson && m.art
+        ? '<img class="mode-art" src="' + m.art + '" alt="">'
+        : '<span class="mi" aria-hidden="true">' + m.icon + '</span>';
+      b.innerHTML = modeIcon + '<span class="mn">' + m.name + '</span>';
       b.addEventListener('click', function () {
         state.mode = m.id;
         saveValue('daniland.mode', m.id);
@@ -350,7 +381,8 @@
       var big = document.getElementById('bigArt');
       if (big) {
         big.className = 'big-art ' + sizeClass(state.target.emoji);
-        big.textContent = state.target.emoji;
+        if (isEnglishLesson) StudyArt.render(big, state.target, lesson.id);
+        else big.textContent = state.target.emoji;
       }
     }
 
@@ -397,7 +429,8 @@
       } else {
         var art = document.createElement('div');
         art.className = 'art ' + sizeClass(item.emoji);
-        art.textContent = item.emoji;
+        if (isEnglishLesson) StudyArt.render(art, item, lesson.id);
+        else art.textContent = item.emoji;
 
         var word = document.createElement('div');
         word.className = 'word';
@@ -646,7 +679,8 @@
 
       var art = document.createElement('div');
       art.className = 'art ' + sizeClass(item.emoji);
-      art.textContent = item.emoji;
+      if (isEnglishLesson) StudyArt.render(art, item, lesson.id);
+      else art.textContent = item.emoji;
 
       var word = document.createElement('div');
       word.className = 'word';

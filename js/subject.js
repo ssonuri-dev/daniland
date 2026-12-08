@@ -48,8 +48,9 @@
     el.name.textContent = group.name;
     el.desc.textContent = group.desc || subject.name;
     el.up.href = Catalog.href(subject.name);
-    el.up.textContent = '←';
+    el.up.classList.add('header-nav--back');
     el.up.title = subject.name;
+    el.up.setAttribute('aria-label', subject.name + ' 과목으로 돌아가기');
     group.cards.forEach(function (card) { grid.appendChild(makeCard(card)); });
   } else {
     document.title = subject.name + ' · 다니랜드 🐾';
