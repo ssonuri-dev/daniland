@@ -185,50 +185,28 @@
     drawScene(g, it, ground);
   }
 
-  /* ----- 마트 앞 (사용자가 그려 준 그림 safety/mart-front.jpg, 883×887) -----
-     지금은 정사각 그림이라 폰·세로 화면은 덮어 그리고, 가로 화면은 높이에 맞춰 가운데에 두고 양옆을 같은 그림을 흐리게 늘려 채웁니다.
-     같은 그림의 가로판(문이 가운데, 문턱 v 0.79 그대로)을 받으면 그대로 덮어 그립니다.
-     다니는 앞쪽 보도에서 열린 문(그림의 u 0.5, 문턱 v 0.79)으로 걸어 들어가며 작아지고 사라집니다. */
+  /* ----- 마트 앞 (사용자가 그려 준 그림 safety/mart-front.jpg, 1536×1024 가로) -----
+     화면을 덮어 그리고(넘치는 세로는 아래쪽을 더 남김), 다니는 앞쪽 보도에서 열린 자동문(DOOR — 그림 비율)으로
+     걸어 들어가며 작아지고 사라집니다. 그림을 바꾸면 DOOR 를 다시 재세요. */
   var MART_FRONT = new Image(); MART_FRONT.src = 'safety/mart-front.jpg';
-  var FEATHER = null;   // 양옆 8% 가 투명하게 사라지는 사본 (한 번만 만듦)
-  function featherOf(im) {
-    if (FEATHER) return FEATHER;
-    var cv = document.createElement('canvas'), w = im.naturalWidth, h = im.naturalHeight, x = cv.getContext('2d');
-    cv.width = w; cv.height = h; x.drawImage(im, 0, 0);
-    x.globalCompositeOperation = 'destination-out';
-    var gr = x.createLinearGradient(0, 0, w, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.08, 'rgba(0,0,0,0)');
-    gr.addColorStop(0.92, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-    x.fillStyle = gr; x.fillRect(0, 0, w, h);
-    FEATHER = cv; return cv;
-  }
+  var DOOR = { u: 0.505, v: 0.728, h: 0.34 };   // 문 가운데 · 문턱 높이 · 문 높이
   function martFront(g, t, c) {
     var im = MART_FRONT, W = g.W, H = g.H;
     if (!im.complete || !im.naturalWidth) return;
     var iw = im.naturalWidth, ih = im.naturalHeight;
+    var k0 = Math.max(W / iw, H / ih), r = { w: iw * k0, h: ih * k0 };
+    r.x = K.clamp(W / 2 - r.w * DOOR.u, W - r.w, 0); r.y = (H - r.h) * 0.6;   // 문이 가운데 오게
     ctx.save();
     ctx.globalAlpha = K.clamp(t / 0.4, 0, 1);
-    var cover = Math.max(W / iw, H / ih), cw = iw * cover, ch = ih * cover;
-    var r;
-    if (iw / ih < W / H * 0.8) {   // 화면이 그림보다 훨씬 넓음 — 흐린 바탕 + 가운데 그림(양옆 가장자리는 부드럽게). 넓은 그림을 받으면 저절로 아래(덮기)로
-      ctx.filter = 'blur(14px) brightness(0.97)';
-      ctx.drawImage(im, (W - cw) / 2, (H - ch) * 0.5, cw, ch);
-      ctx.filter = 'none';
-      var s = H / ih; r = { x: W * 0.56 - iw * s / 2, y: 0, w: iw * s, h: H };
-      ctx.drawImage(featherOf(im), r.x, r.y, r.w, r.h);
-    } else {              // 덮어 그림 — 문이 가운데 오게
-      r = { x: (W - cw) / 2, y: (H - ch) * 0.6, w: cw, h: ch };
-      ctx.drawImage(im, r.x, r.y, r.w, r.h);
-    }
+    ctx.drawImage(im, r.x, r.y, r.w, r.h);
     // 다니 — 앞쪽 보도(크게)에서 문턱(작게)으로
     var k = K.clamp((t - 0.5) / 1.8, 0, 1), e = k * k * (3 - 2 * k);
-    var doorX = r.x + r.w * 0.5, doorY = r.y + r.h * 0.79;
-    var x0 = Math.max(g.dx, r.x + r.w * 0.22), y0 = Math.min(H - 6, r.y + r.h * 0.99);
-    var dh0 = Math.min(g.dh, r.h * 0.42), dh1 = r.h * 0.22;
+    var doorX = r.x + r.w * DOOR.u, doorY = r.y + r.h * DOOR.v;
+    var x0 = Math.max(g.dx, doorX - W * 0.32), y0 = H - 6;
+    var dh1 = r.h * DOOR.h * 0.6, dh0 = Math.max(dh1 * 1.6, Math.min(g.dh, H * 0.5));
     var fade = 1 - K.clamp((t - 2.1) / 0.45, 0, 1);
     ctx.restore();
     if (fade > 0) K.dani(K.lerp(x0, doorX, e), K.lerp(y0, doorY, e), K.lerp(dh0, dh1, e), 1, { walk: k < 1 ? c : 0, alpha: fade * K.clamp(t / 0.4, 0, 1) });
-    if (t < 2.4) K.tag('🛒 마트에 왔어요', W / 2, 18, { size: 14, bg: '#e9f7ee' });
   }
 
   /* ----- 그리기 조각 ----- */
