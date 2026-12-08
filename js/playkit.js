@@ -30,7 +30,8 @@
   // 어른 그림 — 모든 화면이 같은 그림을 한 번만 받습니다
   var PEOPLE = {};
   function preloadPeople(names) {
-    names.forEach(function (n) { if (!PEOPLE[n]) { var im = new Image(); im.src = 'people/' + n + '.png'; PEOPLE[n] = im; } });
+    // 'kid-boy-red.webp' 처럼 확장자를 적으면 그 파일, 안 적으면 .png
+    names.forEach(function (n) { if (!PEOPLE[n]) { var im = new Image(); im.src = 'people/' + n + (n.indexOf('.') < 0 ? '.png' : ''); PEOPLE[n] = im; } });
   }
   function rnd(b, k) { var s = Math.sin(b * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
   function josa(word, a, b) {
