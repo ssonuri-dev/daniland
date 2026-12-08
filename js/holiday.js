@@ -108,31 +108,216 @@
     K.label('✅ ' + s.why);
     K.speak(s.why, function () { K.ctrl([{ text: H_.i + 1 >= SEOL.length ? '설날 끝 ▶' : '다음 ▶', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); nextSeol(); } }]); });
   }
+  /* 한옥 방 · 할머니 할아버지 — 2026-12-08 사용자: '할머니 집이랑 할머니 할아버지가 이모지라 구려 보여'.
+   * 방(장판·창호문·그림 병풍)과 두 분(한복 입고 방석에 앉은 모습, 얼굴까지)을 전부 캔버스로 그립니다. */
   function drawRoom(W, H) {
-    ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H);
-    // 병풍
-    var pw = Math.min(W * 0.5, 420), px = W - pw - 20;
-    for (var i = 0; i < 4; i++) {
-      ctx.fillStyle = i % 2 ? '#f4e2c4' : '#efd8b2'; ctx.fillRect(px + i * pw / 4, H * 0.08, pw / 4, H * 0.55);
-      K.emoji(['🌸', '🦢', '🌲', '🌕'][i], px + (i + 0.5) * pw / 4, H * 0.3, 30);
+    var floor = H * 0.64;
+    // 벽 · 나무 기둥과 인방
+    ctx.fillStyle = '#f6eddc'; ctx.fillRect(0, 0, W, floor);
+    ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, H * 0.04, W, H * 0.035); ctx.fillRect(0, floor - H * 0.03, W, H * 0.03);
+    ctx.fillRect(W * 0.02, 0, W * 0.025, floor); ctx.fillRect(W * 0.4, 0, W * 0.025, floor);
+    // 창호문 (나무 창살 + 한지에 비치는 아침 햇빛)
+    var dx0 = W * 0.08, dw = W * 0.28, dy0 = H * 0.11, dhh = floor - H * 0.03 - dy0;
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(dx0, dy0, dw, dhh);
+    ctx.fillStyle = 'rgba(255,220,150,0.35)'; ctx.fillRect(dx0, dy0, dw, dhh);
+    ctx.strokeStyle = '#9a6a3a'; ctx.lineWidth = 2;
+    var cs = Math.max(14, dw / 9);
+    for (var lx = dx0 + cs; lx < dx0 + dw - 2; lx += cs) { ctx.beginPath(); ctx.moveTo(lx, dy0); ctx.lineTo(lx, dy0 + dhh); ctx.stroke(); }
+    for (var ly = dy0 + cs; ly < dy0 + dhh - 2; ly += cs) { ctx.beginPath(); ctx.moveTo(dx0, ly); ctx.lineTo(dx0 + dw, ly); ctx.stroke(); }
+    ctx.lineWidth = 5; ctx.strokeRect(dx0, dy0, dw, dhh);
+    ctx.beginPath(); ctx.moveTo(dx0 + dw / 2, dy0); ctx.lineTo(dx0 + dw / 2, dy0 + dhh); ctx.stroke();
+    K.blob(dx0 + dw / 2 - 8, dy0 + dhh * 0.55, 4, 4, '#c9a14a'); K.blob(dx0 + dw / 2 + 8, dy0 + dhh * 0.55, 4, 4, '#c9a14a');
+    folding(W * 0.47, H * 0.1, W * 0.51, floor - H * 0.03 - H * 0.1);
+    // 장판
+    var fg = ctx.createLinearGradient(0, floor, 0, H); fg.addColorStop(0, '#d9a85c'); fg.addColorStop(1, '#e8bd74');
+    ctx.fillStyle = fg; ctx.fillRect(0, floor, W, H - floor);
+    ctx.strokeStyle = 'rgba(150,100,40,0.22)'; ctx.lineWidth = 1;
+    for (var r = 1; r < 5; r++) { var y = floor + (H - floor) * (r * r) / 25; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (var x = -W; x < W * 2; x += 90) { ctx.beginPath(); ctx.moveTo(W / 2 + (x - W / 2) * 0.55, floor); ctx.lineTo(x, H); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, floor + 4, W, (H - floor) * 0.18);
+  }
+  // 그림 병풍 — 여섯 폭에 매화 · 소나무 · 해와 산 · 학을 번갈아
+  function folding(x, y, w, h) {
+    var n = 6, pw = w / n;
+    for (var i = 0; i < n; i++) {
+      var px = x + i * pw;
+      ctx.fillStyle = '#7a2e22'; ctx.fillRect(px, y, pw, h);
+      ctx.fillStyle = i % 2 ? '#f7ecd4' : '#f2e4c6'; ctx.fillRect(px + 4, y + 6, pw - 8, h - 12);
+      var cx = px + pw / 2, by = y + h - 10, ih = h - 24;
+      ctx.save(); ctx.beginPath(); ctx.rect(px + 4, y + 6, pw - 8, h - 12); ctx.clip();
+      var kind = i % 4;
+      if (kind === 0) {          // 매화
+        ctx.strokeStyle = '#5a3a26'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px + 6, by); ctx.quadraticCurveTo(cx - pw * 0.1, by - ih * 0.5, cx + pw * 0.3, by - ih * 0.85);
+        ctx.moveTo(cx - pw * 0.05, by - ih * 0.45); ctx.quadraticCurveTo(cx + pw * 0.2, by - ih * 0.5, cx + pw * 0.35, by - ih * 0.4); ctx.stroke();
+        for (var b = 0; b < 9; b++) K.blob(cx + (K.rnd(b, i) - 0.4) * pw * 0.7, by - ih * (0.3 + K.rnd(b, i + 9) * 0.6), 4, 4, b % 3 ? '#f48fb1' : '#ffffff');
+      } else if (kind === 1) {   // 소나무
+        ctx.fillStyle = '#6b4a2e'; ctx.fillRect(cx - 3, by - ih * 0.7, 6, ih * 0.7);
+        for (var t = 0; t < 3; t++) K.blob(cx + (t - 1) * pw * 0.18, by - ih * (0.55 + t % 2 * 0.15), pw * 0.24, ih * 0.07, '#3f7a4a');
+        K.blob(cx, by - ih * 0.8, pw * 0.22, ih * 0.07, '#4d8b57');
+      } else if (kind === 2) {   // 해와 산
+        K.blob(cx, by - ih * 0.75, pw * 0.16, pw * 0.16, '#e2453c');
+        ctx.fillStyle = '#4f8a6e'; ctx.beginPath(); ctx.moveTo(px, by); ctx.lineTo(cx - pw * 0.2, by - ih * 0.45); ctx.lineTo(cx, by - ih * 0.3); ctx.lineTo(cx + pw * 0.25, by - ih * 0.55); ctx.lineTo(px + pw, by); ctx.fill();
+        ctx.fillStyle = '#6aa1c9'; ctx.fillRect(px, by - ih * 0.1, pw, ih * 0.1);
+      } else {                   // 학
+        var hy = by - ih * 0.55;
+        K.blob(cx, hy, pw * 0.16, ih * 0.06, '#ffffff');
+        ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - pw * 0.12, hy); ctx.quadraticCurveTo(cx - pw * 0.3, hy - ih * 0.12, cx - pw * 0.22, hy - ih * 0.2); ctx.stroke();
+        K.blob(cx - pw * 0.22, hy - ih * 0.2, 3, 3, '#e2453c');
+        ctx.beginPath(); ctx.moveTo(cx - 2, hy + ih * 0.04); ctx.lineTo(cx - 4, by - ih * 0.15); ctx.moveTo(cx + 4, hy + ih * 0.04); ctx.lineTo(cx + 6, by - ih * 0.15); ctx.stroke();
+        ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.moveTo(cx + pw * 0.08, hy - 2); ctx.lineTo(cx + pw * 0.22, hy + 4); ctx.lineTo(cx + pw * 0.08, hy + 6); ctx.fill();
+      }
+      ctx.restore();
     }
-    ctx.fillStyle = '#d9a46a'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
-    ctx.fillStyle = '#c98f5b'; for (var x = 0; x < W; x += 60) ctx.fillRect(x, H * 0.78, 2, H * 0.22);
+  }
+
+  // 할머니·할아버지 얼굴. who 'gm' | 'gp', o.open 입 벌려 웃기
+  function elderFace(x, y, r, who, o) {
+    o = o || {};
+    var skin = '#f5d0ac';
+    if (who === 'gm') {   // 쪽머리 + 비녀 (뒤로 보이는 쪽)
+      ctx.strokeStyle = '#d4a63a'; ctx.lineWidth = r * 0.12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - r * 1.25, y + r * 0.55); ctx.lineTo(x - r * 0.35, y + r * 0.55); ctx.stroke();
+      K.blob(x - r * 0.8, y + r * 0.55, r * 0.42, r * 0.32, '#bdbdc6');
+    }
+    K.blob(x - r * 0.95, y + r * 0.1, r * 0.18, r * 0.24, skin); K.blob(x + r * 0.95, y + r * 0.1, r * 0.18, r * 0.24, skin);   // 귀
+    K.blob(x, y, r, r * 1.05, skin);
+    if (who === 'gm') {   // 가운데 가르마로 곱게 빗어 넘긴 흰머리
+      ctx.fillStyle = '#c9c9d2'; ctx.beginPath();
+      ctx.arc(x, y - r * 0.05, r * 1.07, Math.PI * 0.96, Math.PI * 2.04);
+      ctx.quadraticCurveTo(x + r * 0.55, y - r * 0.72, x, y - r * 0.6);
+      ctx.quadraticCurveTo(x - r * 0.55, y - r * 0.72, x - r * 1.06, y + r * 0.08); ctx.fill();
+      ctx.strokeStyle = 'rgba(150,150,165,0.6)'; ctx.lineWidth = 1;
+      for (var hl = -2; hl <= 2; hl++) { if (!hl) continue; ctx.beginPath(); ctx.moveTo(x + hl * r * 0.12, y - r * 1.05); ctx.quadraticCurveTo(x + hl * r * 0.45, y - r * 0.8, x + hl * r * 0.48, y - r * 0.15); ctx.stroke(); }
+      ctx.strokeStyle = '#a9a9b4'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y - r * 1.08); ctx.lineTo(x, y - r * 0.62); ctx.stroke();
+    } else {              // 옆머리만 남은 흰머리
+      ctx.fillStyle = '#d6d6dc';
+      ctx.beginPath(); ctx.ellipse(x - r * 0.82, y - r * 0.25, r * 0.26, r * 0.42, 0.3, 0, K.TWO_PI); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + r * 0.82, y - r * 0.25, r * 0.26, r * 0.42, -0.3, 0, K.TWO_PI); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y - r * 0.92, r * 0.5, r * 0.16, 0, 0, K.TWO_PI); ctx.fill();
+    }
+    // 눈썹 · 웃는 눈 · 눈가 주름
+    ctx.strokeStyle = who === 'gp' ? '#b8b8c0' : '#8a7f78'; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.11;
+    ctx.beginPath(); ctx.moveTo(x - r * 0.55, y - r * 0.32); ctx.lineTo(x - r * 0.2, y - r * 0.36); ctx.moveTo(x + r * 0.2, y - r * 0.36); ctx.lineTo(x + r * 0.55, y - r * 0.32); ctx.stroke();
+    ctx.strokeStyle = '#4a3428'; ctx.lineWidth = r * 0.09;
+    ctx.beginPath(); ctx.arc(x - r * 0.37, y - r * 0.08, r * 0.15, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x + r * 0.37, y - r * 0.08, r * 0.15, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,110,80,0.6)'; ctx.lineWidth = r * 0.04;
+    ctx.beginPath(); ctx.moveTo(x - r * 0.6, y - r * 0.1); ctx.lineTo(x - r * 0.72, y - r * 0.02); ctx.moveTo(x + r * 0.6, y - r * 0.1); ctx.lineTo(x + r * 0.72, y - r * 0.02); ctx.stroke();
+    if (who === 'gp') {   // 동그란 안경
+      ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = r * 0.06;
+      ctx.beginPath(); ctx.arc(x - r * 0.37, y - r * 0.1, r * 0.25, 0, K.TWO_PI); ctx.moveTo(x + r * 0.62, y - r * 0.1); ctx.arc(x + r * 0.37, y - r * 0.1, r * 0.25, 0, K.TWO_PI);
+      ctx.moveTo(x - r * 0.12, y - r * 0.12); ctx.lineTo(x + r * 0.12, y - r * 0.12); ctx.stroke();
+    }
+    // 코 · 볼 · 입
+    ctx.strokeStyle = 'rgba(170,110,80,0.7)'; ctx.lineWidth = r * 0.06;
+    ctx.beginPath(); ctx.arc(x, y + r * 0.18, r * 0.1, 0.2, Math.PI - 0.2); ctx.stroke();
+    K.blob(x - r * 0.55, y + r * 0.28, r * 0.17, r * 0.11, 'rgba(255,130,130,0.35)');
+    K.blob(x + r * 0.55, y + r * 0.28, r * 0.17, r * 0.11, 'rgba(255,130,130,0.35)');
+    if (o.open) {
+      ctx.fillStyle = '#9a3a3a'; ctx.beginPath(); ctx.arc(x, y + r * 0.42, r * 0.2, 0, Math.PI); ctx.fill();
+    } else {
+      ctx.strokeStyle = '#9a4a3a'; ctx.lineWidth = r * 0.07;
+      ctx.beginPath(); ctx.arc(x, y + r * 0.34, r * 0.2, 0.3, Math.PI - 0.3); ctx.stroke();
+    }
+    if (who === 'gp') {   // 흰 콧수염
+      K.blob(x - r * 0.14, y + r * 0.31, r * 0.16, r * 0.06, '#e4e4ea'); K.blob(x + r * 0.14, y + r * 0.31, r * 0.16, r * 0.06, '#e4e4ea');
+    }
+  }
+
+  // 방석에 앉은 어른 (s = 앉은 키). o: nod(0~1) · open · give(세뱃돈 봉투 내밀기, 0~1)
+  function elder(x, base, s, who, o) {
+    o = o || {};
+    var gm = who === 'gm', skin = '#f5d0ac';
+    var top = gm ? '#fbe3ea' : '#f3ecd9', low = '#7a4fa0', vest = '#2f4a6e';
+    // 방석
+    K.blob(x, base - s * 0.02, s * 0.52, s * 0.08, gm ? '#c0392b' : '#2e6da4');
+    K.blob(x, base - s * 0.05, s * 0.46, s * 0.065, gm ? '#e2584a' : '#4a8ac4');
+    ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, base - s * 0.05, s * 0.36, s * 0.045, 0, 0, K.TWO_PI); ctx.stroke();
+    if (gm) {   // 치마 — 가슴께부터 넓게 퍼짐
+      ctx.fillStyle = low; ctx.beginPath();
+      ctx.moveTo(x - s * 0.17, base - s * 0.6); ctx.lineTo(x + s * 0.17, base - s * 0.6);
+      ctx.quadraticCurveTo(x + s * 0.5, base - s * 0.25, x + s * 0.46, base - s * 0.06);
+      ctx.lineTo(x - s * 0.46, base - s * 0.06); ctx.quadraticCurveTo(x - s * 0.5, base - s * 0.25, x - s * 0.17, base - s * 0.6); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1.5;
+      for (var f = -2; f <= 2; f++) { ctx.beginPath(); ctx.moveTo(x + f * s * 0.05, base - s * 0.55); ctx.lineTo(x + f * s * 0.13, base - s * 0.08); ctx.stroke(); }
+    } else {    // 바지 (책상다리) + 버선
+      ctx.fillStyle = '#d8cbaa'; ctx.beginPath(); ctx.ellipse(x, base - s * 0.15, s * 0.37, s * 0.11, 0, 0, K.TWO_PI); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.3, base - s * 0.12); ctx.quadraticCurveTo(x, base - s * 0.22, x + s * 0.3, base - s * 0.12); ctx.stroke();
+      K.blob(x - s * 0.3, base - s * 0.08, s * 0.07, s * 0.04, '#ffffff'); K.blob(x + s * 0.3, base - s * 0.08, s * 0.07, s * 0.04, '#ffffff');
+    }
+    // 저고리
+    var ty = gm ? -0.76 : -0.76, tb = gm ? -0.56 : -0.26;
+    ctx.fillStyle = top; K.rr(x - s * 0.19, base + s * ty, s * 0.38, s * (tb - ty), s * 0.08); ctx.fill();
+    if (!gm) { ctx.fillStyle = vest; K.rr(x - s * 0.15, base - s * 0.7, s * 0.3, s * 0.42, s * 0.05); ctx.fill();
+      K.blob(x, base - s * 0.52, s * 0.018, s * 0.018, '#d4a63a'); K.blob(x, base - s * 0.42, s * 0.018, s * 0.018, '#d4a63a'); }
+    // 동정 (흰 깃) · 고름
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = s * 0.03;
+    ctx.beginPath(); ctx.moveTo(x - s * 0.08, base - s * 0.76); ctx.lineTo(x + s * 0.06, base - s * 0.62); ctx.moveTo(x + s * 0.08, base - s * 0.76); ctx.lineTo(x - s * 0.02, base - s * 0.66); ctx.stroke();
+    if (gm) {
+      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = s * 0.03;
+      ctx.beginPath(); ctx.moveTo(x + s * 0.04, base - s * 0.6); ctx.lineTo(x - s * 0.02, base - s * 0.4); ctx.moveTo(x + s * 0.04, base - s * 0.6); ctx.lineTo(x + s * 0.09, base - s * 0.42); ctx.stroke();
+      K.blob(x + s * 0.04, base - s * 0.6, s * 0.03, s * 0.022, '#c0392b');
+    }
+    // 소매와 손 — 무릎 위에 가지런히, give 면 앞(왼쪽)으로 봉투를 내밈
+    ctx.lineCap = 'round'; ctx.strokeStyle = top; ctx.lineWidth = s * 0.11;
+    var g = o.give || 0;
+    var lh = { x: K.lerp(x - s * 0.12, x - s * 0.5, g), y: K.lerp(base - s * 0.34, base - s * 0.52, g) };
+    ctx.beginPath(); ctx.moveTo(x - s * 0.17, base - s * 0.7); ctx.quadraticCurveTo(x - s * 0.3, base - s * 0.45, lh.x, lh.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + s * 0.17, base - s * 0.7); ctx.quadraticCurveTo(x + s * 0.3, base - s * 0.45, x + s * 0.1, base - s * 0.34); ctx.stroke();
+    K.blob(x + s * 0.08, base - s * 0.33, s * 0.045, s * 0.04, skin);
+    K.blob(lh.x - s * 0.02, lh.y + s * 0.01, s * 0.045, s * 0.04, skin);
+    if (g > 0.3) {   // 세뱃돈 봉투
+      ctx.save(); ctx.translate(lh.x - s * 0.08, lh.y - s * 0.02); ctx.rotate(-0.15);
+      ctx.fillStyle = '#ffffff'; K.rr(-s * 0.09, -s * 0.06, s * 0.18, s * 0.12, 3); ctx.fill();
+      ctx.strokeStyle = '#d4a63a'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#c0392b'; ctx.font = '700 ' + Math.round(s * 0.08) + 'px "Jua", "Nanum Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('복', 0, 1);
+      ctx.restore();
+    }
+    // 목 · 얼굴 (끄덕)
+    ctx.fillStyle = skin; ctx.fillRect(x - s * 0.04, base - s * 0.82, s * 0.08, s * 0.08);
+    var nod = (o.nod || 0) * s * 0.03;
+    elderFace(x, base - s * 0.93 + nod, s * 0.15, who, o);
+  }
+  // 떡국 한 그릇 (소반 위)
+  function tteokguk(x, base, s) {
+    ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x - s * 0.08, base - s * 0.34, s * 0.06, s * 0.34); ctx.fillRect(x + s * 0.02, base - s * 0.34, s * 0.06, s * 0.34);
+    K.blob(x, base - s * 0.36, s * 0.5, s * 0.1, '#a0703a'); K.blob(x, base - s * 0.39, s * 0.48, s * 0.09, '#c08a4a');
+    var by = base - s * 0.5;
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(x - s * 0.3, by); ctx.quadraticCurveTo(x - s * 0.28, by + s * 0.14, x, by + s * 0.14); ctx.quadraticCurveTo(x + s * 0.28, by + s * 0.14, x + s * 0.3, by); ctx.fill();
+    ctx.strokeStyle = '#3d6fc4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - s * 0.27, by + s * 0.05); ctx.quadraticCurveTo(x, by + s * 0.11, x + s * 0.27, by + s * 0.05); ctx.stroke();
+    K.blob(x, by, s * 0.3, s * 0.06, '#f3ead6');
+    for (var i = 0; i < 6; i++) K.blob(x + (i - 2.5) * s * 0.085, by + (i % 2 ? -1 : 1) * s * 0.015, s * 0.05, s * 0.025, '#ffffff');
+    ctx.fillStyle = '#f5c842'; ctx.fillRect(x - s * 0.1, by - s * 0.02, s * 0.08, s * 0.015);
+    ctx.fillStyle = '#2f3a2a'; ctx.fillRect(x + s * 0.02, by - s * 0.01, s * 0.1, s * 0.015);
+    for (var st = 0; st < 3; st++) {
+      var ph = (K.clock() * 0.6 + st / 3) % 1;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - ph)) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x + (st - 1) * s * 0.1, by - s * 0.04 - ph * s * 0.3); ctx.quadraticCurveTo(x + (st - 1) * s * 0.1 + 6, by - s * 0.1 - ph * s * 0.3, x + (st - 1) * s * 0.1, by - s * 0.16 - ph * s * 0.3); ctx.stroke();
+    }
   }
   function drawSeol() {
     var g = geom(), W = g.W, H = g.H, c = K.clock();
     drawRoom(W, H);
-    var gx = W * 0.72;
-    K.emoji('👵', gx, g.foot - g.dh * 0.38, g.dh * 0.5);
-    K.emoji('👴', gx + g.dh * 0.42, g.foot - g.dh * 0.38, g.dh * 0.5);
     var s = SEOL[H_.i] || {}, acting = H_.phase === 'act', k = K.clamp(H_.t / 1.2, 0, 1);
-    var o = {}, dh = g.dh * (1 + H_.age * 0.06), dx = g.dx + (H_.i >= 1 ? W * 0.12 : 0);
+    // 할머니(다니 쪽) · 할아버지 — 병풍 앞 방석에 나란히
+    // 세로(폰)는 다니를 줄이고 두 분을 키워 키를 맞춥니다 — 그냥 두면 다니만 크고 두 분이 발밑에 작게 겹쳤습니다
+    var tall = W < H * 0.9, ddh = tall ? Math.min(g.dh, W * 0.55) : g.dh;
+    var es = tall ? W * 0.3 : Math.min(g.dh * 0.95, W * 0.26), base = g.foot - 4;
+    var gpx = Math.min(W * 0.84, W - es * 0.55), gmx = gpx - es * 0.98;
+    var nod = acting && (s.act === 'bow' || s.act === 'say') ? Math.abs(Math.sin(H_.t * 5)) * (H_.t < 1.6 ? 1 : 0) : 0;
+    var open = acting && (s.act === 'say' || s.act === 'money' || s.act === 'eat');
+    elder(gpx, base, es, 'gp', { nod: nod, open: open });
+    elder(gmx, base, es, 'gm', { nod: nod, open: open, give: acting && s.act === 'money' ? K.clamp(H_.t / 0.8, 0, 1) * (H_.t < 2.4 ? 1 : 0) : 0 });
+    var o = {}, dh = ddh * (1 + H_.age * 0.06), dx = tall ? ddh * 0.3 + 8 : g.dx + (H_.i >= 1 ? W * 0.12 : 0);
     if (H_.hanbok) o.wear = 'hanbok';
     if (acting && s.act === 'wear' && k < 0.6) for (var sp = 0; sp < 6; sp++) K.emoji('✨', dx + Math.cos(sp + c * 3) * dh * 0.3, g.foot - dh * 0.5 + Math.sin(sp * 2 + c * 3) * dh * 0.35, 22);
     if (acting && s.act === 'bow') { var b = Math.sin(K.clamp(H_.t / 1.6, 0, 1) * Math.PI); dh *= 1 - b * 0.35; o.tilt = b * 0.5; }
-    if (acting && s.act === 'money') o.hold = { e: '👛', hand: 'r', size: 170 };
-    if (acting && s.act === 'eat') { K.emoji('🍲', dx + dh * 0.45, g.foot - dh * 0.3, dh * 0.3); if (k > 0.5) K.tag('🎂 한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' }); }
+    if (acting && s.act === 'money' && H_.t > 2.0) o.hold = { e: '👛', hand: 'r', size: 150 };
     K.dani(dx, g.foot, dh, 1, o);
+    if (acting && s.act === 'eat') { tteokguk(dx + dh * (tall ? 0.36 : 0.42), g.foot, dh * (tall ? 0.45 : 0.6)); if (k > 0.5) K.tag('🎂 한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' }); }
   }
 
   /* ===== 🌕 송편 빚기 ===== */
@@ -381,7 +566,7 @@
       } else p = station(Math.min(H_.pos[who], TRACK), b);
       var off = who === 0 ? -8 : 8;
       if (who === 0) Dani.head(ctx, p.x + off, p.y - 4, 34, '#ffb347');
-      else { K.blob(p.x + off, p.y - 4, 17, 17, '#ffffff'); K.emoji('👵', p.x + off, p.y - 4, 26); }
+      else { K.blob(p.x + off, p.y - 4, 17, 17, '#ffffff'); elderFace(p.x + off, p.y - 3, 11, 'gm'); }
     });
     // 윷가락
     var sx = g.st.x, sw = g.st.w, sy = g.st.y, sh = g.st.h, stl = Math.min(84, sh * 0.5);
@@ -399,7 +584,7 @@
       if (!flying) { K.emoji(H_.res.e, sx + sw / 2, sy + sh * 0.62, Math.min(50, sh * 0.25)); K.tag(H_.res.n + ' — ' + H_.res.k + '칸', sx + sw / 2, sy + sh * 0.8, { size: 16, bg: '#fff3bf' }); }
     }
     if (H_.msg) K.tag(H_.msg, b.x + s / 2, 16, { size: 13 });
-    if (W >= H * 0.9) K.emoji('👵', W - 40, H - 50, 64);
+    if (W >= H * 0.9) elder(W - 52, H - 6, 96, 'gm', {});
     K.dani(g.dx, g.foot, g.dh, 1, { wear: 'hanbok' });
   }
 
