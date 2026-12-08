@@ -94,8 +94,12 @@
 
   var ctx = el.canvas.getContext('2d');
 
+  // 달리는 다니 — 옆으로 걷는 다니 그림(오른쪽을 봄). 2026-12-08 강아지(dani.png)에서 바뀜.
+  // 크기는 '키' 로 정합니다(길 너비 × DANI_W × DANI_TALL) — 그림이 세로로 길어 너비로 정하면 너무 커집니다.
   var dani = new Image();
-  dani.src = 'dani.png';
+  dani.src = 'dress/dani-walk.png';
+  var DANI_TALL = 1.5;
+  function daniSize(roadW) { var h = roadW * DANI_W * DANI_TALL; return { w: h * (dani.naturalWidth / (dani.naturalHeight || 1) || 0.55), h: h }; }
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,
@@ -327,7 +331,7 @@
     var roadW = W * (1 - GRASS * 2);
     var dx = W * GRASS + state.x * roadW;
     var dy = DANI_Y * H;
-    var dw = roadW * DANI_W, dh = dw * (dani.naturalHeight / (dani.naturalWidth || 1) || 0.91);
+    var ds = daniSize(roadW), dw = ds.w, dh = ds.h;
     var size = roadW * OBS_SIZE;
 
     for (var i = 0; i < state.objects.length; i++) {
@@ -604,8 +608,7 @@
   }
 
   function puffDust() {
-    var w = state.W * (1 - GRASS * 2) * DANI_W;
-    var h = w * (dani.naturalHeight / (dani.naturalWidth || 1) || 0.91);
+    var ds = daniSize(state.W * (1 - GRASS * 2)), w = ds.w, h = ds.h;
     state.dust.push({
       x: daniX() - state.face * w * 0.25 + (Math.random() - 0.5) * w * 0.2,
       y: DANI_Y * state.H + h * 0.42,
@@ -616,8 +619,7 @@
 
   function drawDani(roadW) {
     if (!dani.complete || !dani.naturalWidth) return;
-    var w = roadW * DANI_W;
-    var h = w * dani.naturalHeight / dani.naturalWidth;
+    var ds = daniSize(roadW), w = ds.w, h = ds.h;
     var x = daniX(), y = DANI_Y * state.H;
 
     // 발밑 먼지 — 커지면서 옅어집니다
@@ -639,7 +641,7 @@
     if (state.safe > 0 && Math.floor(state.safe * 10) % 2 === 0) ctx.globalAlpha = 0.35;
     ctx.translate(x, y + h * 0.45 - hop * h * HOP);
     ctx.rotate(state.lean * 0.15);
-    ctx.scale(state.face === 1 ? -1 : 1, 1);
+    ctx.scale(state.face === 1 ? 1 : -1, 1);   // 그림이 오른쪽을 봄
     ctx.scale(1 / squash, squash);
     ctx.drawImage(dani, -w / 2, -h * 0.95, w, h);
     ctx.restore();

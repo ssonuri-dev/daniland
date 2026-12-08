@@ -268,7 +268,7 @@ daniland/
 ├─ book.html         영어 그림책 — 읽어 주는 책 · 내가 만드는 책 (영어)
 ├─ book.jpg          펼친 책 그림 (book.html 배경)
 ├─ books/<책이름>/    책마다 그림 폴더 (배경·인물 png)
-├─ dani.png          마스코트 다니
+├─ dani.png          다니 얼굴 (사이트 아이콘·시작 화면 — 2026-12-08 강아지에서 바뀜)
 ├─ town.jpg          마을 지도 그림 (town.html 배경)
 ├─ trip.jpg          할머니 섬 여행 풍경 그림 (trip.html 배경)
 ├─ world.jpg         세계 지도 그림 (world.html 배경)

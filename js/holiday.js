@@ -64,6 +64,7 @@
   });
   var ctx = K.ctx;
   Dani.preload(null, 'hanbok');
+  Dani.preloadPose('hanbok-kneel'); Dani.preloadPose('hanbok-bow');
 
   function start(act) {
     H_.act = act; H_.t = 0; H_.phase = '';

@@ -54,7 +54,7 @@ window.BOOKS = [
       'bg-sea':       { emoji: '⛵', sky: '#d9f1ff', ground: '#6fb9e8' },
       'bg-mountain':  { emoji: '⛰️', sky: '#e6ecff', ground: '#a9c78f' },
       'bg-sky':       { emoji: '☁️  ☁️', sky: '#bfe0ff', ground: '#dcefff' },
-      // 다니 공주 — 마스코트 강아지(dani.png)가 아니라 사람 공주입니다. 그림 파일이 오기 전까지 👸 로 보이고,
+      // 다니 공주 — 다니 얼굴(dani.png)과 다른, 이 책 그림체의 공주입니다. 그림 파일이 오기 전까지 👸 로 보이고,
       // 드레스 색은 치마 자리의 색 점(tint)으로만 구분합니다.
       'dani':         { emoji: '👸' },
       'dani-red':     { emoji: '👸', tint: '#ff5252' },
