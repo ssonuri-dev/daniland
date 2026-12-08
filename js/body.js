@@ -3,7 +3,7 @@
  *
  * 주소) body.html
  *
- * 그림 한 장(dress/costume-basic.png — 코디 놀이의 평상복 다니) 위에 부위마다
+ * 그림 한 장(art/body/dani.webp — 몸 이름 전용 다니, 옛 dress/costume-basic.png 와 같은 자리) 위에 부위마다
  * 보이지 않는 단추를 얹어 놓았습니다. 마을 지도(town.html)·세계 지도(world.html)와 같은 얼개이고,
  * 다른 점은 **다니가 움직이지 않는다**는 것뿐입니다 (누를 곳이 곧 다니 자신이라 걸어갈 데가 없습니다).
  *

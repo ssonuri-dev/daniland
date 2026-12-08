@@ -2289,9 +2289,9 @@ button {
 
 .town-map  { background-color: #cdeb8b; background-image: url('../town.jpg'); }
 .world-map { background-color: #29a8ec; background-image: url('../world.jpg'); }
-/* 몸 그림은 코디 놀이의 평상복 다니를 그대로 씁니다 (dress/costume-basic.png).
-   바탕이 흰 그림이라 배경색도 흰색이어야 테두리에서 색이 안 비칩니다. */
-.body-fig  { background-color: #fff;    background-image: url('../dress/costume-basic.png'); }
+/* 몸 그림은 몸 이름 전용 다니 (art/body/dani.webp, 2026-12-09 Codex — 양갈래·반팔·반바지).
+   옛 그림(dress/costume-basic.png)과 같은 자리(600×1000 비율, 머리끝·발끝·가운데)에 맞춰 넣어서 부위 칸을 안 고쳤습니다. */
+.body-fig  { background-color: #fff;    background-image: url('../art/body/dani.webp'); }
 
 .town-spots,
 .world-spots,
