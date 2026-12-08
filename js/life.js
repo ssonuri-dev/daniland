@@ -178,7 +178,67 @@
    * 크기는 모두 u = min(w, h) 에 견줘 잡아서 큰 무대와 작은 카드에 똑같이 그려집니다.
    * ========================================================================= */
 
+  /* ---------- 그림 (사용자가 그려 줌, sci/life/ — 2026-12-08 WebP) ----------
+     무대 넷(scene-leaf·pond·nest·soil)과 단계 그림(생물마다 한 줄). 무대 그림을 덮어 그리고, 단계 그림은 무대 그림 안의
+     자리(ART_AT — 가운데 x·밑동 v 는 무대 그림 비율, z 는 긴 쪽 길이가 무대 그림 높이의 몇 배)에 놓습니다.
+     그림이 아직 안 왔으면 아래 캔버스 그림(예전 것)으로 그립니다 — 카드·단추의 작은 그림도 같은 함수라 같이 바뀝니다. */
+  var LIMG = {};
+  function limg(n) { if (!LIMG[n]) { var im = new Image(); im.src = 'sci/life/' + n + '.webp'; LIMG[n] = im; } return LIMG[n]; }
+  function lok(im) { return im && im.complete && im.naturalWidth; }
+  var ART_AT = {
+    'bf-egg': { v: 0.63, z: 0.06 }, 'bf-baby': { v: 0.64, z: 0.13 }, 'bf-larva': { v: 0.67, z: 0.32 }, 'bf-pupa': { v: 0.67, z: 0.26 },
+    'bf-adult': { v: 0.56, z: 0.42, m: 'fly' },
+    'fr-egg': { v: 0.5, z: 0.22, m: 'bob' }, 'fr-tadpole': { v: 0.72, z: 0.2, m: 'swim' }, 'fr-hind': { v: 0.72, z: 0.22, m: 'swim' },
+    'fr-front': { v: 0.72, z: 0.24, m: 'swim' }, 'fr-froglet': { v: 0.6, z: 0.24, m: 'bob' }, 'fr-adult': { v: 0.62, z: 0.32, m: 'bob' },
+    'ch-egg': { v: 0.66, z: 0.14 }, 'ch-hatch': { v: 0.66, z: 0.17 }, 'ch-chick': { v: 0.67, z: 0.22 }, 'ch-young': { v: 0.68, z: 0.34 },
+    'ch-adult': { v: 0.7, z: 0.46 },
+    'df-egg': { v: 0.55, z: 0.12, m: 'bob' }, 'df-nymph': { v: 0.8, z: 0.18, m: 'swim' }, 'df-big': { v: 0.82, z: 0.26, m: 'swim' },
+    'df-emerge': { v: 0.92, z: 0.58 }, 'df-adult': { v: 0.42, z: 0.44, m: 'fly' }
+  };
+  var BEAN_Z = [0.07, 0.1, 0.2, 0.32, 0.46, 0.52], BEAN_V = 0.74;
+  ['leaf', 'pond', 'nest', 'soil'].forEach(function (k) { limg('scene-' + k); });
+  Object.keys(ART_AT).forEach(limg);
+  for (var bi = 0; bi < 6; bi++) limg('bean-' + bi);
+  function sceneRect(w, h, scene) {
+    var im = limg('scene-' + scene), iw = im.naturalWidth || 1536, ih = im.naturalHeight || 1024, k = Math.max(w / iw, h / ih);
+    var rw = iw * k, rh = ih * k;
+    return { x: (w - rw) / 2, y: Math.min(0, Math.max(h - rh, (h - rh) * 0.7)), w: rw, h: rh };
+  }
+  var curScene = 'leaf';
+  // 그림 하나를 무대 안 (x 비율, 밑동 v) 에 긴 쪽 z 로
+  function putArt(c, w, h, im, xu, v, z, dx, dy) {
+    var r = sceneRect(w, h, curScene), L = z * r.h, k = L / Math.max(im.naturalWidth, im.naturalHeight);
+    var iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+    c.drawImage(im, r.x + xu * r.w - iw / 2 + (dx || 0) * r.h, r.y + v * r.h - ih + (dy || 0) * r.h, iw, ih);
+  }
+  function drawArtPic(c, w, h, art, t, g) {
+    if (art === 'bean') {
+      var lo = Math.max(0, Math.min(5, Math.floor(g))), hi = Math.min(5, lo + 1), fr = Math.max(0, Math.min(1, g - lo));
+      var a = limg('bean-' + lo), b = limg('bean-' + hi);
+      if (!lok(a) || !lok(b)) return false;
+      var base = c.globalAlpha;
+      c.globalAlpha = base * (1 - fr); putArt(c, w, h, a, 0.5, BEAN_V, BEAN_Z[lo] + (BEAN_Z[hi] - BEAN_Z[lo]) * fr * 0.5);
+      if (fr > 0.01) { c.globalAlpha = base * fr; putArt(c, w, h, b, 0.5, BEAN_V, BEAN_Z[hi] - (BEAN_Z[hi] - BEAN_Z[lo]) * (1 - fr) * 0.5); }
+      c.globalAlpha = base;
+      return true;
+    }
+    var at = ART_AT[art], im = limg(art);
+    if (!at || !lok(im)) return false;
+    var dx = 0, dy = 0;
+    if (at.m === 'swim') { dx = Math.sin(t * 0.7) * 0.12; dy = Math.sin(t * 1.3) * 0.01; }
+    else if (at.m === 'fly') { dx = Math.sin(t * 0.5) * 0.05; dy = Math.sin(t * 1.7) * 0.025; }
+    else if (at.m === 'bob') dy = Math.sin(t * 1.4) * 0.008;
+    var base = c.globalAlpha;
+    if (at.m === 'swim') c.globalAlpha = base * 0.82;   // 물속에 있는 것은 살짝 물빛으로
+    putArt(c, w, h, im, 0.5, at.v, at.z, dx, dy);
+    c.globalAlpha = base;
+    return true;
+  }
+
   function drawScene(c, w, h, scene, t) {
+    curScene = scene;
+    var sim = limg('scene-' + scene);
+    if (lok(sim)) { var sr = sceneRect(w, h, scene); c.drawImage(sim, sr.x, sr.y, sr.w, sr.h); return; }
     var u = Math.min(w, h);
     var g;
     if (scene === 'leaf') {
@@ -301,6 +361,7 @@
   }
 
   function drawArt(c, w, h, art, t, g, age) {
+    if (drawArtPic(c, w, h, art, t, g)) return;
     var u = Math.min(w, h);
     switch (art) {
       case 'bf-egg': return bfEgg(c, w, h, u, t);
