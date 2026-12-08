@@ -178,26 +178,57 @@
     ctx.beginPath(); ctx.arc(cx, cy, size / 2, 0, TWO_PI); ctx.stroke();
   }
 
+  // 말풍선 — 그림책 그림과 같은 따뜻한 갈색 선, 풍선과 꼬리를 한 줄로 이어 그림(꼬리가 따로 붙어 보이지 않게).
+  // 글이 길면 줄을 바꿉니다(글자를 눌러 줄이지 않음). (x, y) 는 꼬리 끝 쪽 기준 — 한 줄일 때 풍선 가운데 높이
   function bubble(ctx, x, y, text, side, t, W) {
     if (!text || t > 4) return;
-    var size = W < 500 ? 15 : 17;
+    side = side || 1;
+    var size = W < 500 ? 16 : 18, lh = size + 6, padX = 14, padY = 9;
     ctx.save();
     ctx.font = size + 'px "Jua", "Nanum Gothic", sans-serif';
-    var w = Math.min(ctx.measureText(text).width + 22, W - 12), hh = size + 16;
-    var bx = side > 0 ? x : x - w;
+    var maxW = Math.min(W - 16, Math.max(180, W * 0.42)) - padX * 2;
+    var lines = wrap(ctx, String(text), maxW), tw = 0;
+    lines.forEach(function (l) { tw = Math.max(tw, ctx.measureText(l).width); });
+    var w = tw + padX * 2, hh = lines.length * lh + padY * 2 - 6, r = Math.min(16, hh / 2);
+    var bottom = y + (size + padY * 2 - 6) / 2, top = bottom - hh;
+    var bx = side > 0 ? x - 18 : x - w + 18;
     bx = Math.max(4, Math.min(bx, W - w - 4));
+    var tx = Math.max(bx + r + 9, Math.min(x, bx + w - r - 9)), tip = { x: tx - side * 7, y: bottom + 12 };
     var sc = t < 0.15 ? 0.6 + t / 0.15 * 0.4 : 1;
     ctx.globalAlpha = t > 3.6 ? (4 - t) / 0.4 : 1;
-    ctx.translate(bx + w / 2, y); ctx.scale(sc, sc); ctx.translate(-(bx + w / 2), -y);
-    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(58,47,58,0.25)'; ctx.lineWidth = 2;
-    roundRect(ctx, bx, y - hh / 2, w, hh, hh / 2); ctx.fill(); ctx.stroke();
-    var tx = Math.max(bx + 10, Math.min(x, bx + w - 10));
-    ctx.beginPath(); ctx.moveTo(tx - 6, y + hh / 2 - 1); ctx.lineTo(tx - side * 4, y + hh / 2 + 10); ctx.lineTo(tx + 6, y + hh / 2 - 1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#3a2f3a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + 11, y + 1, w - 22);
+    ctx.translate(tip.x, tip.y); ctx.scale(sc, sc); ctx.translate(-tip.x, -tip.y);   // 꼬리 끝에서 퐁 하고 커짐
+    ctx.beginPath();
+    ctx.moveTo(bx + r, top);
+    ctx.arcTo(bx + w, top, bx + w, bottom, r);
+    ctx.arcTo(bx + w, bottom, bx, bottom, r);
+    ctx.lineTo(tx + 9, bottom);
+    ctx.quadraticCurveTo(tx + 2, bottom + 4, tip.x, tip.y);
+    ctx.quadraticCurveTo(tx - 4, bottom + 3, tx - 9, bottom);
+    ctx.arcTo(bx, bottom, bx, top, r);
+    ctx.arcTo(bx, top, bx + w, top, r);
+    ctx.closePath();
+    ctx.shadowColor = 'rgba(90,55,30,0.22)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#fffdf7'; ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#7a5440'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = '#4a3428'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach(function (l, i) { ctx.fillText(l, bx + w / 2, top + padY - 3 + lh * (i + 0.5) + 1); });
     ctx.restore();
   }
-
+  // 띄어쓰기에서 줄을 바꿈 (낱말 하나가 너무 길면 글자 단위로)
+  function wrap(ctx, text, maxW) {
+    var out = [], cur = '';
+    text.split(' ').forEach(function (word) {
+      var t = cur ? cur + ' ' + word : word;
+      if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = word; }
+      while (ctx.measureText(cur).width > maxW && cur.length > 1) {
+        var k = cur.length - 1; while (k > 1 && ctx.measureText(cur.slice(0, k)).width > maxW) k--;
+        out.push(cur.slice(0, k)); cur = cur.slice(k);
+      }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
   // 폴짝 — 시작한 뒤 흐른 초 t 로 뜬 높이를 냅니다 (0.5초, 높이 hmax)
   function hop(t, hmax, dur) {
     dur = dur || 0.5;
