@@ -66,9 +66,10 @@
   // 가게 안 배경 그림 (사용자가 그려 준 것, shop/<id>.jpg — 1672×941 정면, 긴 선반 하나 + 아래 계산대).
   // 그림이 있는 가게는 그 선반 위에 물건을 올리고, 아직 없는 가게는 캔버스 선반을 그립니다.
   var BG = {
-    stationery: { src: 'shop/stationery.jpg', shelf: 0.414, counter: 0.70 },
-    fruit: { src: 'shop/fruit.jpg', shelf: 0.414, counter: 0.70 },
-    bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true },   // 주인이 그림 안에 있음 — 이모지 주인을 안 얹음
+    // 네 가게 모두 주인이 그림 안에 있음(keeper) — 이모지 주인을 안 얹음
+    stationery: { src: 'shop/stationery.jpg', shelf: 0.387, counter: 0.657, keeper: true },
+    fruit: { src: 'shop/fruit.jpg', shelf: 0.414, counter: 0.70, keeper: true },
+    bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true },
     veg: { src: 'shop/veg.jpg', shelf: 0.414, counter: 0.70, keeper: true }
   };
   var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
