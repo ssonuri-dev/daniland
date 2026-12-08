@@ -793,92 +793,72 @@
     });
   }
 
+  // 그림 (사용자가 그려 줌, sci/water/ — 2026-12-08 WebP): 빨랫줄 마당 넷(햇볕·그늘·비·맑음)과 티셔츠(펼침/뭉침 × 젖음/마름).
+  // 빨랫줄은 마당 그림 높이의 LINE_V 에 있습니다 — 그림을 바꾸면 다시 재세요.
+  var DIMG = {};
+  function dimg(n) { if (!DIMG[n]) { var im = new Image(); im.src = 'sci/water/' + n + '.webp'; DIMG[n] = im; } return DIMG[n]; }
+  function dok(im) { return im && im.complete && im.naturalWidth; }
+  ['yard-sun', 'yard-shade', 'yard-rain', 'yard-clear', 'shirt-wet', 'shirt-dry', 'ball-wet', 'ball-dry'].forEach(dimg);
+  var LINE_V = 0.252;
   function drawDryPanel(i, o, wet) {
     var x0 = i * W / 2, w = W / 2, cx = x0 + w / 2;
     ctx.save();
     ctx.beginPath(); ctx.rect(x0, 0, w, H); ctx.clip();
-    // 하늘
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    if (o.rain) { g.addColorStop(0, '#8e9aab'); g.addColorStop(1, '#c3cbd6'); }
-    else if (o.shade) { g.addColorStop(0, '#9fc9a6'); g.addColorStop(1, '#d6ead2'); }
-    else { g.addColorStop(0, '#8fcaf5'); g.addColorStop(1, '#e5f4ff'); }
-    ctx.fillStyle = g;
-    ctx.fillRect(x0, 0, w, H);
-    ctx.fillStyle = o.rain ? '#7f9a76' : '#9fd27f';
-    ctx.fillRect(x0, H * 0.86, w, H * 0.14);
-    if (!o.rain && !o.shade) {
-      ctx.fillStyle = '#ffd23f';
-      ctx.beginPath(); ctx.arc(x0 + w * 0.82, H * 0.13, S * 0.3, 0, Math.PI * 2); ctx.fill();
-    }
-    if (o.shade) {
-      // 나무 그늘
-      ctx.fillStyle = '#5c9c55';
-      ctx.beginPath(); ctx.ellipse(cx, H * 0.08, w * 0.62, H * 0.2, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#7a5532';
-      ctx.fillRect(x0 + w * 0.06, H * 0.1, 12, H * 0.78);
-    }
-    if (o.rain) {
-      ctx.fillStyle = '#6f6a63';
-      ctx.fillRect(x0, 0, w, H * 0.08);           // 처마
-      ctx.strokeStyle = 'rgba(80,110,160,0.6)';
+    var yard = dimg(o.rain ? 'yard-rain' : (o.shade ? 'yard-shade' : (o.sun ? 'yard-sun' : 'yard-clear')));
+    var ly = H * 0.26;
+    if (dok(yard)) {   // 마당 그림을 이 반쪽에 덮어 그림 — 빨랫줄 가운데(u 0.45)가 반쪽 가운데로
+      var k = Math.max(w / yard.naturalWidth, H / yard.naturalHeight), yw = yard.naturalWidth * k, yh = yard.naturalHeight * k;
+      var yx = Math.min(x0, Math.max(x0 + w - yw, cx - 0.45 * yw)), yy = (H - yh) * 0.3;
+      ctx.drawImage(yard, yx, yy, yw, yh);
+      ly = yy + LINE_V * yh;
+    } else { ctx.fillStyle = '#cfe8fb'; ctx.fillRect(x0, 0, w, H); }
+    if (o.rain) {   // 빗줄기 (그림의 비 위에 살짝 움직이게)
+      ctx.strokeStyle = 'rgba(80,110,160,0.45)';
       ctx.lineWidth = 2;
-      for (var k = 0; k < 18; k++) {
-        var rx = x0 + ((k * 53 + clock * 140) % w);
-        var ry = H * 0.1 + ((k * 97 + clock * 400) % (H * 0.75));
-        if (Math.abs(rx - cx) < w * 0.32) continue;   // 처마 밑은 비가 안 들이침
+      for (var k2 = 0; k2 < 18; k2++) {
+        var rx = x0 + ((k2 * 53 + clock * 140) % w);
+        var ry = H * 0.05 + ((k2 * 97 + clock * 400) % (H * 0.8));
         ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 12); ctx.stroke();
       }
     }
     if (o.wind) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 3;
       for (var j = 0; j < 4; j++) {
         var wx = x0 + ((j * 71 + clock * 160) % (w + 60)) - 30, wy = H * (0.2 + j * 0.15);
         ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 25, wy - 8, wx + 50, wy); ctx.stroke();
       }
     }
-    // 빨랫줄
-    var ly = H * 0.26;
-    ctx.strokeStyle = '#6b5b4b';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x0, ly); ctx.lineTo(x0 + w, ly); ctx.stroke();
-    // 수건 — 젖을수록 진한 파랑
-    var col = mixRgb([120, 160, 215], [236, 244, 255], 1 - wet);
+    // 티셔츠 — 젖은 그림에서 마른 그림으로 스르르 (젖은 정도 wet)
     var sway = o.wind ? Math.sin(clock * 5) * 0.12 : Math.sin(clock * 1.2) * 0.02;
+    var wetI = dimg(o.ball ? 'ball-wet' : 'shirt-wet'), dryI = dimg(o.ball ? 'ball-dry' : 'shirt-dry');
     ctx.save();
     ctx.translate(cx, ly);
     ctx.rotate(sway);
-    ctx.fillStyle = col;
-    if (o.ball) {
-      ctx.beginPath(); ctx.ellipse(0, S * 0.55, S * 0.5, S * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(70,90,130,0.4)';
-      ctx.lineWidth = 2;
-      for (var q = 0; q < 3; q++) {
-        ctx.beginPath(); ctx.arc(-S * 0.1 + q * S * 0.12, S * 0.5 + q * 8, S * 0.25, 0.3, 2.4); ctx.stroke();
-      }
-    } else {
-      var tw = Math.min(w * 0.62, S * 2.4), th = Math.min(H * 0.5, S * 2.2);
-      ctx.fillRect(-tw / 2, 0, tw, th);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.fillRect(-tw / 2, th * 0.82, tw, th * 0.06);
+    if (dok(wetI) && dok(dryI)) {
+      var sh = Math.min(H * 0.48, w * 0.7) * (o.ball ? 0.8 : 1), sw = sh * wetI.naturalWidth / wetI.naturalHeight;
+      ctx.drawImage(dryI, -sw / 2, -sh * 0.04, sw, sh);   // 마른 옷을 다 그리고 그 위에 젖은 옷이 옅어짐 (둘 다 반투명이면 비쳐 보임)
+      ctx.globalAlpha = wet; ctx.drawImage(wetI, -sw / 2, -sh * 0.04, sw, sh);
+      ctx.globalAlpha = 1;
+      // 나무 빨래집게 둘
+      ctx.fillStyle = '#c98f55'; ctx.strokeStyle = '#7a5232'; ctx.lineWidth = 1.5;
+      [-sw * 0.28, sw * 0.28].forEach(function (px) { ctx.beginPath(); ctx.rect(px - 4, -10, 8, 20); ctx.fill(); ctx.stroke(); });
     }
-    // 빨래집게
-    ctx.fillStyle = '#ff9bb8';
-    ctx.fillRect(-S * 0.25, -8, 8, 16);
-    ctx.fillRect(S * 0.17, -8, 8, 16);
     ctx.restore();
-    // 이름표와 젖은 정도
-    ctx.fillStyle = 'rgba(40,40,60,0.85)';
+    // 이름표와 젖은 정도 — 그림 위에서도 읽히게 흰 바탕
+    var barW = w * 0.6, by = H * 0.8;
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    roundRectPath(cx - barW / 2 - 10, by - 26, barW + 20, H * 0.18 + 22, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(40,40,60,0.9)';
     ctx.font = 'bold ' + Math.round(Math.max(14, S * 0.22)) + 'px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillText(o.label, cx, H * 0.97);
-    var barW = w * 0.6, by = H * 0.8;
-    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillStyle = 'rgba(200,215,230,0.9)';
     ctx.fillRect(cx - barW / 2, by, barW, 10);
     ctx.fillStyle = '#4c97e8';
     ctx.fillRect(cx - barW / 2, by, barW * wet, 10);
-    ctx.fillStyle = 'rgba(40,40,60,0.7)';
+    ctx.fillStyle = 'rgba(40,40,60,0.75)';
     ctx.font = 'bold ' + Math.round(Math.max(11, S * 0.16)) + 'px sans-serif';
     ctx.textBaseline = 'bottom';
     ctx.fillText(wet > 0 ? '💧 젖은 정도' : '✨ 다 말랐어요', cx, by - 2);
