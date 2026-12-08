@@ -15,6 +15,7 @@
  *   });
  *   K.ctx · K.W() · K.H() · K.clock() · K.state(act·playing·stars) · K.ctrl([{ text, big, go, on, off, fn }]) · K.label(t)
  *   K.speak(t, then) · K.toast(t) · K.finish(stars, total, text, saveKey) · K.say(t, 'jump'|'cheer'|'shake') · K.dani(x, 발끝, 키, side, opt)
+ *   K.person(이름, x, 발끝, 키, { flip, walk, nod, alpha }) — people/<이름>.png 어른 그림 · K.people([이름…]) 미리 받기
  *   K.emoji · K.tag · K.rr(roundRect) · K.blob · K.clamp · K.lerp · K.rnd · K.josa · K.bar(0~1) · K.score(t)
  *
  * 읽어 주기는 다른 화면과 같은 모양입니다 — TTS.holdMs 로 감싼 안전 타이머, then 이 있을 때만 wait (우리말 스스로 읽기).
@@ -26,6 +27,11 @@
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function lerp(a, b, k) { return a + (b - a) * k; }
+  // 어른 그림 — 모든 화면이 같은 그림을 한 번만 받습니다
+  var PEOPLE = {};
+  function preloadPeople(names) {
+    names.forEach(function (n) { if (!PEOPLE[n]) { var im = new Image(); im.src = 'people/' + n + '.png'; PEOPLE[n] = im; } });
+  }
   function rnd(b, k) { var s = Math.sin(b * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); }
   function josa(word, a, b) {
     var c = word.charCodeAt(word.length - 1);
@@ -88,6 +94,26 @@
       ctx.fillStyle = opt.color || '#3a2f3a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(text, bx + 7, y + 1);
       return { x: bx, y: y - h / 2, w: w, h: h };
+    }
+
+    /* ----- 어른 그림 (people/<이름>.png, 사용자가 그려 준 것) -----
+       서 있는 그림은 2:3(머리끝 위 3.9% · 발끝 위 95.7%), 방석에 앉은 그림은 정사각(머리끝 10.7% · 방석 바닥 95.7%).
+       h 는 머리끝~발끝(방석 바닥) 키. o: flip(좌우 뒤집기) · walk(시계 — 걸을 때 통통) · nod(0~1 끄덕) · alpha */
+    function person(name, x, foot, h, o) {
+      o = o || {};
+      if (!PEOPLE[name]) preloadPeople([name]);
+      var im = PEOPLE[name];
+      if (!im.complete || !im.naturalWidth) return;
+      var iw = im.naturalWidth, ih = im.naturalHeight, sit = ih < iw * 1.2;
+      var top = ih * (sit ? 0.107 : 0.039), bot = ih * 0.957, s = h / (bot - top);
+      var bob = o.walk ? Math.abs(Math.sin(o.walk * 9)) * h * 0.02 : 0, nod = o.nod || 0;
+      ctx.save();
+      if (o.alpha != null) ctx.globalAlpha = o.alpha;
+      ctx.translate(x, foot - bob);
+      if (o.walk) ctx.rotate(Math.sin(o.walk * 9) * 0.025);
+      ctx.scale((o.flip ? -1 : 1) * s, s * (1 - nod * 0.035));
+      ctx.drawImage(im, -iw / 2, -bot, iw, ih);
+      ctx.restore();
     }
 
     /* ----- 다니 ----- */
@@ -304,7 +330,7 @@
       W: function () { return W; }, H: function () { return H; }, clock: function () { return clock; },
       ctrl: ctrl, label: label, speak: speak, toast: toast, finish: finish, bar: bar, score: score,
       say: say, dani: drawDani, lift: lift,
-      emoji: emoji, tag: tag, rr: rr, blob: blob, clamp: clamp, lerp: lerp, rnd: rnd, josa: josa, TWO_PI: TWO_PI
+      emoji: emoji, tag: tag, rr: rr, blob: blob, person: person, people: preloadPeople, clamp: clamp, lerp: lerp, rnd: rnd, josa: josa, TWO_PI: TWO_PI
     };
   }
 

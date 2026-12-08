@@ -68,6 +68,7 @@
     start: startGo, step: step, draw: draw
   });
   var ctx = K.ctx;
+  K.people(['grandma-wave', 'mom', 'mom-reach', 'stranger', 'staff', 'staff-reach']);
 
   function startGo() {
     var list = UI.shuffle(SCENES.slice()).slice(0, ROUNDS);
@@ -150,7 +151,7 @@
    * (사진 대신 그림으로 — 사용자가 고름. 다니 그림과 한 그림체가 되고, 걸을 때 배경이 겹겹이 흐름).
    * 길: 먼 아파트 · 가게 줄 · 가로수와 가로등 · 보도블록이 서로 다른 빠르기로 흐릅니다(먼 것일수록 느리게).
    * 횡단보도: 멀리 사라지는 찻길(원근)이고 차는 위에서 비스듬히 본 모습 — 다가오는 차는 왼쪽 길, 멀어지는 차는 오른쪽 길(오른쪽 통행).
-   * 사람(엄마·할머니·모르는 사람·직원)은 몸은 캔버스, 얼굴만 이모지입니다(`person`).
+   * 사람(엄마·할머니·모르는 사람·마트 직원)은 사용자가 그려 준 그림입니다(`people/`, `K.person`) — 손 내미는 장면은 같은 사람의 둘째 그림(`-reach`)으로 바꿉니다.
    */
 
   function geom() {
@@ -389,49 +390,7 @@
     for (var r = 1; r < 9; r++) { var rx = wx + ww * (0.1 + r * 0.09); ctx.beginPath(); ctx.moveTo(rx, top + 4); ctx.lineTo(rx - ww * 0.02, top + hh * 0.28); ctx.stroke(); }
     ctx.fillStyle = '#3b4655'; ctx.fillRect(wx + ww * 0.18, top - 5, ww * 0.64, 7);
     // 할머니
-    person(Math.max(W * 0.46, g.dx + g.dh * 0.62), g.foot, g.dh * 1.12, { head: '👵', top: '#8e6bbf', skirt: '#6a4d94', legs: '#f1d2b6', wave: true });
-  }
-
-  // 어른 — 몸은 캔버스, 얼굴은 이모지. o: head·top·skirt·legs·apron·hat·walk·reach·wave·flip
-  function person(x, foot, h, o) {
-    var dir = o.flip ? -1 : 1, sw = o.walk ? Math.sin(o.walk * 9) * h * 0.04 : 0, skin = '#f3c9a3';
-    ctx.save(); ctx.translate(x, foot); ctx.scale(dir, 1);
-    K.blob(0, -2, h * 0.17, h * 0.03, 'rgba(0,0,0,0.15)');
-    // 다리 · 신발
-    ctx.fillStyle = o.legs || '#3d4c6e';
-    K.rr(-h * 0.085 + sw, -h * 0.38, h * 0.07, h * 0.35, h * 0.03); ctx.fill();
-    K.rr(h * 0.015 - sw, -h * 0.38, h * 0.07, h * 0.35, h * 0.03); ctx.fill();
-    K.blob(-h * 0.04 + sw, -h * 0.025, h * 0.06, h * 0.03, '#3a2f2f');
-    K.blob(h * 0.06 - sw, -h * 0.025, h * 0.06, h * 0.03, '#3a2f2f');
-    // 치마
-    if (o.skirt) {
-      ctx.fillStyle = o.skirt; ctx.beginPath();
-      ctx.moveTo(-h * 0.13, -h * 0.4); ctx.lineTo(h * 0.13, -h * 0.4); ctx.lineTo(h * 0.18, -h * 0.17); ctx.lineTo(-h * 0.18, -h * 0.17); ctx.fill();
-    }
-    // 몸통
-    ctx.fillStyle = o.top || '#5b8bd6'; K.rr(-h * 0.14, -h * 0.68, h * 0.28, h * 0.32, h * 0.08); ctx.fill();
-    if (o.apron) {
-      ctx.fillStyle = o.apron; K.rr(-h * 0.11, -h * 0.6, h * 0.22, h * 0.36, h * 0.03); ctx.fill();
-      ctx.fillStyle = '#ffffff'; K.rr(h * 0.01, -h * 0.56, h * 0.08, h * 0.04, 2); ctx.fill();   // 이름표
-    }
-    // 팔
-    ctx.lineCap = 'round'; ctx.lineWidth = h * 0.065; ctx.strokeStyle = o.top || '#5b8bd6';
-    var hands = [];
-    [-1, 1].forEach(function (s) {
-      var sx = s * h * 0.13, sy = -h * 0.63, hx, hy;
-      if (s === 1 && o.reach) { hx = h * 0.3; hy = -h * 0.5; }
-      else if (s === 1 && o.wave) { hx = h * 0.24 + Math.sin(K.clock() * 6) * h * 0.04; hy = -h * 0.86; }
-      else { hx = s * h * 0.17 - s * sw * 0.5; hy = -h * 0.4; }
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(hx, hy); ctx.stroke();
-      hands.push([hx, hy]);
-    });
-    hands.forEach(function (p) { K.blob(p[0], p[1], h * 0.04, h * 0.04, skin); });
-    // 목 · 얼굴
-    ctx.fillStyle = skin; ctx.fillRect(-h * 0.035, -h * 0.72, h * 0.07, h * 0.06);
-    ctx.restore();
-    K.emoji(o.head, x, foot - h * 0.86, h * 0.32);
-    if (o.hat) { ctx.fillStyle = o.hat; ctx.beginPath(); ctx.arc(x, foot - h * 0.93, h * 0.15, Math.PI, 0); ctx.fill(); ctx.fillRect(x - h * 0.02 * dir - (dir < 0 ? h * 0.2 : 0), foot - h * 0.94, h * 0.2, h * 0.03); }
-    return { x: x + dir * hands[1][0], y: foot + hands[1][1] };
+    K.person('grandma-wave', Math.min(Math.max(W * 0.46, g.dx + g.dh * 0.72), W - g.dh * 0.3), g.foot, g.dh * 1.22);
   }
 
   /* ----- 횡단보도 (원근 찻길) ----- */
@@ -874,7 +833,7 @@
       if (it.id === 'ball') {
         var by = foot - 14, bx = R.X(0.12, by) + (acted ? -k * 20 : Math.sin(c * 3) * 6);
         K.emoji('⚽', bx, by - 10, dh * 0.18);
-        if (acted) person(K.lerp(-dh * 0.3, R.X(-0.1, by), K.clamp(k * 1.4, 0, 1)), foot, dh * 1.25, { head: '👩', top: '#5bb5a2', legs: '#3d4c6e', walk: k < 0.7 ? c : 0, reach: k > 0.7 });
+        if (acted) K.person(k > 0.7 ? 'mom-reach' : 'mom', K.lerp(-dh * 0.4, Math.max(dx + dh * 0.3, bx - dh * 0.32), K.clamp(k * 1.4, 0, 1)), foot, dh * 1.3, { walk: k < 0.7 ? c : 0 });
       }
       if (acted && it.act === 'cross') { dx = K.lerp(g.dx, W * 0.86, K.clamp((k - 0.25) / 0.75, 0, 1)); extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3 }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12; }
       if (acted && it.act === 'wait') extra.hold = { e: '✋', hand: 'r', size: 150 };
@@ -882,9 +841,8 @@
       parkBack(W, H, ground);
       if (it.id === 'stranger') {
         var away = acted ? k : 0;
-        var hand = person(W * 0.64 + away * 50, foot, dh * 1.3, { head: '🧔', top: '#5b6475', legs: '#2f3542', hat: '#3a3f4a', reach: true, flip: true });
-        K.emoji('🍭', hand.x, hand.y - dh * 0.06, dh * 0.2);
-        if (acted) { person(K.lerp(-dh * 0.4, W * 0.1, k), foot, dh * 1.25, { head: '👩', top: '#5bb5a2', legs: '#3d4c6e', walk: k < 1 ? c : 0 }); dx = K.lerp(g.dx, W * 0.26, k); extra.flip = true; extra.walk = k < 1 ? c : 0; }
+        K.person('stranger', Math.min(W * 0.66, W - dh * 0.4) + away * 50, foot, dh * 1.3);
+        if (acted) { K.person('mom', K.lerp(-dh * 0.4, W * 0.1, k), foot, dh * 1.3, { walk: k < 1 ? c : 0 }); dx = K.lerp(g.dx, W * 0.26, k); extra.flip = true; extra.walk = k < 1 ? c : 0; }
       } else {
         bicycle(W * 0.58, foot, dh * 0.9);
         if (acted) { K.dani(dx, foot, dh, 1, extra); helmetOn(dx, foot, dh); return; }
@@ -927,7 +885,7 @@
     } else if (it.place === 'mart') {
       martBack(W, H, ground);
       cart(W * 0.3, foot, dh * 0.62);
-      if (acted) { var stx = W * 0.8; person(stx, foot, dh * 1.3, { head: '🧑', top: '#f3f3f3', apron: '#2f9e6a', legs: '#3d4c6e', flip: true, reach: k > 0.8 }); dx = K.lerp(g.dx, Math.max(g.dx, stx - dh * 0.5), k); extra.walk = k < 1 ? c : 0; }
+      if (acted) { var stx = Math.min(W * 0.8, W - dh * 0.36); K.person(k > 0.8 ? 'staff-reach' : 'staff', stx, foot, dh * 1.3); dx = K.lerp(g.dx, Math.max(g.dx, stx - dh * 0.5), k); extra.walk = k < 1 ? c : 0; }
     }
     K.dani(dx, foot, dh, 1, extra);
   }
