@@ -52,6 +52,7 @@
     // 아래 둘은 그림이 없는 수업(요일 등)을 위한 놀이입니다.
     {
       id: 'sound', name: '듣고 단어 찾기', icon: '🔊',
+      art: 'art/english/mode-sound.webp',
       levelLabel: '몇 개 중에서 고를까요?',
       levels: [
         { value: 2, text: UI.levelName(1) + '<br>2개' },
@@ -61,6 +62,7 @@
     },
     {
       id: 'order', name: '순서 맞추기', icon: '📅',
+      art: 'art/english/mode-order.webp',
       levelLabel: '몇 개를 차례대로 놓을까요?',
       levels: [
         { value: 3, text: UI.levelName(1) + '<br>3개' },
