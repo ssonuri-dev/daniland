@@ -4053,7 +4053,8 @@ button {
 }
 .choice.mem .art.study-art { --study-size: calc(var(--card, 96px) * .54); }
 .big-art.study-art { --study-size: 96px; margin-inline: auto; }
-.study-swatch { width: 76%; aspect-ratio: 1; border: 1px solid #aca9a5; border-radius: 22%; }
+.study-art:not(.study-count) { grid-template: 100% / 100%; }
+.study-swatch { height: 76%; max-width: 76%; aspect-ratio: 1; border: 1px solid #aca9a5; border-radius: 22%; }
 .study-count {
   grid-template-columns: repeat(var(--study-columns), minmax(0, 1fr));
   grid-template-rows: repeat(var(--study-rows), minmax(0, 1fr));
