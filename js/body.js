@@ -36,7 +36,7 @@
 
   var ACTS = [
     // art: 놀이 단추 그림 (다른 영어 낱말 수업과 같은 그림체 — 2026-12-09)
-    { id: 'look',   name: '구경하기',   icon: '🔎', art: 'art/english/mode-look.webp', desc: '아무 데나 눌러 보세요 — 이름을 알려 줘요' },
+    { id: 'look',   name: '구경하기',   icon: '🔎', art: 'art/english/mode-look.webp', desc: '다니 몸을 눌러 보세요' },
     { id: 'listen', name: '듣고 찾기',   icon: '👂', art: 'art/english/mode-listen.webp', desc: '"Touch your nose!" 를 듣고 그 자리를 눌러요' },
     { id: 'use',    name: '무엇을 할까', icon: '🤔', art: 'art/english/mode-use.webp', desc: '무엇을 하는 곳인지 듣고 찾아요' }
   ];
