@@ -7,9 +7,11 @@
  *   seol  : 🎍 설날 아침 — 한복 입기 → 세배 → 새해 인사 → 세뱃돈과 덕담 → 떡국(한 살 더!) 다섯 걸음, 걸음마다 셋 중 하나 ⭐
  *   song  : 🌕 송편 빚기 — 반죽 떼기 · 동글동글 · 꾹 · 소 넣기(깨·콩·밤) · 오므리기를 눌러서, 다섯 개 빚어 찌면 보름달이 떠요 (해냄 🏆)
  *           그림은 song/ 폴더(사용자가 그려 줌) — 아래 '송편 빚기' 머리 주석
- *   yut   : 🎲 윷놀이 — 할머니와 한 말씩, 바깥 길 20칸을 먼저 한 바퀴 돌면 이김. 윷가락은 하나하나 평평한 쪽(배)이 0.6 으로 엎어지고
- *           배 개수로 도·개·걸·윷·모(모는 배가 0). 윷·모는 한 번 더, 상대 말을 잡으면 상대는 처음으로 가고 한 번 더 (이기면 🏆)
- *           진짜 윷판은 지름길(가운데로 가로지르는 길)이 있지만 다섯 살용으로 바깥 길만 씁니다 — 화면에 적어 둠.
+ *   yut   : 🎲 윷놀이 — 할머니와 말 두 개씩, 두 개가 먼저 다 돌아오면(났다) 이김. 윷가락은 하나하나 평평한 쪽(배)이 0.6 으로 엎어지고
+ *           배 개수로 도·개·걸·윷·모(모는 배가 0). 윷·모는 한 번 더, 상대 말을 잡으면 상대는 집으로 가고 한 번 더 (이기면 🏆)
+ *           진짜 판처럼 자리 29개와 지름길: 모서리(o5·o10)나 가운데(C)에 멈췄다가 출발하면 대각선으로 꺾음(가운데에서는 참먹이 쪽).
+ *           내 말끼리 같은 자리면 업혀서 같이 감. 고를 말이 둘 이상이면 다니는 말을 눌러 고름(갈 길을 점선으로 보여 줌), 할머니는 grandmaPick.
+ *           (2026-12-08 사용자가 '지름길 + 말 두 개씩' 을 고름 — 처음엔 바깥 길만 썼음. 빽도는 없음)
  *   quiz  : 열 문제
  * 사실: 설날은 음력 1월 1일, 추석은 음력 8월 15일. 떡국을 먹으면 한 살 더 먹는다고 해요. 세배 뒤 어른은 덕담과 세뱃돈.
  * 기록: daniland.best.holiday.<놀이> · daniland.best.holiday(카드의 ⭐ = 퀴즈)
@@ -48,7 +50,7 @@
 
   var H_ = { act: null, i: 0, phase: '', t: 0, firstTry: true, hanbok: false, age: 0,
              songs: [], cur: null, moon: 0,
-             pos: [0, 0], turn: 0, sticks: null, throwT: 0, msg: '', extra: 0, won: null, moving: null };
+             pcs: [['H', 'H'], ['H', 'H']], turn: 0, sticks: null, throwT: 0, msg: '', won: null, moving: null, choose: null };
 
   var K = Kit.create({
     bestKey: 'daniland.best.holiday', actKey: 'daniland.holidayAct', backFile: 'holiday.html', title: '🎍 다니의 명절',
@@ -472,21 +474,81 @@
   }
 
   /* ===== 🎲 윷놀이 ===== */
+  // 판의 자리 29개 — 바깥 o0~o19(o0 = 오른쪽 아래 참먹이, 시계 반대로), 대각선 A(오른쪽 위 o5 → 가운데 C → 왼쪽 아래 o15)·B(왼쪽 위 o10 → C → 참먹이).
+  // H = 아직 판에 안 나온 말, F = 다 돌아 난 말. 자리 좌표는 판 안의 비율(u 오른쪽, v 아래로)
+  var DIAG = { A1: [5 / 6, 1 / 6], A2: [4 / 6, 2 / 6], A3: [2 / 6, 4 / 6], A4: [1 / 6, 5 / 6],
+               B1: [1 / 6, 1 / 6], B2: [2 / 6, 2 / 6], B3: [4 / 6, 4 / 6], B4: [5 / 6, 5 / 6], C: [0.5, 0.5] };
+  var NODES = [];
+  for (var oi = 0; oi < TRACK; oi++) NODES.push('o' + oi);
+  Object.keys(DIAG).forEach(function (k) { NODES.push(k); });
+  function nodeUV(n) {
+    if (DIAG[n]) return DIAG[n];
+    var i = +n.slice(1), side = Math.floor(i / 5), k = (i % 5) / 5;
+    return [[1, 1 - k], [1 - k, 0], [0, k], [k, 1]][side];
+  }
+  function bigNode(n) { return n === 'C' || n === 'o0' || n === 'o5' || n === 'o10' || n === 'o15'; }
+  // 한 칸 앞 — 움직임을 모서리(o5·o10)나 가운데(C)에서 시작하면 지름길로 꺾음. 가운데를 지나가기만 하면 곧장 감
+  function nextNode(n, prev, first) {
+    if (n === 'H') return 'o1';
+    if (n.charAt(0) === 'o') {
+      var i = +n.slice(1);
+      if (first && i === 5) return 'A1';
+      if (first && i === 10) return 'B1';
+      return i + 1 >= TRACK ? 'F' : 'o' + (i + 1);
+    }
+    if (n === 'C') return (!first && prev === 'A2') ? 'A3' : 'B3';
+    return { A1: 'A2', A2: 'C', A3: 'A4', A4: 'o15', B1: 'B2', B2: 'C', B3: 'B4', B4: 'F' }[n];
+  }
+  function route(n, k) {
+    var out = [], prev = null, cur = n;
+    for (var j = 0; j < k; j++) { var nx = nextNode(cur, prev, j === 0); out.push(nx); if (nx === 'F') break; prev = cur; cur = nx; }
+    return out;
+  }
+  function distLeft(n) { return n === 'F' ? 0 : route(n, 40).length; }
+  function piecesAt(who, n) { var o = []; H_.pcs[who].forEach(function (m, i) { if (m === n) o.push(i); }); return o; }
+  // 이번 결과로 고를 수 있는 것 — 같은 자리의 말은 함께(업기), 집에 있는 말은 하나씩
+  function choicesFor(who, k) {
+    var seen = {}, out = [];
+    H_.pcs[who].forEach(function (n, i) {
+      if (n === 'F' || seen[n]) return;
+      seen[n] = 1;
+      var idxs = n === 'H' ? [i] : piecesAt(who, n), path = route(n, k);
+      out.push({ from: n, idxs: idxs, path: path, to: path[path.length - 1] });
+    });
+    return out;
+  }
+  // 할머니가 고르는 법 — 잡기 > 나기 > 지름길 자리 > 업기 > 많이 줄이기 (가끔은 봐줌)
+  function grandmaPick(ch) {
+    if (Math.random() < 0.35) return ch[Math.floor(Math.random() * ch.length)];   // 셋에 하나는 아무거나 — 다섯 살이 이길 수 있게
+    var best = ch[0], bs = -1e9;
+    ch.forEach(function (c) {
+      var sc = distLeft(c.from) - distLeft(c.to);
+      if (c.to !== 'F' && piecesAt(0, c.to).length) sc += 100;
+      if (c.to === 'F') sc += 60;
+      if (c.to === 'o5' || c.to === 'o10' || c.to === 'C') sc += 25;
+      if (c.to !== 'F' && piecesAt(1, c.to).length) sc += 12;
+      if (c.from === 'H') sc += 3;
+      if (sc > bs) { bs = sc; best = c; }
+    });
+    return best;
+  }
+
   function startYut() {
-    H_.pos = [0, 0]; H_.turn = 0; H_.sticks = null; H_.msg = ''; H_.extra = 0; H_.won = null; H_.moving = null; H_.lap = [false, false];
+    H_.pcs = [['H', 'H'], ['H', 'H']]; H_.turn = 0; H_.sticks = null; H_.msg = ''; H_.won = null; H_.moving = null; H_.choose = null;
     K.score('🎲');
     K.say('할머니, 윷놀이해요!', 'jump');
-    var t = '할머니와 윷놀이를 해요. 윷을 던져서 나온 만큼 말이 가요. 먼저 한 바퀴 돌아오면 이겨요!';
-    K.label('🎲 다니 차례 — 윷을 던져요 (바깥 길 한 바퀴)');
+    var t = '할머니와 윷놀이를 해요. 말은 두 개씩이에요. 윷을 던져서 나온 만큼 가고, 말 두 개가 먼저 다 돌아오면 이겨요. 모서리나 가운데에 멈추면 지름길로 갈 수 있어요!';
+    K.label('🎲 다니 차례 — 윷을 던져요');
     K.speak(t);
     yutCtrl();
   }
   function yutCtrl() {
     if (H_.won != null) return K.ctrl([]);
-    K.ctrl([{ text: H_.turn === 0 ? '🥢 윷 던지기' : '👵 할머니 차례…', big: true, go: H_.turn === 0, off: H_.turn !== 0 || !!H_.moving || (H_.sticks && H_.throwT < 1.4), fn: function () { if (H_.turn === 0) throwYut(); } }]);
+    var busy = H_.turn !== 0 || !!H_.moving || !!H_.choose || (H_.sticks && H_.throwT < 1.4);
+    K.ctrl([{ text: H_.turn === 0 ? '🥢 윷 던지기' : '👵 할머니 차례…', big: true, go: H_.turn === 0 && !busy, off: busy, fn: function () { if (H_.turn === 0) throwYut(); } }]);
   }
   function throwYut() {
-    if (H_.moving || (H_.sticks && H_.throwT < 1.4) || H_.won != null) return;
+    if (H_.moving || H_.choose || (H_.sticks && H_.throwT < 1.4) || H_.won != null) return;
     var flats = 0, st = [];
     for (var i = 0; i < 4; i++) { var f = Math.random() < P_FLAT; st.push(f); if (f) flats++; }
     H_.sticks = st; H_.throwT = 0; H_.res = YUT[flats];
@@ -494,43 +556,78 @@
     yutCtrl();
   }
   function afterThrow() {
-    var r = H_.res, who = H_.turn, name = who === 0 ? '다니' : '할머니';
-    var from = H_.pos[who], to = from + r.k;
-    H_.moving = { who: who, from: from, to: Math.min(to, TRACK), t: 0 };
-    var again = r.k >= 4;
-    H_.msg = r.e + ' ' + r.n + '! ' + r.k + '칸' + (again ? ' · 한 번 더!' : '');
+    var r = H_.res, who = H_.turn;
+    H_.pendingAgain = r.k >= 4;
+    H_.msg = r.e + ' ' + r.n + '! ' + r.k + '칸' + (H_.pendingAgain ? ' · 한 번 더!' : '');
     K.say(who === 0 ? r.n + '다!' : '할머니는 ' + r.n + '!', who === 0 && r.k >= 4 ? 'cheer' : (who === 0 ? 'jump' : null));
     if (window.SFX) SFX.pop();
-    H_.pendingAgain = again;
+    var ch = choicesFor(who, r.k);
+    if (who === 1) return setTimeout(function () { if (K.state.playing && H_.act === 'yut') moveGroup(1, grandmaPick(ch)); }, 500);
+    if (ch.length === 1) return setTimeout(function () { if (K.state.playing && H_.act === 'yut') moveGroup(0, ch[0]); }, 400);
+    H_.choose = ch;
+    K.label('👆 ' + r.n + '(' + r.k + '칸) — 어느 말을 움직일까요? 말을 눌러요');
+    K.speak('어느 말을 움직일까요? 말을 눌러요.');
+    yutCtrl();
+  }
+  function moveGroup(who, c) {
+    H_.choose = null;
+    H_.moving = { who: who, idxs: c.idxs, path: [c.from].concat(c.path), t: 0 };
+    yutCtrl();
+  }
+  function tapYut(x, y) {
+    if (!H_.choose || H_.turn !== 0) return;
+    var g = yutGeom(), r = tokenR(g.b);
+    for (var i = 0; i < H_.choose.length; i++) {
+      var c = H_.choose[i], p = pieceXY(0, c.idxs[0], c.from, g), d = c.to === 'F' ? finishXY(0, 0, g) : nodeXY(c.to, g.b);
+      if (Math.hypot(x - p.x, y - p.y) < r * 1.7 || Math.hypot(x - d.x, y - d.y) < r * 1.5) {
+        if (window.SFX) SFX.tap();
+        moveGroup(0, c);
+        return;
+      }
+    }
   }
   function afterMove() {
-    var mv = H_.moving, who = mv.who, other = 1 - who;
-    H_.pos[who] = mv.to; H_.moving = null;
-    var again = H_.pendingAgain;
-    if (H_.pos[who] >= TRACK) {
+    var mv = H_.moving, who = mv.who, other = 1 - who, to = mv.path[mv.path.length - 1];
+    mv.idxs.forEach(function (i) { H_.pcs[who][i] = to; });
+    H_.moving = null;
+    var again = H_.pendingAgain, name = who === 0 ? '다니' : '할머니';
+    H_.msg = '';
+    if (H_.pcs[who].every(function (n) { return n === 'F'; })) {
       H_.won = who;
       K.ctrl([]);
       if (who === 0) { UI.saveBest('daniland.best.holiday.yut', 1, 1); UI.confettiAt(K.el.stage); K.say('내가 이겼다!', 'cheer'); }
       else K.say('할머니 최고!', 'jump');
-      var t = who === 0 ? '다니가 먼저 한 바퀴 돌았어요! 이겼어요!' : '할머니가 먼저 돌았어요. 한 판 더 해요!';
+      var t = who === 0 ? '다니 말 두 개가 먼저 다 돌아왔어요! 이겼어요!' : '할머니 말이 먼저 다 돌아왔어요. 한 판 더 해요!';
       K.label('🏁 ' + t);
       K.speak(t, function () { K.finish(who === 0 ? 1 : 0, 1, who === 0 ? '할머니를 이겼어요! 윷놀이 대장!' : '아깝다! 다음엔 이길 수 있어요.'); });
       return;
     }
-    // 잡기 — 같은 칸이면 상대는 처음으로, 한 번 더
-    if (H_.pos[who] > 0 && H_.pos[who] === H_.pos[other]) {
-      H_.pos[other] = 0;
-      again = true;
-      H_.msg = (who === 0 ? '할머니 말을 잡았다! ' : '할머니가 다니 말을 잡았다! ') + '한 번 더!';
-      K.say(who === 0 ? '잡았다!' : '앗, 잡혔다!', who === 0 ? 'cheer' : 'shake');
-      if (window.SFX) SFX.correct();
+    if (to === 'F') {
+      H_.msg = name + ' 말이 났어요! (' + mv.idxs.length + '개)';
+      K.say(who === 0 ? '났다!' : '할머니 말이 났네!', who === 0 ? 'cheer' : null);
+    } else {
+      var caught = piecesAt(other, to);
+      if (caught.length) {   // 잡기 — 상대 말은 집으로, 한 번 더
+        caught.forEach(function (i) { H_.pcs[other][i] = 'H'; });
+        again = true;
+        H_.msg = (who === 0 ? '할머니 말을 잡았다! ' : '할머니가 다니 말을 잡았다! ') + '한 번 더!';
+        K.say(who === 0 ? '잡았다!' : '앗, 잡혔다!', who === 0 ? 'cheer' : 'shake');
+        if (window.SFX) SFX.correct();
+      } else if (piecesAt(who, to).length > 1) {
+        H_.msg = name + ' 말을 업었어요! 같이 가요';
+        if (who === 0) K.say('업었다!', 'jump');
+      } else if (to === 'o5' || to === 'o10' || to === 'C') {
+        H_.msg = '지름길 자리! 다음엔 가운데로 질러가요';
+        if (who === 0) K.say('지름길이다!', 'jump');
+      }
     }
     H_.sticks = null;
     if (!again) H_.turn = other;
     K.label(H_.turn === 0 ? '🎲 다니 차례 — 윷을 던져요' : '👵 할머니 차례');
     yutCtrl();
-    if (H_.turn === 1) setTimeout(function () { if (H_.turn === 1 && H_.won == null && K.state.playing) throwYut(); }, 900);
+    if (H_.turn === 1) setTimeout(function () { if (H_.turn === 1 && H_.won == null && K.state.playing && H_.act === 'yut') throwYut(); }, 900);
   }
+  var STEP_T = 0.28;
   function stepYut(dt) {
     if (H_.sticks) {
       var was = H_.throwT;
@@ -538,59 +635,97 @@
       if (was < 1.2 && H_.throwT >= 1.2) afterThrow();
       if (was < 1.4 && H_.throwT >= 1.4 && !H_.moving) yutCtrl();
     }
-    if (H_.moving) { H_.moving.t += dt; if (H_.moving.t >= (H_.moving.to - H_.moving.from) * 0.3 + 0.2) afterMove(); }
-  }
-  function station(i, b) {
-    // 0 = 오른쪽 아래(출발·도착), 거꾸로(시계 반대) 돌아갑니다
-    i = ((i % TRACK) + TRACK) % TRACK;
-    var side = Math.floor(i / 5), k = (i % 5) / 5, x, y;
-    if (side === 0) { x = b.x + b.s; y = b.y + b.s * (1 - k); }
-    else if (side === 1) { x = b.x + b.s * (1 - k); y = b.y; }
-    else if (side === 2) { x = b.x; y = b.y + b.s * k; }
-    else { x = b.x + b.s * k; y = b.y + b.s; }
-    return { x: x, y: y };
+    if (H_.moving) { H_.moving.t += dt; if (H_.moving.t >= (H_.moving.path.length - 1) * STEP_T + 0.2) afterMove(); }
   }
   // 세로(폰)는 윷판이 위에 크게, 다니는 아래 왼쪽에 작게, 윷가락은 아래 오른쪽에
   function yutGeom() {
     var g = geom(), W = g.W, H = g.H, tall = W < H * 0.9;
     if (tall) {
-      var s = Math.min(W - 70, H * 0.5);
-      g.b = { x: (W - s) / 2, y: 44, s: s };
-      g.dh = K.clamp(H - (44 + s + 40), 80, 220); g.dx = g.dh * 0.3 + 8;
-      g.st = { x: g.dh * 0.6 + 20, y: 44 + s + 40, w: W - g.dh * 0.6 - 30, h: H - (44 + s + 40) };
+      var s = Math.min(W - 86, H * 0.5);
+      g.b = { x: (W - s) / 2 - 8, y: 44, s: s };
+      g.dh = K.clamp(H - (44 + s + 56), 80, 220); g.dx = g.dh * 0.3 + 8;
+      g.st = { x: g.dh * 0.6 + 20, y: 44 + s + 56, w: W - g.dh * 0.6 - 30, h: H - (44 + s + 56) };
     } else {
-      var s2 = Math.min(H - 70, (W - g.left) * 0.62);
-      g.b = { x: g.left + 20, y: 40, s: s2 };
-      g.st = { x: g.left + s2 + 60, y: 0, w: W - (g.left + s2 + 60) - 14, h: H };
+      var s2 = Math.min(H - 96, (W - g.left) * 0.6);
+      g.b = { x: g.left + 24, y: 40, s: s2 };
+      g.st = { x: g.left + s2 + 100, y: 0, w: W - (g.left + s2 + 100) - 14, h: H };
     }
     return g;
   }
+  function tokenR(b) { return K.clamp(b.s * 0.045, 14, 26); }
+  function nodeXY(n, b) { var uv = nodeUV(n); return { x: b.x + uv[0] * b.s, y: b.y + uv[1] * b.s }; }
+  // 집(아직 안 나온 말)은 참먹이 오른쪽 위로 줄지어, 난 말은 판 아래 오른쪽에
+  function homeXY(who, i, g) {
+    var b = g.b, r = tokenR(b), x = b.x + b.s + Math.min(r * 2.4, g.W - (b.x + b.s) - r - 2);
+    return { x: x, y: b.y + b.s - r * 1.2 - (who * 2 + i) * r * 2.3 };
+  }
+  function finishXY(who, i, g) {
+    var b = g.b, r = tokenR(b);
+    return { x: b.x + b.s - r * 1.2 - (who * 2 + i) * r * 2.3, y: b.y + b.s + r * 2.1 };
+  }
+  function pieceXY(who, i, n, g) {
+    if (n === 'H') return homeXY(who, i, g);
+    if (n === 'F') return finishXY(who, i, g);
+    return nodeXY(n, g.b);
+  }
+  function drawToken(who, x, y, r, count, glow) {
+    if (glow) { var gp = 0.5 + 0.5 * Math.sin(K.clock() * 6); ctx.strokeStyle = 'rgba(255,170,40,' + (0.5 + gp * 0.5) + ')'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r * (1.35 + gp * 0.15), 0, K.TWO_PI); ctx.stroke(); }
+    K.blob(x, y + r * 0.15, r * 1.12, r * 1.05, 'rgba(60,30,10,0.25)');
+    K.blob(x, y, r * 1.12, r * 1.12, who === 0 ? '#e8455c' : '#3f7fd0');
+    if (who === 0) Dani.head(ctx, x, y, r * 2.05, '#ffd6dc'); else elderFace(x, y, r * 0.95);
+    if (count > 1) K.tag('×' + count, x + r * 1.1, y - r * 1.05, { size: 11, bg: '#fff3bf' });
+  }
   function drawYut() {
-    var g = yutGeom(), W = g.W, H = g.H, c = K.clock();
+    var g = yutGeom(), W = g.W, H = g.H, c = K.clock(), b = g.b, s = b.s, r = tokenR(b);
     ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H);
-    var b = g.b, s = b.s;
-    ctx.fillStyle = '#f4dcb0'; K.rr(b.x - 20, b.y - 20, s + 40, s + 40, 14); ctx.fill();
-    ctx.strokeStyle = '#a0703a'; ctx.lineWidth = 2;
+    // 판
+    ctx.fillStyle = 'rgba(120,70,30,0.18)'; K.rr(b.x - 22, b.y - 16, s + 44, s + 44, 16); ctx.fill();
+    ctx.fillStyle = '#f2d39f'; K.rr(b.x - 22, b.y - 22, s + 44, s + 44, 16); ctx.fill();
+    ctx.strokeStyle = '#b07a45'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = '#a0703a'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + s, b.y + s); ctx.moveTo(b.x + s, b.y); ctx.lineTo(b.x, b.y + s); ctx.stroke();
     ctx.strokeRect(b.x, b.y, s, s);
-    for (var i = 0; i < TRACK; i++) {
-      var p = station(i, b), big = i % 5 === 0;
-      K.blob(p.x, p.y, big ? 13 : 9, big ? 13 : 9, big ? '#c0392b' : '#8a5a2a');
-    }
-    K.tag('출발·도착', b.x + s, b.y + s + 26, { size: 11 });
-    K.tag('바깥 길만 돌아요', b.x + s / 2, b.y + s / 2, { size: 11, bold: false });
-    // 말 — 다니(얼굴) · 할머니
-    [0, 1].forEach(function (who) {
-      var p, mv = H_.moving;
-      if (mv && mv.who === who) {
-        var steps = mv.to - mv.from, f = K.clamp(mv.t / (steps * 0.3 + 0.001), 0, 1) * steps;
-        var a = station(mv.from + Math.floor(f), b), bb = station(mv.from + Math.min(steps, Math.floor(f) + 1), b), fr = f - Math.floor(f);
-        p = { x: K.lerp(a.x, bb.x, fr), y: K.lerp(a.y, bb.y, fr) - Math.sin(fr * Math.PI) * 14 };
-      } else p = station(Math.min(H_.pos[who], TRACK), b);
-      var off = who === 0 ? -8 : 8;
-      if (who === 0) Dani.head(ctx, p.x + off, p.y - 4, 34, '#ffb347');
-      else elderFace(p.x + off, p.y - 4, 16);
+    // 고르는 중이면 갈 길을 점선으로
+    if (H_.choose) H_.choose.forEach(function (ch) {
+      var pts = [ch.from].concat(ch.path).map(function (n, j) { return n === 'H' ? homeXY(0, ch.idxs[0], g) : (n === 'F' ? finishXY(0, 0, g) : nodeXY(n, b)); });
+      ctx.save(); ctx.setLineDash([6, 6]); ctx.lineDashOffset = -c * 20; ctx.strokeStyle = 'rgba(232,69,92,0.8)'; ctx.lineWidth = 4;
+      ctx.beginPath(); pts.forEach(function (p, j) { if (j) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.restore();
     });
+    NODES.forEach(function (n) {
+      var p = nodeXY(n, b), big = bigNode(n), rr = big ? r * 0.95 : r * 0.62;
+      K.blob(p.x, p.y + 2, rr, rr, 'rgba(90,50,20,0.25)');
+      K.blob(p.x, p.y, rr, rr, big ? '#c0392b' : '#8a5a2a');
+      K.blob(p.x - rr * 0.25, p.y - rr * 0.3, rr * 0.35, rr * 0.25, 'rgba(255,255,255,0.35)');
+    });
+    var st = nodeXY('o0', b);
+    K.tag('출발·도착', st.x, st.y + r * 1.9 + 8, { size: 11 });
+    // 고르는 중 — 도착할 자리 표시
+    if (H_.choose) H_.choose.forEach(function (ch) {
+      var d = ch.to === 'F' ? finishXY(0, 0, g) : nodeXY(ch.to, b), pl = 0.5 + 0.5 * Math.sin(c * 5);
+      ctx.strokeStyle = 'rgba(232,69,92,' + (0.5 + pl * 0.5) + ')'; ctx.lineWidth = 3; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(d.x, d.y, r * 1.3, 0, K.TWO_PI); ctx.stroke(); ctx.setLineDash([]);
+      if (ch.to === 'F') K.tag('났다!', d.x, d.y - r * 1.9, { size: 11, bg: '#fff3bf' });
+    });
+    // 말
+    var mv = H_.moving;
+    [1, 0].forEach(function (who) {
+      var drawn = {};
+      H_.pcs[who].forEach(function (n, i) {
+        if (mv && mv.who === who && mv.idxs.indexOf(i) >= 0) return;
+        var key = n === 'H' || n === 'F' ? n + i : n;
+        if (drawn[key]) return; drawn[key] = 1;
+        var p = pieceXY(who, i, n, g), cnt = n === 'H' || n === 'F' ? 1 : piecesAt(who, n).length;
+        var glow = who === 0 && H_.choose && H_.choose.some(function (ch) { return ch.from === n && (n !== 'H' || ch.idxs[0] === i); });
+        if (n === 'F') { ctx.save(); ctx.globalAlpha = 0.85; drawToken(who, p.x, p.y, r * 0.8, 1, false); ctx.restore(); K.tag('✓', p.x + r * 0.7, p.y - r * 0.7, { size: 10, bg: '#d3f9d8' }); }
+        else drawToken(who, p.x, p.y, r, cnt, glow);
+      });
+    });
+    if (mv) {   // 움직이는 말 — 한 칸씩 폴짝
+      var steps = mv.path.length - 1, f = K.clamp(mv.t / STEP_T, 0, steps), fi = Math.min(steps - 1, Math.floor(f)), fr = f - fi;
+      var xy = function (n) { return n === 'H' ? homeXY(mv.who, mv.idxs[0], g) : (n === 'F' ? finishXY(mv.who, mv.idxs[0], g) : nodeXY(n, b)); };
+      var a = xy(mv.path[fi]), bb = xy(mv.path[fi + 1]);
+      drawToken(mv.who, K.lerp(a.x, bb.x, fr), K.lerp(a.y, bb.y, fr) - Math.sin(fr * Math.PI) * r * 1.2, r * 1.1, mv.idxs.length, false);
+    }
     // 윷가락
     var sx = g.st.x, sw = g.st.w, sy = g.st.y, sh = g.st.h, stl = Math.min(84, sh * 0.5);
     if (H_.sticks && sw > 60) {
@@ -606,7 +741,7 @@
       }
       if (!flying) { K.emoji(H_.res.e, sx + sw / 2, sy + sh * 0.62, Math.min(50, sh * 0.25)); K.tag(H_.res.n + ' — ' + H_.res.k + '칸', sx + sw / 2, sy + sh * 0.8, { size: 16, bg: '#fff3bf' }); }
     }
-    if (H_.msg) K.tag(H_.msg, b.x + s / 2, 16, { size: 13 });
+    if (H_.msg) K.tag(H_.msg, b.x + s / 2, 14, { size: 13 });
     if (W >= H * 0.9) elder(W - 52, H - 6, 96, 'gm', {});
     K.dani(g.dx, g.foot, g.dh, 1, { wear: 'hanbok' });
   }
@@ -617,7 +752,7 @@
     if (H_.act === 'song') stepSong(dt);
     else if (H_.act === 'yut') stepYut(dt);
   }
-  function tap(x, y) { if (H_.act === 'song') tapSong(x, y); }
+  function tap(x, y) { if (H_.act === 'song') tapSong(x, y); else if (H_.act === 'yut') tapYut(x, y); }
   function draw() {
     var W = K.W(), H = K.H();
     if (!H_.act) { ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H); return; }
