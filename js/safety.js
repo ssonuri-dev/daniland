@@ -199,6 +199,67 @@
     K.emoji(color === 'red' ? '🧍' : '🚶', x, color === 'red' ? y - s * 0.75 : y - s * 0.05, s * 0.4);
   }
 
+  // 길을 달리는 차 (위에서 본 모습) — 이모지 🚗 는 옆모습이라 세로 찻길에서 옆으로 미끄러지는 것처럼 보였습니다
+  var CARS = [
+    { body: '#e8453c', roof: '#f26b62', kind: 'sedan' },
+    { body: '#f4f4f2', roof: '#ffffff', kind: 'suv' },
+    { body: '#f29a2e', roof: '#f7b65c', kind: 'taxi' },
+    { body: '#3d6fc4', roof: '#5a8ad8', kind: 'suv' }
+  ];
+  // (x, y) 가운데, w 차 폭, dir 1 이면 앞이 아래, -1 이면 앞이 위
+  function drawCar(x, y, w, dir, cl) {
+    var L = w * (cl.kind === 'suv' ? 2.15 : 2.05);
+    ctx.save(); ctx.translate(x, y); if (dir < 0) ctx.rotate(Math.PI);
+    // 그림자
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; K.rr(-w / 2 + 3, -L / 2 + 5, w, L, w * 0.3); ctx.fill();
+    // 바퀴 (차체 옆으로 살짝 나옴)
+    ctx.fillStyle = '#1e1e22';
+    [-0.3, 0.3].forEach(function (p) {
+      K.rr(-w * 0.56, L * p - L * 0.085, w * 0.14, L * 0.17, 3); ctx.fill();
+      K.rr(w * 0.42, L * p - L * 0.085, w * 0.14, L * 0.17, 3); ctx.fill();
+    });
+    // 차체
+    ctx.fillStyle = cl.body; K.rr(-w / 2, -L / 2, w, L, w * 0.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // 사이드미러
+    K.blob(-w * 0.54, L * 0.17, w * 0.08, w * 0.05, cl.body);
+    K.blob(w * 0.54, L * 0.17, w * 0.08, w * 0.05, cl.body);
+    // 유리 (앞 유리·옆 유리·뒤 유리가 한 덩어리) — 그 위에 지붕을 얹으면 앞뒤 유리만 남아 보입니다
+    var gTop = cl.kind === 'suv' ? -L * 0.4 : -L * 0.3, gBot = L * 0.26;
+    ctx.fillStyle = '#2d3d52';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.36, gTop); ctx.lineTo(w * 0.36, gTop);
+    ctx.lineTo(w * 0.42, gTop + L * 0.08); ctx.lineTo(w * 0.42, gBot - L * 0.1);
+    ctx.lineTo(w * 0.38, gBot); ctx.lineTo(-w * 0.38, gBot);
+    ctx.lineTo(-w * 0.42, gBot - L * 0.1); ctx.lineTo(-w * 0.42, gTop + L * 0.08);
+    ctx.closePath(); ctx.fill();
+    // 앞 유리 반짝임
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1.5, w * 0.04);
+    ctx.beginPath(); ctx.moveTo(-w * 0.2, gBot - L * 0.03); ctx.lineTo(w * 0.05, gBot - L * 0.1); ctx.stroke();
+    // 지붕
+    var rTop = cl.kind === 'suv' ? -L * 0.33 : -L * 0.17, rBot = L * 0.1;
+    ctx.fillStyle = cl.roof; K.rr(-w * 0.35, rTop, w * 0.7, rBot - rTop, w * 0.1); ctx.fill();
+    if (cl.kind === 'suv') {   // 지붕 짐받이
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(-w * 0.3, rTop + L * 0.03, w * 0.05, rBot - rTop - L * 0.06);
+      ctx.fillRect(w * 0.25, rTop + L * 0.03, w * 0.05, rBot - rTop - L * 0.06);
+    }
+    if (cl.kind === 'taxi') {   // 지붕 위 택시 표시등
+      ctx.fillStyle = '#ffffff'; K.rr(-w * 0.2, -L * 0.07, w * 0.4, L * 0.1, 3); ctx.fill();
+      ctx.fillStyle = '#2b5fb0'; ctx.fillRect(-w * 0.14, -L * 0.035, w * 0.28, L * 0.03);
+    }
+    // 보닛 선
+    ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-w * 0.2, gBot + L * 0.04); ctx.lineTo(-w * 0.16, L * 0.46);
+    ctx.moveTo(w * 0.2, gBot + L * 0.04); ctx.lineTo(w * 0.16, L * 0.46); ctx.stroke();
+    // 앞 전조등 · 뒤 브레이크등
+    K.blob(-w * 0.32, L * 0.47, w * 0.1, L * 0.022, '#fff7c2');
+    K.blob(w * 0.32, L * 0.47, w * 0.1, L * 0.022, '#fff7c2');
+    K.blob(-w * 0.32, -L * 0.475, w * 0.1, L * 0.02, '#d8202a');
+    K.blob(w * 0.32, -L * 0.475, w * 0.1, L * 0.02, '#d8202a');
+    ctx.restore();
+  }
+
   function drawScene(g, it, ground) {
     var W = g.W, H = g.H, c = K.clock(), k = actK(), acted = sc.phase === 'act';
     var dx = g.dx, dh = g.dh, foot = g.foot, extra = {};
@@ -213,9 +274,13 @@
       signal(rx1 + 40, ground - 70, 46, light, it.id === 'blink' && !(acted && k > 0.4));
       // 지나가는 차 (빨간불일 때)
       if (light === 'red') {
-        var cy = ((c * 260) % (H + 200)) - 100;
-        K.emoji('🚗', rx0 + (rx1 - rx0) * 0.3, cy, 60);
-        K.emoji('🚙', rx0 + (rx1 - rx0) * 0.72, H - cy, 60);
+        // 위에서 내려다본 차 — 우리나라는 오른쪽 통행이라 왼쪽 길은 아래로, 오른쪽 길은 위로 달립니다
+        var cw = K.clamp((rx1 - rx0) * 0.26, 30, H * 0.14);
+        for (var n = 0; n < 4; n++) {
+          var lane = n % 2, cl = CARS[n], span = H + cw * 6;
+          var pos = ((c * (lane ? 190 : 240) + Math.floor(n / 2) * span / 2) % span) - cw * 3;
+          drawCar(rx0 + (rx1 - rx0) * (lane ? 0.75 : 0.25), lane ? H - pos : pos, cw, lane ? -1 : 1, cl);
+        }
       }
       if (it.id === 'ball') {
         var bx = acted ? rx0 + 30 : rx0 + 30 + Math.sin(c * 3) * 6;
