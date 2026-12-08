@@ -115,7 +115,7 @@
 
   function paintQuiet() {
     var b = overlay.querySelector('.quiet-btn'), on = TTS.isQuiet();
-    b.textContent = on ? '📖 우리말은 스스로 읽어요 (켜짐)' : '🔊 우리말도 읽어 줘요';
+    b.textContent = on ? '📖 우리말은 글로' : '🔊 우리말은 소리로';
     b.classList.toggle('on', on);
   }
 

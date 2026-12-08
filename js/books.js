@@ -13,6 +13,7 @@
  *  id       : 그림 폴더 이름 (books/<id>/) 이자 저장 키
  *  title    : 영어 제목 · titleKo: 우리말 제목
  *  cover    : 책장에서 표지로 쓸 그림 이름 (art 의 키)
+ *  coverArt : 과목 목록 카드의 표지 파일 경로
  *  read     : 읽는 책에서 빈칸에 넣을 것 { 빈칸이름: 선택지 word }
  *  art      : 그림 이름 → 그림 파일이 아직 없을 때 대신 보일 것
  *             { emoji }             이모지 하나
@@ -37,6 +38,7 @@
 window.BOOKS = [
   {
     id: 'princess',
+    coverArt: 'art/english/princess.webp',
     title: 'Princess Dani',
     titleKo: '다니 공주의 모험',
     cover: 'bg-castle',
@@ -190,6 +192,7 @@ window.BOOKS = [
   // 발을 맞춰 얹었고, 말풍선에 들어가는 간식은 정사각형 가운데에 얹었습니다.
   {
     id: 'wish',
+    coverArt: 'art/english/wish.webp',
     title: "Princess Dani's Wish",
     titleKo: '다니 공주의 소원',
     cover: 'bg-castle',

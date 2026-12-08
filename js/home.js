@@ -5,6 +5,15 @@
  * ========================================================================= */
 
 (function () {
+  var motionButton = document.getElementById('sceneMotion');
+  var banner = motionButton.closest('.home-hero');
+  motionButton.hidden = false;
+  motionButton.addEventListener('click', function () {
+    var paused = banner.classList.toggle('scene-paused');
+    motionButton.textContent = paused ? '▶' : 'Ⅱ';
+    motionButton.setAttribute('aria-label', paused ? '배너 움직임 재생' : '배너 움직임 멈춤');
+  });
+
   var host = document.getElementById('subjects');
   var list = Catalog.subjects();
 
@@ -25,8 +34,6 @@
 
     add(a, subject.art ? 'icon subject-art art-' + subject.art : 'icon', subject.art ? '' : subject.icon);
     add(a, 'name', subject.name);
-    if (subject.desc) add(a, 'desc', subject.desc);
-    add(a, 'count', subject.cards.length + '가지');
 
     return a;
   }
@@ -38,20 +45,4 @@
     parent.appendChild(d);
   }
 
-  /* ---------- 우리말 스스로 읽기 (js/tts.js 의 daniland.quietKo) ---------- */
-  var quietBtn = document.getElementById('quietBtn');
-  if (quietBtn) {
-    var paintQuiet = function () {
-      var on = false;
-      try { on = localStorage.getItem('daniland.quietKo') === '1'; } catch (e) { /* 무시 */ }
-      quietBtn.textContent = on ? '📖 우리말은 내가 읽어요 (켜짐)' : '🔊 우리말도 읽어 줘요';
-      quietBtn.classList.toggle('on', on);
-    };
-    quietBtn.addEventListener('click', function () {
-      var on = false;
-      try { on = localStorage.getItem('daniland.quietKo') === '1'; localStorage.setItem('daniland.quietKo', on ? '0' : '1'); } catch (e) { /* 무시 */ }
-      paintQuiet();
-    });
-    paintQuiet();
-  }
 })();

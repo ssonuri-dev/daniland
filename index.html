@@ -13,29 +13,38 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/analytics.js"></script>
 </head>
-<body class="catalog-page">
+<body class="catalog-page home-page">
   <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
   <script src="js/gate.js"></script>
 
-  <div class="wrap">
-    <header class="hero home-hero">
-      <img src="art/dani.webp" alt="다니">
-      <div>
-        <h1>다니랜드</h1>
-        <p>오늘 배운 걸 다니랑 같이 복습해요!</p>
+  <header class="hero home-hero">
+    <div class="home-scene" aria-hidden="true">
+      <div class="village-wheel">
+        <div class="wheel-rotor">
+          <span class="wheel-cabin"></span>
+          <span class="wheel-cabin"></span>
+          <span class="wheel-cabin"></span>
+          <span class="wheel-cabin"></span>
+        </div>
       </div>
-    </header>
+      <img class="village-rocket" src="art/storybook-rocket.webp" alt="">
+      <img class="home-mascot" src="art/dani.webp" alt="다니">
+    </div>
+    <div class="wrap home-title">
+      <h1><img class="wordmark" src="art/daniland-rainbow.webp" width="920" height="189" alt="DANILAND (다니랜드)"></h1>
+    </div>
+    <button class="scene-motion" id="sceneMotion" type="button" aria-label="배너 움직임 멈춤" hidden>Ⅱ</button>
+  </header>
 
+  <div class="wrap">
     <h2 class="catalog-heading">무엇을 배워 볼까요?</h2>
     <main id="subjects"></main>
-
-    <!-- 우리말 스스로 읽기 — 켜면 우리말은 소리 대신 글자로 (영어는 그대로 들려줌, js/tts.js) -->
-    <div class="quiet-row"><button class="chip quiet-btn" id="quietBtn"></button></div>
-
-    <p class="foot">🐶 다니랜드 · 소리를 켜고 해주세요<span class="foot-tablet"><span class="foot-dot"> · </span>태블릿 사용을 권장합니다</span></p>
-    <!-- 어른용 업데이트 내역 — 아이 눈에 안 띄게 일부러 아주 작고 흐리게 둡니다 -->
-    <p class="foot-sub"><a href="updates.html">업데이트 내역</a></p>
   </div>
+
+  <footer class="home-footer">
+    <p class="foot">소리를 켜고 해주세요<span class="foot-tablet"><span class="foot-dot"> · </span>태블릿 사용을 권장합니다</span></p>
+    <p class="foot-sub"><a href="updates.html">업데이트 내역</a></p>
+  </footer>
 
   <script src="js/ui.js"></script>
   <script src="js/data.js"></script>

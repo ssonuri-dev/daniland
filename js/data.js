@@ -45,9 +45,9 @@
 window.SUBJECTS = [
   { name: '영어', art: 'english', icon: '🔤', desc: '듣고 찾고 짝 맞춰요',
     groups: [
-      { name: '단어 공부', icon: '📖', desc: '그림을 보고 낱말을 익혀요' },
-      { name: '책 읽기',   icon: '📚', desc: '그림책을 읽고 만들어요' },
-      { name: '문장·놀이', icon: '🎮', desc: '배운 문장으로 놀아요' }
+      { name: '단어 공부', icon: '📖', art: 'art/english/vocabulary.webp', desc: '그림을 보고 낱말을 익혀요' },
+      { name: '책 읽기',   icon: '📚', art: 'art/english/reading.webp', desc: '그림책을 읽고 만들어요' },
+      { name: '문장·놀이', icon: '🎮', art: 'art/english/sentences.webp', desc: '배운 문장으로 놀아요' }
     ] },
   { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
     groups: [
@@ -80,6 +80,7 @@ window.SUBJECTS = [
 window.LESSONS = [
   {
     id: 'en-fruits',
+    art: 'art/english/fruits.webp',
     subject: '영어',
     group: '단어 공부',
     title: '과일',
@@ -107,6 +108,7 @@ window.LESSONS = [
 
   {
     id: 'en-animals',
+    art: 'art/english/animals.webp',
     subject: '영어',
     group: '단어 공부',
     title: '동물',
@@ -148,6 +150,7 @@ window.LESSONS = [
 
   {
     id: 'en-colors',
+    art: 'art/english/colors.webp',
     subject: '영어',
     group: '단어 공부',
     title: '색깔',
@@ -169,6 +172,7 @@ window.LESSONS = [
 
   {
     id: 'en-numbers',
+    art: 'art/english/numbers.webp',
     subject: '영어',
     group: '단어 공부',
     title: '숫자 세기',
@@ -190,6 +194,7 @@ window.LESSONS = [
 
   {
     id: 'en-jobs',
+    art: 'art/english/jobs.webp',
     subject: '영어',
     group: '단어 공부',
     title: '직업과 일터',
@@ -211,6 +216,7 @@ window.LESSONS = [
 
   {
     id: 'en-weather',
+    art: 'art/english/weather.webp',
     subject: '영어',
     group: '단어 공부',
     title: '날씨',
@@ -230,6 +236,7 @@ window.LESSONS = [
 
   {
     id: 'en-days',
+    art: 'art/english/days.webp',
     subject: '영어',
     group: '단어 공부',
     title: '요일',
@@ -256,6 +263,7 @@ window.LESSONS = [
 
   {
     id: 'en-transport',
+    art: 'art/english/transport.webp',
     subject: '영어',
     group: '단어 공부',
     title: '탈것',
@@ -281,6 +289,7 @@ window.LESSONS = [
 
   {
     id: 'en-feelings',
+    art: 'art/english/feelings.webp',
     subject: '영어',
     group: '단어 공부',
     title: '기분',
@@ -806,6 +815,7 @@ window.PAGES = [
     icon: '🚏',
     meta: 'get on 일까 get in 일까',
     href: 'ride.html',
+    art: 'art/english/ride.webp',
     bestKey: 'daniland.best.ride'
   },
 
@@ -817,6 +827,7 @@ window.PAGES = [
     icon: '🧠',
     meta: '배운 낱말이 섞여 나와요',
     href: 'wordquiz.html',
+    art: 'art/english/quiz.webp',
     bestKey: 'daniland.best.wordquiz'
   },
 
@@ -828,6 +839,7 @@ window.PAGES = [
     icon: '🎤',
     meta: '듣고 따라 말하면 낱말마다 맞았나 봐요',
     href: 'speak.html',
+    art: 'art/english/speaking.webp',
     bestKey: 'daniland.best.speak'
   },
 
@@ -1260,6 +1272,7 @@ window.PAGES = [
     icon: '✏️',
     meta: 'A 부터 z 까지 획순대로 따라 써요',
     href: 'write.html?lang=en',
+    art: 'art/english/writing.webp',
     bestKey: 'daniland.best.write.en'
   },
 
@@ -1272,6 +1285,7 @@ window.PAGES = [
     icon: '🧍',
     meta: '누르면 이름을 알려 줘요',
     href: 'body.html',
+    art: 'art/english/body.webp',
     bestKey: 'daniland.best.body'
   },
 
@@ -1284,6 +1298,7 @@ window.PAGES = [
     icon: '✏️',
     meta: '배운 낱말을 획순대로 써요',
     href: 'write.html?lang=en&kind=word',
+    art: 'art/english/writing.webp',
     bestKey: 'daniland.best.write.enw'
   },
 

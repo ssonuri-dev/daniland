@@ -122,7 +122,7 @@
    *     넘어갈 것이 있는 동안에는 '👆 다 읽으면 화면을 눌러요' 를 같이 띄웁니다. onend 가 넘어가는 일이 아니면
    *     (단추 반짝임 끄기 등) speak 에 wait: false 를 주세요 — 안 그러면 쓸데없이 '눌러요' 가 뜹니다.
    *     화면들의 안전 타이머는 holdMs() 가 아주 길게 늘여서 저절로 넘어가지 않습니다.
-   * 켜고 끄기는 홈의 단추와 🎤 목소리 패널. 저장 키 daniland.quietKo ('1' 이면 끔). */
+   * 전환은 🎤 목소리 패널에서 합니다. 저장 키 daniland.quietKo ('1' 이면 끔). */
 
   var QUIET_KEY = 'daniland.quietKo';
   var forceUntil = 0;

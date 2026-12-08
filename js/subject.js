@@ -41,7 +41,10 @@
   if (group) {
     // 묶음 안의 카드 — ← 는 과목 페이지로
     document.title = group.name + ' · ' + subject.name + ' · 다니랜드 🐾';
-    el.icon.textContent = group.icon;
+    if (group.art) {
+      el.icon.textContent = '';
+      addArt(el.icon, group.art);
+    } else el.icon.textContent = group.icon;
     el.name.textContent = group.name;
     el.desc.textContent = group.desc || subject.name;
     el.up.href = Catalog.href(subject.name);
@@ -73,7 +76,8 @@
     a.className = 'lesson-card group-card';
     a.href = Catalog.href(subject.name, g.name);
 
-    add(a, 'icon', g.icon);
+    if (g.art) addArt(a, g.art);
+    else add(a, 'icon', g.icon);
     add(a, 'name', g.name);
     if (g.desc) add(a, 'meta', g.desc);
     add(a, 'count', g.cards.length + '가지');
@@ -86,22 +90,27 @@
     a.className = 'lesson-card';
     a.href = card.href;
 
-    if (card.art) {
-      var picture = document.createElement('img');
-      picture.className = 'lesson-art';
-      picture.src = card.art;
-      picture.alt = '';
-      picture.loading = 'lazy';
-      a.appendChild(picture);
-    } else add(a, 'icon', card.icon);
+    if (card.art) addArt(a, card.art);
+    else add(a, 'icon', card.icon);
     add(a, 'name', card.title);
     if (card.meta) add(a, 'meta', card.meta);
     if (card.best) {
       // 단위가 있으면 '⭐ 최고 5단계', 없으면 '⭐ 최고 8/10'
-      add(a, 'best', '⭐ 최고 ' + card.best.stars + (card.bestUnit || ('/' + card.best.total)));
+      var best = '최고 ' + card.best.stars + (card.bestUnit || ('/' + card.best.total));
+      if (subject.art === 'english') add(a, 'best illustrated-best', best);
+      else add(a, 'best', '⭐ ' + best);
     }
 
     return a;
+  }
+
+  function addArt(parent, src) {
+    var picture = document.createElement('img');
+    picture.className = 'lesson-art';
+    picture.src = src;
+    picture.alt = '';
+    picture.loading = 'lazy';
+    parent.appendChild(picture);
   }
 
   function add(parent, className, text) {

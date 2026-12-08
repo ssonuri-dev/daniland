@@ -5784,44 +5784,159 @@ button {
 .quiet-btn.on { background: #ffe9a8; color: #6a4500; }
 .panel .quiet-row { margin: 4px 0 10px; }
 
-/* Illustrated subject shelf and matching activity controls. */
+/* 홈·과목 화면과 놀이 시작 화면 */
 .catalog-page {
-  background: #fffbf4;
-  color: #493931;
+  --catalog-ivory: #fffefa;
+  background: var(--catalog-ivory);
+  color: #3d332c;
 }
-.catalog-page .wrap { max-width: 1080px; padding: clamp(12px, 3vw, 32px) 16px 44px; }
+.catalog-page .wrap { max-width: 1120px; padding: clamp(16px, 4vw, 48px) clamp(16px, 4vw, 32px) 44px; }
+.home-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.home-page > .wrap { width: 100%; }
 .catalog-page .hero {
   isolation: isolate;
   position: relative;
-  border: 1px solid #ead8bd;
-  border-radius: 28px;
+  border-radius: 24px;
   overflow: hidden;
-  background: #fff0dd url('../sci/magnet/desk.webp') center / 100% 100% no-repeat;
+  background: var(--catalog-ivory);
 }
-.home-hero { min-height: clamp(150px, 21vw, 224px); padding: 20px 38% 22px 8%; }
-.home-hero img {
+.catalog-page .home-hero {
+  display: grid;
+  justify-content: stretch;
+  min-height: clamp(230px, 33.333vw, 520px);
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+}
+.catalog-page .home-title {
+  width: 100%;
+  padding-block: 18px;
+  position: relative;
+  pointer-events: none;
+}
+.home-scene {
   position: absolute;
-  right: 9%;
-  bottom: -3%;
-  width: auto;
-  height: 98%;
+  z-index: -1;
+  bottom: 0;
+  right: 0;
+  width: min(100%, 1560px);
+  aspect-ratio: 3;
+  background: linear-gradient(to right, var(--catalog-ivory), transparent 24%),
+              url('../art/storybook-village.webp') center / 100% 100%;
+}
+.home-hero .home-mascot {
+  position: absolute;
+  left: 33%;
+  bottom: 0;
+  width: 12%;
+  height: auto;
   animation: none;
 }
-.catalog-page .hero h1 { color: #764635; font-size: clamp(32px, 5vw, 58px); text-shadow: 0 2px #fff7ec; }
-.catalog-page .hero p { color: #644a3d; font-weight: 700; word-break: keep-all; }
-.catalog-heading { font-size: clamp(22px, 3vw, 30px); margin: 24px 0 12px; }
+.village-wheel {
+  position: absolute;
+  top: 7%;
+  left: 59%;
+  width: 14%;
+  aspect-ratio: 1;
+}
+.village-wheel::before {
+  content: '';
+  position: absolute;
+  inset: 48% 20% -22%;
+  background: #818862;
+  clip-path: polygon(46% 0, 54% 0, 98% 100%, 85% 100%, 50% 23%, 15% 100%, 2% 100%);
+}
+.wheel-rotor {
+  position: absolute;
+  inset: 0;
+  background: url('../art/storybook-wheel.webp') center / contain no-repeat;
+  animation: village-turn 32s linear infinite;
+  filter: brightness(1.08) saturate(1.1);
+}
+.wheel-cabin {
+  position: absolute;
+  width: 19%;
+  height: 13%;
+  border: 1px solid #9c7750;
+  border-radius: 35% 35% 45% 45%;
+  background: linear-gradient(#fbf4df 47%, #e1af76 47%);
+  animation: village-turn 32s linear infinite reverse;
+}
+.wheel-cabin:nth-child(1) { top: -4%; left: 41%; }
+.wheel-cabin:nth-child(2) { top: 43%; right: -4%; }
+.wheel-cabin:nth-child(3) { bottom: -4%; left: 41%; }
+.wheel-cabin:nth-child(4) { top: 43%; left: -4%; }
+.home-hero .village-rocket {
+  position: absolute;
+  top: 16%;
+  left: 80%;
+  width: 7%;
+  height: auto;
+  animation: village-flight 8s linear infinite;
+  filter: brightness(1.08) saturate(1.1);
+}
+.scene-motion {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #eeeae3;
+  border-radius: 50%;
+  color: #594537;
+  background: #fffaf0;
+  font-weight: 800;
+}
+.scene-motion[hidden] { display: none; }
+.scene-paused :is(.wheel-rotor, .wheel-cabin, .village-rocket) { animation-play-state: paused; }
+@keyframes village-turn { to { transform: rotate(1turn); } }
+@keyframes village-flight {
+  0% { transform: translate(-55%, 42%); opacity: 0; }
+  18% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(143%, -110%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero :is(.wheel-rotor, .wheel-cabin, .village-rocket) { animation: none; }
+  .home-hero .scene-motion { display: none; }
+}
+.catalog-page .hero h1 { color: #722e50; text-shadow: none; }
+.catalog-page .home-hero h1 {
+  width: min(32vw, 410px);
+}
+.home-hero .wordmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: none;
+}
+.catalog-page .hero p { color: #71445c; font-weight: 700; word-break: keep-all; }
+.catalog-heading {
+  font: 800 clamp(19px, 2.5vw, 25px)/1.4 'Nanum Gothic', 'Malgun Gothic', sans-serif;
+  margin: clamp(22px, 4vw, 36px) 0 16px;
+}
 .catalog-page .subject-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
 .catalog-page :is(.subject-card, .lesson-card) {
-  background: #fffcf8;
-  border: 1px solid #e5d7c8;
-  box-shadow: 0 4px 0 #eadfce;
-  text-align: center;
+  background: #fff;
+  border: 1px solid #e8e3da;
+  box-shadow: none;
 }
+.catalog-page .lesson-card { text-align: center; }
 .catalog-page .subject-card {
-  position: relative;
-  gap: 4px;
-  padding: 20px 8px 14px;
-  border-radius: 22px;
+  gap: 8px;
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 18px;
+}
+.catalog-page .subject-card .name {
+  font: 800 clamp(20px, 2.3vw, 24px)/1.25 'Nanum Gothic', 'Malgun Gothic', sans-serif;
+  margin-top: 4px;
 }
 .subject-art {
   display: inline-block;
@@ -5829,33 +5944,63 @@ button {
   aspect-ratio: 1;
   flex: none;
   border-radius: 22%;
-  background: #fff5e7 url('../art/subjects.webp') var(--art-x, 0%) var(--art-y, 0%) / 400% 200% no-repeat;
+  background: url('../art/subjects-storybook.webp') var(--art-x, 0%) var(--art-y, 0%) / 400% 200% no-repeat;
+  filter: saturate(1.36) brightness(1.025) contrast(1.08);
 }
 .art-math, .art-science { --art-x: 33.3333%; }
 .art-korean, .art-society { --art-x: 66.6667%; }
 .art-world, .art-play { --art-x: 100%; }
 .art-space, .art-science, .art-society, .art-play { --art-y: 100%; }
-.catalog-page .subject-card .count, .catalog-page .lesson-card .count { color: #715447; opacity: 1; }
-.catalog-page :is(.desc, .meta) { color: #705e51; }
+.catalog-page .lesson-card .count { color: #82465f; opacity: 1; }
+.catalog-page .meta { color: #754c65; }
+.home-footer {
+  margin-top: auto;
+  padding: 20px 16px 22px;
+  border-top: 1px solid #f1dece;
+  background: #FCEEE3;
+}
+.home-footer .foot { margin: 0; color: #66594c; }
+.home-footer .foot-sub { margin-top: 8px; font-size: 12px; }
+.home-footer .foot-sub a { color: #66594c; opacity: 1; text-decoration: underline; }
 .catalog-page .subject-hero { min-height: 128px; padding: 18px 60px; }
 .catalog-page .subject-hero .icon-btn { top: 10px; right: 10px; }
 .catalog-page .subject-hero .subject-art { animation: none; }
 .catalog-page .subject-hero h1 { font-size: clamp(26px, 4vw, 42px); }
 .lesson-art { width: 100%; height: 76px; object-fit: contain; border-radius: 12px; }
+.catalog-page .subject-hero .hero-icon:has(.lesson-art) { animation: none; }
+.catalog-page .subject-hero .lesson-art { display: block; width: clamp(64px, 18vw, 92px); height: 72px; }
 .catalog-page .lesson-card .best { color: #845109; }
-.overlay { background-color: rgba(255, 249, 240, .97); }
-.overlay h2, .gate h2 { color: #894a53; }
-.gate { background: #fff0de url('../sci/magnet/desk.webp') center / 100% 100% no-repeat; }
-.big-btn:not(.ghost) { background: #aa405a; box-shadow: 0 4px 0 #743344; }
-.mode-btn.on, .level-btn.on { background-color: #fff2d8; color: #69462c; border-color: #b67938; }
+.illustrated-best::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .25em;
+  vertical-align: -.1em;
+  background: #e4a747;
+  clip-path: polygon(50% 0%, 62% 34%, 100% 36%, 70% 60%, 80% 98%, 50% 77%, 20% 98%, 30% 60%, 0% 36%, 38% 34%);
+}
+.overlay { background-color: rgba(255, 245, 250, .97); }
+.overlay h2, .gate h2 { color: #a52862; }
+.gate { background: linear-gradient(150deg, #ffe0ed, #fff6fb 60%, #f3e0ff); }
+.big-btn:not(.ghost) { background: linear-gradient(180deg, #c63e78, #ad2d65); box-shadow: 0 4px 0 #912351; }
+.mode-btn.on, .level-btn.on { background-color: #ffe2f0; color: #832650; border-color: #cc5d90; }
 :where(button, a):focus-visible { outline: 3px solid #166e76; outline-offset: 3px; }
 @media (hover: hover) {
-  .catalog-page :is(.subject-card, .lesson-card):hover { border-color: #ba9574; transform: translateY(-2px); }
+  .catalog-page :is(.subject-card, .lesson-card):hover { border-color: #c2a68b; transform: translateY(-2px); }
 }
 @media (max-width: 650px) {
   .catalog-page .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .catalog-page .subject-card { min-height: 146px; }
-  .home-hero img { right: 1%; height: 86%; }
-  .home-hero { padding-left: 6%; padding-right: 39%; }
   .catalog-page .subject-hero { gap: 8px; padding-left: 12px; }
+}
+@media (max-width: 700px) {
+  .catalog-page .home-hero { min-height: 0; padding-bottom: 52%; }
+  .catalog-page .home-title { display: grid; justify-items: center; padding: 16px 16px 8px; }
+  .catalog-page .home-hero h1 { width: min(56vw, 270px); }
+  .home-scene {
+    width: 157%;
+    background-image: linear-gradient(var(--catalog-ivory), transparent 15%), url('../art/storybook-village.webp');
+  }
+  .home-hero .home-mascot { left: 36%; }
 }

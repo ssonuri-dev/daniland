@@ -29,6 +29,7 @@
       out.push({
         subject: lesson.subject || '기타',
         group: lesson.group || '',
+        art: lesson.art,
         icon: lesson.icon || '🎲',
         title: lesson.title,
         meta: (lesson.items || []).length + '개',
@@ -44,6 +45,7 @@
           out.push({
             subject: page.subject || '기타',
             group: page.group || '',
+            art: book.coverArt,
             icon: book.coverEmoji || page.icon || '📚',
             title: book.title,
             meta: book.titleKo || '',
@@ -164,7 +166,7 @@
     defs.forEach(function (g) {
       if (seen[g.name]) return;
       seen[g.name] = true;
-      list.push({ name: g.name, icon: g.icon || '🎲', desc: g.desc || '', cards: [] });
+      list.push({ name: g.name, art: g.art, icon: g.icon || '🎲', desc: g.desc || '', cards: [] });
     });
 
     cards.forEach(function (card) {
