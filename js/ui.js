@@ -179,3 +179,29 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* -------------------------------------------------------------------------
+ * 그림 칸 크기 고정 (2026-12-08 사용자: '배경이 아래 단추 유무에 따라 커졌다 작아졌다 하는 건 아니다 —
+ * 단추가 배경 위에 나오더라도 배경 크기는 고정')
+ * .sci-page 화면(과학·사회)의 단추 줄(#ctrl)을 그림 칸(#stage) 아래쪽 위에 겹쳐 띄웁니다. 단추 줄 높이만큼 위로 당기고
+ * 같은 만큼 아래를 비워서, 단추가 몇 줄이 되든 그림 칸의 크기가 그대로입니다. 안내 줄도 두 줄 높이로 고정(css).
+ * ------------------------------------------------------------------------- */
+(function () {
+  function init() {
+    var page = document.querySelector('.sci-page'), ctrl = page && document.getElementById('ctrl');
+    var stage = page && document.getElementById('stage');
+    if (!ctrl || !stage || ctrl.previousElementSibling !== stage || !window.ResizeObserver) return;
+    ctrl.classList.add('over-stage');
+    var GAP = 12;
+    function place() {
+      var h = ctrl.hidden ? 0 : ctrl.offsetHeight;
+      ctrl.style.marginTop = -(h + GAP) + 'px';   // 높이 + 위아래 여백의 합이 늘 0 — 비어 있을 때도
+      ctrl.style.marginBottom = GAP + 'px';
+    }
+    new ResizeObserver(place).observe(ctrl);
+    new MutationObserver(place).observe(ctrl, { attributes: true, attributeFilter: ['hidden'] });
+    place();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

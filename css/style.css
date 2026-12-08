@@ -5412,6 +5412,11 @@ button {
 }
 
 .sci-ctrl[hidden] { display: none; }
+/* 단추 줄을 그림 칸 아래쪽 위에 겹쳐 띄움 (js/ui.js 가 높이만큼 당김) — 그림 칸 크기가 단추 수에 따라 바뀌지 않게 */
+.sci-ctrl.over-stage { position: relative; z-index: 3; padding: 0 10px; pointer-events: none; }
+.sci-ctrl.over-stage > * { pointer-events: auto; box-shadow: 0 3px 10px rgba(40, 30, 40, 0.22); }
+/* 안내 줄은 두 줄 높이로 고정 — 글이 한 줄·두 줄로 바뀌어도 그림 칸이 출렁이지 않게 */
+.sci-page .space-quest { min-height: 52px; }
 .sci-ctrl .chip { min-height: 48px; font-size: 16px; }
 .sci-ctrl .chip.on { color: #fff; background: var(--blue); }
 .sci-ctrl .chip.go { color: #fff; background: var(--blue); font-weight: 800; }
