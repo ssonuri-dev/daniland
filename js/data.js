@@ -1284,7 +1284,7 @@ window.PAGES = [
     group: '단어 공부',
     title: '몸 이름',
     icon: '🧍',
-    meta: '누르면 이름을 알려 줘요',
+    meta: '13개',   // 다른 낱말 수업 카드처럼 낱말 수 — js/body-parts.js 의 BODY_PARTS 수 (부위를 더하면 같이 고치세요)
     href: 'body.html',
     art: 'art/english/body.webp',
     bestKey: 'daniland.best.body'
