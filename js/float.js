@@ -14,6 +14,7 @@
  *   salt  : 소금물    - 가라앉은 달걀이 소금을 넣을수록 떠오릅니다 (점수 없음)
  *   boat  : 찰흙 배   - 같은 찰흙인데 덩어리는 가라앉고 배 모양은 떠요. 구슬을 몇 개까지 실을까? (점수 없음)
  *
+ * 그림은 sci/float/ (사용자가 그려 줌, 2026-12-08): 물통 배경(물 높이·바닥은 그림에서 잰 TANK_IN) · 물건 스무 개 · 찰흙 덩어리·배 둘·구슬.
  * 기록 키는 daniland.best.float(카드의 ⭐)·daniland.best.float.guess, 마지막 놀이는 daniland.floatAct.
  * ========================================================================= */
 
@@ -101,6 +102,21 @@
 
   var ctx = el.canvas.getContext('2d');
 
+  /* ---------- 그림 (사용자가 그려 줌, sci/float/ — 2026-12-08 WebP) ----------
+     물통 그림(tank)의 유리 안쪽·물 높이·바닥은 그림 비율(TANK_IN)로 재 두었습니다 — 그림을 바꾸면 다시 재세요.
+     물건은 이름으로 그림을 찾고(NAME_IMG), 그림이 아직 없으면 이모지로 그립니다. */
+  var IMG = {};
+  function img(n) { if (!IMG[n]) { var im = new Image(); im.src = 'sci/float/' + n + '.webp'; IMG[n] = im; } return IMG[n]; }
+  function ok(im) { return im && im.complete && im.naturalWidth; }
+  var NAME_IMG = { '사과': 'apple', '수박': 'watermelon', '바나나': 'banana', '귤': 'mandarin', '코코넛': 'coconut', '얼음': 'ice',
+                   '큰 통나무': 'log', '연필': 'pencil', '고무 오리': 'duck', '탁구공': 'pingpong', '포도': 'grape', '껍질 깐 귤': 'peeled',
+                   '감자': 'potato', '당근': 'carrot', '달걀': 'egg', '작은 나사': 'screw', '동전': 'coin', '열쇠': 'key', '돌멩이': 'stone', '유리구슬': 'marble' };
+  ['tank', 'clay-lump', 'clay-narrow', 'clay-wide', 'clay-marble'].forEach(img);
+  Object.keys(NAME_IMG).forEach(function (k) { img(NAME_IMG[k]); });
+  var TANK_IN = { l: 0.218, r: 0.782, top: 0.427, surf: 0.5, bot: 0.845 };
+  var bgR = null;
+  img('tank').onload = function () { fit(); };   // 물통 크기를 그림에서 재므로 그림이 오면 다시 맞춤
+
   /* ---------- 상태 ---------- */
 
   var state = {
@@ -144,13 +160,16 @@
     el.canvas.style.width = w + 'px';
     el.canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    S = Math.max(44, Math.min(120, w / 6, h / 4));
-    var tw = Math.min(w * 0.86, S * 9);
-    tank.l = (w - tw) / 2;
-    tank.r = tank.l + tw;
-    tank.top = h * 0.3;
-    tank.surf = h * 0.42;
-    tank.bot = h * 0.95;
+    // 물통 그림을 화면에 덮어 그리고(물통 가운데가 화면 가운데로), 물통 자리를 그 비율로
+    var tm = img('tank'), iw = tm.naturalWidth || 1536, ih = tm.naturalHeight || 1024;
+    var k = Math.max(w / iw, h / ih), bw = iw * k, bh = ih * k;
+    bgR = { x: Math.min(0, Math.max(w - bw, w / 2 - 0.5 * bw)), y: Math.min(0, Math.max(h - bh, h * 0.58 - 0.64 * bh)), w: bw, h: bh };
+    tank.l = bgR.x + TANK_IN.l * bw;
+    tank.r = bgR.x + TANK_IN.r * bw;
+    tank.top = bgR.y + TANK_IN.top * bh;
+    tank.surf = bgR.y + TANK_IN.surf * bh;
+    tank.bot = bgR.y + TANK_IN.bot * bh;
+    S = Math.max(44, Math.min(120, w / 6, (tank.bot - tank.surf) / 2.4));
     if (state.body) settleNow(state.body);
   }
 
@@ -286,19 +305,9 @@
 
   function draw() {
     if (!W) return;
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#f1f8ff');
-    bg.addColorStop(1, '#e3f0fb');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // 책상
-    ctx.fillStyle = '#e7d3b4';
-    ctx.fillRect(0, tank.bot, W, H - tank.bot);
-
-    // 물통 안 벽
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.fillRect(tank.l, tank.top, tank.r - tank.l, tank.bot - tank.top);
+    var tm = img('tank');
+    if (ok(tm) && bgR) ctx.drawImage(tm, bgR.x, bgR.y, bgR.w, bgR.h);
+    else { ctx.fillStyle = '#e3f0fb'; ctx.fillRect(0, 0, W, H); }
 
     // 녹지 않고 쌓인 소금
     if (state.act === 'salt' && state.salt > SALT_MAX) {
@@ -314,8 +323,9 @@
     // 물 — 물건 위에 반투명하게 덮어서 잠긴 부분이 물빛으로 보이게 합니다
     var salty = Math.min(1, state.salt / SALT_MAX);
     var wg = ctx.createLinearGradient(0, tank.surf, 0, tank.bot);
-    wg.addColorStop(0, 'rgba(' + Math.round(90 + salty * 40) + ',170,235,0.42)');
-    wg.addColorStop(1, 'rgba(' + Math.round(40 + salty * 40) + ',120,210,0.55)');
+    // 그림의 물 위에 한 번 더 얇게 — 물에 잠긴 물건이 물빛으로 보이게 (소금을 넣으면 살짝 뿌옇게)
+    wg.addColorStop(0, 'rgba(' + Math.round(110 + salty * 60) + ',200,240,' + (0.28 + salty * 0.1).toFixed(2) + ')');
+    wg.addColorStop(1, 'rgba(' + Math.round(80 + salty * 60) + ',170,230,' + (0.36 + salty * 0.1).toFixed(2) + ')');
     ctx.fillStyle = wg;
     ctx.beginPath();
     ctx.moveTo(tank.l, tank.bot);
@@ -360,22 +370,6 @@
     // 배 안쪽을 공기 색으로 다시 칠하고 배를 한 번 더 그립니다
     if (state.body && state.body.kind === 'boat' && !state.body.sunk) drawBoat(state.body, true);
 
-    // 물통 유리
-    ctx.strokeStyle = 'rgba(120,150,180,0.8)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(tank.l, tank.top);
-    ctx.lineTo(tank.l, tank.bot);
-    ctx.lineTo(tank.r, tank.bot);
-    ctx.lineTo(tank.r, tank.top);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(tank.l + 10, tank.top + 12);
-    ctx.lineTo(tank.l + 10, tank.bot - 16);
-    ctx.stroke();
-
     if (state.act === 'salt') drawSaltMeter();
   }
 
@@ -391,6 +385,14 @@
     ctx.save();
     ctx.translate(x, b.y);
     ctx.rotate(tilt);
+    var pic = img(NAME_IMG[b.n]);
+    if (ok(pic)) {   // 그림은 size 칸 안에 꽉 차게
+      var kk = Math.min(size * 1.1 / pic.naturalWidth, size * 0.92 / pic.naturalHeight), pw = pic.naturalWidth * kk, ph = pic.naturalHeight * kk;
+      ctx.drawImage(pic, -pw / 2, -ph / 2, pw, ph);
+      ctx.restore();
+      if (!b.falling) label(b.n, x, b.y + size * 0.48);
+      return;
+    }
     ctx.font = Math.round(size) + 'px ' + EMOJI_FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -410,17 +412,19 @@
     }
     ctx.restore();
 
-    if (!b.falling) {
-      ctx.fillStyle = 'rgba(64,50,58,0.85)';
-      ctx.font = 'bold ' + Math.round(Math.max(14, S * 0.22)) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(b.n, x, b.y + size * 0.48);
-    }
+    if (!b.falling) label(b.n, x, b.y + size * 0.48);
+  }
+  // 물건 이름 — 물통 그림 위에서도 읽히게 흰 테두리
+  function label(t, x, y) {
+    ctx.font = 'bold ' + Math.round(Math.max(14, S * 0.22)) + 'px "Nanum Gothic", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineJoin = 'round'; ctx.strokeText(t, x, y);
+    ctx.fillStyle = 'rgba(64,50,58,0.95)'; ctx.fillText(t, x, y);
   }
 
   function drawLump(b) {
-    var r = bodyH(b) / 2;
+    var r = bodyH(b) / 2, lp = img('clay-lump');
+    if (ok(lp)) { var lw = r * 2.3, lh = lw * lp.naturalHeight / lp.naturalWidth; ctx.drawImage(lp, W / 2 - lw / 2, b.y - lh / 2, lw, lh); return; }
     var g = ctx.createRadialGradient(W / 2 - r * 0.3, b.y - r * 0.3, r * 0.1, W / 2, b.y, r);
     g.addColorStop(0, '#c98a5a');
     g.addColorStop(1, '#8a5530');
@@ -435,6 +439,8 @@
     var sh = shapeOf(state.shape);
     var h = bodyH(b);
     var w = S * sh.w;
+    var bp = img(sh.id === 'wide' ? 'clay-wide' : 'clay-narrow');
+    if (ok(bp)) return drawBoatPic(b, front, sh, bp, w, h);
     var x0 = W / 2 - w / 2, top = b.y - h / 2, bot = b.y + h / 2;
     var wall = Math.max(5, S * 0.08);
     var tilt = b.settled && floats(b) ? Math.sin(clock * 1.3) * 0.03 : 0;
@@ -498,8 +504,27 @@
     }
   }
 
+  // 그림 찰흙 배 — 바닥을 배 밑에 맞추고, 구슬은 배 안 바닥부터 쌓임. 떠 있을 때는 물 덮개 뒤에 한 번 더 그려 안이 비어 보이게
+  function drawBoatPic(b, front, sh, bp, w, h) {
+    var bot = b.y + h / 2, ph = w * bp.naturalHeight / bp.naturalWidth;
+    var tilt = b.settled && floats(b) ? Math.sin(clock * 1.3) * 0.03 : 0;
+    ctx.save();
+    ctx.translate(W / 2, b.y); ctx.rotate(tilt); ctx.translate(-W / 2, -b.y);
+    ctx.drawImage(bp, W / 2 - w / 2, bot - ph, w, ph);
+    var mp = img('clay-marble'), mr = Math.max(6, S * 0.11);
+    var inner = w * 0.62, per = Math.max(1, Math.floor(inner / (mr * 2.1)));
+    for (var i = 0; i < state.marbles; i++) {
+      var row = Math.floor(i / per), col = i % per;
+      var mx = W / 2 - (per - 1) * mr * 1.05 + col * mr * 2.1 + (row % 2) * mr * 0.5;
+      var my = bot - ph * 0.32 - mr - row * mr * 1.8;
+      if (ok(mp)) ctx.drawImage(mp, mx - mr, my - mr, mr * 2, mr * 2);
+    }
+    ctx.restore();
+    if (!b.falling && !front) label(sh.n, W / 2, bot + 6);
+  }
+
   function drawSaltMeter() {
-    var x = tank.r - 8, y = tank.top - 8;
+    var x = Math.min(tank.r - 8, W - 8), y = tank.top - 8;
     ctx.font = 'bold ' + Math.round(Math.max(13, S * 0.2)) + 'px sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
