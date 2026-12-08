@@ -157,7 +157,12 @@
     S = Math.max(40, Math.min(110, w / 7, h / 4.2));
     if (ok(img('room'))) {
       // 방 그림의 스크린에 맞춤 (세로 화면은 스크린이 보이게 오른쪽으로 당김)
-      var rb = w < h ? coverRect('room', 0.70, 0.5) : coverRect('room', 0.62, 0.55); room.bg = rb;
+      var rb;
+      if (w < h) {   // 세로(폰): 덮으면 스크린이 화면 대부분을 차지해 손전등 자리가 없어서, 그림 왼쪽을 잘라 작게 두고 위·아래는 방 색으로 이음
+        var rim = img('room'), rw = w / 0.72, rh = rw * rim.naturalHeight / rim.naturalWidth;
+        rb = { x: w - 0.985 * rw, y: Math.max(0, (h - rh) * 0.45), w: rw, h: rh, pad: true };
+      } else rb = coverRect('room', 0.62, 0.55);
+      room.bg = rb;
       var P = function (uv) { return { x: rb.x + uv[0] * rb.w, y: rb.y + uv[1] * rb.h }; };
       room.q = { tl: P(SCREEN.tl), tr: P(SCREEN.tr), br: P(SCREEN.br), bl: P(SCREEN.bl) };
       room.xw0 = room.q.tl.x; room.ww = room.q.tr.x - room.q.tl.x;
@@ -439,6 +444,10 @@
   function drawRoom(lit, shadowFn, objectFn, dark) {
     var dim = 1 - lit;
     if (room.bg) {
+      if (room.bg.pad) {   // 그림 위·아래 빈 곳 — 천장·바닥 색
+        ctx.fillStyle = '#4a3d38'; ctx.fillRect(0, 0, W, room.bg.y + 2);
+        ctx.fillStyle = '#5e3e2c'; ctx.fillRect(0, room.bg.y + room.bg.h - 2, W, H);
+      }
       ctx.drawImage(img('room'), room.bg.x, room.bg.y, room.bg.w, room.bg.h);
       if (dim > 0.01) { ctx.fillStyle = 'rgba(20,18,30,' + (dim * 0.35).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
     } else {
