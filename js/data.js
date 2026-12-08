@@ -51,12 +51,12 @@ window.SUBJECTS = [
     ] },
   { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
     groups: [
-      { name: '세기·비교',          icon: '🔢', desc: '세어 보고 견줘요' },
-      { name: '더하기·빼기·곱하기', icon: '➕', desc: '식을 세워요' },
-      { name: '수 순서·백 판',      icon: '💯', desc: '수의 차례와 자리' },
-      { name: '모양',               icon: '🔺', desc: '세모·네모·상자·쌓기나무' },
-      { name: '재고 견주기',        icon: '📏', desc: '길이·무게·들이를 견줘요' },
-      { name: '시계',               icon: '🕒', desc: '몇 시인지 읽어요' }
+      { name: '세기·비교',          icon: '🔢', art: 'art/math/g-count.webp', desc: '세어 보고 견줘요' },
+      { name: '더하기·빼기·곱하기', icon: '➕', art: 'art/math/g-calc.webp', desc: '식을 세워요' },
+      { name: '수 순서·백 판',      icon: '💯', art: 'art/math/g-order.webp', desc: '수의 차례와 자리' },
+      { name: '모양',               icon: '🔺', art: 'art/math/g-shape.webp', desc: '세모·네모·상자·쌓기나무' },
+      { name: '재고 견주기',        icon: '📏', art: 'art/math/g-measure.webp', desc: '길이·무게·들이를 견줘요' },
+      { name: '시계',               icon: '🕒', art: 'art/math/g-clock.webp', desc: '몇 시인지 읽어요' }
     ] },
   { name: '한글', art: 'korean', icon: '🇰🇷', desc: '글자를 익혀요',
     groups: [
@@ -1319,6 +1319,7 @@ window.PAGES = [
     icon: '🔢',
     meta: '그림을 세어요',
     href: 'numbers.html?act=count',
+    art: 'art/math/count.webp',
     bestKey: 'daniland.best.numbers.count'
   },
   {
@@ -1328,6 +1329,7 @@ window.PAGES = [
     icon: '🍎',
     meta: '숫자만큼 찾아요',
     href: 'numbers.html?act=group',
+    art: 'art/math/group.webp',
     bestKey: 'daniland.best.numbers.group'
   },
   {
@@ -1337,6 +1339,7 @@ window.PAGES = [
     icon: '⚖️',
     meta: '어느 쪽이 많을까',
     href: 'numbers.html?act=more',
+    art: 'art/math/more.webp',
     bestKey: 'daniland.best.numbers.more'
   },
   {
@@ -1346,6 +1349,7 @@ window.PAGES = [
     icon: '🍬',
     meta: '7은 3과 몇?',
     href: 'numbers.html?act=bond',
+    art: 'art/math/bond.webp',
     bestKey: 'daniland.best.numbers.bond'
   },
   {
@@ -1355,6 +1359,7 @@ window.PAGES = [
     icon: '➕',
     meta: '모두 몇 개?',
     href: 'numbers.html?act=plus',
+    art: 'art/math/plus.webp',
     bestKey: 'daniland.best.numbers.plus'
   },
   {
@@ -1364,6 +1369,7 @@ window.PAGES = [
     icon: '➖',
     meta: '몇 개 남았을까',
     href: 'numbers.html?act=minus',
+    art: 'art/math/minus.webp',
     bestKey: 'daniland.best.numbers.minus'
   },
   {
@@ -1373,6 +1379,7 @@ window.PAGES = [
     icon: '✖️',
     meta: '몇 개씩 몇 묶음',
     href: 'numbers.html?act=times',
+    art: 'art/math/times.webp',
     bestKey: 'daniland.best.numbers.times'
   },
   {
@@ -1382,6 +1389,7 @@ window.PAGES = [
     icon: '🪜',
     meta: '빠진 수를 찾아요',
     href: 'numbers.html?act=order',
+    art: 'art/math/order.webp',
     bestKey: 'daniland.best.numbers.order'
   },
   {
@@ -1391,6 +1399,7 @@ window.PAGES = [
     icon: '🔁',
     meta: '다음에 올 그림은?',
     href: 'numbers.html?act=pattern',
+    art: 'art/math/pattern.webp',
     bestKey: 'daniland.best.numbers.pattern'
   },
   {
@@ -1400,6 +1409,7 @@ window.PAGES = [
     icon: '💯',
     meta: '100까지 뛰어 세요',
     href: 'hundred.html',
+    art: 'art/math/hundred.webp',
     bestKey: 'daniland.best.hundred'
   },
 
@@ -1411,6 +1421,7 @@ window.PAGES = [
     icon: '🕒',
     meta: '몇 시일까?',
     href: 'clock.html?act=read',
+    art: 'art/math/clock-read.webp',
     bestKey: 'daniland.best.clock.read'
   },
   {
@@ -1420,6 +1431,7 @@ window.PAGES = [
     icon: '👆',
     meta: '바늘을 돌려요',
     href: 'clock.html?act=set',
+    art: 'art/math/clock-set.webp',
     bestKey: 'daniland.best.clock.set'
   },
   {
@@ -1429,6 +1441,7 @@ window.PAGES = [
     icon: '📟',
     meta: '4:30 은 어떤 시계?',
     href: 'clock.html?act=digital',
+    art: 'art/math/clock-digital.webp',
     bestKey: 'daniland.best.clock.digital'
   },
   {
@@ -1438,6 +1451,7 @@ window.PAGES = [
     icon: '🌞',
     meta: '몇 시에 무엇을 할까',
     href: 'clock.html?act=routine',
+    art: 'art/math/clock-routine.webp',
     bestKey: 'daniland.best.clock.routine'
   },
 
@@ -1449,6 +1463,7 @@ window.PAGES = [
     icon: '🔺',
     meta: '세모를 찾아요',
     href: 'shape.html?act=flat',
+    art: 'art/math/shape-flat.webp',
     bestKey: 'daniland.best.shape.flat'
   },
   {
@@ -1458,6 +1473,7 @@ window.PAGES = [
     icon: '📦',
     meta: '상자·둥근기둥·공',
     href: 'shape.html?act=solid',
+    art: 'art/math/shape-solid.webp',
     bestKey: 'daniland.best.shape.solid'
   },
   {
@@ -1467,6 +1483,7 @@ window.PAGES = [
     icon: '🧱',
     meta: '모두 몇 개일까?',
     href: 'shape.html?act=stack',
+    art: 'art/math/shape-stack.webp',
     bestKey: 'daniland.best.shape.stack'
   },
 
@@ -1478,6 +1495,7 @@ window.PAGES = [
     icon: '🎀',
     meta: '어느 끈이 길까?',
     href: 'measure.html?act=long',
+    art: 'art/math/measure-long.webp',
     bestKey: 'daniland.best.measure.long'
   },
   {
@@ -1487,6 +1505,7 @@ window.PAGES = [
     icon: '🐘',
     meta: '시소가 내려간 쪽은?',
     href: 'measure.html?act=heavy',
+    art: 'art/math/measure-heavy.webp',
     bestKey: 'daniland.best.measure.heavy'
   },
   {
@@ -1496,6 +1515,7 @@ window.PAGES = [
     icon: '🥛',
     meta: '물이 더 많이 들어갈까?',
     href: 'measure.html?act=fill',
+    art: 'art/math/measure-fill.webp',
     bestKey: 'daniland.best.measure.fill'
   },
   {
@@ -1505,6 +1525,7 @@ window.PAGES = [
     icon: '📏',
     meta: '몇 cm 일까?',
     href: 'measure.html?act=ruler',
+    art: 'art/math/measure-ruler.webp',
     bestKey: 'daniland.best.measure.ruler'
   },
 

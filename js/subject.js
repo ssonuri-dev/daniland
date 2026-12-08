@@ -97,7 +97,7 @@
     if (card.best) {
       // 단위가 있으면 '⭐ 최고 5단계', 없으면 '⭐ 최고 8/10'
       var best = '최고 ' + card.best.stars + (card.bestUnit || ('/' + card.best.total));
-      if (subject.art === 'english') add(a, 'best illustrated-best', best);
+      if (card.art || subject.art === 'english') add(a, 'best illustrated-best', best);
       else add(a, 'best', '⭐ ' + best);
     }
 
