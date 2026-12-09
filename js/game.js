@@ -156,6 +156,8 @@
   var isEnglishLesson = lesson.subject === '영어' && lesson.group === '단어 공부';
   // 화면 모양(아이보리·꼬리표·단추)은 한글 '낱말 공부' 도 같이 씁니다 (2026-12-09). 낱말 그림(StudyArt)·낱말 쓰기는 영어만.
   var storyLook = isEnglishLesson || (lesson.subject === '한글' && lesson.group === '낱말 공부');
+  // 낱말 그림(art/study) — 영어 단어 공부, 그리고 낱말마다 src 를 적은 한글 낱말 공부 (2026-12-09)
+  var useArt = isEnglishLesson || (storyLook && (lesson.items || []).every(function (it) { return !!it.src; }));
   if (storyLook) {
     document.body.classList.add('english-lesson');
     var lessonPath = document.createElement('p');
@@ -418,7 +420,7 @@
       var big = document.getElementById('bigArt');
       if (big) {
         big.className = 'big-art ' + sizeClass(state.target.emoji);
-        if (isEnglishLesson) StudyArt.render(big, state.target, lesson.id);
+        if (useArt) StudyArt.render(big, state.target, lesson.id);
         else big.textContent = state.target.emoji;
       }
     }
@@ -466,7 +468,7 @@
       } else {
         var art = document.createElement('div');
         art.className = 'art ' + sizeClass(item.emoji);
-        if (isEnglishLesson) StudyArt.render(art, item, lesson.id);
+        if (useArt) StudyArt.render(art, item, lesson.id);
         else art.textContent = item.emoji;
 
         var word = document.createElement('div');
@@ -716,7 +718,7 @@
 
       var art = document.createElement('div');
       art.className = 'art ' + sizeClass(item.emoji);
-      if (isEnglishLesson) StudyArt.render(art, item, lesson.id);
+      if (useArt) StudyArt.render(art, item, lesson.id);
       else art.textContent = item.emoji;
 
       var word = document.createElement('div');
