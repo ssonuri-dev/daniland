@@ -1751,7 +1751,8 @@ button {
    캔버스와 도장 서랍이 쓸 높이를 벌어 줍니다. */
 @media (max-height: 850px) {
   .draw-page .palette { gap: 6px; margin: 8px auto 2px; }
-  .draw-page .swatch { width: 30px; height: 30px; }
+  .draw-page .palette { flex-wrap: nowrap; }
+  .draw-page .swatch { flex: none; width: 29px; height: 29px; border-width: 2px; }
   .draw-page .pen-row { gap: 6px; margin-top: 8px; }
   .draw-page .pen-btn { min-width: 58px; padding: 5px; font-size: 11px; }
   .draw-page .pen-btn .pi { font-size: 18px; }
@@ -6899,3 +6900,50 @@ button {
 .play-lesson .icon-btn:not(.header-nav) { background: #fff; border: 1px solid #e8e3da; box-shadow: none; }
 /* 시작 화면(.overlay img 는 큰 그림 규칙)에서도 단추 속 아이콘은 글자 크기로 — 풍선·부수기의 '눌러서 / 손으로' */
 .overlay img.chip-icon { width: 1.4em; height: 1.4em; max-width: none; margin: 0 6px 0 0; vertical-align: -0.35em; background: none; border-radius: 0; animation: none; }
+
+/* 그림 그리기 (2026-12-09 사용자: 이모지 → 그림, 폰에서 두 줄로 깨지던 것 정리) */
+.draw-page .pen-btn .pi { width: 30px; height: 30px; object-fit: contain; }
+.draw-page .pen-btn.on { color: #285b4d; border-color: #70a392; background: #e9f5ef; }
+.draw-page .tool.on { color: #285b4d; background: #e9f5ef; box-shadow: inset 0 0 0 2px #70a392; }
+.draw-page .stamp-btn img { width: 34px; height: 34px; object-fit: contain; display: block; margin: auto; }
+.draw-page .stamp-btn.on { background: #e9f5ef; border-color: #70a392; }
+.draw-page .stamp-toggle img { width: 28px; height: 28px; object-fit: contain; display: block; margin: auto; }
+.draw-page .swatch.custom span img { width: 22px; height: 22px; display: block; }
+.draw-page .swatch.on { border-color: #523a31; }
+@media (max-width: 700px) {
+  .draw-page { padding-inline: 10px; }
+  /* 위 줄 — 한 줄로: 제목은 글만 작게, 도구 단추는 40px */
+  .draw-page .topbar { flex-wrap: nowrap; gap: 6px; }
+  .draw-page .draw-title { min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .draw-page .draw-title .title-art { display: none; }
+  .draw-page .topbar .icon-btn:not(.header-nav) { flex: none; width: 40px; height: 40px; padding: 0; }
+  .draw-page .topbar .icon-btn .tool-art { width: 24px; height: 24px; margin: auto; }
+  /* 캔버스는 폭을 다 쓰고, 도장 서랍은 그 아래 한 줄(옆으로 밀기) */
+  .draw-main { align-items: stretch; gap: 8px; }
+  .pad { width: 100%; flex: none; }
+  .stamp-panel { flex-direction: row; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 18px; }
+  .stamp-panel .stamp-toggle { align-self: center; }
+  .stamp-body { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .stamp-body::-webkit-scrollbar, .draw-page .pen-row::-webkit-scrollbar { display: none; }
+  .stamp-nav { display: none; }
+  .stamp-grid { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 44px; grid-auto-rows: 44px; }
+  .stamp-btn { height: 44px; }
+  .stamp-btn img { width: 30px; height: 30px; }
+  /* 색은 기본 열두 개만, 펜·굵기는 한 줄 */
+  .draw-page .palette { gap: 6px; margin: 8px auto 2px; }
+  .draw-page .swatch.extra { display: none; }
+  .draw-page .palette { flex-wrap: nowrap; }
+  .draw-page .swatch { flex: none; width: 29px; height: 29px; border-width: 2px; }
+  .draw-page .pen-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; gap: 5px; margin-top: 8px; padding: 2px 2px 4px; }
+  .draw-page .pen-btn { flex: 1 0 48px; min-width: 48px; padding: 4px 2px; font-size: 10.5px; border-width: 3px; }
+  .draw-page .pen-btn .pi { width: 24px; height: 24px; }
+  .draw-page .toolbar { flex-wrap: nowrap; gap: 6px; margin-top: 8px; }
+  .draw-page .size-btn { min-width: 0; flex: 1; min-height: 38px; padding: 6px; }
+}
+@media (max-width: 380px) {
+  .draw-page .palette { gap: 4px; }
+  .draw-page .swatch { width: 25px; height: 25px; }
+  .draw-page .pen-row { gap: 4px; }
+  .draw-page .pen-btn { flex-basis: 42px; min-width: 42px; font-size: 9.5px; }
+  .draw-page .pen-btn .pi { width: 22px; height: 22px; }
+}

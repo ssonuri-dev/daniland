@@ -24,26 +24,32 @@
     '#af52de', '#b79bff', '#7a3fd8', '#e056fd', '#ff5fa2'
   ];
 
-  // 펜 종류 — 보통 붓, 반짝이 펜 다섯 가지, 그리고 지우개
+  // 폰(좁은 화면)에서는 이 색들만 보입니다 — 나머지는 데스크톱·태블릿에서만 (2026-12-09 사용자: 폰엔 색이 너무 많음)
+  var BASIC = ['#000000', '#ffffff', '#ff3b30', '#ff8fab', '#ff9500', '#8b5e3c',
+               '#ffd60a', '#34c759', '#7fd8ff', '#0a84ff'];   // + 내가 만든 색 = 한 줄 열한 개
+
+  // 펜 종류 — 보통 붓, 반짝이 펜 다섯 가지, 그리고 지우개. 그림은 art/play/pen-*.webp (2026-12-09 이모지 대신)
   var PENS = [
-    { id: 'normal',  name: '보통 붓', icon: '🖌️' },
-    { id: 'rainbow', name: '무지개',  icon: '🌈' },
-    { id: 'glitter', name: '반짝이',  icon: '✨' },
-    { id: 'galaxy',  name: '은하수',  icon: '🌌' },
-    { id: 'neon',    name: '네온',    icon: '💡' },
-    { id: 'candy',   name: '솜사탕',  icon: '🍬' },
-    { id: 'eraser',  name: '지우개',  icon: '🧽' }
+    { id: 'normal',  name: '보통 붓' },
+    { id: 'rainbow', name: '무지개' },
+    { id: 'glitter', name: '반짝이' },
+    { id: 'galaxy',  name: '은하수' },
+    { id: 'neon',    name: '네온' },
+    { id: 'candy',   name: '솜사탕' },
+    { id: 'eraser',  name: '지우개' }
   ];
 
+  // 도장 — 이모지 대신 낱말 공부와 같은 삽화(art/study/<이름>.webp)를 찍습니다 (2026-12-09)
   var STAMPS = [
-    '🐶', '🐱', '🐰', '🐻', '🐼', '🦊', '🐸', '🐵', '🦁', '🐯',
-    '🦄', '🦋', '🐞', '🐝', '🐟', '🐢', '🐧', '🐥',
-    '⭐', '🌟', '✨', '🌈', '☀️', '🌙', '☁️', '⚡',
-    '🌸', '🌻', '🌷', '🍀', '🌳', '🍄',
-    '❤️', '💖', '💎', '👑', '🎈', '🎁', '🎵', '🎀',
-    '🍎', '🍓', '🍉', '🍪', '🍭', '🍦', '🎂',
-    '🚗', '🚌', '🚂', '✈️', '🚀', '⛵', '🏠', '⚽', '🎨', '😀'
+    'dog', 'cat', 'rabbit', 'bear', 'panda', 'fox', 'frog', 'monkey', 'lion', 'tiger',
+    'elephant', 'giraffe', 'pig', 'penguin', 'duck', 'owl', 'turtle', 'fish', 'butterfly', 'bee', 'snail',
+    'star', 'rainbow', 'sunny', 'moon', 'cloudy', 'flower', 'tree', 'heart', 'ring',
+    'apple', 'strawberry', 'watermelon', 'cherry', 'cake', 'ice-cream', 'lollipop', 'candy',
+    'car', 'bus', 'train', 'plane', 'rocket', 'ship', 'house', 'ball'
   ];
+  var STAMP_IMG = {};
+  STAMPS.forEach(function (n) { var im = new Image(); im.src = stampSrc(n); STAMP_IMG[n] = im; });
+  function stampSrc(n) { return 'art/study/' + n + '.webp'; }
 
   // 무지개 펜이 한 번에 함께 그리는 일곱 색
   var RAINBOW = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#af52de'];
@@ -82,7 +88,7 @@
 
   COLORS.forEach(function (color) {
     var b = document.createElement('button');
-    b.className = 'swatch' + (color === state.color ? ' on' : '');
+    b.className = 'swatch' + (color === state.color ? ' on' : '') + (BASIC.indexOf(color) < 0 ? ' extra' : '');
     b.style.background = color;
     if (color === '#ffffff') b.title = '흰색';
     b.addEventListener('click', function () { chooseColor(color, b); });
@@ -93,7 +99,7 @@
   var custom = document.createElement('label');
   custom.className = 'swatch custom';
   custom.title = '내가 만든 색';
-  custom.innerHTML = '<span>🎨</span><input type="color" value="#ff8fab">';
+  custom.innerHTML = '<span><img src="art/play/pen-color.webp" alt=""></span><input type="color" value="#ff8fab">';
   paletteEl.appendChild(custom);
 
   custom.querySelector('input').addEventListener('input', function () {
@@ -122,7 +128,7 @@
   PENS.forEach(function (pen) {
     var b = document.createElement('button');
     b.className = 'pen-btn';
-    b.innerHTML = '<span class="pi">' + pen.icon + '</span><span>' + pen.name + '</span>';
+    b.innerHTML = '<img class="pi" src="art/play/pen-' + pen.id + '.webp" alt=""><span>' + pen.name + '</span>';
     b.addEventListener('click', function () {
       state.pen = pen.id;
       state.erasing = (pen.id === 'eraser');
@@ -186,12 +192,13 @@
     var page = STAMPS.slice(start, start + state.perPage);
 
     stampGrid.innerHTML = '';
-    page.forEach(function (emoji) {
+    page.forEach(function (name) {
       var b = document.createElement('button');
-      b.className = 'stamp-btn' + (emoji === state.stamp ? ' on' : '');
-      b.textContent = emoji;
+      b.className = 'stamp-btn' + (name === state.stamp ? ' on' : '');
+      b.dataset.stamp = name;
+      b.innerHTML = '<img src="' + stampSrc(name) + '" alt="">';
       b.addEventListener('click', function () {
-        state.stamp = emoji;
+        state.stamp = name;
         state.erasing = false;
         syncTools();
       });
@@ -209,7 +216,7 @@
     });
 
     Array.prototype.forEach.call(stampGrid.children, function (x) {
-      x.classList.toggle('on', x.textContent === state.stamp);
+      x.classList.toggle('on', x.dataset.stamp === state.stamp);
     });
   }
 
@@ -257,13 +264,16 @@
       }
 
     } else {
-      // 좁은 화면에서는 서랍이 캔버스 아래로 내려가고, 도장을 한 번에 다 보여 줍니다.
+      // 좁은 화면(폰) — 도장 서랍은 캔버스 아래 한 줄(옆으로 밀기)이고, 캔버스가 남는 높이를 다 씁니다.
       stampPanel.style.width = '';
       stampPanel.style.height = '';
       stampGrid.style.gridTemplateColumns = '';
       pad.style.maxWidth = '';
       setPerPage(STAMPS.length);
-      height = Math.round(Math.min(pad.clientWidth * 0.72, window.innerHeight * 0.5));
+      var padTop = pad.getBoundingClientRect().top + window.scrollY;
+      var below = stampPanel.offsetHeight + document.getElementById('controls').offsetHeight + 28;
+      var room = (document.documentElement.clientHeight || window.innerHeight) - padTop - below;
+      height = Math.round(Math.max(220, Math.min(room, pad.clientWidth * 1.3)));
     }
 
     fit(Math.round(pad.clientWidth), height);
@@ -664,8 +674,12 @@
 
   function putStamp(x, y) {
     var size = STAMP_SIZES[state.sizeIndex];
-    ctx.font = size + 'px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-    ctx.fillText(state.stamp, x, y);
+    var im = STAMP_IMG[state.stamp];
+    if (im && im.complete && im.naturalWidth) {
+      var k = size / Math.max(im.naturalWidth, im.naturalHeight);
+      var w = im.naturalWidth * k, h = im.naturalHeight * k;
+      ctx.drawImage(im, x - w / 2, y - h / 2, w, h);   // 누른 곳이 그림 가운데
+    }
     state.lastStamp = { x: x, y: y };
   }
 
