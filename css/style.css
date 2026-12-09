@@ -6299,3 +6299,115 @@ button {
 .btn-icon { flex: none; width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.3em; margin-right: 6px; }
 .english-lesson .overlay .big-btn .btn-icon { margin-right: 0; }
 .overlay img.btn-icon { width: 1.35em; height: 1.35em; background: none; border-radius: 0; }
+
+/* ---------- 책 읽기 — 책장 (subject.js 의 makeShelf, 2026-12-09) ----------
+   책은 모두 같은 크기(세로 2:3)로 선반 위에 섭니다. 선반 판은 art/books/shelf.webp. */
+.bookshelf { margin-top: 24px; }
+.shelf-tier {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--per, 2), minmax(0, 1fr));
+  gap: clamp(14px, 3vw, 28px);
+  padding: 0 clamp(10px, 3vw, 28px) 44px;
+  margin-bottom: 18px;
+}
+.shelf-tier::after {            /* 나무 선반 판 — 책 발밑에 깔림 */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  height: 28px;
+  background: url('../art/books/shelf.webp') center / 100% 100% no-repeat;
+  z-index: 0;
+}
+.shelf-slot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 210px;
+  width: 100%;
+  justify-self: center;
+}
+.shelf-book {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 5px 12px 12px 5px;
+  overflow: hidden;
+  background: #f4ede3;
+  box-shadow: 0 8px 14px rgba(80, 50, 30, .22), 0 2px 0 rgba(80, 50, 30, .12);
+  transition: transform .15s ease;
+}
+.shelf-book:active { transform: translateY(2px) scale(.98); }
+@media (hover: hover) { .shelf-book:hover { transform: translateY(-4px); } }
+.shelf-book::before {           /* 책등 — 왼쪽 그림자 띠 */
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 9%;
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(40, 25, 15, .28), rgba(40, 25, 15, .06) 70%, rgba(255, 255, 255, .25));
+}
+.bs-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bs-plaque {                  /* 표지 위쪽 하늘에 얹는 제목 판 — 두 줄 칸 고정 */
+  position: absolute;
+  z-index: 4;
+  top: 6%;
+  left: 12%;
+  right: 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 21%;
+  padding: 0 6%;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, .93);
+  border: 2px solid #f3c2cf;
+  box-shadow: 0 3px 0 rgba(200, 150, 160, .35);
+  text-align: center;
+}
+.bs-title {
+  display: block;
+  max-height: 100%;
+  overflow: hidden;
+  font-family: 'Jua', sans-serif;
+  font-weight: 400;
+  font-size: clamp(14px, 4.6vw, 21px);
+  line-height: 1.12;
+  color: #5b4335;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+.bs-ribbon {                  /* 다 읽은 책 — 책 아래로 늘어진 책갈피 리본 */
+  position: absolute;
+  z-index: 2;
+  right: 18%;
+  top: calc(100% - 10px);
+  width: 13px;
+  height: 30px;
+  background: #ff8fab;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.bs-ko {                      /* 우리말 제목 — 선반 앞판 위 */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -42px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #6b4a33;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

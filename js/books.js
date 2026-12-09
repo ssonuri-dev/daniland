@@ -14,6 +14,7 @@
  *  title    : 영어 제목 · titleKo: 우리말 제목
  *  cover    : 책장에서 표지로 쓸 그림 이름 (art 의 키)
  *  coverArt : 과목 목록 카드의 표지 파일 경로
+ *  coverBook: '책 읽기' 책장의 표지 그림 (세로 2:3, 위쪽 1/4 은 빈 하늘 — 제목 판이 얹힘. 없으면 coverArt)
  *  read     : 읽는 책에서 빈칸에 넣을 것 { 빈칸이름: 선택지 word }
  *  art      : 그림 이름 → 그림 파일이 아직 없을 때 대신 보일 것
  *             { emoji }             이모지 하나
@@ -39,6 +40,7 @@ window.BOOKS = [
   {
     id: 'princess',
     coverArt: 'art/english/princess.webp',
+    coverBook: 'art/books/princess.webp',   // 책장의 표지 (위쪽 하늘에 제목 판이 얹힙니다 — 그림에 글자는 없음)
     title: 'Princess Dani',
     titleKo: '다니 공주의 모험',
     cover: 'bg-castle',
@@ -193,6 +195,7 @@ window.BOOKS = [
   {
     id: 'wish',
     coverArt: 'art/english/wish.webp',
+    coverBook: 'art/books/wish.webp',
     title: "Princess Dani's Wish",
     titleKo: '다니 공주의 소원',
     cover: 'bg-castle',

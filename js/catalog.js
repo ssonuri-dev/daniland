@@ -50,6 +50,8 @@
             title: book.title,
             meta: book.titleKo || '',
             href: 'book.html?book=' + encodeURIComponent(book.id),
+            // 책장으로 그릴 때 쓰는 것 (subject.js 의 makeShelf) — 표지 그림·우리말 제목·다 읽었는지
+            book: { id: book.id, cover: book.coverBook || book.coverArt, titleKo: book.titleKo || '' },
             best: null,
             bestUnit: ''
           });
