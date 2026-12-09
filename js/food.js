@@ -30,10 +30,10 @@
   var PRAISE = ['생태 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'chain',  name: '누가 누구를 먹을까', icon: '🐸', desc: '먹히는 것부터 먹는 것까지 차례로 눌러 화살표를 이어요' },
-    { id: 'vanish', name: '하나가 사라지면?',  icon: '🦊', desc: '여우나 토끼가 떠나면 들판은 어떻게 될까? 먼저 맞혀 봐요' },
-    { id: 'eco',    name: '다니의 들판',      icon: '🌿', desc: '토끼와 여우를 데려와 셋이 50일 동안 함께 살게 해 봐요' },
-    { id: 'quiz',   name: '퀴즈',            icon: '❓', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'chain',  name: '누가 누구를 먹을까', art: 'art/study/frog.webp', desc: '먹히는 것부터 먹는 것까지 차례로 눌러 화살표를 이어요' },
+    { id: 'vanish', name: '하나가 사라지면?',  art: 'art/study/fox.webp', desc: '여우나 토끼가 떠나면 들판은 어떻게 될까? 먼저 맞혀 봐요' },
+    { id: 'eco',    name: '다니의 들판',      art: 'art/study/rabbit.webp', desc: '토끼와 여우를 데려와 셋이 50일 동안 함께 살게 해 봐요' },
+    { id: 'quiz',   name: '퀴즈',            art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
   ];
 
   // 먹이사슬 — 먹히는 것부터. draw 가 있으면 이모지 대신 캔버스로 그립니다
@@ -869,7 +869,7 @@
   }
 
   function showEnd(stars, total, text) {
-    el.endStars.textContent = UI.starLine(stars, total);
+    UI.scienceStars(el.endStars, stars, total);
     el.endTitle.textContent = stars === total ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '잘했어요!';
     el.endText.textContent = text;
     el.endOverlay.hidden = false;
@@ -911,7 +911,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -954,7 +954,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt=""><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

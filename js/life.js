@@ -31,9 +31,9 @@
   var CYCLES = window.LIFE_CYCLES || [];
 
   var ACTS = [
-    { id: 'grow',  name: '지켜보기',   icon: '👀', desc: '알이나 씨에서 어른이 될 때까지 지켜봐요' },
-    { id: 'order', name: '순서 맞추기', icon: '🔢', desc: '자라는 차례대로 그림을 눌러요' },
-    { id: 'quiz',  name: '퀴즈',        icon: '❓', desc: '한살이에 대해 물어봐요' }
+    { id: 'grow',  name: '지켜보기',   art: 'sci/life/bf-adult.webp', desc: '알이나 씨에서 어른이 될 때까지 지켜봐요' },
+    { id: 'order', name: '순서 맞추기', art: 'sci/life/bf-pupa.webp', desc: '자라는 차례대로 그림을 눌러요' },
+    { id: 'quiz',  name: '퀴즈',        art: 'art/english/quiz.webp', desc: '한살이에 대해 물어봐요' }
   ];
 
   var el = {
@@ -1556,7 +1556,7 @@
     var total = state.deck.length;
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1587,7 +1587,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {

@@ -26,9 +26,9 @@
   var ACT_KEY = 'daniland.shadowAct';
 
   var ACTS = [
-    { id: 'size',    name: '그림자 크기', icon: '🔦', desc: '손전등을 끌어 옮겨 봐요. 그림자가 어떻게 바뀔까요?' },
-    { id: 'through', name: '빛이 통할까', icon: '🤔', desc: '빛이 다 통할까, 조금 통할까, 안 통할까? 맞혀 보고 불을 켜요' },
-    { id: 'sun',     name: '해 그림자',   icon: '☀️', desc: '아침·한낮·저녁, 여름과 겨울에 막대 그림자는 어떻게 될까요?' }
+    { id: 'size',    name: '그림자 크기', art: 'sci/shadow/flashlight.webp', desc: '손전등을 끌어 옮겨 봐요. 그림자가 어떻게 바뀔까요?' },
+    { id: 'through', name: '빛이 통할까', art: 'art/shadow.webp', desc: '빛이 다 통할까, 조금 통할까, 안 통할까? 맞혀 보고 불을 켜요' },
+    { id: 'sun',     name: '해 그림자',   art: 'art/study/sunny.webp', desc: '아침·한낮·저녁, 여름과 겨울에 막대 그림자는 어떻게 될까요?' }
   ];
 
   // 그림자 크기 놀이의 물건 — 그림자 모양이 알아보기 쉬운 것
@@ -1031,7 +1031,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1045,7 +1045,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -1072,7 +1072,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
       var best = (a.id === 'through') ? UI.readBest(BEST_KEY + '.through') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? ('⭐ ' + best.stars + '/' + best.total) : '') + '</span>';
       b.addEventListener('click', function () {

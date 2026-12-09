@@ -24,9 +24,9 @@
   var ACT_KEY = 'daniland.waterAct';
 
   var ACTS = [
-    { id: 'heat', name: '데우고 식히기', icon: '🔥', desc: '얼음을 불에 올리면? 다시 냉동실에 넣으면? 돋보기로 물 알갱이도 봐요' },
-    { id: 'dry',  name: '빨래 말리기',  icon: '👕', desc: '어느 빨래가 먼저 마를까요? 젖은 빨래의 물은 어디로 갈까요?' },
-    { id: 'quiz', name: '퀴즈',        icon: '❓', desc: '눈·비·김·이슬은 물의 어떤 모습일까요?' }
+    { id: 'heat', name: '데우고 식히기', art: 'sci/float/ice.webp', desc: '얼음을 불에 올리면? 다시 냉동실에 넣으면? 돋보기로 물 알갱이도 봐요' },
+    { id: 'dry',  name: '빨래 말리기',  art: 'sci/water/shirt-wet.webp', desc: '어느 빨래가 먼저 마를까요? 젖은 빨래의 물은 어디로 갈까요?' },
+    { id: 'quiz', name: '퀴즈',        art: 'art/english/quiz.webp', desc: '눈·비·김·이슬은 물의 어떤 모습일까요?' }
   ];
 
   /* ---------- 열량 (1g 기준, J) ---------- */
@@ -989,7 +989,7 @@
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     // 카드의 ⭐ 는 퀴즈만 — 빨래 말리기(네 문제)와 섞으면 별 수끼리 견줄 수 없습니다
     if (state.act === 'quiz') UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1003,7 +1003,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -1030,7 +1030,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
       var best = (a.id !== 'heat') ? UI.readBest(BEST_KEY + '.' + a.id) : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? ('⭐ ' + best.stars + '/' + best.total) : '') + '</span>';
       b.addEventListener('click', function () {

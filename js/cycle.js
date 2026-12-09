@@ -32,9 +32,9 @@
   var PRAISE = ['물 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'trip', name: '방울이 여행', icon: '💧', desc: '물방울 방울이를 따라 바다 → 하늘 → 땅 → 바다로' },
-    { id: 'pot',  name: '작은 하늘',   icon: '🍲', desc: '냄비와 차가운 뚜껑으로 비를 만들어 봐요' },
-    { id: 'quiz', name: '퀴즈',       icon: '❓', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'trip', name: '방울이 여행', art: 'art/study/rainy.webp', desc: '물방울 방울이를 따라 바다 → 하늘 → 땅 → 바다로' },
+    { id: 'pot',  name: '작은 하늘',   art: 'art/water.webp', desc: '냄비와 차가운 뚜껑으로 비를 만들어 봐요' },
+    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
   ];
 
   var ALL_PATHS = [
@@ -1405,7 +1405,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.quiz', state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = state.stars === total ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '잘했어요!';
     el.endText.textContent = total + '개 중에 ' + state.stars + '개를 맞혔어요!';
     el.endOverlay.hidden = false;
@@ -1463,7 +1463,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       if (o.hold) {
         b.classList.add('hold');
@@ -1512,7 +1512,7 @@
       var mark = '';
       if (a.id === 'quiz') { var best = UI.readBest(BEST_KEY + '.quiz'); if (best) mark = '⭐ ' + best.stars + '/' + best.total; }
       if (a.id === 'trip' && trip.seen.length) mark = '🧭 ' + trip.seen.length + '/' + ALL_PATHS.length;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span><span class="mb">' + mark + '</span>';
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt=""><span class="mn">' + a.name + '</span><span class="mb">' + mark + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;
         UI.saveValue(ACT_KEY, a.id);

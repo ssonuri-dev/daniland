@@ -25,9 +25,9 @@
   var ACT_KEY = 'daniland.magnetAct';
 
   var ACTS = [
-    { id: 'stick', name: '붙을까?', icon: '🤔', desc: '자석에 붙을까 안 붙을까? 먼저 맞혀 보고 자석을 대 봐요' },
-    { id: 'poles', name: '두 자석', icon: '🧲', desc: '오른쪽 자석을 끌어서 다가가게 해 봐요. 돌리면 어떻게 될까요?' },
-    { id: 'field', name: '철가루',  icon: '✨', desc: '자석 둘레에 철가루를 뿌리면 보이지 않던 힘의 길이 보여요' }
+    { id: 'stick', name: '붙을까?', art: 'sci/magnet/horseshoe.webp', desc: '자석에 붙을까 안 붙을까? 먼저 맞혀 보고 자석을 대 봐요' },
+    { id: 'poles', name: '두 자석', art: 'sci/magnet/bar.webp', desc: '오른쪽 자석을 끌어서 다가가게 해 봐요. 돌리면 어떻게 될까요?' },
+    { id: 'field', name: '철가루',  art: 'sci/magnet/compass.webp', desc: '자석 둘레에 철가루를 뿌리면 보이지 않던 힘의 길이 보여요' }
   ];
 
   var N_RED = '#e8534f', S_BLUE = '#3d7fd9';
@@ -1028,7 +1028,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1042,7 +1042,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -1069,7 +1069,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
       var best = (a.id === 'stick') ? UI.readBest(BEST_KEY + '.stick') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? ('⭐ ' + best.stars + '/' + best.total) : '') + '</span>';
       b.addEventListener('click', function () {

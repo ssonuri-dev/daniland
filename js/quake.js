@@ -39,11 +39,11 @@
   var PRAISE = ['지구 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'inside',  name: '땅속 탐험',   icon: '⛏️', desc: '꾹 눌러 땅을 파요 — 지구 한가운데까지 무엇을 만날까?' },
-    { id: 'quake',   name: '지진 만들기', icon: '🫨', desc: '땅 조각을 꾹 밀어 봐요 — 언제 미끄러질까?' },
-    { id: 'volcano', name: '화산',       icon: '🌋', desc: '마그마를 채워 화산을 터뜨려 봐요 — 끈적한 것과 묽은 것' },
-    { id: 'tsunami', name: '쓰나미',     icon: '🌊', desc: '바다 밑에서 지진이 나면 바닷물은 어떻게 될까?' },
-    { id: 'quiz',    name: '퀴즈',       icon: '❓', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'inside',  name: '땅속 탐험',   art: 'planet/earth.jpg', desc: '꾹 눌러 땅을 파요 — 지구 한가운데까지 무엇을 만날까?' },
+    { id: 'quake',   name: '지진 만들기', art: 'sci/quake/house.webp', desc: '땅 조각을 꾹 밀어 봐요 — 언제 미끄러질까?' },
+    { id: 'volcano', name: '화산',       art: 'art/quake.webp', desc: '마그마를 채워 화산을 터뜨려 봐요 — 끈적한 것과 묽은 것' },
+    { id: 'tsunami', name: '쓰나미',     art: 'sci/quake/boat.webp', desc: '바다 밑에서 지진이 나면 바닷물은 어떻게 될까?' },
+    { id: 'quiz',    name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
   ];
 
   // 퀴즈 — 첫 보기가 정답 (보일 때는 섞습니다)
@@ -1913,7 +1913,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.quiz', state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = state.stars === total ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '잘했어요!';
     el.endText.textContent = total + '개 중에 ' + state.stars + '개를 맞혔어요!';
     el.endOverlay.hidden = false;
@@ -2005,7 +2005,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       if (o.hold) {
         b.classList.add('hold');
@@ -2054,7 +2054,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'quiz' ? UI.readBest(BEST_KEY + '.quiz') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt=""><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#ff8a5b">
+  <meta name="theme-color" content="#ff8fab">
   <title>지진과 화산 · 다니랜드 🌋</title>
   <link rel="icon" href="art/dani.webp">
   <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
@@ -13,20 +13,20 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/analytics.js"></script>
 </head>
-<body>
+<body class="english-lesson science-lesson">
   <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
   <script src="js/gate.js"></script>
 
   <div class="wrap sci-page">
     <div class="topbar">
-      <button class="icon-btn" id="backBtn" title="뒤로">←</button>
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
       <div class="progress"><div class="progress-bar" id="bar"></div></div>
       <div class="score" id="score">🌋</div>
     </div>
 
     <div class="space-quest">
       <div class="space-label" id="questLabel"></div>
-      <button class="speak-btn small" id="speakBtn" hidden>🔊 다시</button>
+      <button class="speak-btn small" id="speakBtn" data-speak aria-label="다시" title="다시" hidden><img class="chip-icon" src="art/ui/chip-speak.webp" alt=""></button>
     </div>
 
     <!-- 땅속·단층·화산·바다 (캔버스, js/quake.js) — 땅속 탐험 · 지진 · 화산 · 쓰나미 · 퀴즈 -->
@@ -38,22 +38,22 @@
     <div class="sci-ctrl" id="ctrl"></div>
 
     <div class="tools">
-      <button class="chip" id="voiceBtn">🎤 목소리</button>
+      <button class="chip" id="voiceBtn"><img class="chip-icon" src="art/ui/chip-voice.webp" alt="">목소리</button>
     </div>
   </div>
 
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
-    <h2>🌋 지진과 화산</h2>
+    <h2 id="startTitle">지진과 화산</h2>
     <p class="hint">땅은 왜 흔들릴까? 화산은 왜 터질까?<br>쓰나미는 어떻게 생길까?</p>
 
     <p class="hint">무엇을 하고 놀까요?</p>
     <div class="mode-row" id="modeRow"></div>
     <p class="hint" id="modeDesc"></p>
 
-    <button class="big-btn" id="startBtn">시작하기 ▶</button>
-    <button class="big-btn ghost" id="startHome">← 다른 공부 고르기</button>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작하기</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">다른 공부 고르기</button>
   </div>
 
   <!-- 결과 화면 -->
@@ -62,12 +62,12 @@
     <h2 id="endTitle">참 잘했어요!</h2>
     <div class="stars" id="endStars"></div>
     <p id="endText"></p>
-    <button class="big-btn" id="againBtn">한 번 더 🔁</button>
-    <button class="big-btn ghost" id="endModes">← 다른 놀이 고르기</button>
-    <button class="big-btn ghost" id="endHome">🏠 처음으로</button>
+    <button class="big-btn" id="againBtn"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">한 번 더</button>
+    <button class="big-btn ghost" id="endModes"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">다른 놀이 고르기</button>
+    <button class="big-btn ghost" id="endHome"><img class="btn-icon" src="art/ui/btn-home.webp" alt="">처음으로</button>
   </div>
 
-  <script src="js/ui.js"></script>
+  <script src="js/ui.js?v=20261209-science"></script>
   <script src="js/data.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/tts.js"></script>

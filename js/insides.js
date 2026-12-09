@@ -30,21 +30,21 @@
   var ATE_KEY = 'daniland.insides.ate';
 
   var ACTS = [
-    { id: 'food',  name: '음식의 여행', icon: '🍽️', desc: '먹은 음식이 입에서 똥이 될 때까지 따라가요' },
-    { id: 'heart', name: '심장과 피',   icon: '❤️', desc: '심장이 쿵쿵 뛰면 피가 온몸을 돌아요' },
-    { id: 'quiz',  name: '퀴즈',        icon: '❓', desc: '우리 몸에 대해 물어봐요' }
+    { id: 'food',  name: '음식의 여행', art: 'art/korean/food.webp', desc: '먹은 음식이 입에서 똥이 될 때까지 따라가요' },
+    { id: 'heart', name: '심장과 피',   art: 'art/english/body.webp', desc: '심장이 쿵쿵 뛰면 피가 온몸을 돌아요' },
+    { id: 'quiz',  name: '퀴즈',        art: 'art/english/quiz.webp', desc: '우리 몸에 대해 물어봐요' }
   ];
 
   // 음식 — c 는 씹은 덩어리 색, nutri 는 작은창자에서 읽는 말(그 음식에서 나오는 영양분)
   var FOODS = [
-    { id: 'rice', name: '밥', icon: '🍚', c: '#f3ecd9',
+    { id: 'rice', name: '밥', icon: '🍚', art: 'art/study/rice.webp', c: '#f3ecd9',
       chew: ' 밥을 오래 씹으면 단맛이 나요. 침이 밥을 녹이기 시작해서요.',
       nutri: '밥에서는 힘을 내는 영양분이 나와요. 그래서 밥을 먹으면 뛰어놀 힘이 생겨요.' },
-    { id: 'apple', name: '사과', icon: '🍎', c: '#f2d98a', chew: '',
+    { id: 'apple', name: '사과', icon: '🍎', art: 'art/study/apple.webp', c: '#f2d98a', chew: '',
       nutri: '사과에서는 몸을 튼튼하게 하는 비타민이 나와요. 껍질 같은 섬유질은 녹지 않고 큰창자로 가서 똥을 부드럽게 해 줘요.' },
-    { id: 'egg', name: '달걀', icon: '🥚', c: '#f6d35a', chew: '',
+    { id: 'egg', name: '달걀', icon: '🥚', art: 'art/study/egg.webp', c: '#f6d35a', chew: '',
       nutri: '달걀에서는 몸을 자라게 하는 단백질이 나와요. 키가 크고 근육이 생겨요.' },
-    { id: 'carrot', name: '당근', icon: '🥕', c: '#f39a3a', chew: '',
+    { id: 'carrot', name: '당근', icon: '🥕', art: 'sci/float/carrot.webp', c: '#f39a3a', chew: '',
       nutri: '당근에서는 눈을 건강하게 하는 비타민 A 가 되는 영양분이 나와요.' }
   ];
 
@@ -1264,7 +1264,7 @@
     var total = state.deck.length;
     UI.saveBest(BEST_KEY + '.quiz', state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1352,7 +1352,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {
@@ -1371,7 +1371,7 @@
     FOODS.forEach(function (fd) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((fd.id === state.food) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + fd.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + fd.art + '" alt="">' +
                     '<span class="mn">' + fd.name + '</span>' +
                     '<span class="mb">' + (state.ate.indexOf(fd.id) >= 0 ? '✓' : '') + '</span>';
       b.addEventListener('click', function () {

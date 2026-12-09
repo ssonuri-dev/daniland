@@ -68,10 +68,10 @@ window.SUBJECTS = [
   { name: '우주', art: 'space', icon: '🪐', desc: '별과 행성을 봐요' },
   { name: '과학', art: 'science', icon: '🔬', desc: '해 보고 알아봐요',
     groups: [
-      { name: '힘과 에너지', icon: '⚡', desc: '전기·자석·빛·소리' },
-      { name: '물질',       icon: '🧪', desc: '뜨고 가라앉고, 녹고 얼고' },
-      { name: '생명',       icon: '🌱', desc: '자라고 살아가요' },
-      { name: '지구',       icon: '🌋', desc: '땅이 흔들리고 불을 뿜어요' }
+      { name: '힘과 에너지', icon: '⚡', art: 'art/magnet.webp', desc: '전기·자석·빛·소리' },
+      { name: '물질',       icon: '🧪', art: 'art/water.webp', desc: '뜨고 가라앉고, 녹고 얼고' },
+      { name: '생명',       icon: '🌱', art: 'art/life.webp', desc: '자라고 살아가요' },
+      { name: '지구',       icon: '🌋', art: 'art/quake.webp', desc: '땅이 흔들리고 불을 뿜어요' }
     ] },
   { name: '사회', art: 'society', icon: '🏘️', desc: '우리 동네·일·문화' },
   { name: '놀이', art: 'play', icon: '🎨', desc: '자유롭게 놀아요' }
@@ -1105,6 +1105,7 @@ window.PAGES = [
     title: '전기 회로',
     icon: '💡',
     meta: '전선을 이어 불 켜기 · 한 줄과 갈래 · 통할까 안 통할까 · 마음대로',
+    art: 'art/circuit.webp',
     href: 'circuit.html',
     bestKey: 'daniland.best.circuit'
   },
@@ -1137,6 +1138,7 @@ window.PAGES = [
     title: '우리 몸',
     icon: '🫀',
     meta: '먹은 음식의 여행 · 심장과 피 · 퀴즈',
+    art: 'art/english/body.webp',
     href: 'insides.html',
     bestKey: 'daniland.best.insides'
   },
@@ -1147,6 +1149,7 @@ window.PAGES = [
     title: '먹이사슬',
     icon: '🐸',
     meta: '누가 누구를 먹을까 · 하나가 사라지면? · 다니의 들판 · 퀴즈',
+    art: 'art/study/frog.webp',
     href: 'food.html',
     bestKey: 'daniland.best.food'
   },
@@ -1212,6 +1215,7 @@ window.PAGES = [
     title: '물의 순환',
     icon: '🌧️',
     meta: '방울이 여행 (바다 → 하늘 → 땅 → 바다) · 작은 하늘 실험 · 퀴즈',
+    art: 'art/study/rainy.webp',
     href: 'cycle.html',
     bestKey: 'daniland.best.cycle'
   },
@@ -1222,6 +1226,7 @@ window.PAGES = [
     title: '바다 탐험',
     icon: '🐋',
     meta: '잠수함 타고 바다에서 가장 깊은 곳까지 · 퀴즈',
+    art: 'art/study/fish.webp',
     href: 'sea.html',
     bestKey: 'daniland.best.sea'
   },

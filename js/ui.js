@@ -10,7 +10,65 @@
     ? new Intl.Segmenter('ko', { granularity: 'grapheme' })
     : null;
 
+  var scienceControlArt = {
+    '▶': 'art/ui/btn-start.webp',
+    '▶️': 'art/ui/btn-start.webp',
+    '🔁': 'art/ui/btn-again.webp',
+    '🔄': 'art/ui/btn-again.webp',
+    '🧹': 'art/ui/chip-erase.webp',
+    '💬': 'art/ui/chip-mean.webp',
+    '💡': 'art/circuit.webp',
+    '💧': 'art/water.webp',
+    '🧊': 'sci/float/ice.webp',
+    '🔮': 'sci/float/marble.webp',
+    '🧲': 'sci/magnet/horseshoe.webp',
+    '🐇': 'art/study/rabbit.webp',
+    '🦊': 'art/study/fox.webp',
+    '🌿': 'art/study/grass.webp',
+    '🌳': 'art/study/tree.webp',
+    '🌸': 'art/study/flower.webp',
+    '📏': 'art/math/measure-ruler.webp',
+    '✂️': 'art/study/scissors.webp',
+    '🎵': 'art/sound.webp',
+    '🔥': 'art/study/hot.webp',
+    '🫨': 'art/quake.webp'
+  };
+
   window.UI = {
+
+    // 과학 조작 단추에서 이미 그림이 있는 표시를 삽화로 보여 줍니다.
+    scienceControl: function (button, label) {
+      var parts = label.split(' ');
+      var art = scienceControlArt[parts[0]];
+      if (!art && parts[parts.length - 1] === '▶') {
+        art = scienceControlArt['▶'];
+        parts.pop();
+      } else if (art) {
+        parts.shift();
+      }
+      button.textContent = art ? parts.join(' ') : label;
+      if (!art) return;
+      var image = document.createElement('img');
+      image.className = 'chip-icon';
+      image.src = art;
+      image.alt = parts.length ? '' : button.getAttribute('aria-label') || label;
+      button.prepend(image);
+    },
+
+    scienceStars: function (element, stars, total) {
+      var row = document.createElement('span');
+      row.className = 'science-stars';
+      row.setAttribute('role', 'img');
+      row.setAttribute('aria-label', UI.starLine(stars, total));
+      for (var i = 0; i < total; i++) {
+        var image = document.createElement('img');
+        image.src = 'art/star.webp';
+        image.alt = '';
+        if (i >= stars) image.className = 'unearned';
+        row.appendChild(image);
+      }
+      element.replaceChildren(row);
+    },
 
     // 난이도 단추의 이름 — 새싹(1)에서 큰 나무(4)로 자라는 그림 + 'n단계' (html)
     levelName: function (n) {

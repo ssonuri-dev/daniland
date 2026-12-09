@@ -35,10 +35,10 @@
   var ACT_KEY = 'daniland.circuitAct';
 
   var ACTS = [
-    { id: 'build', name: '불 켜기', icon: '💡', desc: '전선을 이어서 임무 넷을 해결해요' },
-    { id: 'pair',  name: '한 줄·갈래', icon: '⚖️', desc: '한 줄 길(직렬)과 갈래 길(병렬)을 나란히 놓고 견줘요. 먼저 맞혀 보고 확인해요' },
-    { id: 'test',  name: '통할까?', icon: '🔎', desc: '끊긴 자리에 물건을 끼우면 불이 켜질까요? 먼저 맞혀 봐요' },
-    { id: 'free',  name: '마음대로', icon: '🔧', desc: '전지 둘·전구 둘·스위치를 마음대로 이어 봐요' }
+    { id: 'build', name: '불 켜기', art: 'art/circuit.webp', desc: '전선을 이어서 임무 넷을 해결해요' },
+    { id: 'pair',  name: '한 줄·갈래', art: 'art/math/measure-heavy.webp', desc: '한 줄 길(직렬)과 갈래 길(병렬)을 나란히 놓고 견줘요. 먼저 맞혀 보고 확인해요' },
+    { id: 'test',  name: '통할까?', art: 'sci/magnet/clip.webp', desc: '끊긴 자리에 물건을 끼우면 불이 켜질까요? 먼저 맞혀 봐요' },
+    { id: 'free',  name: '마음대로', art: 'art/study/scientist.webp', desc: '전지 둘·전구 둘·스위치를 마음대로 이어 봐요' }
   ];
 
   /* ---------- 전기 숫자 ----------
@@ -1506,7 +1506,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -1524,7 +1524,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.side) b.setAttribute('data-side', o.side);
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -1558,7 +1558,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
       var best = (a.id === 'free') ? null : UI.readBest(BEST_KEY + '.' + a.id);
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? ('⭐ ' + best.stars + '/' + best.total) : '') + '</span>';
       b.addEventListener('click', function () {

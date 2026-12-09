@@ -30,10 +30,10 @@
   var PRAISE = ['소리 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'vibe',   name: '떨려야 소리가 나요', icon: '🥁', desc: '고무줄을 튕기고 북을 쳐 봐요 — 떨림이 멈추면 소리는?' },
-    { id: 'bottle', name: '물병 실로폰',       icon: '🍾', desc: '물 높이를 바꿔 소리를 맞추고 노래를 연주해요' },
-    { id: 'medium', name: '무엇을 타고 갈까',   icon: '👂', desc: '물속·책상·실 전화·우주 — 소리가 들릴까? 먼저 맞혀 봐요' },
-    { id: 'quiz',   name: '퀴즈',             icon: '❓', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'vibe',   name: '떨려야 소리가 나요', art: 'sci/sound/drum.webp', desc: '고무줄을 튕기고 북을 쳐 봐요 — 떨림이 멈추면 소리는?' },
+    { id: 'bottle', name: '물병 실로폰',       art: 'art/water.webp', desc: '물 높이를 바꿔 소리를 맞추고 노래를 연주해요' },
+    { id: 'medium', name: '무엇을 타고 갈까',   art: 'art/english/mode-listen.webp', desc: '물속·책상·실 전화·우주 — 소리가 들릴까? 먼저 맞혀 봐요' },
+    { id: 'quiz',   name: '퀴즈',             art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
   ];
 
   var QUIZ = [
@@ -1069,7 +1069,7 @@
   }
 
   function showEnd(stars, total, text) {
-    el.endStars.textContent = UI.starLine(stars, total);
+    UI.scienceStars(el.endStars, stars, total);
     el.endTitle.textContent = stars === total ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '잘했어요!';
     el.endText.textContent = text;
     el.endOverlay.hidden = false;
@@ -1121,7 +1121,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -1165,7 +1165,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt=""><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

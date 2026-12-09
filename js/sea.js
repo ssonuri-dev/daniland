@@ -36,8 +36,8 @@
   var PRAISE = ['바다 박사!', '최고예요!', '척척박사!'];
 
   var ACTS = [
-    { id: 'dive', name: '잠수함 탐험', icon: '🐋', desc: '꾹 눌러 잠수해요 — 바다에서 가장 깊은 곳까지 무엇을 만날까?' },
-    { id: 'quiz', name: '퀴즈',       icon: '❓', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'dive', name: '잠수함 탐험', art: 'art/study/fish.webp', desc: '꾹 눌러 잠수해요 — 바다에서 가장 깊은 곳까지 무엇을 만날까?' },
+    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
   ];
 
   // 퀴즈 — 첫 보기가 정답 (보일 때는 섞습니다)
@@ -1351,7 +1351,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.quiz', state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = state.stars === total ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : '잘했어요!';
     el.endText.textContent = total + '개 중에 ' + state.stars + '개를 맞혔어요!';
     el.endOverlay.hidden = false;
@@ -1439,7 +1439,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       if (o.hold) {
         b.classList.add('hold');
@@ -1485,7 +1485,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'quiz' ? UI.readBest(BEST_KEY + '.quiz') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt=""><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

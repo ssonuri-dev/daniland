@@ -27,9 +27,9 @@
   var ACT_KEY = 'daniland.floatAct';
 
   var ACTS = [
-    { id: 'guess', name: '맞혀 보기', icon: '🤔', desc: '뜰까 가라앉을까? 먼저 맞혀 보고 물에 넣어 봐요' },
-    { id: 'salt',  name: '소금물',   icon: '🧂', desc: '가라앉은 달걀이 소금을 넣으면 어떻게 될까요?' },
-    { id: 'boat',  name: '찰흙 배',  icon: '🛶', desc: '같은 찰흙인데 모양을 바꾸면? 구슬을 몇 개까지 실을까요?' }
+    { id: 'guess', name: '맞혀 보기', art: 'sci/float/duck.webp', desc: '뜰까 가라앉을까? 먼저 맞혀 보고 물에 넣어 봐요' },
+    { id: 'salt',  name: '소금물',   art: 'sci/float/egg.webp', desc: '가라앉은 달걀이 소금을 넣으면 어떻게 될까요?' },
+    { id: 'boat',  name: '찰흙 배',  art: 'sci/float/clay-wide.webp', desc: '같은 찰흙인데 모양을 바꾸면? 구슬을 몇 개까지 실을까요?' }
   ];
 
   /* rho: 물(1)과 견준 밀도 · size: 그림 크기(1 이 보통) · why: 맞혀 본 뒤 읽어 주는 말 */
@@ -795,7 +795,7 @@
     el.bar.style.width = '100%';
     UI.saveBest(BEST_KEY + '.' + state.act, state.stars, total);
     UI.saveBest(BEST_KEY, state.stars, total);
-    el.endStars.textContent = UI.starLine(state.stars, total);
+    UI.scienceStars(el.endStars, state.stars, total);
     el.endTitle.textContent = (state.stars === total)
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
@@ -809,7 +809,7 @@
     list.forEach(function (o) {
       var b = document.createElement('button');
       b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
-      b.textContent = o.text;
+      UI.scienceControl(b, o.text);
       if (o.off) b.disabled = true;
       b.addEventListener('click', function () { o.fn(b); });
       el.ctrl.appendChild(b);
@@ -837,7 +837,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
       var best = (a.id === 'guess') ? UI.readBest(BEST_KEY + '.guess') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<img class="mode-art" src="' + a.art + '" alt="">' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? ('⭐ ' + best.stars + '/' + best.total) : '') + '</span>';
       b.addEventListener('click', function () {

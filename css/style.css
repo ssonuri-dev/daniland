@@ -6646,3 +6646,100 @@ button {
 
 /* 수 놀이 '문제는 어떻게 보여 줄까요?' 단추 그림 */
 .show-art, .overlay img.show-art { width: 1.9em; height: 1.9em; object-fit: contain; vertical-align: middle; background: none; border-radius: 0; }
+
+/* 과학 수업의 공통 화면. 실험 캔버스의 장면 색은 각 활동에서 정합니다. */
+.science-lesson .sci-stage {
+  background: #fff;
+  outline: 1px solid #e8e3da;
+  outline-offset: -1px;
+  box-shadow: none;
+}
+.science-lesson .space-label {
+  color: #514438;
+  word-break: keep-all;
+}
+.science-lesson .space-quest .speak-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #fceee3;
+  border: 1px solid #ebcfc0;
+  box-shadow: none;
+}
+.science-lesson .space-quest .speak-btn .chip-icon {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  vertical-align: middle;
+}
+.science-lesson .mode-row:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(100%, 620px);
+  gap: 8px;
+}
+.science-lesson .mode-btn {
+  flex: 0 1 110px;
+  min-width: 0;
+  justify-content: center;
+  padding: 8px 6px;
+}
+.science-lesson .mode-btn .mode-art {
+  display: block;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.science-lesson .mode-btn .mn {
+  word-break: keep-all;
+}
+.science-lesson .sci-ctrl .chip.go {
+  color: #703549;
+  background: #ffd3df;
+  border-color: #e9a9bb;
+  box-shadow: 0 2px 0 #e9a9bb;
+}
+.science-lesson :is(.sci-ctrl .chip.big.picked, .sci-steps .step-chip.on) {
+  color: #285b4d;
+  background: #e9f5ef;
+  border-color: #70a392;
+}
+.science-lesson .sci-steps .step-chip:not(.on) {
+  background: #fff;
+  border-color: #e8e3da;
+}
+.science-lesson .sci-title {
+  color: #523a31;
+}
+@media (max-width: 520px) {
+  .science-lesson .mode-btn {
+    flex-basis: calc((100% - 16px) / 3);
+    max-width: 120px;
+  }
+}
+
+.science-lesson .sci-story {
+  border: 1px solid #e8e3da;
+  box-shadow: none;
+}
+.science-lesson .sci-next {
+  color: #703549;
+  background: #ffd3df;
+  box-shadow: 0 2px 0 #e9a9bb;
+}
+.science-lesson .science-stars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.science-lesson .science-stars img {
+  width: clamp(20px, 6vw, 34px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.science-lesson .science-stars .unearned {
+  filter: grayscale(1);
+  opacity: .3;
+}
