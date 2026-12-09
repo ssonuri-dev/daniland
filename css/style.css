@@ -6264,3 +6264,38 @@ button {
 .level-btn:has(> .lv-art) .lb { font-size: 0.85em; }
 /* 낱말 쓰기(수업)의 낱말 그림 — art/study 그림을 가운데에 */
 .write-art.study-art { margin-inline: auto; }
+
+/* 영어 낱말 수업·몸 이름의 시작·결과 화면 큰 단추 (2026-12-09 사용자가 '부드럽게' 를 고름)
+   납작한 초록·흰 단추에 얇은 받침 하나 — 카드·놀이 단추와 같은 결. 너비는 글자 길이와 상관없이 모두 같게. */
+.english-lesson .overlay .big-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(280px, 100%);
+  min-width: 0;
+  padding: 14px 16px 15px;
+  border-radius: 999px;
+  font-size: 23px;
+  white-space: nowrap;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.english-lesson .overlay .big-btn:not(.ghost) {
+  color: #fff;
+  background: #ff8fab;      /* 주소창(theme-color)과 같은 다니랜드 핑크 — 사용자가 고름 */
+  border: 0;
+  box-shadow: 0 4px 0 #e8708d;
+}
+.english-lesson .overlay .big-btn.ghost {
+  color: #5b4335;
+  background: #fff;
+  border: 1px solid #e8e3da;
+  box-shadow: 0 4px 0 #ece4da;
+}
+.english-lesson .overlay .big-btn:active { transform: translateY(3px); }
+.english-lesson .overlay .big-btn:not(.ghost):active { box-shadow: 0 1px 0 #e8708d; }
+.english-lesson .overlay .big-btn.ghost:active { box-shadow: 0 1px 0 #ece4da; }
+/* 단추 안 삽화 아이콘 (art/ui/btn-*.webp) */
+.btn-icon { flex: none; width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -0.3em; margin-right: 6px; }
+.english-lesson .overlay .big-btn .btn-icon { margin-right: 0; }
+.overlay img.btn-icon { width: 1.35em; height: 1.35em; background: none; border-radius: 0; }
