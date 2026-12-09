@@ -6481,3 +6481,8 @@ button {
 .english-lesson .speak-btn.small { font-size: var(--fs-hint); }
 .english-lesson .quest .label { font-size: var(--fs-hint); }
 .english-lesson .chip { font-size: var(--fs-pick); }
+/* 그림책 한 장의 통그림 (2026-12-09 — 배경+인물 겹치기 대신) */
+.book-page-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 익힐 낱말 (*낱말*) — 분홍 밑줄, 누르면 읽어 줌 */
+.book-text .w .key { color: #e8708d; font-weight: 800; border-bottom: 3px solid #ffc2d1; border-radius: 2px; }
+.book-text .w { white-space: nowrap; }

@@ -24,7 +24,7 @@
       <div class="score" id="score">1 / 8</div>
     </div>
 
-    <!-- 펼친 책. 넓은 화면에서는 book.jpg 위에 왼쪽(그림)·오른쪽(글) 두 쪽을 얹고,
+    <!-- 펼친 책. 넓은 화면에서는 css 로 그린 두 쪽 위에 왼쪽(그림)·오른쪽(글),
          좁은 화면에서는 그림 → 글 순서로 위아래로 쌓습니다 (css/style.css 의 .book-spread). -->
     <div class="book-spread" id="spread">
       <div class="book-side book-left">
@@ -33,8 +33,6 @@
       <div class="book-side book-right">
         <div class="book-text" id="text"></div>
         <div class="book-ko" id="ko"></div>
-        <!-- 만드는 책에서 빈칸에 넣을 것을 고르는 그림 셋 -->
-        <div class="book-choices" id="choices" hidden></div>
       </div>
     </div>
 
@@ -47,16 +45,13 @@
     </div>
   </div>
 
-  <!-- 책장 (시작 화면) — 책을 고르고, 읽을지 만들지 고릅니다 -->
+  <!-- 시작 화면 — 고른 책의 표지 (책은 과목 페이지의 책장에서 고릅니다) -->
   <div class="overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
     <p class="lesson-path">영어 · 책 읽기</p>
     <h2 id="startTitle">영어 그림책</h2>
     <div class="book-shelf" id="shelf"></div>
-    <p class="hint" id="shelfHint"></p>
     <button class="big-btn" id="readBtn"><img class="btn-icon" src="art/english/reading.webp" alt="">읽어 주세요</button>
-    <button class="big-btn ghost" id="makeBtn"><img class="btn-icon" src="art/english/writing.webp" alt="">내가 만들래요</button>
-    <button class="big-btn ghost" id="mineBtn" hidden><img class="btn-icon" src="art/ui/btn-mybook.webp" alt="">내가 만든 책 보기</button>
     <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
@@ -64,9 +59,7 @@
   <div class="overlay" id="endOverlay" hidden>
     <img src="art/dani.webp" alt="다니">
     <h2 id="endTitle">다 읽었어요!</h2>
-    <p id="endText"></p>
-    <button class="big-btn" id="endMain"><img class="btn-icon" src="art/ui/btn-mybook.webp" alt="">내 책 읽기</button>
-    <button class="big-btn ghost" id="endAgain"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">한 번 더</button>
+    <button class="big-btn" id="endAgain"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">다시 읽기</button>
     <button class="big-btn ghost" id="endShelf"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">책장으로</button>
   </div>
 
