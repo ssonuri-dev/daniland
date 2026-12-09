@@ -4,13 +4,13 @@
  * 주소) write.html
  *
  * 연한 글자 위를 손가락으로 덧그립니다. 써 볼 것은 시작 화면에서 고릅니다
- * (자음 · 모음 · 숫자 · 낱말 · 알파벳 대문자 · 소문자).
+ * (자음 · 모음 · 숫자 · 알파벳 대문자 · 소문자).
  * 어느 묶음이든 획을 하나씩 안내합니다 (①번 획부터 차례대로).
  * 낱말은 글자를 자모로 풀어 그 획들을 이어 붙입니다 (아래 syllableStrokes).
  *
  * 화면 하나가 카드 셋을 섬깁니다 (아래 CARDS) — 들어온 카드의 묶음만 시작 화면에 보이고
  * ← 도 그 카드의 묶음 페이지로 돌아가며, ⭐ 기록도 카드마다 따로 남습니다.
- *   한글 '글자 쓰기'(write.html)                  자음 · 모음 · 숫자 · 낱말
+ *   한글 '글자 쓰기'(write.html)                  자음 · 모음 · 숫자 (낱말은 한글 수업마다의 낱말 쓰기)
  *   영어 '알파벳 쓰기'(write.html?lang=en)         대문자 · 소문자
  *   영어 '단어 쓰기'(write.html?lang=en&kind=word) 세 글자 · 네 글자 (수업 낱말을 소문자 획으로)
  *
@@ -29,22 +29,24 @@
   var LANG = 'ko-KR';      // 묶음에 lang 이 없으면 이것으로 읽습니다 (알파벳은 en-US)
 
   // 이 화면을 여는 카드는 셋입니다 — 어느 카드로 들어왔는지에 따라 보이는 묶음이 갈립니다.
-  //   ko  : 한글 '글자 쓰기'   (write.html)                 자음 · 모음 · 숫자 · 낱말
+  //   ko  : 한글 '글자 쓰기'   (write.html)                 자음 · 모음 · 숫자
   //   abc : 영어 '알파벳 쓰기' (write.html?lang=en)          대문자 · 소문자
   //   enw : 영어 '단어 쓰기'   (write.html?lang=en&kind=word) 세 글자 · 네 글자
-  //   lesson : 영어 낱말 수업 안의 '낱말 쓰기' 놀이 (…&kind=word&lesson=en-fruits) — 그 수업 낱말만, 길이 상관없이
-  //            (2026-12-09 단어 쓰기 카드를 수업마다의 놀이로 옮김. 태블릿 이상에서만 고를 수 있습니다 — game.js)
+  //   lesson : 낱말 수업 안의 '낱말 쓰기' 놀이 (write.html?lesson=en-fruits · ko-fruits) — 그 수업 낱말만, 길이 상관없이
+  //            (2026-12-09 영어 단어 쓰기 카드를, 이어서 한글 글자 쓰기의 '낱말' 묶음을 수업마다의 놀이로 옮김.
+  //             태블릿 이상에서만 고를 수 있습니다 — game.js)
   var LESSON = (function (id) {
     if (!id) return null;
     return (window.LESSONS || []).filter(function (l) { return l.id === id; })[0] || null;
   })(UI.getParam('lesson'));
 
-  var CARD = UI.getParam('lang') !== 'en' ? 'ko'
-           : LESSON ? 'lesson'
+  var CARD = LESSON ? 'lesson'
+           : UI.getParam('lang') !== 'en' ? 'ko'
            : (UI.getParam('kind') === 'word' ? 'enw' : 'abc');
+  var LESSON_KO = !!(LESSON && /^ko/i.test(LESSON.lang || ''));
 
   var CARDS = {
-    ko:  { first: 'cons', best: 'daniland.best.write',     title: '글자 쓰기',   icon: '✏️', href: 'write.html' },
+    ko:  { first: 'cons', best: 'daniland.best.write',     title: '글자 쓰기',   icon: '✏️', href: 'write.html' },   // 자음 · 모음 · 숫자
     abc: { first: 'upper', best: 'daniland.best.write.en',  title: '알파벳 쓰기', icon: '✏️', href: 'write.html?lang=en' },
     enw: { first: 'enw3', best: 'daniland.best.write.enw', title: '단어 쓰기',   icon: '✏️', href: 'write.html?lang=en&kind=word' }
   };
@@ -359,10 +361,11 @@
   UPPER.forEach(function (it) { LETTERS[it.ch] = it.strokes; });
 
   // 수업 하나의 낱말 — 대소문자 그대로, 길이 상관없이. 띄어 쓰는 낱말·글자 아닌 것이 든 낱말은 뺍니다.
+  // 한글 수업은 자모 획으로 조립할 수 있는 낱말만 (쌍자음 ㄲ·이중모음 ㅘ·겹받침이 든 낱말은 빠짐 — syllableStrokes).
   function lessonWords(lesson) {
     return (lesson.items || []).filter(function (it) {
       var w = it.word || '';
-      return w && w.split('').every(function (c) { return !!LETTERS[c]; });
+      return w && w.split('').every(function (c) { return LESSON_KO ? !!syllableStrokes(c) : !!LETTERS[c]; });
     }).map(function (it) { return { emoji: it.emoji, word: it.word, ko: it.ko, src: it.src }; });
   }
 
@@ -427,40 +430,7 @@
     return out;
   }
 
-  // 낱말은 여기 있는 자모로만 이뤄진 것을 씁니다 (쌍자음 ㄲ, 이중모음 ㅘ 는 획이 없습니다).
-  // 아래 목록은 페이지가 뜰 때 한 번 걸러지므로, 못 만드는 낱말을 적어도 조용히 빠집니다.
-  var WORDS = [
-    { emoji: '🐾', word: '다니' },
-    { emoji: '👩', word: '엄마' },
-    { emoji: '👶', word: '아기' },
-    { emoji: '🍇', word: '포도' },
-    { emoji: '🥛', word: '우유' },
-    { emoji: '🌳', word: '나무' },
-    { emoji: '🦋', word: '나비' },
-    { emoji: '🦆', word: '오리' },
-    { emoji: '🦛', word: '하마' },
-    { emoji: '🧢', word: '모자' },
-    { emoji: '👖', word: '바지' },
-    { emoji: '🌊', word: '바다' },
-    { emoji: '👠', word: '구두' },
-    { emoji: '🥛', word: '두부' },
-    { emoji: '🍜', word: '국수' },
-    { emoji: '🍖', word: '고기' },
-    { emoji: '🦵', word: '다리' },
-    { emoji: '🥒', word: '오이' },
-    { emoji: '🌏', word: '지구' },
-    { emoji: '🍚', word: '밥' },
-    { emoji: '⭐', word: '별' },
-    { emoji: '🌙', word: '달' },
-    { emoji: '🏠', word: '집' },
-    { emoji: '⛰️', word: '산' },
-    { emoji: '🐻', word: '곰' },
-    { emoji: '💧', word: '물' },
-    { emoji: '👁️', word: '눈' },
-    { emoji: '✋', word: '손' }
-  ].filter(function (w) {
-    return w.word.split('').every(function (ch) { return !!syllableStrokes(ch); });
-  });
+  // 한글 낱말은 2026-12-09 부터 낱말 수업(LESSONS 의 한글 '낱말 공부')에서 읽어 옵니다 — 여기에 낱말 배열을 두지 마세요.
 
   /* =======================================================================
    * 영어 낱말 — 소문자 획을 이어 붙입니다
@@ -494,14 +464,14 @@
 
   var SETS = [
     // 수업 낱말 쓰기 — 한 판은 낱말 수가 아니라 글자 수(letterBudget)로 끊습니다 (strawberry 가 몇 개 나와도 안 지치게).
+    // 한글 수업은 글자 하나에 획이 대여섯이라 글자 10개쯤에서 끊고, 칸은 십자 안내선(영어는 공책 가로줄).
     { id: 'lesson', name: '낱말 쓰기', icon: '', hint: '그림을 보고 낱말을 획순대로 써요',
-      items: LESSON ? lessonWords(LESSON) : [], lang: 'en-US', lines: [0.14, 0.46, 0.78],
-      card: 'lesson', letters: LETTERS, letterBudget: 20 },
+      items: LESSON ? lessonWords(LESSON) : [], lang: LESSON_KO ? 'ko-KR' : 'en-US',
+      lines: LESSON_KO ? undefined : [0.14, 0.46, 0.78],
+      card: 'lesson', letters: LESSON_KO ? undefined : LETTERS, letterBudget: LESSON_KO ? 10 : 20 },
     { id: 'cons',  name: '자음', icon: 'ㄱ',  hint: 'ㄱ 부터 ㅎ 까지 열네 자를 획순대로 써요', items: CONSONANTS },
     { id: 'vowel', name: '모음', icon: 'ㅏ',  hint: 'ㅏ 부터 ㅣ 까지 열 자를 획순대로 써요',   items: VOWELS },
     { id: 'num',   name: '숫자', icon: '1',   hint: '1 부터 0 까지 획순대로 써요',            items: NUMBERS },
-    // 낱말은 글자마다 획이 대여섯이라 한 판을 짧게 잡습니다 (다섯 낱말이면 예순 획쯤).
-    { id: 'word',  name: '낱말', icon: '✏️', hint: '그림을 보고 낱말을 획순대로 써요',            items: WORDS, rounds: 5 },
     // 알파벳은 영어로 읽고, 칸에 십자 대신 영어 공책 가로줄을 긋습니다.
     { id: 'upper', name: '대문자', icon: 'A', hint: 'A 부터 Z 까지 큰 글자를 획순대로 써요',    items: UPPER,
       lang: 'en-US', lines: [0.14, 0.46, 0.78], card: 'abc' },
@@ -751,7 +721,7 @@
     // 영어는 묶음의 letters 에서 소문자 획을 가져옵니다.
     var chars = raw.word.split('');
     return {
-      label: raw.word + (raw.ko ? ' · ' + raw.ko : ''),
+      label: raw.word + (raw.ko && raw.ko !== raw.word ? ' · ' + raw.ko : ''),
       speak: raw.word,
       lang: set.lang || LANG,
       emoji: raw.emoji || '',

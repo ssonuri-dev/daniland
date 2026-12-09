@@ -156,7 +156,7 @@ index.html            과목 카드            home.js
       ├ world.html                          world.js    (지도 그림 world.jpg 위, 놀이 3종)
       ├ trip.html                           trip.js     (풍경 그림 trip.jpg 위, 놀이 2종 — 영어 문장·대화)
       ├ body.html                           body.js     (몸 그림 art/body/dani.webp 위, 놀이 3종 — 몸의 부위 영어 이름)
-      ├ write.html                          write.js    (글자 따라 쓰기, 묶음 8종 — 한글 자음·모음·숫자·낱말 + 영어 대문자·소문자·세 글자·네 글자.
+      ├ write.html                          write.js    (글자 따라 쓰기, 묶음 8종 — 한글 자음·모음·숫자 + 영어 대문자·소문자·세 글자·네 글자.
       │                                                 영어 카드는 ?lang=en (알파벳) · 영어 낱말 수업의 '낱말 쓰기' 놀이는 ?lang=en&kind=word&lesson=<id>)
       ├ make.html                           make.js     (자음+모음으로 글자 조립)
       ├ maze.html                           maze.js     (미로를 매번 생성, 캔버스에 그림)
@@ -637,6 +637,8 @@ index.html            과목 카드            home.js
 한 판은 낱말 수가 아니라 **글자 20개 안팎**(`letterBudget`)으로 끊습니다 — 긴 낱말이 연달아 나와도 지치지 않게.
 기록은 `daniland.best.<수업 id>.write` 라 카드의 ⭐ 가 다른 놀이와 같이 읽습니다(`catalog.js` 의 `MODE_IDS`). ← 는 그 수업의 놀이 고르기로.
 그림은 이모지 대신 `StudyArt`(art/study). 옛 주소 `?kind=word`(세 글자·네 글자)는 그대로 돌지만 카드는 없습니다.
+
+**한글도 같습니다 (2026-12-09 사용자)** — 글자 쓰기 카드의 '낱말' 묶음(`WORDS`)을 없애고, 한글 '낱말 공부' 수업마다 셋째 놀이 '낱말 쓰기'(`write.html?lesson=ko-…`, 태블릿만)로 옮겼습니다. 한글 수업 낱말은 자모 획으로 조립되는 것만 쓰고(`lessonWords` → `syllableStrokes` — ㄲ·ㅘ·겹받침이 든 낱말은 빠짐), 한 판은 글자 10개 안팎. 글자 쓰기 카드는 이제 자음·모음·숫자뿐입니다.
 
 ### 다니 캐릭터 (`js/dani.js`)
 

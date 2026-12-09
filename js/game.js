@@ -191,7 +191,7 @@
     if (window.TTS) TTS.unlock();
     if (window.SFX) SFX.unlock();
     if (state.mode === 'write') {
-      window.location.href = 'write.html?lang=en&kind=word&lesson=' + encodeURIComponent(lesson.id);
+      window.location.href = (isEnglishLesson ? 'write.html?lang=en&kind=word&lesson=' : 'write.html?lesson=') + encodeURIComponent(lesson.id);
       return;
     }
     el.startOverlay.hidden = true;
@@ -249,10 +249,12 @@
       want = hasArt ? ['listen', 'word'] : ['sound', 'order'];
     }
 
-    // 낱말 쓰기는 영어 낱말 수업에서 태블릿 이상(가로 700px)일 때만 — 폰은 칸이 손가락보다 작아집니다.
-    // 띄어 쓰는 낱말(police officer)은 못 쓰므로, 쓸 낱말이 셋은 있어야 붙입니다. 쓰기 화면은 write.html.
-    if (isEnglishLesson && window.matchMedia && matchMedia('(min-width: 700px)').matches &&
-        (lesson.items || []).filter(function (it) { return /^[A-Za-z]+$/.test(it.word || ''); }).length >= 3) {
+    // 낱말 쓰기는 영어·한글 낱말 수업에서 태블릿 이상(가로 700px)일 때만 — 폰은 칸이 손가락보다 작아집니다.
+    // 띄어 쓰는 낱말(police officer)은 못 쓰므로, 쓸 낱말이 셋은 있어야 붙입니다. 쓰기 화면은 write.html
+    // (한글은 2026-12-09 글자 쓰기의 '낱말' 묶음을 옮겨 옴 — 획이 없는 자모가 든 낱말은 write.js 가 거릅니다).
+    var writeRe = isEnglishLesson ? /^[A-Za-z]+$/ : (storyLook && lesson.subject === '한글') ? /^[가-힣]+$/ : null;
+    if (writeRe && window.matchMedia && matchMedia('(min-width: 700px)').matches &&
+        (lesson.items || []).filter(function (it) { return writeRe.test(it.word || ''); }).length >= 3) {
       want.push('write');
     }
 
