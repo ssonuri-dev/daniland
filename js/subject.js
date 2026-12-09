@@ -125,6 +125,7 @@
     a.className = 'shelf-book';
     a.href = card.href;
     a.setAttribute('aria-label', card.title + (card.book.titleKo ? ' · ' + card.book.titleKo : ''));
+    a.addEventListener('click', function (e) { e.preventDefault(); openBook(a, card.href); });
 
     var img = document.createElement('img');
     img.className = 'bs-cover';
@@ -152,6 +153,46 @@
     slot.insertBefore(a, slot.firstChild);
     if (card.book.titleKo) add(slot, 'bs-ko', card.book.titleKo);
     return slot;
+  }
+
+  // 책을 누르면 — 책이 화면 가운데로 커지면서 표지가 화르륵 열리고, 그대로 첫 장으로 갑니다 (2026-12-09 사용자).
+  // 표지 복사본을 화면 위에 띄워 움직이고, 뒤에는 크림색 속지를 깔아 표지가 넘어가면 책장이 보이게 합니다.
+  function openBook(a, href) {
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || document.querySelector('.book-fly')) { window.location.href = href; return; }
+
+    var r = a.getBoundingClientRect();
+    var fly = document.createElement('div');
+    fly.className = 'book-fly';
+    fly.style.left = r.left + 'px';
+    fly.style.top = r.top + 'px';
+    fly.style.width = r.width + 'px';
+    fly.style.height = r.height + 'px';
+    var pages = document.createElement('div');
+    pages.className = 'book-fly-pages';
+    var cover = a.cloneNode(true);
+    cover.className = 'shelf-book book-fly-cover';
+    cover.removeAttribute('href');
+    fly.appendChild(pages);
+    fly.appendChild(cover);
+    document.body.appendChild(fly);
+    a.style.visibility = 'hidden';
+
+    // 화면 가운데로, 화면 높이의 70% 쯤으로 커집니다
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var s = Math.min(vh * 0.7 / r.height, vw * (vw < 600 ? 0.6 : 0.42) / r.width);
+    var dx = vw / 2 - (r.left + r.width / 2) + (vw < 600 ? 0 : r.width * s / 4);   // 넓은 화면은 펼치며 왼쪽으로 넘어가니 조금 오른쪽에
+    var dy = vh / 2 - (r.top + r.height / 2);
+    requestAnimationFrame(function () {
+      fly.classList.add('grow');
+      fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
+      setTimeout(function () { fly.classList.add('open'); }, 450);
+      setTimeout(function () { window.location.href = href; }, 1050);
+    });
+    // 뒤로 가기로 이 페이지에 돌아오면(bfcache) 책을 제자리로
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { fly.remove(); a.style.visibility = ''; }
+    }, { once: true });
   }
 
   // 제목이 두 줄 칸을 넘으면 글자를 조금씩 줄입니다 (최소 0.7배).

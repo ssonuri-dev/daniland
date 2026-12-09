@@ -52,6 +52,19 @@
   applyKo();
   fit();
 
+  // 책장에서 책을 누르면 바로 첫 장 — 시작 화면은 건너뜁니다 (2026-12-09 사용자: 책 누르면 바로 읽게).
+  // 새 페이지라 첫 장 소리는 막힐 수 있어, 첫 터치 때 소리를 깨우고 그 장을 다시 읽어 줍니다.
+  if (UI.getParam('book')) {
+    el.spread.classList.add('opening');
+    begin();
+    document.addEventListener('pointerdown', function wake(e) {
+      document.removeEventListener('pointerdown', wake, true);
+      if (window.TTS) TTS.unlock();
+      if (window.SFX) SFX.unlock();
+      if (state.page === 0 && !(e.target.closest && e.target.closest('button, .w'))) say(plainText(page().text));
+    }, true);
+  }
+
   el.readBtn.addEventListener('click', begin);
   el.endAgain.addEventListener('click', begin);
 
