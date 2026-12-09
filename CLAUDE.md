@@ -760,8 +760,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.dodge.level` | 장애물 피하기에서 도달한 최고 단계 — 시작 단계 고르기에만 씁니다 (풍선 터뜨리기와 같은 얼개) |
 | `daniland.best.dodge.m` | 장애물 피하기에서 제일 멀리 간 거리 — stars 가 m 입니다 (카드의 ⭐ 는 이것을 `bestUnit: 'm'` 으로 읽습니다) |
 | `daniland.rank.dodge` | 장애물 피하기 순위표 — `[{ m, level, treats }, …]` 먼 순서로 다섯 개 (시작·결과 화면) |
-| `daniland.best.maze.<n>` | 미로 찾기 판 크기별(5·7·9·11) 한 번에 찾은 적 있음 (1/1) |
-| `daniland.best.maze` | 한 번에 찾은 것 중 제일 큰 판 — stars 가 칸 수(5~11)입니다 (카드의 ⭐ 는 이것을 `bestUnit: '칸 미로'` 로 읽습니다) |
+| `daniland.best.maze.<n>` | 미로 찾기 판 크기별(7·9·11 — 5 는 2026-12-09 뺌) 한 번에 찾은 적 있음 (1/1) |
+| `daniland.best.maze` | 한 번에 찾은 것 중 제일 큰 판 — stars 가 칸 수(7~11)입니다 (카드의 ⭐ 는 이것을 `bestUnit: '칸 미로'` 로 읽습니다) |
 | `daniland.best.sudoku.<n>.<level>` | 스도쿠 판 크기(4·6·9)·어려움(1~3)별 최고 별 (3 만점) |
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |

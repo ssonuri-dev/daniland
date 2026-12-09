@@ -18,23 +18,32 @@
 
 (function () {
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!', '길 찾기 박사!'];
-  var TREATS = ['🦴', '🍖', '🍎', '🍓', '🧁', '🍪', '🍩', '🍦'];
+  // 간식 — 이모지 대신 낱말 공부와 같은 그림 (art/study/<이름>.webp, 2026-12-09)
+  var TREATS = ['apple', 'strawberry', 'cake', 'ice-cream', 'lollipop', 'candy', 'cherry', 'banana'];
+  var TREAT_IMG = {};
+  TREATS.forEach(function (n) {
+    var im = new Image();
+    im.onload = function () { if (state && state.cells && state.treat === n) draw(false); };
+    im.src = 'art/study/' + n + '.webp';
+    TREAT_IMG[n] = im;
+  });
 
+  // 2026-12-09 사용자가 5×5(옛 1단계)를 뺐습니다 — 7×7 이 1단계
   var SIZES = [
-    { n: 5,  name: UI.levelName(1) },
-    { n: 7,  name: UI.levelName(2) },
-    { n: 9,  name: UI.levelName(3) },
-    { n: 11, name: UI.levelName(4) }
+    { n: 7,  name: UI.levelName(1) },
+    { n: 9,  name: UI.levelName(2) },
+    { n: 11, name: UI.levelName(3) }
   ];
 
   var BEST_KEY = 'daniland.best.maze';
   var SIZE_KEY = 'daniland.mazeSize';
 
-  // 색은 css/style.css 의 :root 와 맞춥니다
-  var WALL = '#5a4a52';
-  var TRAIL = 'rgba(255, 143, 171, 0.55)';
-  var HINT = 'rgba(78, 163, 255, 0.35)';
-  var FLOOR = '#fffdf7';
+  // 동화풍 정원 미로 (2026-12-09) — 벽은 초록 울타리(진한 테두리 + 밝은 속), 바닥은 모래빛 길
+  var WALL = '#4f8f4a';
+  var WALL_IN = '#8fd17f';
+  var TRAIL = 'rgba(255, 143, 171, 0.6)';
+  var HINT = 'rgba(94, 177, 255, 0.35)';
+  var FLOOR = '#fff6e6';
 
   var el = {
     board: document.getElementById('board'),
@@ -260,7 +269,7 @@
     state.hinted = false;
     state.locked = false;
 
-    el.label.textContent = state.treat + ' 까지 길을 찾아요';
+    el.label.innerHTML = '<img class="maze-treat" src="art/study/' + state.treat + '.webp" alt="">까지 길을 찾아요';
     el.bar.style.width = '0%';
     updateScore();
     el.hintBtn.disabled = false;
@@ -336,7 +345,7 @@
     if (window.SFX) SFX.correct();
     UI.confettiAt(el.dani);
     el.dani.classList.add('happy');
-    el.label.textContent = star ? '한 번에 찾았어요! ⭐' : (state.hinted ? '힌트로 찾았어요!' : '찾았어요! (돌아간 길 ' + state.wrong + '번)');
+    el.label.textContent = star ? '한 번에 찾았어요!' : (state.hinted ? '힌트로 찾았어요!' : '찾았어요! (돌아간 길 ' + state.wrong + '번)');
 
     setTimeout(function () {
       el.dani.classList.remove('happy');
@@ -398,18 +407,23 @@
     // 그은 길
     strokePath(state.path, TRAIL, false);
 
-    // 간식
+    // 간식 — 노란 햇살 동그라미 위에 그림
     var g = center(state.goal);
-    ctx.font = Math.round(c * 0.6) + 'px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(state.treat, g.x, g.y + c * 0.03);
+    ctx.fillStyle = 'rgba(255, 214, 10, 0.28)';
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, c * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    var im = TREAT_IMG[state.treat];
+    if (im && im.complete && im.naturalWidth) {
+      var k = c * 0.72 / Math.max(im.naturalWidth, im.naturalHeight);
+      ctx.drawImage(im, g.x - im.naturalWidth * k / 2, g.y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+    }
 
-    // 벽 — 칸마다 위·왼쪽 벽만 그리고, 오른쪽·아래 바깥 벽은 판 테두리로 긋습니다
-    var lw = Math.max(3, Math.round(c * 0.11));
-    ctx.strokeStyle = WALL;
-    ctx.lineWidth = lw;
+    // 벽 — 칸마다 위·왼쪽 벽만 그리고, 오른쪽·아래 바깥 벽은 판 테두리로 긋습니다.
+    // 같은 선을 굵은 진초록 → 가는 연초록으로 두 번 그어 울타리처럼 보이게 합니다.
+    var lw = Math.max(4, Math.round(c * 0.16));
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     ctx.beginPath();
     for (var i = 0; i < n * n; i++) {
       var x = (i % n) * c, y = Math.floor(i / n) * c;
@@ -418,6 +432,11 @@
       if (i % n === n - 1 && state.cells[i].e) { ctx.moveTo(x + c, y); ctx.lineTo(x + c, y + c); }
       if (i >= n * (n - 1) && state.cells[i].s) { ctx.moveTo(x, y + c); ctx.lineTo(x + c, y + c); }
     }
+    ctx.strokeStyle = WALL;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+    ctx.strokeStyle = WALL_IN;
+    ctx.lineWidth = Math.max(2, lw - 4);
     ctx.stroke();
   }
 
