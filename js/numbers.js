@@ -265,6 +265,7 @@
         Array.prototype.forEach.call(el.levelRow.children, function (x) {
           x.classList.toggle('on', x === b);
         });
+        if (state.act === 'bond') buildShowRow();   // 가르기·모으기 1~20 은 보기 방식을 묻지 않음
       });
       el.levelRow.appendChild(b);
     });
@@ -285,7 +286,8 @@
     if (!el.showRow) return;
     el.showRow.innerHTML = '';
 
-    if (!usesShow()) {
+    // 가르기·모으기 1~20 단계는 문제가 늘 10 보다 커서 숫자로만 나옵니다 — 고를 것이 없어 감춥니다 (2026-12-09 사용자)
+    if (!usesShow() || (state.act === 'bond' && state.max > 10)) {
       el.showRow.hidden = true;
       if (el.showHint) el.showHint.hidden = true;
       return;

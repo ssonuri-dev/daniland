@@ -6060,6 +6060,8 @@ button {
 @media (max-width: 600px) { .tts-caption { font-size: 20px; top: 64px; padding: 10px 16px; } }
 /* 우리말 스스로 읽기 — 화면이 읽어 주던 물음을 안내 줄에 직접 적을 때 (numbers.js) */
 .quiet-read { font-size: 21px !important; color: #3a2f3a !important; font-weight: 700; }
+/* 폰에서는 스스로 읽는 물음이 두세 줄로 커져 그림을 밀어내서 작게 (2026-12-09 사용자: '엄청 커 보여') */
+@media (max-width: 520px) { .quiet-read { font-size: 17px !important; line-height: 1.4; word-break: keep-all; } }
 /* 글 자막 — 화면을 반투명으로 덮고 가운데 카드에 (2026-12-08, 화면 배치가 흔들리지 않게). 아무 곳이나 누르면 닫힘 (js/tts.js) */
 .tts-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 30, 55, 0.45); display: flex; align-items: center; justify-content: center; padding: 18px; animation: tts-modal-in 0.18s ease-out; touch-action: none; }
 .tts-modal[hidden] { display: none; }
