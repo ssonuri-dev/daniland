@@ -611,6 +611,18 @@
     el.startOverlay.hidden = false;
   });
 
+  // 수업 낱말 쓰기는 놀이 고르기 화면(play.html)에서 '시작' 을 이미 눌렀으므로 시작 화면 없이 바로 씁니다 (사용자 2026-12-09).
+  // 새 페이지라 소리는 첫 터치 때 깨웁니다 — 첫 낱말을 못 읽었으면 🔊 소리로 다시 들을 수 있습니다.
+  if (CARD === 'lesson') {
+    el.startOverlay.hidden = true;
+    document.addEventListener('pointerdown', function wake() {
+      document.removeEventListener('pointerdown', wake, true);
+      if (window.TTS) TTS.unlock();
+      if (window.SFX) SFX.unlock();
+    }, true);
+    setTimeout(startGame, 0);
+  }
+
   el.showBtn.addEventListener('click', showDemo);
   el.soundBtn.addEventListener('click', speakItem);
   el.clearBtn.addEventListener('click', clearCell);
