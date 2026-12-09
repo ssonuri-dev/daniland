@@ -155,10 +155,11 @@
 
     el.modeRow.innerHTML = '';
 
-    [['tap', '👆 눌러서'], ['hand', '🖐 손으로']].forEach(function (m) {
+    // 그림 아이콘 + 글 (2026-12-09 이모지 대신 art/play/tap·hand)
+    [['tap', '눌러서'], ['hand', '손으로']].forEach(function (m) {
       var b = document.createElement('button');
       b.className = 'level-btn' + (m[0] === state.mode ? ' on' : '');
-      b.textContent = m[1];
+      b.innerHTML = '<img class="chip-icon" src="art/play/' + m[0] + '.webp" alt="">' + m[1];
 
       b.addEventListener('click', function () {
         state.mode = m[0];

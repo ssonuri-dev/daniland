@@ -6891,3 +6891,11 @@ button {
 .pic-share { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 10px; }
 .pic-share > .pic-sum { margin-bottom: 0; }
 .pic-share .eq-op { font-family: 'Jua', 'Nanum Gothic', sans-serif; font-weight: 400; font-size: 32px; color: #c9ad98; line-height: 1; }
+
+/* 놀이 과목 (2026-12-09 디자인 가이드) — 위 줄 도구 단추·제목의 그림 아이콘 (art/play/) */
+.icon-btn .tool-art { display: block; width: 28px; height: 28px; object-fit: contain; }
+.title-art { display: inline-block; width: 1.5em; height: 1.5em; margin-right: 6px; vertical-align: -0.38em; object-fit: contain; }
+.play-lesson :is(.draw-title, .xylo-title, .dress-title) { color: #523a31; }
+.play-lesson .icon-btn:not(.header-nav) { background: #fff; border: 1px solid #e8e3da; box-shadow: none; }
+/* 시작 화면(.overlay img 는 큰 그림 규칙)에서도 단추 속 아이콘은 글자 크기로 — 풍선·부수기의 '눌러서 / 손으로' */
+.overlay img.chip-icon { width: 1.4em; height: 1.4em; max-width: none; margin: 0 6px 0 0; vertical-align: -0.35em; background: none; border-radius: 0; animation: none; }

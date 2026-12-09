@@ -1561,6 +1561,7 @@ window.PAGES = [
     title: '그림 그리기',
     icon: '🎨',
     meta: '자유롭게 그려요',
+    art: 'art/play/draw.webp',
     href: 'draw.html'
   },
 
@@ -1569,6 +1570,7 @@ window.PAGES = [
     title: '실로폰',
     icon: '🎹',
     meta: '도레미를 쳐요',
+    art: 'art/play/xylo.webp',
     href: 'xylo.html'
   },
 
@@ -1577,6 +1579,7 @@ window.PAGES = [
     title: '풍선 터뜨리기',
     icon: '🎈',
     meta: '올라오는 풍선을 눌러요',
+    art: 'art/play/balloon.webp',
     href: 'balloon.html',
     bestKey: 'daniland.best.balloon.level',
     bestUnit: '단계'
@@ -1587,6 +1590,7 @@ window.PAGES = [
     title: '부수기',
     icon: '👾',
     meta: '말랑한 괴물을 쳐서 뽁! 터뜨려요',
+    art: 'art/play/smash.webp',
     href: 'smash.html',
     bestKey: 'daniland.best.smash.level',
     bestUnit: '단계'
@@ -1597,6 +1601,7 @@ window.PAGES = [
     title: '미로 찾기',
     icon: '🧭',
     meta: '길을 그어 간식까지 가요',
+    art: 'art/play/maze.webp',
     href: 'maze.html',
     bestKey: 'daniland.best.maze',   // 한 번에 찾은 것 중 제일 큰 판 (칸 수)
     bestUnit: '칸 미로'
@@ -1607,6 +1612,7 @@ window.PAGES = [
     title: '스도쿠',
     icon: '🔢',
     meta: '줄마다 네모마다 하나씩 채워요 · 4×4부터 어른 9×9까지',
+    art: 'art/play/sudoku.webp',
     href: 'sudoku.html',
     bestKey: 'daniland.best.sudoku',   // 다 채워 본 제일 큰 판 (칸 수 4·6·9)
     bestUnit: '칸 판'
@@ -1617,6 +1623,7 @@ window.PAGES = [
     title: '장애물 피하기',
     icon: '🏃',
     meta: '좌우로 피하며 깃발까지 달려요',
+    art: 'art/play/dodge.webp',
     href: 'dodge.html',
     bestKey: 'daniland.best.dodge.m',   // 제일 멀리 간 거리 (순위표 1등)
     bestUnit: 'm'
@@ -1627,6 +1634,7 @@ window.PAGES = [
     title: '수수께끼',
     icon: '🤔',
     meta: '수수께끼·넌센스 퀴즈를 풀어요',
+    art: 'art/play/riddle.webp',
     href: 'riddle.html',   // 문제는 js/riddles.js 에 있습니다
     bestKey: 'daniland.best.riddle'
   },
@@ -1636,6 +1644,7 @@ window.PAGES = [
     title: '코디 놀이',
     icon: '👗',
     meta: '배경·옷·소품을 골라 자유롭게 꾸며요',
+    art: 'art/play/dress.webp',
     href: 'dress.html'   // 옷·배경·소품은 js/outfits.js 에 있습니다. 점수 없는 자유 놀이라 bestKey 없음
   },
 
@@ -1644,6 +1653,7 @@ window.PAGES = [
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',
+    art: 'art/play/fish.webp',
     href: 'fish.html',
     bestKey: 'daniland.best.fish.level',
     bestUnit: '단계'
@@ -1654,6 +1664,7 @@ window.PAGES = [
     title: '활쏘기',
     icon: '🏹',
     meta: '오르락내리락 사과를 화살로 맞혀요',
+    art: 'art/play/archery.webp',
     href: 'archery.html',
     bestKey: 'daniland.best.archery.level',
     bestUnit: '단계'
@@ -1664,6 +1675,7 @@ window.PAGES = [
     title: '다니 로또',
     icon: '🎱',
     meta: '공 여섯 개를 골라 추첨기를 돌려요',
+    art: 'art/play/lotto.webp',
     href: 'lotto.html'   // 별이 아니라 등수라 bestKey 없음 — 당첨 기록은 화면 안의 📒 기록장에 있습니다
   }
 ];

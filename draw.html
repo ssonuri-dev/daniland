@@ -20,13 +20,13 @@
   <div class="wrap draw-page">
     <div class="topbar">
       <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
-      <div class="draw-title">🎨 그림 그리기</div>
-      <button class="icon-btn" id="undoBtn" title="되돌리기">↩️</button>
-      <button class="icon-btn" id="redoBtn" title="다시 하기">↪️</button>
-      <button class="icon-btn" id="photoBtn" title="사진 불러오기 (배경으로 깔고 그 위에 그려요)">🖼️</button>
+      <div class="draw-title"><img class="title-art" src="art/play/draw.webp" alt="">그림 그리기</div>
+      <button class="icon-btn" id="undoBtn" title="되돌리기" aria-label="되돌리기"><img class="tool-art" src="art/play/undo.webp" alt=""></button>
+      <button class="icon-btn" id="redoBtn" title="다시 하기" aria-label="다시 하기"><img class="tool-art" src="art/play/redo.webp" alt=""></button>
+      <button class="icon-btn" id="photoBtn" title="사진 불러오기 (배경으로 깔고 그 위에 그려요)" aria-label="사진 불러오기"><img class="tool-art" src="art/play/photo.webp" alt=""></button>
       <input type="file" id="photoFile" accept="image/*" hidden>
-      <button class="icon-btn" id="saveBtn" title="그림 저장하기">💾</button>
-      <button class="icon-btn" id="clearBtn" title="다 지우기">🗑️</button>
+      <button class="icon-btn" id="saveBtn" title="그림 저장하기" aria-label="그림 저장하기"><img class="tool-art" src="art/play/save.webp" alt=""></button>
+      <button class="icon-btn" id="clearBtn" title="다 지우기" aria-label="다 지우기"><img class="tool-art" src="art/play/trash.webp" alt=""></button>
     </div>
 
     <div class="draw-main" id="drawMain">
