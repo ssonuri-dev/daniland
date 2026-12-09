@@ -154,7 +154,9 @@
   }
 
   var isEnglishLesson = lesson.subject === '영어' && lesson.group === '단어 공부';
-  if (isEnglishLesson) {
+  // 화면 모양(아이보리·꼬리표·단추)은 한글 '낱말 공부' 도 같이 씁니다 (2026-12-09). 낱말 그림(StudyArt)·낱말 쓰기는 영어만.
+  var storyLook = isEnglishLesson || (lesson.subject === '한글' && lesson.group === '낱말 공부');
+  if (storyLook) {
     document.body.classList.add('english-lesson');
     var lessonPath = document.createElement('p');
     lessonPath.className = 'lesson-path';
@@ -277,7 +279,7 @@
     usable.forEach(function (m) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (m.id === state.mode ? ' on' : '');
-      var modeIcon = isEnglishLesson && m.art
+      var modeIcon = storyLook && m.art
         ? '<img class="mode-art" src="' + m.art + '" alt="">'
         : '<span class="mi" aria-hidden="true">' + m.icon + '</span>';
       b.innerHTML = modeIcon + '<span class="mn">' + m.name + '</span>';

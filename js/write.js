@@ -576,9 +576,8 @@
   if (!findSet(state.set)) state.set = CARDS[CARD].first;
   // 카드마다 자기 묶음만 보입니다. 마지막에 고른 묶음이 다른 카드 것이면 이 카드의 첫 묶음으로.
   if (cardOf(findSet(state.set)) !== CARD) state.set = CARDS[CARD].first;
-  // 영어 카드(알파벳 쓰기·낱말 쓰기)는 영어 화면 디자인으로 — 아이보리·핑크 단추·꼬리표 (2026-12-09).
-  // 한글 '글자 쓰기' 는 아직 예전 모양 그대로입니다.
-  if (CARD !== 'ko') {
+  // 모든 카드(한글 글자 쓰기·알파벳 쓰기·낱말 쓰기)가 동화풍 수업 화면 디자인 — 아이보리·핑크 단추·꼬리표 (2026-12-09).
+  {
     document.body.classList.add('english-lesson');
     var backIcon = document.createElement('span');
     backIcon.className = 'header-nav-icon';
