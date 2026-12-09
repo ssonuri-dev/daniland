@@ -74,9 +74,10 @@
 
   // 더하기·빼기·곱하기의 보기 방식 — 그림만, 숫자 식만, 둘 다
   var SHOWS = [
-    { id: 'pic',  name: '그림',      icon: '🍎' },
-    { id: 'eq',   name: '식',        icon: '🔢' },
-    { id: 'both', name: '그림 + 식', icon: '🍎🔢' }
+    // icon: 단추 위 그림 (2026-12-09 이모지 대신 art/math/btn-pic·eq)
+    { id: 'pic',  name: '그림',      icon: '<img class="show-art" src="art/math/btn-pic.webp" alt="">' },
+    { id: 'eq',   name: '식',        icon: '<img class="show-art" src="art/math/btn-eq.webp" alt="">' },
+    { id: 'both', name: '그림 + 식', icon: '<img class="show-art" src="art/math/btn-pic.webp" alt=""><img class="show-art" src="art/math/btn-eq.webp" alt="">' }
   ];
   var SHOW_KEY = 'daniland.numShow';
   var SHOW_ACTS = ['bond', 'plus', 'minus', 'times'];

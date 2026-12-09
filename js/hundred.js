@@ -29,11 +29,11 @@
   var ACTS = [
     // 뛰어 세기는 단계 단추 없이 −/+ 로 free 범위 안의 아무 수나 고릅니다 (3씩, 7씩, 13씩 …).
     // 몇씩이든 100 까지 가므로 문제 수는 floor(100 / 폭) 입니다 (startGame 의 state.rounds).
-    { id: 'skip',  name: '뛰어 세기', icon: '👟', desc: '몇씩 뛰어서 100까지 세어요',
+    { id: 'skip',  name: '뛰어 세기', icon: '👟', art: 'art/math/btn-skip.webp', desc: '몇씩 뛰어서 100까지 세어요',
       hint: '몇씩 뛸까요?', levels: [], names: [], def: 5, free: { min: 2, max: 20 } },
-    { id: 'where', name: '여기는 몇?', icon: '📍', desc: '깃발이 꽂힌 칸이 몇인지 찾아요',
+    { id: 'where', name: '여기는 몇?', icon: '📍', art: 'art/math/btn-where.webp', desc: '깃발이 꽂힌 칸이 몇인지 찾아요',
       hint: '얼마나 어렵게 할까요?', levels: [0, 1], names: ['수가 다 보여요', '줄 첫 수만 보여요'], def: 0 },
-    { id: 'near',  name: '앞뒤 수',   icon: '↔️', desc: '바로 앞·바로 뒤에 오는 수를 찾아요',
+    { id: 'near',  name: '앞뒤 수',   icon: '↔️', art: 'art/math/btn-near.webp', desc: '바로 앞·바로 뒤에 오는 수를 찾아요',
       hint: '어디까지 할까요?', levels: [50, 100], names: ['1~50', '1~100'], def: 50 }
   ];
 
@@ -171,7 +171,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : '<span class="mi">' + a.icon + '</span>') +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 

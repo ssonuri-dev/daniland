@@ -6524,3 +6524,6 @@ button {
 /* 단계 단추 아래 줄(무엇인지) — 길면 두 줄까지 (시계·모양·재고 견주기) */
 .level-btn:has(> .lv-art) .lb { display: block; white-space: normal; word-break: keep-all; font-size: .82em; font-weight: 700; color: #7a6a5c; line-height: 1.25; margin-top: 2px; }
 .level-btn.on:has(> .lv-art) .lb { color: inherit; }
+
+/* 수 놀이 '문제는 어떻게 보여 줄까요?' 단추 그림 */
+.show-art, .overlay img.show-art { width: 1.9em; height: 1.9em; object-fit: contain; vertical-align: middle; background: none; border-radius: 0; }
