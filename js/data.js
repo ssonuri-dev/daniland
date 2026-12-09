@@ -61,8 +61,8 @@ window.SUBJECTS = [
     ] },
   { name: '한글', art: 'korean', icon: '🇰🇷', desc: '글자를 익혀요',
     groups: [
-      { name: '낱말 공부',        icon: '📖', desc: '그림을 보고 낱말을 익혀요' },
-      { name: '글자 쓰기·만들기', icon: '✏️', desc: '획을 긋고 자모를 붙여요' }
+      { name: '낱말 공부',        art: 'art/korean/g-words.webp', icon: '📖', desc: '그림을 보고 낱말을 익혀요' },
+      { name: '글자 쓰기·만들기', art: 'art/korean/g-letters.webp', icon: '✏️', desc: '획을 긋고 자모를 붙여요' }
     ] },
   { name: '세계', art: 'world', icon: '🌍', desc: '나라를 만나요' },
   { name: '우주', art: 'space', icon: '🪐', desc: '별과 행성을 봐요' },
@@ -314,6 +314,7 @@ window.LESSONS = [
 
   {
     id: 'ko-fruits',
+    art: 'art/korean/fruits.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '과일 이름',
@@ -341,6 +342,7 @@ window.LESSONS = [
 
   {
     id: 'ko-vehicles',
+    art: 'art/korean/vehicles.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '탈것',
@@ -368,6 +370,7 @@ window.LESSONS = [
 
   {
     id: 'ko-body',
+    art: 'art/korean/body.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '우리 몸',
@@ -391,6 +394,7 @@ window.LESSONS = [
 
   {
     id: 'ko-family',
+    art: 'art/korean/family.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '가족',
@@ -410,6 +414,7 @@ window.LESSONS = [
 
   {
     id: 'ko-food',
+    art: 'art/korean/food.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '음식',
@@ -437,6 +442,7 @@ window.LESSONS = [
 
   {
     id: 'ko-nature',
+    art: 'art/korean/nature.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '자연과 하늘',
@@ -464,6 +470,7 @@ window.LESSONS = [
 
   {
     id: 'ko-clothes',
+    art: 'art/korean/clothes.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '옷과 물건',
@@ -487,6 +494,7 @@ window.LESSONS = [
 
   {
     id: 'ko-house',
+    art: 'art/korean/house.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '집 안',
@@ -512,6 +520,7 @@ window.LESSONS = [
 
   {
     id: 'ko-school',
+    art: 'art/korean/school.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '유치원 물건',
@@ -535,6 +544,7 @@ window.LESSONS = [
 
   {
     id: 'ko-feeling',
+    art: 'art/korean/feeling.webp',
     subject: '한글',
     group: '낱말 공부',
     title: '기분',
@@ -1257,6 +1267,7 @@ window.PAGES = [
     subject: '한글',
     group: '글자 쓰기·만들기',
     title: '글자 쓰기',
+    art: 'art/korean/write.webp',
     icon: '✏️',
     meta: '획순대로 따라 써요',
     href: 'write.html',
@@ -1298,6 +1309,7 @@ window.PAGES = [
     subject: '한글',
     group: '글자 쓰기·만들기',
     title: '글자 만들기',
+    art: 'art/korean/make.webp',
     icon: '🧩',
     meta: '자음과 모음을 붙여요',
     href: 'make.html',

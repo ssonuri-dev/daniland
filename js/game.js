@@ -279,8 +279,10 @@
     usable.forEach(function (m) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (m.id === state.mode ? ' on' : '');
-      var modeIcon = storyLook && m.art
-        ? '<img class="mode-art" src="' + m.art + '" alt="">'
+      // 한글 수업의 '글자 찾기' 는 A 대신 '가' 카드 그림
+      var modeArt = (lesson.subject === '한글' && m.id === 'word') ? 'art/korean/mode-word.webp' : m.art;
+      var modeIcon = storyLook && modeArt
+        ? '<img class="mode-art" src="' + modeArt + '" alt="">'
         : '<span class="mi" aria-hidden="true">' + m.icon + '</span>';
       b.innerHTML = modeIcon + '<span class="mn">' + m.name + '</span>';
       b.addEventListener('click', function () {
