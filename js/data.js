@@ -53,7 +53,8 @@ window.SUBJECTS = [
   { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
     groups: [
       { name: '세기·비교',          icon: '🔢', art: 'art/math/g-count.webp', desc: '세어 보고 견줘요' },
-      { name: '더하기·빼기·곱하기', icon: '➕', art: 'art/math/g-calc.webp', desc: '식을 세워요' },
+      { name: '덧셈·뺄셈',          icon: '➕', art: 'art/math/g-calc.webp', desc: '더하고 빼요' },
+      { name: '곱셈·나눗셈',        icon: '✖️', art: 'art/math/times.webp', desc: '묶어 세고 나눠요' },
       { name: '수 순서·백 판',      icon: '💯', art: 'art/math/g-order.webp', desc: '수의 차례와 자리' },
       { name: '모양',               icon: '🔺', art: 'art/math/g-shape.webp', desc: '세모·네모·상자·쌓기나무' },
       { name: '재고 견주기',        icon: '📏', art: 'art/math/g-measure.webp', desc: '길이·무게·들이를 견줘요' },
@@ -1353,7 +1354,7 @@ window.PAGES = [
   },
   {
     subject: '수학',
-    group: '더하기·빼기·곱하기',
+    group: '덧셈·뺄셈',
     title: '가르기·모으기',
     icon: '🍬',
     meta: '7은 3과 몇?',
@@ -1363,7 +1364,7 @@ window.PAGES = [
   },
   {
     subject: '수학',
-    group: '더하기·빼기·곱하기',
+    group: '덧셈·뺄셈',
     title: '더하기',
     icon: '➕',
     meta: '모두 몇 개?',
@@ -1373,7 +1374,7 @@ window.PAGES = [
   },
   {
     subject: '수학',
-    group: '더하기·빼기·곱하기',
+    group: '덧셈·뺄셈',
     title: '빼기',
     icon: '➖',
     meta: '몇 개 남았을까',
@@ -1383,13 +1384,22 @@ window.PAGES = [
   },
   {
     subject: '수학',
-    group: '더하기·빼기·곱하기',
+    group: '곱셈·나눗셈',
     title: '곱하기',
     icon: '✖️',
     meta: '몇 개씩 몇 묶음',
     href: 'numbers.html?act=times',
     art: 'art/math/times.webp',
     bestKey: 'daniland.best.numbers.times'
+  },
+  {
+    subject: '수학',
+    group: '곱셈·나눗셈',
+    title: '나누기',
+    icon: '➗',
+    meta: '똑같이 나누면 몇 개씩',
+    href: 'numbers.html?act=divide',
+    bestKey: 'daniland.best.numbers.divide'
   },
   {
     subject: '수학',

@@ -3,7 +3,7 @@
  *
  * 주소 예) numbers.html?act=plus
  *
- * 놀이 9가지 (문제는 매번 새로 만들어집니다)
+ * 놀이 10가지 (문제는 매번 새로 만들어집니다)
  *   count   : 세어 보기     - 그림이 몇 개인지 숫자를 고릅니다
  *   group   : 같은 개수 찾기 - 숫자를 보고 그만큼 있는 묶음을 고릅니다
  *   more    : 더 많은 것    - 두 묶음 중 많은 쪽을 고릅니다
@@ -12,10 +12,11 @@
  *   plus    : 더하기        - 🍎🍎 ➕ 🍎 = ?  (그림 아래 '2 + 1 = ❓' 식도 같이)
  *   minus   : 빼기          - 🍎🍎🍎 중에 두 개를 먹으면 몇 개?  ('3 − 2 = ❓')
  *   times   : 곱하기        - 🍎🍎 가 세 상자면 모두 몇 개?  ('2 × 3 = ❓', 2개씩 3묶음)
+ *   divide  : 나누기        - 🍎 여섯 개를 접시 셋에 똑같이 나누면 한 접시에 몇 개?  ('6 ÷ 3 = ❓')
  *   order   : 수 순서       - 6 7 ❓ 9 에서 빠진 수를 찾습니다
  *   pattern : 패턴 잇기     - 🍎🍌🍎🍌🍎 다음에 올 그림을 찾습니다
  *
- * 더하기·빼기·곱하기는 그림 밑에 숫자 식(formulaEl)을 같이 보여 주고, 맞히면 ❓ 자리에 답이 들어갑니다 —
+ * 더하기·빼기·곱하기·나누기는 그림 밑에 숫자 식(formulaEl)을 같이 보여 주고, 맞히면 ❓ 자리에 답이 들어갑니다 —
  * 그림으로 세는 것과 기호로 적는 것이 같은 일이라는 걸 붙여 주려고요.
  * 시작 화면에서 '그림 / 식 / 그림+식' 을 고를 수 있습니다 (SHOWS · daniland.numShow, 세 놀이가 같이 씁니다).
  * 식만 볼 때는 그림 없이 식을 크게 놓고, 그림만 볼 때는 식을 뺍니다.
@@ -71,6 +72,9 @@
     // 곱하기의 단계는 '답이 어디까지' 입니다 — 9 면 3개씩 3묶음까지, 25 면 5×5, 50 이면 9개씩 6묶음까지
     { id: 'times',   name: '곱하기',        icon: '✖️', desc: '몇 개씩 몇 묶음이면 모두 몇 개일까요',
       levels: [9, 25, 50], def: 9 },
+    // 나누기 — 곱하기를 거꾸로. 단계는 곱하기와 같이 '처음 개수가 어디까지' (똑같이 나누기 — 늘 딱 나눠떨어짐)
+    { id: 'divide',  name: '나누기',        icon: '➗', desc: '똑같이 나누면 한 접시에 몇 개일까요',
+      levels: [9, 25, 50], def: 9 },
     { id: 'order',   name: '수 순서',       icon: '🪜', desc: '빠진 수를 찾아요',
       levels: [20, 50, 100], def: 20 },
     { id: 'pattern', name: '패턴 잇기',     icon: '🔁', desc: '다음에 올 그림을 찾아요',
@@ -90,7 +94,7 @@
     { id: 'both', name: '그림 + 식', icon: '<img class="show-art" src="art/math/btn-pic.webp" alt=""><img class="show-art" src="art/math/btn-eq.webp" alt="">' }
   ];
   var SHOW_KEY = 'daniland.numShow';
-  var SHOW_ACTS = ['bond', 'plus', 'minus', 'times'];
+  var SHOW_ACTS = ['bond', 'plus', 'minus', 'times', 'divide'];
 
   var el = {
     cards: document.getElementById('cards'),
@@ -349,6 +353,7 @@
     else if (state.act === 'plus') makePlus();
     else if (state.act === 'minus') makeMinus();
     else if (state.act === 'times') makeTimes();
+    else if (state.act === 'divide') makeDivide();
     else if (state.act === 'order') makeOrder();
     else if (state.act === 'pattern') makePattern();
     else makeMore();
@@ -583,6 +588,51 @@
       if (choices.length < 4 && n >= 1 && choices.indexOf(n) < 0) choices.push(n);
     });
     renderNumberCards(ans, 1, null, choices);
+  }
+
+  // ➗ 나누기 — 위에 모아 둔 것을 아래 빈 접시에 똑같이 나눕니다. '6 ÷ 3' 은 여섯 개를 세 접시에.
+  // 접시는 비워 두고(❓) 맞히면 채웁니다 — 처음부터 담아 두면 한 접시만 세면 됩니다.
+  // 보기는 곱하기처럼 묶음 수와 헷갈린 답(접시 수 · 처음 개수 − 접시 수)을 먼저 씁니다.
+  function makeDivide() {
+    var emoji = pick(EMOJIS);
+    var lim = state.max;
+    var perMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 9);
+    var grpMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 6);
+
+    var groups = UI.randInt(2, grpMax);
+    var per = UI.randInt(1, perMax);
+    while (per * groups > lim && per > 1) per -= 1;
+    var total = per * groups;
+
+    state.answer = per;
+    state.prompt = koCount(total) + ' 개를 ' + koCount(groups) + ' 접시에 똑같이 나누면 한 접시에 몇 개일까요?';
+    el.questLabel.textContent = '한 접시에 몇 개일까요?' + step();
+    eqWords(total + ' 나누기 ' + groups, '나누면');
+
+    var plates = [];
+    for (var i = 0; i < groups; i++) {
+      var plate = boxEl(opEl('❓'));
+      plate.classList.add('plate');
+      plates.push(plate);
+    }
+    var plateRow = eqRow(plates);
+    plateRow.classList.add('eq-times');
+    putProblem(eqRow([boxEl(groupEl(total, emoji, true)), opEl('⬇'), plateRow], true), [total, '÷', groups]);
+    el.stage.appendChild(listenBtn());
+
+    state.onRight = function () {
+      plates.forEach(function (p) {
+        p.innerHTML = '';
+        p.appendChild(groupEl(per, emoji, true));
+      });
+    };
+
+    var pool = [groups, per + 1, per - 1, total - groups, per + 2];
+    var choices = [per];
+    pool.forEach(function (n) {
+      if (choices.length < 4 && n >= 1 && choices.indexOf(n) < 0) choices.push(n);
+    });
+    renderNumberCards(per, 1, null, choices);
   }
 
   // ⚖️ 더 많은 것 — 두 묶음 중 많은 쪽을 고릅니다.
