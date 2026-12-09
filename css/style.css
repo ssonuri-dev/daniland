@@ -1024,6 +1024,118 @@ button {
 
 /* ---------- 숫자 공부 ---------- */
 
+.count-lesson .quest { margin: 14px 0 16px; }
+.count-lesson .quest .label {
+  margin-bottom: 12px;
+  color: #523a31;
+  font-weight: 800;
+}
+.count-board {
+  --count-cell: clamp(32px, min(13vw, 7dvh), 60px);
+  display: grid;
+  grid-template-columns: repeat(var(--count-columns), var(--count-cell));
+  align-content: center;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 440px);
+  min-height: clamp(112px, 23dvh, 190px);
+  margin-inline: auto;
+  padding: 14px;
+  border: 1px solid #eddccf;
+  border-radius: 22px;
+  background: #fff5ec;
+}
+.count-object {
+  --study-size: var(--count-cell);
+  display: grid;
+  place-items: center;
+  width: var(--count-cell);
+  height: var(--count-cell);
+  font-size: calc(var(--count-cell) * .65);
+}
+.count-lesson .quest .speak-btn {
+  margin-top: 10px;
+  padding: 6px 13px;
+  border: 1px solid #d7e5e8;
+  color: #2f5968;
+  background: #f2f8fa;
+  box-shadow: none;
+}
+.count-lesson .cards.num-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 12px);
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+.count-lesson .cards.num-cards .choice.num-card {
+  aspect-ratio: auto;
+  height: clamp(56px, 14vw, 78px);
+  padding: 0;
+  border-width: 2px;
+  border-radius: 16px;
+}
+.count-lesson .cards.num-cards .choice.num-card .num {
+  color: #47352d;
+  font-family: 'Jua', 'Nanum Gothic', sans-serif;
+  font-size: clamp(29px, 8vw, 42px);
+  font-weight: 400;
+  line-height: 1;
+}
+.count-target {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  min-width: 78px;
+  min-height: 66px;
+  padding: 4px 14px;
+  border: 1px solid #eddccf;
+  border-radius: 18px;
+  color: #523a31;
+  background: #fff5ec;
+  font: 400 clamp(42px, 10vw, 58px)/1 'Jua', 'Nanum Gothic', sans-serif;
+}
+.count-lesson #stage:has(> .count-target) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.count-lesson #stage:has(> .count-target) .speak-btn { margin-top: 0; }
+.cards.count-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 14px);
+  max-width: 700px;
+  margin-inline: auto;
+}
+.cards.count-choices--group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.count-choices .choice {
+  min-width: 0;
+  min-height: 68px;
+  justify-content: flex-start;
+  aspect-ratio: auto;
+  padding: clamp(8px, 2.5vw, 16px);
+  border-width: 2px;
+  border-radius: 18px;
+}
+.count-choices .count-board {
+  --count-cell: clamp(20px, min(8vw, 5dvh), 42px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, calc(5 * var(--count-cell) + 16px));
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.count-choices .count-object { width: 100%; height: auto; aspect-ratio: 1; }
+@media (max-width: 560px) {
+  .cards.count-choices--group {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+  .count-choices--group .count-board { --count-cell: clamp(19px, min(8vw, 3.9dvh), 34px); }
+}
+
 .big-num {
   font-size: 104px;
   font-weight: 800;

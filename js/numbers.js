@@ -33,6 +33,16 @@
   var ROUNDS = 10;
   var LANG = 'ko-KR';
   var EMOJIS = ['🍎', '🍓', '🐥', '⭐', '🍪', '🎈', '🐞', '🍇', '🐟', '🌸', '🚗', '🦋'];
+  var COUNT_ITEMS = [
+    { word: 'apple', ko: '사과', emoji: '🍎' },
+    { word: 'strawberry', ko: '딸기', emoji: '🍓' },
+    { word: 'chicken', ko: '닭', emoji: '🐔' },
+    { word: 'pear', ko: '배', emoji: '🍐' },
+    { word: 'fish', ko: '물고기', emoji: '🐟' },
+    { word: 'car', ko: '자동차', emoji: '🚗' },
+    { word: 'butterfly', ko: '나비', emoji: '🦋' },
+    { word: 'lollipop', ko: '막대 사탕', emoji: '🍭' }
+  ];
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!', '와, 다 맞혔어요!'];
 
   // 하나·둘 세는 말 (스무 개까지). 목록에 없는 수는 그냥 숫자로 읽힙니다.
@@ -125,6 +135,7 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
+  document.body.classList.toggle('count-lesson', ['count', 'group', 'more'].includes(state.act));
   state.max = loadMax(state.act);
 
   if (!window.TTS || !TTS.supported) el.voiceBtn.hidden = true;
@@ -354,13 +365,13 @@
 
   // 🔢 세어 보기 — 그림을 보여주고 개수를 고릅니다.
   function makeCount() {
-    var emoji = pick(EMOJIS);
+    var item = pick(COUNT_ITEMS);
     var n = UI.randInt(1, state.max);
 
     state.answer = n;
     state.prompt = '몇 개일까요?';
     el.questLabel.textContent = '몇 개인지 세어 볼까요?' + step();
-    el.stage.appendChild(groupEl(n, emoji));
+    el.stage.appendChild(countBoard(n, item));
     el.stage.appendChild(listenBtn());
 
     renderNumberCards(n, 1);
@@ -368,7 +379,7 @@
 
   // 🍎 같은 개수 찾기 — 숫자를 보여주고 그만큼 있는 묶음을 고릅니다.
   function makeGroup() {
-    var emoji = pick(EMOJIS);
+    var item = pick(COUNT_ITEMS);
     var n = UI.randInt(1, state.max);
 
     state.answer = n;
@@ -376,21 +387,12 @@
     el.questLabel.textContent = '숫자만큼 있는 그림을 찾아요' + step();
 
     var num = document.createElement('div');
-    num.className = 'big-num';
+    num.className = 'count-target';
     num.textContent = n;
     el.stage.appendChild(num);
     el.stage.appendChild(listenBtn());
 
-    var counts = nearNumbers(n, 3, 1);
-    el.cards.className = 'cards cols-3';
-
-    UI.shuffle(counts).forEach(function (c) {
-      var card = document.createElement('button');
-      card.className = 'choice';
-      card.appendChild(groupEl(c, emoji, true));
-      card.addEventListener('click', function () { choose(card, c); });
-      el.cards.appendChild(card);
-    });
+    renderCountChoices(UI.shuffle(nearNumbers(n, 3, 1)), item);
   }
 
   // 🍬 가르기·모으기 — 초1 첫 단원이자 덧셈·뺄셈의 뿌리입니다 (7 은 3 과 4).
@@ -584,7 +586,7 @@
 
   // ⚖️ 더 많은 것 — 두 묶음 중 많은 쪽을 고릅니다.
   function makeMore() {
-    var emoji = pick(EMOJIS);
+    var item = pick(COUNT_ITEMS);
     var a = UI.randInt(1, state.max);
     var b = UI.randInt(1, state.max);
     while (b === a) b = UI.randInt(1, state.max);
@@ -594,15 +596,7 @@
     el.questLabel.textContent = '더 많은 쪽을 눌러요' + step();
     el.stage.appendChild(listenBtn());
 
-    el.cards.className = 'cards';
-
-    [a, b].forEach(function (c) {
-      var card = document.createElement('button');
-      card.className = 'choice';
-      card.appendChild(groupEl(c, emoji, true));
-      card.addEventListener('click', function () { choose(card, c); });
-      el.cards.appendChild(card);
-    });
+    renderCountChoices([a, b], item);
   }
 
   // 🪜 수 순서 — 이어지는 네 수 가운데 하나를 가리고 찾게 합니다.
@@ -739,6 +733,30 @@
   }
 
   /* ---------- 그림 묶음 ---------- */
+
+  function countBoard(count, item) {
+    var board = document.createElement('div');
+    board.className = 'count-board';
+    board.style.setProperty('--count-columns', Math.min(count, 5));
+    for (var i = 0; i < count; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'count-object';
+      StudyArt.render(cell, item);
+      board.appendChild(cell);
+    }
+    return board;
+  }
+
+  function renderCountChoices(counts, item) {
+    el.cards.className = 'cards count-choices' + (counts.length === 3 ? ' count-choices--group' : '');
+    counts.forEach(function (count) {
+      var card = document.createElement('button');
+      card.className = 'choice';
+      card.appendChild(countBoard(count, item));
+      card.addEventListener('click', function () { choose(card, count); });
+      el.cards.appendChild(card);
+    });
+  }
 
   // 그림은 다섯 개씩 줄을 맞춰 놓습니다 — 스무 개도 한눈에 세이고,
   // 5·10·15 로 뛰어 세는 감각이 저절로 붙습니다.
