@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/analytics.js"></script>
 </head>
-<body>
+<body class="english-lesson play-lesson">
   <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
   <script src="js/gate.js"></script>
 
   <div class="wrap dodge-page">
     <div class="topbar">
-      <button class="icon-btn" id="backBtn" title="뒤로">←</button>
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
       <div class="progress"><div class="progress-bar" id="bar"></div></div>
       <div class="score" id="score">⭐ 0</div>
     </div>
@@ -48,7 +48,7 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
-    <h2>🏃 장애물 피하기</h2>
+    <h2 id="startTitle">장애물 피하기</h2>
 
     <p class="hint">다니를 좌우로 움직여 장애물을 피하고<br>깃발 🏁 까지 달려요 — 얼마나 멀리 가나 재요!</p>
     <p class="hint">간식을 먹으면 ⭐<br>부딪히면 하트가 하나 사라져요 ❤️❤️❤️</p>
@@ -59,8 +59,8 @@
     <p class="hint" id="startPick" hidden>어느 단계부터 할까요?</p>
     <div class="level-row" id="levelRow" hidden></div>
 
-    <button class="big-btn" id="startBtn">시작하기 ▶</button>
-    <button class="big-btn ghost" id="startHome">← 뒤로</button>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <!-- 결과 화면 -->
@@ -70,8 +70,8 @@
     <div class="stars" id="endStars"></div>
     <p id="endText"></p>
     <ol class="rank-list" id="endRank" hidden></ol>
-    <button class="big-btn" id="againBtn">한 번 더 🔁</button>
-    <button class="big-btn ghost" id="endHome">← 뒤로</button>
+    <button class="big-btn" id="againBtn"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">한 번 더</button>
+    <button class="big-btn ghost" id="endHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <script src="js/ui.js"></script>

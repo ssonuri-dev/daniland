@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/analytics.js"></script>
 </head>
-<body>
+<body class="english-lesson play-lesson">
   <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
   <script src="js/gate.js"></script>
 
   <div class="wrap lotto-page">
     <div class="topbar">
-      <button class="icon-btn" id="backBtn" title="뒤로">←</button>
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
       <div class="lotto-title">🎱 다니 로또</div>
       <button class="icon-btn" id="bookBtn" title="당첨 기록장">📒</button>
     </div>
@@ -61,11 +61,11 @@
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
-    <h2>🎱 다니 로또</h2>
+    <h2 id="startTitle">다니 로또</h2>
     <p class="hint">1부터 45까지 공 중에서 <b>여섯 개</b>를 골라요<br>추첨기에서 굴러 나온 공과 같으면 반짝!</p>
     <p class="hint">3개 맞으면 5등 · 4개 4등 · 5개 3등<br>5개에 보너스 공까지 2등 · 여섯 개 다 맞으면 1등!</p>
-    <button class="big-btn" id="startBtn">시작하기 ▶</button>
-    <button class="big-btn ghost" id="startHome">← 뒤로</button>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <!-- 꽝 -->
@@ -78,8 +78,8 @@
     <div class="lotto-label">당첨 번호</div>
     <div class="lotto-row" id="missDrawn"></div>
     <p class="hint" id="missCount"></p>
-    <button class="big-btn" id="missAgain">또 하기 🔁</button>
-    <button class="big-btn ghost" id="missHome">← 뒤로</button>
+    <button class="big-btn" id="missAgain"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">또 하기</button>
+    <button class="big-btn ghost" id="missHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <!-- 당첨 — 엄마 아빠한테 들고 가서 보여 주는 화면이라 단추를 누르기 전에는 안 닫힙니다 -->
@@ -97,8 +97,8 @@
         <p class="win-when" id="winWhen"></p>
         <p class="win-show">엄마 아빠한테 보여 주세요! 👀</p>
       </div>
-      <button class="big-btn" id="winAgain">또 하기 🔁</button>
-      <button class="big-btn ghost" id="winBook">📒 기록장 보기</button>
+      <button class="big-btn" id="winAgain"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">또 하기</button>
+      <button class="big-btn ghost" id="winBook"><img class="btn-icon" src="art/ui/btn-mybook.webp" alt="">기록장 보기</button>
     </div>
   </div>
 
