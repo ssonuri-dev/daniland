@@ -6883,7 +6883,11 @@ button {
 .bond-pic.gone::after { content: '✖'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; color: #e0577e; }
 @media (max-width: 440px) {
   .pic-sum { gap: 5px; }
-  .pic-sum .bond-pics { width: calc(var(--cols) * 24px + (var(--cols) - 1) * 3px); }
+  .pic-sum .bond-pics { width: calc(var(--cols) * 28px + (var(--cols) - 1) * 3px); }
   .pic-sum .bond-node { min-width: 64px; min-height: 70px; padding: 8px 6px; }
   .pic-sum .eq-op { font-size: 28px; }
 }
+/* 나누기의 그림 — 위 판의 것을 아래 접시들에 똑같이 */
+.pic-share { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 10px; }
+.pic-share > .pic-sum { margin-bottom: 0; }
+.pic-share .eq-op { font-family: 'Jua', 'Nanum Gothic', sans-serif; font-weight: 400; font-size: 32px; color: #c9ad98; line-height: 1; }

@@ -139,9 +139,9 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
-  var isCountingLesson = ['count', 'group', 'more', 'bond', 'plus', 'minus'].includes(state.act);
-  // 그림 / 식 둘 중 하나만 고르고(그림 + 식 없음), 3단계(1~20)는 늘 식 — 가르기·모으기·더하기·빼기 (2026-12-09 사용자)
-  var PLAIN_SHOW = ['bond', 'plus', 'minus'].indexOf(state.act) >= 0;
+  var isCountingLesson = ['count', 'group', 'more', 'bond', 'plus', 'minus', 'times', 'divide'].includes(state.act);
+  // 그림 / 식 둘 중 하나만 고르고(그림 + 식 없음), 10 넘는 단계는 늘 식 — 가르기·모으기·더하기·빼기·곱하기·나누기 (2026-12-09 사용자)
+  var PLAIN_SHOW = ['bond', 'plus', 'minus', 'times', 'divide'].indexOf(state.act) >= 0;
   document.body.classList.toggle('count-lesson', isCountingLesson);
   // 세어 보기·가르기 모으기는 다시 듣기 단추를 물음 바로 옆에 둡니다
   if (state.act === 'count' || PLAIN_SHOW) {
@@ -328,16 +328,6 @@
     el.questLabel.textContent = verb + ' 얼마일까요?' + step();
   }
 
-  // 더하기·빼기·곱하기의 문제 그림과 식을 보기 방식에 맞춰 놓습니다.
-  // pictureEl 은 그림 줄, parts 는 식 ([3, '+', 2]). 식만 볼 때는 식을 크게 놓습니다.
-  function putProblem(pictureEl, parts) {
-    if (state.show !== 'eq') el.stage.appendChild(pictureEl);
-    if (state.show !== 'pic') {
-      var f = formulaEl(parts);
-      if (state.show === 'eq') f.classList.add('eq-only');
-      el.stage.appendChild(f);
-    }
-  }
 
   // 더하기·빼기 (2026-12-09 가르기·모으기와 같은 모양) — 그림이면 살구빛 판의 그림만 '… = ?', 식이면 식만 크게.
   // 그림과 숫자를 같이 두지 않습니다. 맞히면 '?' 칸에 답만큼 그림이 들어갑니다.
@@ -625,7 +615,6 @@
   // ✖️ 곱하기 — 같은 개수가 든 상자가 여러 개. '2개씩 3묶음' 이 2 × 3 입니다.
   // 보기는 정답 ±1 보다 '한 묶음 더·덜'(정답 ± 개수)을 먼저 씁니다 — 묶음으로 세는지 보려고요.
   function makeTimes() {
-    var emoji = pick(EMOJIS);
     var lim = state.max;
     var perMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 9);
     var grpMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 6);
@@ -639,12 +628,10 @@
     el.questLabel.textContent = '모두 몇 개일까요?' + step();
     eqWords(per + ' 곱하기 ' + groups, '곱하면');
 
-    var boxes = [];
-    for (var i = 0; i < groups; i++) boxes.push(boxEl(groupEl(per, emoji, true)));
-    var row = eqRow(boxes);
-    row.classList.add('eq-times');
-    putProblem(row, [per, '×', groups]);
-    el.stage.appendChild(listenBtn());
+    // 그림이면 같은 개수가 든 살구빛 판 여러 개 '… = ?' (1단계만 — 2·3단계는 그림이 너무 많아 식)
+    var item = pick(COUNT_ITEMS), boxes = [];
+    for (var i = 0; i < groups; i++) boxes.push(picNode(per, item));
+    plainProblem(boxes, [per, '×', groups], item);
 
     var ans = state.answer;
     var pool = [ans - per, ans + per, ans - groups, ans + groups, ans - 1, ans + 1];
@@ -659,7 +646,6 @@
   // 접시는 비워 두고(❓) 맞히면 채웁니다 — 처음부터 담아 두면 한 접시만 세면 됩니다.
   // 보기는 곱하기처럼 묶음 수와 헷갈린 답(접시 수 · 처음 개수 − 접시 수)을 먼저 씁니다.
   function makeDivide() {
-    var emoji = pick(EMOJIS);
     var lim = state.max;
     var perMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 9);
     var grpMax = lim <= 9 ? 3 : (lim <= 25 ? 5 : 6);
@@ -674,23 +660,39 @@
     el.questLabel.textContent = '한 접시에 몇 개일까요?' + step();
     eqWords(total + ' 나누기 ' + groups, '나누면');
 
-    var plates = [];
-    for (var i = 0; i < groups; i++) {
-      var plate = boxEl(opEl('❓'));
-      plate.classList.add('plate');
-      plates.push(plate);
+    if (eqShown()) {
+      var f = formulaEl([total, '÷', groups]);
+      f.classList.add('eq-only');
+      el.stage.appendChild(f);
+    } else {
+      // 위 살구빛 판의 그림을 아래 빈 접시(점선 '?')에 똑같이 — 맞히면 접시마다 그림이 들어갑니다
+      var item = pick(COUNT_ITEMS), plates = [];
+      var plateRow = document.createElement('div');
+      plateRow.className = 'pic-sum';
+      for (var i = 0; i < groups; i++) {
+        var plate = document.createElement('div');
+        plate.className = 'bond-node q';
+        plate.innerHTML = '<div class="bond-num">?</div>';
+        plates.push(plate);
+        plateRow.appendChild(plate);
+      }
+      var col = document.createElement('div');
+      col.className = 'pic-share';
+      var top = document.createElement('div');
+      top.className = 'pic-sum';
+      top.appendChild(picNode(total, item));
+      col.appendChild(top);
+      col.appendChild(opEl('↓'));
+      col.appendChild(plateRow);
+      el.stage.appendChild(col);
+      state.onRight = function () {
+        plates.forEach(function (p) {
+          var filled = picNode(per, item);
+          filled.classList.add('filled');
+          p.parentNode.replaceChild(filled, p);
+        });
+      };
     }
-    var plateRow = eqRow(plates);
-    plateRow.classList.add('eq-times');
-    putProblem(eqRow([boxEl(groupEl(total, emoji, true)), opEl('⬇'), plateRow], true), [total, '÷', groups]);
-    el.stage.appendChild(listenBtn());
-
-    state.onRight = function () {
-      plates.forEach(function (p) {
-        p.innerHTML = '';
-        p.appendChild(groupEl(per, emoji, true));
-      });
-    };
 
     var pool = [groups, per + 1, per - 1, total - groups, per + 2];
     var choices = [per];
@@ -875,44 +877,8 @@
     });
   }
 
-  // 그림은 다섯 개씩 줄을 맞춰 놓습니다 — 스무 개도 한눈에 세이고,
-  // 5·10·15 로 뛰어 세는 감각이 저절로 붙습니다.
-  // goneFrom 이 있으면 그 번째부터는 '먹은 것' 으로 흐리게 그립니다 (빼기).
-  function groupEl(count, emoji, small, goneFrom) {
-    var g = document.createElement('div');
-    // w5 = 한 줄이 다섯 칸으로 꽉 차는 크기 (카드 안에서 그림을 더 줄여야 하는 기준)
-    g.className = 'group' + (small || count > 6 ? ' small' : '') +
-                  (count >= 5 ? ' w5' : '') + (count > 10 ? ' tiny' : '');
-    var row = null;
 
-    for (var i = 0; i < count; i++) {
-      if (i % 5 === 0) {
-        row = document.createElement('div');
-        row.className = 'grow';
-        g.appendChild(row);
-      }
-      var s = document.createElement('span');
-      s.textContent = emoji;
-      if (typeof goneFrom === 'number' && i >= goneFrom) s.className = 'gone';
-      row.appendChild(s);
-    }
-    return g;
-  }
 
-  // column 을 주면 세로로 쌓습니다 (더하기 — CSS 의 .eq-col 주석 참고)
-  function eqRow(parts, column) {
-    var row = document.createElement('div');
-    row.className = 'eq-row' + (column ? ' eq-col' : '');
-    parts.forEach(function (x) { row.appendChild(x); });
-    return row;
-  }
-
-  function boxEl(child) {
-    var box = document.createElement('div');
-    box.className = 'eq-box';
-    box.appendChild(child);
-    return box;
-  }
 
   function opEl(text) {
     var op = document.createElement('div');
