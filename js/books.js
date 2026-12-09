@@ -51,5 +51,35 @@ window.BOOKS = [
         text: 'Dani is home with her crown. "Thank you, my *friends*!" The end.',
         ko: '다니가 왕관을 쓰고 집에 왔어요. "고마워, 친구들아!" 끝.' }
     ]
+  },
+
+  {
+    id: 'sleep',
+    title: "Dani Can't Sleep",
+    titleKo: '잠이 안 와요',
+    coverBook: 'art/books/sleep.webp',
+    pages: [
+      { img: 'p1',
+        text: "It is night. Dani is in bed. But she can't *sleep*!",
+        ko: '밤이에요. 다니는 침대에 누웠어요. 그런데 잠이 안 와요!' },
+      { img: 'p2',
+        text: 'The kitten brings warm *milk*. Gulp, gulp. Is Dani sleepy? No! Not sleepy!',
+        ko: '고양이가 따뜻한 우유를 가져와요. 꿀꺽꿀꺽. 다니가 졸릴까요? 아니요! 안 졸려요!' },
+      { img: 'p3',
+        text: 'The puppy brings a *cookie*. Crunch, crunch. Is Dani sleepy? No! Not sleepy!',
+        ko: '강아지가 쿠키를 가져와요. 바삭바삭. 다니가 졸릴까요? 아니요! 안 졸려요!' },
+      { img: 'p4',
+        text: 'Tap, tap! A kind *witch* is at the window. "Let\'s fly to the moon!"',
+        ko: '톡톡! 착한 마녀가 창문 밖에 있어요. "달까지 날아가자!"' },
+      { img: 'p5',
+        text: 'Dani gets in a *rocket*. Three, two, one... Zoom!',
+        ko: '다니가 로켓에 타요. 셋, 둘, 하나… 슝!' },
+      { img: 'p6',
+        text: 'The *moon* yawns. "Good night, Dani. Time to sleep."',
+        ko: '달님이 하품을 해요. "잘 자, 다니야. 이제 잘 시간이야."' },
+      { img: 'p7',
+        text: 'Dani is back in bed. Yawn... *Good night*! The end.',
+        ko: '다니가 침대로 돌아왔어요. 하아암… 잘 자요! 끝.' }
+    ]
   }
 ];

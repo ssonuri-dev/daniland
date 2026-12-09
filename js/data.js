@@ -47,7 +47,7 @@ window.SUBJECTS = [
   { name: '영어', art: 'english', icon: '🔤', desc: '듣고 찾고 짝 맞춰요',
     groups: [
       { name: '단어 공부', icon: '📖', art: 'art/english/vocabulary.webp', desc: '그림을 보고 낱말을 익혀요' },
-      { name: '책 읽기',   icon: '📚', art: 'art/english/reading.webp', desc: '그림책을 읽고 만들어요' },
+      { name: '책 읽기',   icon: '📚', art: 'art/english/reading.webp', desc: '그림책을 읽어요' },
       { name: '문장·놀이', icon: '🎮', art: 'art/english/sentences.webp', desc: '배운 문장으로 놀아요' }
     ] },
   { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
