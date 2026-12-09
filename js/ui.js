@@ -221,6 +221,7 @@
     var file = here.split('?')[0];
     var act = /[?&]act=([^&]+)/.exec(location.search);
     var list = window.PAGES || [], first = null;
+    for (var j = 0; j < list.length; j++) if (list[j].href === here) return list[j];   // 주소가 똑같은 카드가 먼저 (write.html?lang=en)
     for (var i = 0; i < list.length; i++) {
       var h = list[i].href || '';
       if (h.split('?')[0] !== file) continue;

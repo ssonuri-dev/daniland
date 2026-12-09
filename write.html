@@ -34,26 +34,26 @@
     <div class="write-hint" id="hint"></div>
 
     <div class="tools">
-      <button class="chip" id="showBtn">✍️ 어떻게 쓸까</button>
-      <button class="chip" id="soundBtn">🔊 소리</button>
+      <button class="chip" id="showBtn"><img class="chip-icon" src="art/english/mode-write.webp" alt="">어떻게 쓸까</button>
+      <button class="chip" id="soundBtn" data-speak><img class="chip-icon" src="art/ui/chip-speak.webp" alt="">소리</button>
       <button class="chip" id="clearBtn">🗑️ 다시</button>
       <button class="chip" id="skipBtn" hidden>▶ 넘어가기</button>
-      <button class="chip" id="voiceBtn">🎤 목소리</button>
+      <button class="chip" id="voiceBtn"><img class="chip-icon" src="art/ui/chip-voice.webp" alt="">목소리</button>
     </div>
   </div>
 
   <!-- 시작 화면 -->
   <div class="overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
-    <h2>✏️ 글자 쓰기</h2>
+    <h2 id="startTitle">✏️ 글자 쓰기</h2>
 
     <p class="hint">무엇을 써 볼까요?</p>
     <div class="mode-row" id="setRow"></div>
 
     <p class="hint" id="setHint"></p>
 
-    <button class="big-btn" id="startBtn">시작하기 ▶</button>
-    <button class="big-btn ghost" id="startHome">← 뒤로</button>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <!-- 결과 화면 -->
@@ -62,9 +62,9 @@
     <h2 id="endTitle">참 잘했어요!</h2>
     <div class="stars" id="endStars"></div>
     <p id="endText"></p>
-    <button class="big-btn" id="againBtn">한 번 더 🔁</button>
-    <button class="big-btn ghost" id="endSets">다른 글자 ↺</button>
-    <button class="big-btn ghost" id="endHome">← 뒤로</button>
+    <button class="big-btn" id="againBtn"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">한 번 더</button>
+    <button class="big-btn ghost" id="endSets"><img class="btn-icon" src="art/english/mode-word.webp" alt="">다른 글자</button>
+    <button class="big-btn ghost" id="endHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <script src="js/ui.js"></script>
