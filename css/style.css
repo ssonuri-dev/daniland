@@ -6456,3 +6456,28 @@ button {
 
 /* 작은 단추(chip) 앞 그림 — 다시 듣기·뜻·목소리 (art/ui/chip-*.webp) */
 .chip-icon { width: 1.35em; height: 1.35em; margin-right: 5px; vertical-align: -0.32em; object-fit: contain; }
+
+/* ---------- 영어 화면 글자 크기 단계 (2026-12-09 사용자: 단추가 제목보다 크고 들쭉날쭉) ----------
+   제목 > 큰 단추 > 안내문 > 놀이·단계 단추 > 꼬리표. 폰 / 태블릿(700px~) 두 단계만 씁니다. */
+.english-lesson {
+  --fs-title: 28px;
+  --fs-btn: 19px;
+  --fs-hint: 16px;
+  --fs-pick: 15px;
+  --fs-tag: 13px;
+}
+@media (min-width: 700px) {
+  .english-lesson { --fs-title: 36px; --fs-btn: 20px; --fs-hint: 17px; --fs-pick: 16px; }
+}
+.english-lesson .overlay h2,
+.english-lesson.book-lesson #startTitle { font-size: var(--fs-title); }
+.english-lesson .overlay .big-btn { font-size: var(--fs-btn); padding-top: 13px; padding-bottom: 14px; }
+.english-lesson .overlay p,
+.english-lesson .overlay .hint { font-size: var(--fs-hint); }
+.english-lesson .mode-btn .mn,
+.english-lesson .level-btn:not(:has(> .lv-art)) { font-size: var(--fs-pick); }
+.english-lesson .overlay .lesson-path { font-size: var(--fs-tag); }
+.english-lesson .speak-btn { font-size: var(--fs-btn); }
+.english-lesson .speak-btn.small { font-size: var(--fs-hint); }
+.english-lesson .quest .label { font-size: var(--fs-hint); }
+.english-lesson .chip { font-size: var(--fs-pick); }
