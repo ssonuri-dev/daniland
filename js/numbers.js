@@ -135,7 +135,8 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
-  document.body.classList.toggle('count-lesson', ['count', 'group', 'more'].includes(state.act));
+  var isCountingLesson = ['count', 'group', 'more'].includes(state.act);
+  document.body.classList.toggle('count-lesson', isCountingLesson);
   state.max = loadMax(state.act);
 
   if (!window.TTS || !TTS.supported) el.voiceBtn.hidden = true;
@@ -823,7 +824,9 @@
     b.className = 'speak-btn small';
     b.id = 'speakBtn';
     b.setAttribute('data-speak', '');   // 스피커 그림 단추 — '우리말 스스로 읽기' 중에도 소리 (tts.js)
-    b.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">다시 듣기';
+    b.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">';
+    if (isCountingLesson) b.setAttribute('aria-label', '다시 듣기');
+    else b.append('다시 듣기');
     b.addEventListener('click', speakPrompt);
     return b;
   }
