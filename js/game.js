@@ -390,9 +390,16 @@
     var btn = document.createElement('button');
     btn.className = 'speak-btn' + (state.mode === 'word' ? ' small' : '');
     btn.id = 'speakBtn';
-    btn.textContent = state.mode === 'word' ? '🔊 들어보기' : '🔊 다시 듣기';
+    speakLabel(btn, state.mode === 'word' ? '들어보기' : '다시 듣기');
     btn.addEventListener('click', speakTarget);
     el.stage.appendChild(btn);
+  }
+
+  // 소리 단추 — 🔊 이모지 대신 스피커 그림 (2026-12-09). data-speak 는 '우리말 스스로 읽기' 중에도 소리 나게 (tts.js)
+  function speakLabel(btn, text) {
+    btn.setAttribute('data-speak', '');
+    btn.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">';
+    btn.appendChild(document.createTextNode(text));
   }
 
   function nextRound() {
@@ -593,7 +600,7 @@
     var btn = document.createElement("button");
     btn.className = "speak-btn small";
     btn.id = "speakBtn";
-    btn.textContent = "🔊 다음은?";
+    speakLabel(btn, '다음은?');
     btn.addEventListener("click", speakNext);
     el.stage.appendChild(btn);
 
