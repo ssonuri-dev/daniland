@@ -38,8 +38,8 @@
   var FAR = 16 * R;         // 이보다 멀어지면 '날아갔다'
 
   var ACTS = [
-    { id: 'free',    name: '쏘아 보기', icon: '🚀', desc: '빠르기를 골라 쏘아 봐요' },
-    { id: 'mission', name: '임무',      icon: '🎯', desc: '임무 여섯 개 — 알맞은 빠르기를 찾아요' }
+    { id: 'free',    name: '쏘아 보기', icon: '🚀', art: 'art/space/card-rocket.webp', desc: '빠르기를 골라 쏘아 봐요' },
+    { id: 'mission', name: '임무',      icon: '🎯', art: 'art/space/m-target.webp', desc: '임무 여섯 개 — 알맞은 빠르기를 찾아요' }
   ];
 
   // 임무 — lo~hi 는 맞는 빠르기(1초에 km). 바깥이면 '더 빠르게/느리게' 로 알려 줍니다
@@ -621,7 +621,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'mission' ? UI.readBest(BEST_KEY + '.mission') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

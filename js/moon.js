@@ -37,9 +37,9 @@
   var QUIZ_ROUNDS = 10;
 
   var ACTS = [
-    { id: 'phase',   name: '달의 모양', icon: '🌙', desc: '달을 돌려 보면 모양이 바뀌어요 — 오늘 달부터' },
-    { id: 'eclipse', name: '일식·월식', icon: '🌑', desc: '해·지구·달이 한 줄로 서면?' },
-    { id: 'quiz',    name: '퀴즈',      icon: '❓', desc: '달 모양 이름과 일식·월식 열 문제' }
+    { id: 'phase',   name: '달의 모양', icon: '🌙', art: 'art/space/m-crescent.webp', desc: '달을 돌려 보면 모양이 바뀌어요 — 오늘 달부터' },
+    { id: 'eclipse', name: '일식·월식', icon: '🌑', art: 'art/space/m-eclipse.webp', desc: '해·지구·달이 한 줄로 서면?' },
+    { id: 'quiz',    name: '퀴즈',      icon: '❓', art: 'art/space/m-quiz.webp', desc: '달 모양 이름과 일식·월식 열 문제' }
   ];
 
   // 모양 — 달의 나이(삭에서 지난 날) 범위
@@ -782,7 +782,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'quiz' ? UI.readBest(BEST_KEY + '.quiz') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

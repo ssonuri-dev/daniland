@@ -1002,6 +1002,7 @@ window.PAGES = [
     title: '태양계',
     icon: '🪐',
     meta: '3D 우주 구경 · 행성 찾기 · 퀴즈',
+    art: 'art/space/card-solar.webp',
     href: 'space.html',
     bestKey: 'daniland.best.space'
   },
@@ -1011,7 +1012,7 @@ window.PAGES = [
     title: '별의 일생',
     icon: '⭐',
     meta: '별 키우기 · 순서 맞추기 · 퀴즈',
-    art: 'art/star.webp',
+    art: 'art/space/card-star.webp',
     href: 'star.html',
     bestKey: 'daniland.best.star'
   },
@@ -1021,6 +1022,7 @@ window.PAGES = [
     title: '낮과 밤·계절',
     icon: '🌍',
     meta: '자전·공전 이야기 · 돌려 보기 · 퀴즈 · 다른 행성',
+    art: 'art/space/card-earth.webp',
     href: 'earth.html',
     bestKey: 'daniland.best.earth'
   },
@@ -1030,6 +1032,7 @@ window.PAGES = [
     title: '우주 쓰레기',
     icon: '🛰️',
     meta: '지구 둘레 구경하기 · 그물로 청소하기 · 퀴즈 · 피하기',
+    art: 'art/space/card-debris.webp',
     href: 'debris.html',
     bestKey: 'daniland.best.debris'
   },
@@ -1039,6 +1042,7 @@ window.PAGES = [
     title: '대기권',
     icon: '🌤️',
     meta: '땅에서 우주까지 올라가 보기 · 왜 불탈까 · 어디에 있을까',
+    art: 'art/space/card-atmos.webp',
     href: 'atmosphere.html',
     bestKey: 'daniland.best.air'
   },
@@ -1048,6 +1052,7 @@ window.PAGES = [
     title: '로켓 만들기',
     icon: '🔧',
     meta: '단·연료통·엔진을 골라 쏘아 올리기 · 어떻게 날까 · 로켓 속',
+    art: 'art/space/card-rocket-build.webp',
     href: 'rocket.html',
     bestKey: 'daniland.best.rocket'
   },
@@ -1057,7 +1062,7 @@ window.PAGES = [
     title: '로켓 쏘기',
     icon: '🚀',
     meta: '옆으로 쏘면 떨어질까 돌까 · 임무',
-    art: 'art/orbit.webp',
+    art: 'art/space/card-rocket.webp',
     href: 'orbit.html',
     bestKey: 'daniland.best.orbit'
   },
@@ -1067,6 +1072,7 @@ window.PAGES = [
     title: '행성에서 점프',
     icon: '🦘',
     meta: '달·화성·목성에서 폴짝 · 저울 숫자 · 퀴즈',
+    art: 'art/space/card-jump.webp',
     href: 'jump.html',
     bestKey: 'daniland.best.jump'
   },
@@ -1076,7 +1082,7 @@ window.PAGES = [
     title: '달',
     icon: '🌙',
     meta: '달의 모양 (오늘 달부터) · 일식·월식 · 퀴즈',
-    art: 'art/moon.webp',
+    art: 'art/space/card-moon.webp',
     href: 'moon.html',
     bestKey: 'daniland.best.moon'
   },
@@ -1086,6 +1092,7 @@ window.PAGES = [
     title: '별자리',
     icon: '✨',
     meta: '별 잇기 · 오늘 밤 서울 하늘 · 퀴즈',
+    art: 'art/space/card-constellation.webp',
     href: 'constellation.html',
     bestKey: 'daniland.best.sky'
   },
@@ -1095,6 +1102,7 @@ window.PAGES = [
     title: '우주정거장의 하루',
     icon: '👩‍🚀',
     meta: '먹고 자고 씻기 구경 · 둥둥 놀이 · 퀴즈',
+    art: 'art/space/card-iss.webp',
     href: 'iss.html',
     bestKey: 'daniland.best.iss'
   },
@@ -1106,7 +1114,7 @@ window.PAGES = [
     title: '전기 회로',
     icon: '💡',
     meta: '전선을 이어 불 켜기 · 한 줄과 갈래 · 통할까 안 통할까 · 마음대로',
-    art: 'art/circuit.webp',
+    art: 'art/circuit-loop.webp',
     href: 'circuit.html',
     bestKey: 'daniland.best.circuit'
   },

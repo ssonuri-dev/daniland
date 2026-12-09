@@ -71,9 +71,9 @@
   var STAGE_COLORS = ['#ff6b6b', '#ffd166', '#5ec8ff'];
 
   var ACTS = [
-    { id: 'build',  name: '만들어 쏘기', icon: '🔧', desc: '단·연료통·엔진을 골라 로켓을 만들고 쏘아요 — 목표 다섯' },
-    { id: 'why',    name: '어떻게 날까', icon: '🎈', desc: '풍선을 불어 놓아 보고, 어느 쪽으로 갈지 맞혀요' },
-    { id: 'inside', name: '로켓 속',     icon: '🔍', desc: '로켓 속을 잘라 봐요 — 누르면 이름과 하는 일' }
+    { id: 'build',  name: '만들어 쏘기', icon: '🔧', art: 'art/space/card-rocket-build.webp', desc: '단·연료통·엔진을 골라 로켓을 만들고 쏘아요 — 목표 다섯' },
+    { id: 'why',    name: '어떻게 날까', icon: '🎈', art: 'art/space/m-balloon.webp', desc: '풍선을 불어 놓아 보고, 어느 쪽으로 갈지 맞혀요' },
+    { id: 'inside', name: '로켓 속',     icon: '🔍', art: 'art/space/m-rocket-inside.webp', desc: '로켓 속을 잘라 봐요 — 누르면 이름과 하는 일' }
   ];
 
   var el = {
@@ -1652,7 +1652,7 @@
       var best = a.id === 'inside' ? null : UI.readBest(BEST_KEY + '.' + a.id);
       var mark = best ? '⭐ ' + best.stars + '/' + best.total : '';
       if (a.id === 'inside' && inside.seen.length) mark = '👀 ' + inside.seen.length + '/' + PART_ORDER.length;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + mark + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

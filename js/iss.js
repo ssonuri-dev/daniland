@@ -29,9 +29,9 @@
   var QUIZ_ROUNDS = 10;
 
   var ACTS = [
-    { id: 'day',   name: '하루 구경', icon: '🏠', desc: '먹고, 자고, 씻고 — 우주에서는 어떻게 할까?' },
-    { id: 'float', name: '둥둥 놀이', icon: '🎈', desc: '물건을 끌어 던져 봐요. 지구라면?' },
-    { id: 'quiz',  name: '퀴즈',      icon: '❓', desc: '우주정거장 열 문제' }
+    { id: 'day',   name: '하루 구경', icon: '🏠', art: 'art/space/m-helmet.webp', desc: '먹고, 자고, 씻고 — 우주에서는 어떻게 할까?' },
+    { id: 'float', name: '둥둥 놀이', icon: '🎈', art: 'art/space/m-balloon.webp', desc: '물건을 끌어 던져 봐요. 지구라면?' },
+    { id: 'quiz',  name: '퀴즈',      icon: '❓', art: 'art/space/m-quiz.webp', desc: '우주정거장 열 문제' }
   ];
 
   var SCENES = [
@@ -711,7 +711,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'quiz' ? UI.readBest(BEST_KEY + '.quiz') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

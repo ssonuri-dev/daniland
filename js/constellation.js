@@ -34,9 +34,9 @@
   var QUIZ_ROUNDS = 8;
 
   var ACTS = [
-    { id: 'draw',    name: '별 잇기',      icon: '✏️', desc: '반짝이는 별을 차례로 눌러 이어요' },
-    { id: 'tonight', name: '오늘 밤 하늘', icon: '🔭', desc: '서울에서 올려다본 오늘 밤 하늘' },
-    { id: 'quiz',    name: '퀴즈',         icon: '❓', desc: '별 모양을 보고 이름을 맞혀요' }
+    { id: 'draw',    name: '별 잇기',      icon: '✏️', art: 'art/space/card-constellation.webp', desc: '반짝이는 별을 차례로 눌러 이어요' },
+    { id: 'tonight', name: '오늘 밤 하늘', icon: '🔭', art: 'art/space/m-telescope.webp', desc: '서울에서 올려다본 오늘 밤 하늘' },
+    { id: 'quiz',    name: '퀴즈',         icon: '❓', art: 'art/space/m-quiz.webp', desc: '별 모양을 보고 이름을 맞혀요' }
   ];
 
   // 별자리 — stars: [이름, 적경(시), 적위(도), 등급], strokes: 잇는 차례(별 번호), 같은 별을 다시 지나도 됩니다
@@ -720,7 +720,7 @@
       var mb = '';
       if (a.id === 'quiz') { var best = UI.readBest(BEST_KEY + '.quiz'); if (best) mb = '⭐ ' + best.stars + '/' + best.total; }
       if (a.id === 'draw') { var n = loadDrawn().length; if (n) mb = '✨ ' + n + '/' + SKY.length; }
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span><span class="mb">' + mb + '</span>';
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span><span class="mb">' + mb + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;
         UI.saveValue(ACT_KEY, a.id);

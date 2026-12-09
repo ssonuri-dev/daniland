@@ -290,7 +290,7 @@
   }
   function dress() {
     var title = document.getElementById('startTitle');
-    if (!document.body.classList.contains('english-lesson') || !title || /play\.html$/.test(location.pathname)) return;
+    if (!(document.body.classList.contains('english-lesson') || document.body.classList.contains('space-body')) || !title || /play\.html$/.test(location.pathname)) return;
     var c = card();
     if (!c) return;
     function apply() {

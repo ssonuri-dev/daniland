@@ -38,6 +38,9 @@
   var grid = document.createElement('div');
   grid.className = 'lesson-grid';
 
+  // 우주 과목은 목록부터 까만 우주 — 그림도 사진처럼 (2026-12-09 사용자)
+  if (subject.name === '우주') document.body.classList.add('space-catalog');
+
   if (group) {
     // 묶음 안의 카드 — ← 는 과목 페이지로
     document.title = group.name + ' · ' + subject.name + ' · 다니랜드 🐾';

@@ -6743,3 +6743,98 @@ button {
   filter: grayscale(1);
   opacity: .3;
 }
+
+/* =========================================================================
+ * 우주 개편 (2026-12-09 사용자) — 까만 테마는 그대로, 이모지 대신 사진처럼 보이는 그림.
+ * 동화풍 수업 화면(english-lesson)과 같은 짜임(꼬리표 · 제목 앞 카드 그림 · 같은 너비의 납작한 큰 단추 ·
+ * 놀이 단추 그림)을 어두운 색으로 칠합니다. 그림은 art/space/ (실제 사진을 오려 낸 것 + Codex 사실풍).
+ * ========================================================================= */
+
+/* 우주 과목 목록 (subject.html?name=우주 — subject.js 가 body 에 space-catalog) */
+.catalog-page.space-catalog {
+  --catalog-ivory: #05070f;
+  color: #e8edff;
+  background: #04050c radial-gradient(130% 80% at 50% 0%, #17204a 0%, #0a0d20 45%, #04050c 100%) fixed;
+}
+.space-catalog .hero { background: transparent; }
+.space-catalog .hero h1 { color: #ffe08a; }
+.space-catalog .hero p { color: #a9b6e0; }
+.space-catalog .subject-hero .subject-art {
+  background: url('../art/space/card-solar.webp') center / contain no-repeat;
+  filter: none;
+  border-radius: 0;
+}
+.space-catalog .icon-btn { background: rgba(255, 255, 255, 0.11); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45); }
+.space-catalog .header-nav-icon { filter: invert(1) brightness(1.6); }
+.space-catalog .lesson-card {
+  color: #e8edff;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.13);
+}
+.space-catalog .lesson-card .name { color: #f3f5ff; }
+.space-catalog .meta { color: #a9b6e0; }
+.space-catalog .lesson-card .best { color: #ffd36b; }
+.space-catalog .lesson-art { border-radius: 0; }
+.space-catalog .foot, .space-catalog .catalog-note { color: #7f8bb5; }
+@media (hover: hover) {
+  .space-catalog .lesson-card:hover { border-color: rgba(255, 224, 138, 0.55); }
+}
+
+/* 시작·결과 화면 — 꼬리표 · 제목 앞 그림 (ui.js 의 dress) */
+.space-body .overlay .lesson-path {
+  margin: 0;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: #cfd8ff;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: var(--fs-tag, 13px);
+  font-weight: 800;
+}
+.space-body #startTitle { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.space-body .overlay .lesson-title-art { width: clamp(48px, 11vw, 60px); height: auto; background: none; border-radius: 0; }
+
+/* 놀이 단추 그림 */
+.space-body .mode-btn .mode-art,
+.space-body .overlay .mode-btn img.mode-art {
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 2px;
+  object-fit: contain;
+  background: none;
+  border-radius: 0;
+}
+.space-body .mode-btn { border: 1px solid rgba(255, 255, 255, 0.12); }
+.space-body .mode-btn.on { background: rgba(255, 224, 138, 0.12); border-color: #ffe08a; color: #ffe08a; }
+
+/* 큰 단추 — 영어·수학 화면과 같은 모양(같은 너비 · 납작 · 핑크), 버금 단추는 어두운 유리 */
+.space-body .overlay .big-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(280px, 100%);
+  min-width: 0;
+  padding: 13px 16px 14px;
+  border-radius: 999px;
+  font-size: var(--fs-btn, 20px);
+  white-space: nowrap;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.space-body .overlay .big-btn:not(.ghost) {
+  color: #fff;
+  background: #ff8fab;
+  border: 0;
+  box-shadow: 0 4px 0 #e8708d;
+}
+.space-body .overlay .big-btn.ghost {
+  color: #dbe3ff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+.space-body .overlay .big-btn:active { transform: translateY(3px); }
+.space-body .overlay .big-btn .btn-icon { margin-right: 0; }
+.space-catalog .lesson-art { height: 88px; }
+.space-body .overlay p { word-break: keep-all; }

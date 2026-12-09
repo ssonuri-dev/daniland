@@ -74,9 +74,9 @@
   ];
 
   var ACTS = [
-    { id: 'look', name: '구경하기',  icon: '🔭', desc: '돌려 보다가 행성을 누르면 그 행성 이야기로 가요' },
-    { id: 'find', name: '행성 찾기', icon: '🔍', desc: '다니가 말하는 행성을 우주에서 찾아 눌러요' },
-    { id: 'quiz', name: '퀴즈',      icon: '❓', desc: '태양계에 대해 물어봐요' }
+    { id: 'look', name: '구경하기',  icon: '🔭', art: 'art/space/m-telescope.webp', desc: '돌려 보다가 행성을 누르면 그 행성 이야기로 가요' },
+    { id: 'find', name: '행성 찾기', icon: '🔍', art: 'art/space/m-find.webp', desc: '다니가 말하는 행성을 우주에서 찾아 눌러요' },
+    { id: 'quiz', name: '퀴즈',      icon: '❓', art: 'art/space/m-quiz.webp', desc: '태양계에 대해 물어봐요' }
   ];
 
   var ORDER = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
@@ -950,7 +950,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 

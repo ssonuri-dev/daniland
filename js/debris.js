@@ -41,10 +41,10 @@
   var TWO_PI = Math.PI * 2;
 
   var ACTS = [
-    { id: 'look',  name: '구경하기', icon: '👀', desc: '지구 둘레를 도는 것들을 눌러 봐요' },
-    { id: 'clean', name: '청소하기', icon: '🧹', desc: '회색 쓰레기를 그물로 잡아요 — 일하는 위성은 빼고요' },
-    { id: 'quiz',  name: '퀴즈',     icon: '❓', desc: '우주 쓰레기 문제 열 개' },
-    { id: 'dodge', name: '피하기',   icon: '🛰️', desc: '쓰레기가 다가오면 우주정거장을 위아래로 옮겨요' }
+    { id: 'look',  name: '구경하기', icon: '👀', art: 'art/space/m-binoculars.webp', desc: '지구 둘레를 도는 것들을 눌러 봐요' },
+    { id: 'clean', name: '청소하기', icon: '🧹', art: 'art/space/m-net.webp', desc: '회색 쓰레기를 그물로 잡아요 — 일하는 위성은 빼고요' },
+    { id: 'quiz',  name: '퀴즈',     icon: '❓', art: 'art/space/m-quiz.webp', desc: '우주 쓰레기 문제 열 개' },
+    { id: 'dodge', name: '피하기',   icon: '🛰️', art: 'art/space/card-iss.webp', desc: '쓰레기가 다가오면 우주정거장을 위아래로 옮겨요' }
   ];
   var LANES = [0.3, 0.52, 0.74];   // 피하기 — 세 길의 높이 (화면 몫)
 
@@ -1152,7 +1152,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'look' ? null : UI.readBest(BEST_KEY + '.' + a.id);
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

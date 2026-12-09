@@ -34,9 +34,9 @@
   var PATHS = window.STAR_PATHS || [];
 
   var ACTS = [
-    { id: 'grow',  name: '별 키우기',   icon: '🌱', desc: '무게를 고르면 그 별이 태어나서 끝날 때까지 보여 줘요' },
-    { id: 'order', name: '순서 맞추기', icon: '🔢', desc: '별의 일생을 차례대로 눌러요' },
-    { id: 'quiz',  name: '퀴즈',        icon: '❓', desc: '별에 대해 물어봐요' }
+    { id: 'grow',  name: '별 키우기',   icon: '🌱', art: 'art/space/m-nebula.webp', desc: '무게를 고르면 그 별이 태어나서 끝날 때까지 보여 줘요' },
+    { id: 'order', name: '순서 맞추기', icon: '🔢', art: 'art/space/m-star-order.webp', desc: '별의 일생을 차례대로 눌러요' },
+    { id: 'quiz',  name: '퀴즈',        icon: '❓', art: 'art/space/m-quiz.webp', desc: '별에 대해 물어봐요' }
   ];
 
   var el = {
@@ -745,7 +745,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {
@@ -766,7 +766,7 @@
     PATHS.forEach(function (p) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((p.id === state.mass) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + p.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (p.art ? '<img class="mode-art" src="' + p.art + '" alt="">' : p.icon) + '</span>' +
                     '<span class="mn">' + p.name + '</span>' +
                     '<span class="mb">' + p.sub + (isGrown(p.id) ? ' ✓' : '') + '</span>';
       b.addEventListener('click', function () {

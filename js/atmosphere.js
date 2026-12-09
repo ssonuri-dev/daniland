@@ -38,9 +38,9 @@
   var TOL = 18;         // 어디에 있을까에서 봐주는 픽셀
 
   var ACTS = [
-    { id: 'up',    name: '올라가 보기',   icon: '🚀', desc: '땅에서 우주까지 — 눌러 보거나 로켓을 타요' },
-    { id: 'burn',  name: '왜 불탈까',     icon: '🔥', desc: '하늘에서 떨어뜨려 보고, 돋보기로 공기를 봐요' },
-    { id: 'where', name: '어디에 있을까', icon: '📍', desc: '그것이 있는 높이를 눌러요' }
+    { id: 'up',    name: '올라가 보기',   icon: '🚀', art: 'art/space/card-rocket.webp', desc: '땅에서 우주까지 — 눌러 보거나 로켓을 타요' },
+    { id: 'burn',  name: '왜 불탈까',     icon: '🔥', art: 'art/space/m-meteor.webp', desc: '하늘에서 떨어뜨려 보고, 돋보기로 공기를 봐요' },
+    { id: 'where', name: '어디에 있을까', icon: '📍', art: 'art/space/m-where.webp', desc: '그것이 있는 높이를 눌러요' }
   ];
 
   // 하늘의 것들 — h 는 그리는 높이(km), lo~hi 는 어디에 있을까에서 맞는 범위, x 는 가로 자리(화면 폭의 몫)
@@ -1177,7 +1177,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'where' ? UI.readBest(BEST_KEY + '.where') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

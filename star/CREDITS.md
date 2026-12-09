@@ -18,3 +18,5 @@
 | `supernova.jpg` | 게성운 — 1054년에 터진 초신성의 잔해 | NASA, ESA, J. Hester and A. Loll (Arizona State University) | Public domain | [Crab Nebula.jpg](https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg) |
 | `neutron.jpg` | 게성운 한가운데의 중성자별(펄서) | Optical: NASA/HST/ASU/J. Hester et al. X-Ray: NASA/CXC/ASU/J. Hester et al. | Public domain | [Chandra-crab.jpg](https://commons.wikimedia.org/wiki/File:Chandra-crab.jpg) |
 | `blackhole.jpg` | M87 은하의 블랙홀 — 사람이 처음 찍은 블랙홀 사진 | Event Horizon Telescope, uploader cropped and converted TIF to JPG | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Black hole - Messier 87 crop max res.jpg](https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg) |
+
+우주 과목 그림(`art/space/`) 가운데 두 장은 위 사진을 오려 투명 바탕으로 만든 것입니다 — `card-star.webp` 는 `planetary.jpg`(고리성운, 퍼블릭 도메인), `m-nebula.webp` 는 `proto.jpg`(아기별 L1527, CC BY 2.0 geckzilla).

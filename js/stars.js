@@ -143,6 +143,7 @@ window.STAR_PATHS = [
     name: '작은 별',
     sub: '태양의 ⅓',
     icon: '🔴',
+    art: 'art/space/star-red.webp',
     life: '몇 조 년',
     end: '작은 별은 너무 천천히 타서, 아직 수명을 다한 별이 우주에 하나도 없어요.',
     steps: [
@@ -162,6 +163,7 @@ window.STAR_PATHS = [
     name: '태양만 한 별',
     sub: '태양과 같은 무게',
     icon: '🟡',
+    art: 'art/space/star-yellow.webp',
     life: '약 100억 년',
     end: '우리 태양도 오십억 년쯤 뒤에는 이렇게 돼요.',
     steps: [
@@ -183,6 +185,7 @@ window.STAR_PATHS = [
     name: '무거운 별',
     sub: '태양의 10배',
     icon: '🔵',
+    art: 'art/space/star-blue.webp',
     life: '약 2천만 년',
     end: '크고 밝은 별일수록 짧게 살고 크게 터져요.',
     steps: [
@@ -209,6 +212,7 @@ window.STAR_PATHS = [
     name: '아주 무거운 별',
     sub: '태양의 25배',
     icon: '⚫',
+    art: 'art/space/star-giant.webp',
     life: '약 700만 년',
     end: '제일 무거운 별만 블랙홀을 남겨요.',
     steps: [

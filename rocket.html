@@ -19,14 +19,14 @@
 
   <div class="wrap earth-page">
     <div class="topbar">
-      <button class="icon-btn" id="backBtn" title="뒤로">←</button>
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
       <div class="progress"><div class="progress-bar" id="bar"></div></div>
       <div class="score" id="score">🔧</div>
     </div>
 
     <div class="space-quest">
       <div class="space-label" id="questLabel"></div>
-      <button class="speak-btn small" id="speakBtn" hidden>🔊 다시</button>
+      <button class="speak-btn small" id="speakBtn" data-speak hidden><img class="chip-icon" src="art/ui/chip-speak.webp" alt="">다시</button>
     </div>
 
     <!-- 로켓 그림 (캔버스, js/rocket.js) -->
@@ -38,22 +38,22 @@
     <div class="earth-ctrl" id="ctrl" hidden></div>
 
     <div class="tools">
-      <button class="chip" id="voiceBtn">🎤 목소리</button>
+      <button class="chip" id="voiceBtn"><img class="chip-icon" src="art/ui/chip-voice.webp" alt="">목소리</button>
     </div>
   </div>
 
   <!-- 시작 화면 -->
   <div class="overlay space-overlay" id="startOverlay">
     <img src="art/dani.webp" alt="다니">
-    <h2>🔧 로켓 만들기</h2>
+    <h2 id="startTitle">로켓 만들기</h2>
     <p class="hint">로켓은 어떻게 날까?<br>속에는 무엇이 들었을까? 직접 만들어 쏘아 봐요!</p>
 
     <p class="hint">무엇을 하고 놀까요?</p>
     <div class="mode-row" id="modeRow"></div>
     <p class="hint" id="modeDesc"></p>
 
-    <button class="big-btn" id="startBtn">시작하기 ▶</button>
-    <button class="big-btn ghost" id="startHome">← 다른 공부 고르기</button>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
   </div>
 
   <!-- 결과 화면 -->
@@ -62,9 +62,9 @@
     <h2 id="endTitle">참 잘했어요!</h2>
     <div class="stars" id="endStars"></div>
     <p id="endText"></p>
-    <button class="big-btn" id="againBtn">한 번 더 🔁</button>
-    <button class="big-btn ghost" id="endModes">← 다른 놀이 고르기</button>
-    <button class="big-btn ghost" id="endHome">🏠 처음으로</button>
+    <button class="big-btn" id="againBtn"><img class="btn-icon" src="art/ui/btn-again.webp" alt="">한 번 더</button>
+    <button class="big-btn ghost" id="endModes"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
+    <button class="big-btn ghost" id="endHome"><img class="btn-icon" src="art/ui/btn-home.webp" alt="">처음으로</button>
   </div>
 
   <script src="js/ui.js"></script>

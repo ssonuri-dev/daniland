@@ -37,9 +37,9 @@
   var QUIZ_ROUNDS = 8;
 
   var ACTS = [
-    { id: 'one',  name: '뛰어 보기',   icon: '🦘', desc: '한 곳을 골라 폴짝 뛰어 봐요' },
-    { id: 'side', name: '나란히 뛰기', icon: '🏁', desc: '다섯 곳에서 한꺼번에 뛰어 봐요' },
-    { id: 'quiz', name: '퀴즈',        icon: '❓', desc: '어디서 가장 높이 뛸까? 여덟 문제' }
+    { id: 'one',  name: '뛰어 보기',   icon: '🦘', art: 'art/space/card-jump.webp', desc: '한 곳을 골라 폴짝 뛰어 봐요' },
+    { id: 'side', name: '나란히 뛰기', icon: '🏁', art: 'art/space/m-planets.webp', desc: '다섯 곳에서 한꺼번에 뛰어 봐요' },
+    { id: 'quiz', name: '퀴즈',        icon: '❓', art: 'art/space/m-quiz.webp', desc: '어디서 가장 높이 뛸까? 여덟 문제' }
   ];
 
   // 곳 — g 는 표면 중력(m/s²). gas 는 땅이 없는 곳(구름 꼭대기 값)
@@ -644,7 +644,7 @@
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
       var best = a.id === 'quiz' ? UI.readBest(BEST_KEY + '.quiz') : null;
-      b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + (best ? '⭐ ' + best.stars + '/' + best.total : '') + '</span>';
       b.addEventListener('click', function () {
         state.act = a.id;

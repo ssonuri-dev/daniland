@@ -51,10 +51,10 @@
   var YEAR = 365.25;
 
   var ACTS = [
-    { id: 'story',   name: '이야기',    icon: '📖', desc: '자전·공전·계절을 한 걸음씩 보여 줘요' },
-    { id: 'explore', name: '돌려 보기', icon: '🌍', desc: '지구를 밀어 시각을, 해 둘레의 지구를 끌어 날짜를 바꿔요' },
-    { id: 'quiz',    name: '퀴즈',      icon: '❓', desc: '낮과 밤, 계절에 대해 물어봐요' },
-    { id: 'planets', name: '다른 행성', icon: '🪐', desc: '행성마다 도는 모습이 달라요 — 눌러서 크게 봐요' }
+    { id: 'story',   name: '이야기',    icon: '📖', art: 'art/space/m-story.webp', desc: '자전·공전·계절을 한 걸음씩 보여 줘요' },
+    { id: 'explore', name: '돌려 보기', icon: '🌍', art: 'art/space/m-spin.webp', desc: '지구를 밀어 시각을, 해 둘레의 지구를 끌어 날짜를 바꿔요' },
+    { id: 'quiz',    name: '퀴즈',      icon: '❓', art: 'art/space/m-quiz.webp', desc: '낮과 밤, 계절에 대해 물어봐요' },
+    { id: 'planets', name: '다른 행성', icon: '🪐', art: 'art/space/m-planets.webp', desc: '행성마다 도는 모습이 달라요 — 눌러서 크게 봐요' }
   ];
 
   var PLANETS = window.EARTH_PLANETS || [];
@@ -1550,7 +1550,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + ((a.id === state.act) ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
       b.addEventListener('click', function () {
