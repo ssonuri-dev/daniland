@@ -1030,6 +1030,15 @@ button {
   color: #523a31;
   font-weight: 800;
 }
+.count-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.count-lesson .quest .count-prompt :is(.label, .speak-btn) { margin: 0; }
+.count-prompt .speak-btn { flex: none; }
 .count-board {
   --count-cell: clamp(32px, min(13vw, 7dvh), 60px);
   display: grid;

@@ -141,6 +141,12 @@
   if (!findAct(state.act)) state.act = 'count';
   var isCountingLesson = ['count', 'group', 'more'].includes(state.act);
   document.body.classList.toggle('count-lesson', isCountingLesson);
+  if (state.act === 'count') {
+    var countPrompt = document.createElement('div');
+    countPrompt.className = 'count-prompt';
+    el.questLabel.before(countPrompt);
+    countPrompt.append(el.questLabel, listenBtn());
+  }
   state.max = loadMax(state.act);
 
   if (!window.TTS || !TTS.supported) el.voiceBtn.hidden = true;
@@ -368,7 +374,9 @@
     setTimeout(speakPrompt, 400);
   }
 
-  function step() { return ' (' + (state.round + 1) + '/' + ROUNDS + ')'; }
+  function step() {
+    return state.act === 'count' ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
+  }
 
   // 🔢 세어 보기 — 그림을 보여주고 개수를 고릅니다.
   function makeCount() {
@@ -379,7 +387,6 @@
     state.prompt = '몇 개일까요?';
     el.questLabel.textContent = '몇 개인지 세어 볼까요?' + step();
     el.stage.appendChild(countBoard(n, item));
-    el.stage.appendChild(listenBtn());
 
     renderNumberCards(n, 1);
   }
