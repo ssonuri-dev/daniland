@@ -13,7 +13,6 @@
   var el = {
     icon: document.getElementById('subjectIcon'),
     name: document.getElementById('subjectName'),
-    desc: document.getElementById('subjectDesc'),
     up: document.getElementById('upBtn'),
     host: document.getElementById('lessons')
   };
@@ -49,7 +48,6 @@
       addArt(el.icon, group.art);
     } else el.icon.textContent = group.icon;
     el.name.textContent = group.name;
-    el.desc.textContent = group.desc || subject.name;
     el.up.href = Catalog.href(subject.name);
     el.up.classList.add('header-nav--back');
     el.up.title = subject.name;
@@ -62,7 +60,6 @@
       el.icon.textContent = '';
     } else el.icon.textContent = subject.icon;
     el.name.textContent = subject.name;
-    el.desc.textContent = subject.desc;
 
     if (subject.groups.length) {
       // 묶음 카드 — 누르면 그 묶음의 카드가 나옵니다. 그 옆에 top 카드(어느 묶음에도 안 넣은 것)가 바로 놓입니다.
@@ -218,7 +215,6 @@
     if (g.art) addArt(a, g.art);
     else add(a, 'icon', g.icon);
     add(a, 'name', g.name);
-    if (g.desc) add(a, 'meta', g.desc);
     add(a, 'count', g.cards.length + '가지');
 
     return a;
@@ -232,7 +228,6 @@
     if (card.art) addArt(a, card.art);
     else add(a, 'icon', card.icon);
     add(a, 'name', card.title);
-    if (card.meta) add(a, 'meta', card.meta);
     if (card.best) {
       // 단위가 있으면 '⭐ 최고 5단계', 없으면 '⭐ 최고 8/10'
       var best = '최고 ' + card.best.stars + (card.bestUnit || ('/' + card.best.total));
