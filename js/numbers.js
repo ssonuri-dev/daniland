@@ -294,9 +294,12 @@
     el.showRow.hidden = false;
     if (el.showHint) el.showHint.hidden = false;
 
-    SHOWS.forEach(function (sh) {
+    // 가르기·모으기는 '그림 + 식' 없이 그림 / 식 둘만 (2026-12-09 사용자)
+    var shows = state.act === 'bond' ? SHOWS.filter(function (sh) { return sh.id !== 'both'; }) : SHOWS;
+    var cur = (state.act === 'bond' && state.show === 'both') ? 'pic' : state.show;
+    shows.forEach(function (sh) {
       var b = document.createElement('button');
-      b.className = 'level-btn' + (state.show === sh.id ? ' on' : '');
+      b.className = 'level-btn' + (cur === sh.id ? ' on' : '');
       b.innerHTML = sh.icon + '<br>' + sh.name;
       b.addEventListener('click', function () {
         state.show = sh.id;
@@ -432,7 +435,10 @@
     if (Math.random() < 0.5) { var t = a; a = b; b = t; }   // 10 이 늘 왼쪽이면 자리로 외웁니다
 
     var join = Math.random() < 0.34;
-    var pic = state.show !== 'eq';
+    // 가르기·모으기는 그림이거나 숫자거나 둘 중 하나만 (그림과 숫자를 같이 두지 않음),
+    // 그림은 전체가 10 이하일 때만 — 그보다 크면 화면이 그림으로 가득 차서 숫자로 냅니다 (2026-12-09 사용자)
+    state.bondShow = (state.show === 'eq' || n > 10) ? 'eq' : 'pic';
+    var pic = state.bondShow === 'pic';
 
     if (join) {
       state.answer = n;
@@ -470,8 +476,8 @@
     renderNumberCards(state.answer, 1);
   }
 
-  // 수 가지의 마디 하나 — 세어 보기 판처럼 살구빛 판에 그림을 다섯 개씩, 위에 숫자 (2026-12-09 다시 그림).
-  // 보기 방식(그림 / 식 / 둘 다)에 따라 숫자·그림을 넣고, 모르는 칸은 점선 테두리에 '?'.
+  // 수 가지의 마디 하나 — 그림이면 세어 보기 판처럼 살구빛 판에 다섯 개씩, 식이면 숫자 하나 (2026-12-09 다시 그림).
+  // 그림과 숫자를 같이 넣지 않습니다(state.bondShow). 모르는 칸은 점선 테두리에 '?'.
   function bondNode(n, item, unknown) {
     var node = document.createElement('div');
     node.className = 'bond-node' + (unknown ? ' q' : '');
@@ -479,13 +485,12 @@
       node.innerHTML = '<div class="bond-num">?</div>';
       return node;
     }
-    if (state.show !== 'pic') {
+    if (state.bondShow === 'eq') {
       var num = document.createElement('div');
       num.className = 'bond-num';
       num.textContent = n;
       node.appendChild(num);
-    }
-    if (state.show !== 'eq') {
+    } else {
       var pics = document.createElement('div');
       pics.className = 'bond-pics';
       pics.style.setProperty('--cols', Math.min(n, 5));
@@ -503,7 +508,7 @@
   // 위에 전체, 아래에 두 부분, 가운데 두 갈래 선 — 교과서의 '가르기·모으기' 그림 모양입니다.
   function bondEl(top, left, right) {
     var box = document.createElement('div');
-    box.className = 'bond' + (state.show === 'eq' ? ' eq-only' : '');
+    box.className = 'bond' + (state.bondShow === 'eq' ? ' eq-only' : '');
 
     var up = document.createElement('div');
     up.className = 'bond-top';
