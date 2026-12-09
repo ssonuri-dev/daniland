@@ -6963,3 +6963,7 @@ button {
 .balloon .pop-burst { position: absolute; left: 50%; top: 22%; width: 96px; height: 96px; margin-left: -48px; margin-top: -30px; pointer-events: none; animation: pop-burst 0.38s ease-out forwards; }
 @keyframes pop-burst { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 .banner img { width: 1.15em; height: 1.15em; margin-right: 8px; vertical-align: -0.18em; }
+/* 풍선 터뜨리기 배경 — 동화풍 들판 그림 한 장 (하늘은 비워 두어 풍선이 잘 보임). 세로 화면은 세로 그림 */
+.play-scene.meadow { background: #95d5fd url('../art/play/meadow-wide.webp') center bottom / cover no-repeat; }
+/* 세로 화면은 그림을 폭에 꼭 맞춰 아래에 붙이고(양옆 나무·해가 안 잘리게), 남는 위쪽은 그림 꼭대기와 같은 하늘색 */
+@media (orientation: portrait) { .play-scene.meadow { background-image: url('../art/play/meadow-tall.webp'); background-size: 100% auto; } }
