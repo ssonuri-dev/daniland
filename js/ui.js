@@ -319,3 +319,33 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dress);
   else dress();
 })();
+
+// 위 점수 칸의 ⭐ 이모지를 별 그림으로 (2026-12-10 디자인 가이드 — 이모지 최소화).
+// 화면 js 는 그대로 '⭐ 3' 을 적고, 여기서 글이 바뀔 때마다 앞의 ⭐ 를 그림으로 바꿉니다.
+// 우주(까만 화면)는 동화풍 그림을 쓰지 않으므로 건너뜁니다.
+(function () {
+  var STAR = 'art/study/star.webp';
+  function fix(el) {
+    var t = el.textContent;
+    if (t.indexOf('⭐') !== 0) return;
+    var img = document.createElement('img');
+    img.className = 'score-star';
+    img.src = STAR;
+    img.alt = '별';
+    el.textContent = t.replace(/^⭐\s*/, '');
+    el.insertBefore(img, el.firstChild);
+  }
+  function init() {
+    if (document.body.classList.contains('space-body')) return;
+    var list = document.querySelectorAll('.topbar .score');
+    for (var i = 0; i < list.length; i++) {
+      (function (el) {
+        fix(el);
+        new MutationObserver(function () { fix(el); })
+          .observe(el, { childList: true, characterData: true, subtree: true });
+      })(list[i]);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

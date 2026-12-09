@@ -7052,3 +7052,7 @@ button {
 /* 낱말 놀이의 듣고 찾기처럼 단추 하나가 문제의 전부인 곳(.small 이 아닌 것)은 조금 크게 */
 .speak-btn:not(.small):not(#_) { width: 72px; height: 72px; }
 .speak-btn:not(.small):not(#_) .chip-icon { width: 42px; height: 42px; }
+
+/* 위 점수 칸의 별 그림 (js/ui.js 맨 끝이 ⭐ 이모지를 바꿔 넣음) */
+.topbar .score { display: inline-flex; align-items: center; gap: 5px; }
+.score-star { width: 1.35em; height: 1.35em; flex: none; }
