@@ -7026,3 +7026,29 @@ button {
 .panel h3 .panel-icon { width: 1.3em; height: 1.3em; margin-right: 6px; vertical-align: -0.25em; }
 .panel .panel-sec { margin: 12px 0 2px; font-size: 13px; font-weight: 800; color: #8a7466; text-align: left; }
 .panel h3 { color: #523a31; }
+
+/* ---------- 다시 듣기(스피커) 단추 — 모든 화면 한 모양 (2026-12-10 디자인 가이드) ----------
+   글자 없이 스피커 그림만, 52px 연민트 동그라미. 화면마다 따로 덮어쓴 규칙(파란 알약·살구 동그라미·테두리 없음)을
+   :not(#_) 로 한꺼번에 이깁니다 — 새 화면에서 speak-btn 모양을 따로 칠하지 마세요. */
+.speak-btn:not(#_) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  min-width: 0;
+  padding: 0;
+  gap: 0;
+  font-size: 0;
+  color: transparent;
+  border-radius: 999px;
+  background: #e8f4ec;
+  border: 1.5px solid #c6e0cf;
+  box-shadow: 0 3px 0 #cfe5d7;
+}
+.speak-btn:not(#_) .chip-icon { width: 30px; height: 30px; margin: 0; }
+.speak-btn:not(#_):active { transform: translateY(2px); box-shadow: 0 1px 0 #cfe5d7; }
+.speak-btn[hidden]:not(#_) { display: none; }
+/* 낱말 놀이의 듣고 찾기처럼 단추 하나가 문제의 전부인 곳(.small 이 아닌 것)은 조금 크게 */
+.speak-btn:not(.small):not(#_) { width: 72px; height: 72px; }
+.speak-btn:not(.small):not(#_) .chip-icon { width: 42px; height: 42px; }

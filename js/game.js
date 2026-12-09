@@ -414,7 +414,9 @@
   function speakLabel(btn, text) {
     btn.setAttribute('data-speak', '');
     btn.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">';
-    btn.appendChild(document.createTextNode(text));
+    // 글자 없이 스피커만 (2026-12-10 디자인 가이드) — 이름은 화면 읽기 프로그램에만
+    btn.setAttribute('aria-label', text);
+    btn.title = text;
   }
 
   function nextRound() {

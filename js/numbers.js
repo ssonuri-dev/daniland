@@ -913,8 +913,7 @@
     b.id = 'speakBtn';
     b.setAttribute('data-speak', '');   // 스피커 그림 단추 — '우리말 스스로 읽기' 중에도 소리 (tts.js)
     b.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">';
-    if (isCountingLesson) b.setAttribute('aria-label', '다시 듣기');
-    else b.append('다시 듣기');
+    b.setAttribute('aria-label', '다시 듣기');   // 글자 없이 스피커만 (디자인 가이드)
     b.addEventListener('click', speakPrompt);
     return b;
   }

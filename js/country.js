@@ -433,7 +433,9 @@
     if (window.TTS && TTS.supported) {
       var again = document.createElement('button');
       again.className = 'speak-btn small';
-      again.textContent = '🔊 다시';
+      again.setAttribute('data-speak', '');
+      again.setAttribute('aria-label', '다시 듣기');
+      again.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">';
       again.addEventListener('click', function () { readFact(f); });
       btns.appendChild(again);
     }
