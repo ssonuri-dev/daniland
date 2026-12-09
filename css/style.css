@@ -6453,3 +6453,6 @@ button {
   .book-lesson .book-right { background: #fffdf7; border: 1px solid #eadfce; box-shadow: none; }
   .book-lesson .book-scene { box-shadow: 0 4px 0 #eadfce; }
 }
+
+/* 작은 단추(chip) 앞 그림 — 다시 듣기·뜻·목소리 (art/ui/chip-*.webp) */
+.chip-icon { width: 1.35em; height: 1.35em; margin-right: 5px; vertical-align: -0.32em; object-fit: contain; }

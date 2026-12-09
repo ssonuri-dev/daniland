@@ -241,7 +241,8 @@
   // 🔊 단추를 누른 직후에는 우리말도 소리를 냅니다
   function isSpeakBtn(e) {
     var b = e.target && e.target.closest ? e.target.closest('button, .speak-btn') : null;
-    return !!(b && (b.textContent || '').indexOf('🔊') >= 0);
+    // 🔊 글자 대신 스피커 그림을 단 단추는 data-speak 를 붙입니다 (그림책의 다시 듣기 — 2026-12-09)
+    return !!(b && (b.hasAttribute('data-speak') || (b.textContent || '').indexOf('🔊') >= 0));
   }
   function markForce(e) {
     if (isSpeakBtn(e)) forceUntil = Date.now() + 800;
