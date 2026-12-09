@@ -6838,3 +6838,5 @@ button {
 .space-body .overlay .big-btn .btn-icon { margin-right: 0; }
 .space-catalog .lesson-art { height: 88px; }
 .space-body .overlay p { word-break: keep-all; }
+/* 더 많은 것 — 맞히면 안내 줄에 '12 > 7' (numbers.js) */
+.cmp-badge { display: inline-block; font-size: 34px; font-weight: 800; color: #2f6b88; letter-spacing: 0.04em; line-height: 1.2; }

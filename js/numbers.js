@@ -330,6 +330,7 @@
     state.locked = false;
     state.say = '';
     state.onRight = null;
+    state.pair = null;
   }
 
   function startGame() {
@@ -643,6 +644,7 @@
     while (b === a) b = UI.randInt(1, state.max);
 
     state.answer = Math.max(a, b);
+    state.pair = [a, b];   // 맞히면 '12 > 7' 처럼 두 수를 견준 식을 보여 줍니다
     state.prompt = '어느 쪽이 더 많을까요?';
     el.questLabel.textContent = '더 많은 쪽을 눌러요' + step();
     el.stage.appendChild(listenBtn());
@@ -903,7 +905,15 @@
       // 맞히는 즉시 막대를 채웁니다. (마지막 문제에서 다 찬 모습을 볼 수 있게)
       el.bar.style.width = Math.round(((state.round + 1) / ROUNDS) * 100) + '%';
 
-      speak(answerSay());
+      // 더 많은 것 — 맞히면 안내 줄에 두 수를 견준 식(12 > 7, 놓인 차례 그대로)을 크게 (2026-12-09 사용자)
+      if (state.act === 'more' && state.pair) {
+        var pa = state.pair[0], pb = state.pair[1];
+        el.questLabel.classList.remove('quiet-read');
+        el.questLabel.innerHTML = '<b class="cmp-badge">' + pa + (pa > pb ? ' &gt; ' : ' &lt; ') + pb + '</b>';
+      }
+      // 우리말 스스로 읽기 중에는 맞힌 뒤의 말('열두 개!')을 덮개로 띄우지 않습니다 —
+      // 곧바로 다음 문제로 넘어가 '눌러서 닫아요' 덮개가 저절로 닫혀 버렸습니다 (답은 이미 화면에 있음)
+      if (!(window.TTS && TTS.isQuiet && TTS.isQuiet())) speak(answerSay());
 
       setTimeout(function () {
         state.round += 1;
