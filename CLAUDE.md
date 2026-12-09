@@ -133,7 +133,7 @@ Jua 는 굵기가 400 하나뿐이라 제목 규칙에서 `font-weight: 400` 으
 아니라 어느 묶음에도 안 어울림). `catalog.js` 가 `subject.top` 으로 모으고 `subject.js` 가 묶음 카드 뒤에 붙입니다.
 '책 읽기' 묶음은 카드가 '영어 그림책' 한 장이 아니라 **책마다 한 장**입니다 — `PAGES` 의 그 카드에 `books: true` 가 있어
 `catalog.js` 가 `BOOKS` 로 펼칩니다(`book.html?book=<id>`). 그래서 `index.html`·`subject.html` 도 `books.js` 를 읽습니다.
-**'책 읽기' 묶음 페이지는 카드 대신 책장입니다** (2026-12-09, `subject.js` 의 `makeShelf`) — 책마다 표지 `BOOKS[].coverBook`(`art/books/<id>.webp`, 세로 2:3, **위쪽 1/4 은 빈 하늘** — 제목 판이 얹힘, 그림에 글자 없음), 책은 모두 같은 크기, 한 층에 폰 2 · 태블릿 3 · 넓으면 4권, 선반 `art/books/shelf.webp`. 제목은 두 줄 칸에 `text-wrap: balance` 로 나누고 넘치면 `fitTitle` 이 줄입니다. 다 읽은 책(`daniland.book.<id>.read`)은 책 아래로 분홍 책갈피 리본. **새 책을 더하면 표지를 같은 구도로 받아 `coverBook` 에 적으세요.**
+**'책 읽기' 묶음 페이지는 카드 대신 책장입니다** (2026-12-09, `subject.js` 의 `makeShelf`) — 책마다 표지 `BOOKS[].coverBook`(`art/books/<id>.webp`, 세로 2:3, **위쪽 1/4 은 빈 하늘** — 제목 판이 얹힘, 그림에 글자 없음), 책은 모두 같은 크기, 한 층에 폰 2 · 태블릿 3 · 넓으면 4권, 선반 `art/books/shelf.webp`. 제목은 두 줄 칸에 `text-wrap: balance` 로 나누고 넘치면 `fitTitle` 이 줄입니다. 다 읽은 책(`daniland.book.<id>.read`)은 책 아래로 분홍 책갈피 리본. **새 책을 더하면 표지를 같은 구도로 받아 `coverBook` 에 적으세요.** 책 화면(`book.html`)도 `english-lesson book-lesson` 이라 영어 화면과 같은 단추·아이보리 바탕이고, 책장에서 고른 책이면 시작 화면에 그 표지를 크게 보여 줍니다(`buildShelf` 의 `bs-hero`). 태블릿의 펼친 책은 사진(book.jpg) 대신 css 로 그린 크림색 두 쪽입니다.
 
 필드의 의미와 예시는 `js/data.js` 상단 주석과 README 의 "새 수업 추가하기"에 이미 정리돼 있습니다.
 

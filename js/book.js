@@ -79,7 +79,14 @@
   // 과목 페이지가 곧 책장이고, 여기서 또 고르게 하면 두 번 고르는 셈입니다.
   // 주소에 ?book= 이 없을 때(옛 주소 book.html)만 책을 다 늘어놓습니다.
   var picked = findBook(UI.getParam('book'));
-  if (picked) el.endShelf.textContent = '← 처음으로';
+  // 단추 글 — 이모지 대신 앞에 그림 아이콘 (2026-12-09, 영어 화면 단추와 같은 모양)
+  var ICON = { read: 'art/english/reading.webp', make: 'art/english/writing.webp', mine: 'art/ui/btn-mybook.webp',
+               again: 'art/ui/btn-again.webp', back: 'art/ui/btn-back.webp' };
+  function label(btn, icon, text) {
+    btn.innerHTML = '<img class="btn-icon" src="' + ICON[icon] + '" alt="">';
+    btn.appendChild(document.createTextNode(text));
+  }
+  if (picked) label(el.endShelf, 'back', '처음으로');
 
   buildShelf();
   applyKo();
@@ -153,6 +160,20 @@
 
   function buildShelf() {
     el.shelf.innerHTML = '';
+
+    // 책장(과목 페이지)에서 한 권을 골라 들어왔으면 그 책 표지를 크게 — 책장과 같은 표지·제목 판 (2026-12-09)
+    if (picked && picked.coverBook) {
+      document.getElementById('startTitle').textContent = picked.titleKo || picked.title;
+      el.shelfHint.textContent = '';
+      var hero = document.createElement('div');
+      hero.className = 'shelf-book bs-hero';
+      hero.innerHTML = '<img class="bs-cover" src="' + picked.coverBook + '" alt="">' +
+                       '<div class="bs-plaque"><span class="bs-title"></span></div>';
+      hero.querySelector('.bs-title').textContent = picked.title;
+      el.shelf.appendChild(hero);
+      el.mineBtn.hidden = !loadMade(picked);
+      return;
+    }
     var shown = picked ? [picked] : books;
     el.shelfHint.textContent = shown.length > 1 ? '어떤 책을 볼까요?' : '';
 
@@ -232,16 +253,16 @@
 
       el.endTitle.textContent = '다니의 책이 완성됐어요! 📚';
       el.endText.textContent = Object.keys(made).map(function (k) { return made[k]; }).join(' · ');
-      el.endMain.textContent = '📚 내 책 읽기';
+      label(el.endMain, 'mine', '내 책 읽기');
       el.endMain.dataset.mode = 'mine';
-      el.endAgain.textContent = '✏️ 다시 만들기';
+      label(el.endAgain, 'make', '다시 만들기');
     } else {
       if (state.mode === 'read') UI.saveValue(readKey(book), '1');
       el.endTitle.textContent = '다 읽었어요!';
       el.endText.textContent = state.mode === 'read' ? '이번엔 내가 만들어 볼까요?' : '내가 만든 「' + book.title + '」 이에요';
-      el.endMain.textContent = state.mode === 'read' ? '✏️ 내가 만들래요' : '✏️ 새로 만들기';
+      label(el.endMain, 'make', state.mode === 'read' ? '내가 만들래요' : '새로 만들기');
       el.endMain.dataset.mode = 'make';
-      el.endAgain.textContent = '🔁 다시 읽기';
+      label(el.endAgain, 'again', '다시 읽기');
     }
 
     if (window.SFX) SFX.finish();
