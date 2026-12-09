@@ -103,6 +103,14 @@
     startGame();
   });
 
+  // 결과 화면의 '다른 놀이' 는 이 화면의 놀이 고르기로 (낱말 수업의 play.html 과 같게 — 전엔 과목 목록으로 나갔음)
+  el.endModes.addEventListener('click', function () {
+    if (window.TTS) TTS.cancel();
+    el.endOverlay.hidden = true;
+    buildModeRow();               // 방금 받은 ⭐ 기록을 단추에 다시 적습니다
+    el.startOverlay.hidden = false;
+  });
+
   el.speakBtn.addEventListener('click', speakPrompt);
 
   el.voiceBtn.addEventListener('click', function () {
@@ -113,7 +121,6 @@
   var back = window.Catalog ? Catalog.backHref('body.html') : 'index.html';
   bindGo(el.backBtn, back);
   bindGo(el.startHome, back);
-  bindGo(el.endModes, back);
   bindGo(el.endHome, 'index.html');
 
   function bindGo(btn, href) {
