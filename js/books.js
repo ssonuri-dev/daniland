@@ -20,8 +20,8 @@
  *             { emoji }             이모지 하나
  *             { src, badge }        사이트의 다른 그림(예: dani.png)에 이모지를 작게 붙임
  *             { emoji, sky, ground } 배경용 — 하늘색·땅색 위에 이모지
- *             그림 파일 books/<id>/<이름>.png (없으면 .jpg) 이 있으면 그것을 먼저 쓰고, 없으면 여기 것을 씁니다.
- *             배경처럼 투명이 필요 없는 그림은 .jpg 로 넣으면 훨씬 작습니다 (png 2.5MB → jpg 300KB).
+ *             그림 파일 books/<id>/<이름>.webp (없으면 .png → .jpg) 이 있으면 그것을 먼저 쓰고, 없으면 여기 것을 씁니다.
+ *             새 그림은 WebP 로 넣으세요 (2026-12-09 책 그림을 모두 WebP 로 바꿈).
  *  pages    : 펼침면 하나가 객체 하나
  *    text   : 영어 글. {빈칸이름} 자리에 고른 낱말(word)이 들어갑니다
  *    ko     : 우리말 뜻. {빈칸이름} 자리에 고른 낱말의 ko 가 들어갑니다.
@@ -29,6 +29,7 @@
  *             처럼 적으면 받침을 보고 알맞은 쪽을 고릅니다.
  *    bg     : 배경 그림 이름. {빈칸이름} 을 쓰면 고른 선택지의 img 가 들어갑니다
  *    actors : 배경 위에 얹는 인물들 [{ art, x, w, y }] — x 는 가운데 자리(%), w 는 너비(%),
+ *             (성·집 배경에서는 다니를 작게 — 뒤의 성보다 작아 보여야 멀리 있는 성으로 읽힙니다. 2026-12-09 사용자: 원근이 안 맞음)
  *             y 는 발 위치(%, 기본 96). art 에도 {빈칸이름} 을 쓸 수 있고 '{monster}-big' 처럼 이어 붙여도 됩니다
  *    props  : 말풍선·소품 [{ emoji, x, y, size, bubble }] — emoji 에 {빈칸이름.emoji} 를 쓰면 고른 선택지의 emoji
  *             emoji 대신 art: '{빈칸이름}' 을 쓰면 그림 파일(선택지의 img)을 얹습니다 — 파일이 없으면 art 의 이모지
@@ -80,7 +81,7 @@ window.BOOKS = [
         text: 'This is Princess Dani. She lives in a {home}.',
         ko: '다니 공주예요. 공주는 {home}에 살아요.',
         bg: '{home}',
-        actors: [{ art: 'dani', x: 30, w: 34 }],
+        actors: [{ art: 'dani', x: 30, w: 24 }],
         blank: {
           key: 'home',
           options: [
@@ -94,7 +95,7 @@ window.BOOKS = [
         text: 'Today she puts on her crown and her {dress} dress.',
         ko: '오늘 공주는 왕관을 쓰고 {dress} 드레스를 입어요.',
         bg: '{home}',
-        actors: [{ art: '{dress}', x: 50, w: 46 }],
+        actors: [{ art: '{dress}', x: 50, w: 32 }],
         blank: {
           key: 'dress',
           options: [
@@ -204,18 +205,18 @@ window.BOOKS = [
     read: { dress: 'blue', pet: 'puppy', food: 'a cookie', place: 'forest', ride: 'unicorn' },
 
     art: {
-      'bg-castle':    { src: 'books/princess/bg-castle.jpg' },
-      'bg-forest':    { src: 'books/princess/bg-forest.jpg' },
-      'bg-sea':       { src: 'books/princess/bg-sea.jpg' },
-      'bg-mountain':  { src: 'books/princess/bg-mountain.jpg' },
-      'bg-sky':       { src: 'books/princess/bg-sky.jpg' },
-      'dani':          { src: 'books/princess/dani.png' },
-      'dani-red':      { src: 'books/princess/dani-red.png' },
-      'dani-blue':     { src: 'books/princess/dani-blue.png' },
-      'dani-pink':     { src: 'books/princess/dani-pink.png' },
-      'dani-red-fly':  { src: 'books/princess/dani-red-fly.png' },
-      'dani-blue-fly': { src: 'books/princess/dani-blue-fly.png' },
-      'dani-pink-fly': { src: 'books/princess/dani-pink-fly.png' },
+      'bg-castle':    { src: 'books/princess/bg-castle.webp' },
+      'bg-forest':    { src: 'books/princess/bg-forest.webp' },
+      'bg-sea':       { src: 'books/princess/bg-sea.webp' },
+      'bg-mountain':  { src: 'books/princess/bg-mountain.webp' },
+      'bg-sky':       { src: 'books/princess/bg-sky.webp' },
+      'dani':          { src: 'books/princess/dani.webp' },
+      'dani-red':      { src: 'books/princess/dani-red.webp' },
+      'dani-blue':     { src: 'books/princess/dani-blue.webp' },
+      'dani-pink':     { src: 'books/princess/dani-pink.webp' },
+      'dani-red-fly':  { src: 'books/princess/dani-red-fly.webp' },
+      'dani-blue-fly': { src: 'books/princess/dani-blue-fly.webp' },
+      'dani-pink-fly': { src: 'books/princess/dani-pink-fly.webp' },
       'puppy':        { emoji: '🐶' },
       'kitten':       { emoji: '🐱' },
       'bunny':        { emoji: '🐰' },
@@ -224,7 +225,7 @@ window.BOOKS = [
       'milk':         { emoji: '🥛' },
       'carrot':       { emoji: '🥕' },
       'cookie':       { emoji: '🍪' },
-      'dragon':       { src: 'books/princess/dragon-nice.png' }   // 1권의 착한 용
+      'dragon':       { src: 'books/princess/dragon-nice.webp' }   // 1권의 착한 용
     },
 
     pages: [
@@ -232,14 +233,14 @@ window.BOOKS = [
         text: 'Princess Dani finds a magic star. The star says, "What do you want, Princess?"',
         ko: '다니 공주가 마법 별을 찾았어요. 별이 말해요. "공주님, 무엇을 원해요?"',
         bg: 'bg-castle',
-        actors: [{ art: 'dani', x: 32, w: 34 }],
+        actors: [{ art: 'dani', x: 32, w: 24 }],
         props: [{ emoji: '🌟', x: 66, y: 30, size: 16 }]
       },
       {
         text: '"I want a {dress} dress!" Pop! Here is a {dress} dress.',
         ko: '"{dress} 드레스를 갖고 싶어요!" 펑! {dress} 드레스가 생겼어요.',
         bg: 'bg-castle',
-        actors: [{ art: '{dress}', x: 40, w: 44 }],
+        actors: [{ art: '{dress}', x: 40, w: 32 }],
         props: [{ emoji: '🌟', x: 76, y: 24, size: 12 }],
         blank: {
           key: 'dress',
@@ -254,7 +255,7 @@ window.BOOKS = [
         text: '"What do you want now?" "I want a {pet}!" Pop! Here is a {pet}.',
         ko: '"이제 무엇을 원해요?" "{pet:을를} 갖고 싶어요!" 펑! {pet:이가} 생겼어요.',
         bg: 'bg-castle',
-        actors: [{ art: '{dress}', x: 30, w: 36 }, { art: '{pet}', x: 68, w: 22 }],
+        actors: [{ art: '{dress}', x: 30, w: 30 }, { art: '{pet}', x: 66, w: 18 }],
         props: [{ emoji: '🌟', x: 80, y: 20, size: 10 }],
         blank: {
           key: 'pet',
@@ -269,7 +270,7 @@ window.BOOKS = [
         text: 'The {pet} is hungry. "I want {food}!" Pop! Yum, yum!',
         ko: '{pet:은는} 배가 고파요. "{food}!" 펑! 냠냠!',
         bg: 'bg-castle',
-        actors: [{ art: '{dress}', x: 30, w: 36 }, { art: '{pet}', x: 68, w: 22 }],
+        actors: [{ art: '{dress}', x: 30, w: 30 }, { art: '{pet}', x: 66, w: 18 }],
         props: [{ art: '{food}', x: 68, y: 38, size: 13, bubble: true }],
         blank: {
           key: 'food',
@@ -318,7 +319,7 @@ window.BOOKS = [
         text: 'Dani is home. "Thank you, magic star! I want to play again tomorrow!" The end.',
         ko: '다니가 집에 왔어요. "고마워요, 마법 별! 내일 또 놀고 싶어요!" 끝.',
         bg: 'bg-castle',
-        actors: [{ art: '{ride}', x: 74, w: 36 }, { art: '{dress}', x: 32, w: 36 }, { art: '{pet}', x: 53, w: 17 }],
+        actors: [{ art: '{ride}', x: 72, w: 32 }, { art: '{dress}', x: 32, w: 30 }, { art: '{pet}', x: 52, w: 14 }],
         props: [{ emoji: '🌟', x: 56, y: 22, size: 12 }, { emoji: '💕', x: 40, y: 28, size: 9 }]
       }
     ]

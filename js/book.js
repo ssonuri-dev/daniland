@@ -464,13 +464,13 @@
                              (fb.sky || '#e8f3ff') + ' 62%, ' + (fb.ground || '#cde8b0') + ' 62%)';
     }
 
-    // .png 를 먼저, 없으면 .jpg (배경은 투명이 필요 없어 jpg 가 훨씬 작습니다). 한 번 찾은 결과는 기억합니다.
+    // .webp 를 먼저, 없으면 .png → .jpg (2026-12-09 책 그림을 모두 WebP 로). 한 번 찾은 결과는 기억합니다.
     var found = artCache[name];
     if (name && found !== 'fallback') {
       var img = document.createElement('img');
       img.alt = '';
       img.draggable = false;
-      var exts = found ? [found] : ['png', 'jpg'];
+      var exts = found ? [found] : ['webp', 'png', 'jpg'];
       var k = 0;
       img.addEventListener('load', function () { artCache[name] = exts[k]; box.classList.add('has-file'); });
       img.addEventListener('error', function () {
