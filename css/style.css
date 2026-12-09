@@ -6279,16 +6279,6 @@ button {
 .catalog-page .subject-hero .hero-icon:has(.lesson-art) { animation: none; }
 .catalog-page .subject-hero .lesson-art { display: block; width: clamp(64px, 18vw, 92px); height: 72px; }
 .catalog-page .lesson-card .best { color: #845109; }
-.illustrated-best::before {
-  content: '';
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-right: .25em;
-  vertical-align: -.1em;
-  background: #e4a747;
-  clip-path: polygon(50% 0%, 62% 34%, 100% 36%, 70% 60%, 80% 98%, 50% 77%, 20% 98%, 30% 60%, 0% 36%, 38% 34%);
-}
 .overlay { background-color: rgba(255, 245, 250, .97); }
 .overlay h2 { color: #a52862; }
 .big-btn:not(.ghost) { background: linear-gradient(180deg, #c63e78, #ad2d65); box-shadow: 0 4px 0 #912351; }
@@ -7053,6 +7043,10 @@ button {
 .speak-btn:not(.small):not(#_) { width: 72px; height: 72px; }
 .speak-btn:not(.small):not(#_) .chip-icon { width: 42px; height: 42px; }
 
-/* 위 점수 칸의 별 그림 (js/ui.js 맨 끝이 ⭐ 이모지를 바꿔 넣음) */
+/* ⭐ 대신 별 그림 (js/ui.js 맨 끝 · subject.js 카드 기록) — 2026-12-10 디자인 가이드 */
 .topbar .score { display: inline-flex; align-items: center; gap: 5px; }
-.score-star { width: 1.35em; height: 1.35em; flex: none; }
+.star-art { width: 1.35em; height: 1.35em; flex: none; vertical-align: -0.3em; }
+.star-art.off { filter: grayscale(1); opacity: 0.35; }
+.overlay .stars { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; font-weight: 800; }
+.overlay .stars .star-art { width: min(44px, 8vw); height: min(44px, 8vw); }
+.lesson-card .best .star-art { width: 1.25em; height: 1.25em; margin-right: 3px; }

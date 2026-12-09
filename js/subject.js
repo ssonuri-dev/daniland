@@ -236,8 +236,13 @@
     if (card.best) {
       // 단위가 있으면 '⭐ 최고 5단계', 없으면 '⭐ 최고 8/10'
       var best = '최고 ' + card.best.stars + (card.bestUnit || ('/' + card.best.total));
-      if (card.art || subject.art === 'english') add(a, 'best illustrated-best', best);
-      else add(a, 'best', '⭐ ' + best);
+      // 별은 이모지 대신 별 그림 (2026-12-10 디자인 가이드)
+      var line = add(a, 'best', best);
+      var star = document.createElement('img');
+      star.className = 'star-art';
+      star.src = 'art/study/star.webp';
+      star.alt = '';
+      line.insertBefore(star, line.firstChild);
     }
 
     return a;
@@ -257,5 +262,6 @@
     d.className = className;
     d.textContent = text;
     parent.appendChild(d);
+    return d;
   }
 })();

@@ -62,7 +62,7 @@
       row.setAttribute('aria-label', UI.starLine(stars, total));
       for (var i = 0; i < total; i++) {
         var image = document.createElement('img');
-        image.src = 'art/star.webp';
+        image.src = 'art/study/star.webp';   // art/star.webp 는 성운 사진이라 바꿈 (2026-12-10)
         image.alt = '';
         if (i >= stars) image.className = 'unearned';
         row.appendChild(image);
@@ -320,24 +320,33 @@
   else dress();
 })();
 
-// 위 점수 칸의 ⭐ 이모지를 별 그림으로 (2026-12-10 디자인 가이드 — 이모지 최소화).
-// 화면 js 는 그대로 '⭐ 3' 을 적고, 여기서 글이 바뀔 때마다 앞의 ⭐ 를 그림으로 바꿉니다.
+// ⭐ 이모지를 별 그림으로 (2026-12-10 디자인 가이드 — 이모지 최소화).
+// 위 점수 칸(.topbar .score)과 결과 화면의 별 줄(.stars — UI.starLine 의 ⭐☆)이 대상입니다.
+// 화면 js 는 그대로 글자를 적고, 여기서 글이 바뀔 때마다 ⭐ 는 별 그림, ☆ 는 흐린 별 그림으로 바꿉니다.
 // 우주(까만 화면)는 동화풍 그림을 쓰지 않으므로 건너뜁니다.
 (function () {
   var STAR = 'art/study/star.webp';
+  function starImg(off) {
+    var img = document.createElement('img');
+    img.className = 'star-art' + (off ? ' off' : '');
+    img.src = STAR;
+    img.alt = '';
+    return img;
+  }
   function fix(el) {
     var t = el.textContent;
-    if (t.indexOf('⭐') !== 0) return;
-    var img = document.createElement('img');
-    img.className = 'score-star';
-    img.src = STAR;
-    img.alt = '별';
-    el.textContent = t.replace(/^⭐\s*/, '');
-    el.insertBefore(img, el.firstChild);
+    if (!/[⭐☆]/.test(t)) return;
+    el.setAttribute('aria-label', t);
+    el.textContent = '';
+    t.replace(/^⭐\s+/, '⭐').split(/([⭐☆])/).forEach(function (part) {
+      if (!part) return;
+      if (part === '⭐' || part === '☆') el.appendChild(starImg(part === '☆'));
+      else el.appendChild(document.createTextNode(part));
+    });
   }
   function init() {
     if (document.body.classList.contains('space-body')) return;
-    var list = document.querySelectorAll('.topbar .score');
+    var list = document.querySelectorAll('.topbar .score, .overlay .stars');
     for (var i = 0; i < list.length; i++) {
       (function (el) {
         fix(el);
