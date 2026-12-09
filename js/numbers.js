@@ -139,9 +139,10 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
-  var isCountingLesson = ['count', 'group', 'more'].includes(state.act);
+  var isCountingLesson = ['count', 'group', 'more', 'bond'].includes(state.act);
   document.body.classList.toggle('count-lesson', isCountingLesson);
-  if (state.act === 'count') {
+  // 세어 보기·가르기 모으기는 다시 듣기 단추를 물음 바로 옆에 둡니다
+  if (state.act === 'count' || state.act === 'bond') {
     var countPrompt = document.createElement('div');
     countPrompt.className = 'count-prompt';
     el.questLabel.before(countPrompt);
@@ -375,7 +376,7 @@
   }
 
   function step() {
-    return state.act === 'count' ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
+    return (state.act === 'count' || state.act === 'bond') ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
   }
 
   // 🔢 세어 보기 — 그림을 보여주고 개수를 고릅니다.
@@ -416,7 +417,7 @@
   //   1~10 단계 : 셋에 하나는 10 가르기 (10 만들기 — 받아올림의 준비)
   //   1~20 단계 : 전체가 11~20 이고, 반 넘게 한쪽이 10 (14 는 10 과 4 — 십의 자리의 준비)
   function makeBond() {
-    var emoji = pick(EMOJIS);
+    var emoji = pick(COUNT_ITEMS);   // 이모지 대신 세어 보기와 같은 낱말 그림 (art/study)
     var max = state.max;
     var n, a;
 
@@ -457,7 +458,6 @@
     var left = bondNode(a, emoji, false);
     var right = bondNode(b, emoji, !join);
     el.stage.appendChild(bondEl(top, left, right));
-    el.stage.appendChild(listenBtn());
 
     // 맞히면 ❓ 자리에 답 — 그림도 보고 있었으면 그림까지 채워 넣습니다.
     var hole = join ? top : right;
@@ -470,12 +470,13 @@
     renderNumberCards(state.answer, 1);
   }
 
-  // 수 가지의 마디 하나. 보기 방식(그림 / 식 / 둘 다)에 따라 숫자·그림을 넣고, 모르는 칸은 ❓.
-  function bondNode(n, emoji, unknown) {
+  // 수 가지의 마디 하나 — 세어 보기 판처럼 살구빛 판에 그림을 다섯 개씩, 위에 숫자 (2026-12-09 다시 그림).
+  // 보기 방식(그림 / 식 / 둘 다)에 따라 숫자·그림을 넣고, 모르는 칸은 점선 테두리에 '?'.
+  function bondNode(n, item, unknown) {
     var node = document.createElement('div');
     node.className = 'bond-node' + (unknown ? ' q' : '');
     if (unknown) {
-      node.innerHTML = '<div class="bond-num">❓</div>';
+      node.innerHTML = '<div class="bond-num">?</div>';
       return node;
     }
     if (state.show !== 'pic') {
@@ -484,7 +485,18 @@
       num.textContent = n;
       node.appendChild(num);
     }
-    if (state.show !== 'eq') node.appendChild(groupEl(n, emoji, true));
+    if (state.show !== 'eq') {
+      var pics = document.createElement('div');
+      pics.className = 'bond-pics';
+      pics.style.setProperty('--cols', Math.min(n, 5));
+      for (var i = 0; i < n; i++) {
+        var cell = document.createElement('div');
+        cell.className = 'bond-pic';
+        StudyArt.render(cell, item);
+        pics.appendChild(cell);
+      }
+      node.appendChild(pics);
+    }
     return node;
   }
 

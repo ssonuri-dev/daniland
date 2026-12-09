@@ -1267,51 +1267,70 @@ button {
 
 .eq-box .group { max-width: 150px; }
 
-/* 가르기·모으기의 수 가지 (js/numbers.js 의 bondEl) — 위에 전체, 두 갈래 선, 아래에 두 부분 */
+/* 가르기·모으기의 수 가지 (js/numbers.js 의 bondEl) — 위에 전체, 두 갈래 선, 아래에 두 부분.
+   2026-12-09 다시 그림(사용자 '넘 구림'): 세어 보기와 같은 살구빛 판 · 낱말 그림 · 세 마디 같은 너비 · 모르는 칸은 점선 */
 .bond {
+  --bond-w: 200px;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
   max-width: 460px;
-  margin: 0 auto;
+  margin: 0 auto 14px;
 }
-.bond-top { display: flex; justify-content: center; }
+.bond-top { display: flex; justify-content: center; width: 100%; }
+/* 위 마디도 아래 마디와 같은 너비 (아래 한 칸 = 반 폭에서 틈을 뺀 것) */
+.bond-top .bond-node { width: min(var(--bond-w), calc((100% - 12px) / 2)); }
 /* 아래 두 칸은 반씩 나눈 자리의 가운데 — 두 갈래 선의 끝(25% · 75%)과 맞습니다 */
-.bond-bottom { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; width: 100%; gap: 10px; }
-.bond-lines { width: 100%; height: 28px; }
-.bond-lines svg { display: block; width: 100%; height: 100%; }
-.bond-lines line { stroke: var(--ink-soft); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.bond-bottom { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; align-items: start; width: 100%; gap: 12px; }
+.bond-lines { width: 100%; height: 30px; }
+.bond-lines svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bond-lines line { stroke: #dcc5b4; stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 
 .bond-node {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 96px;
-  min-height: 72px;
-  padding: 6px 12px;
-  background: #fff;
+  gap: 6px;
+  width: min(var(--bond-w), 100%);
+  min-height: 96px;
+  padding: 10px 10px 12px;
+  border: 1px solid #eddccf;
   border-radius: 22px;
-  box-shadow: var(--shadow);
+  background: #fff5ec;
+  box-sizing: border-box;
 }
-.bond-node .group { max-width: none; }
-.bond-num { font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--ink); }
-.bond-node.q { background: var(--pink-soft); box-shadow: none; }
-.bond-node.q .bond-num { color: var(--pink); }
-.bond-node.filled { animation: formula-pop 0.4s ease; }
-.bond-node.filled .bond-num { color: var(--pink); }
+.bond-num {
+  font-family: 'Jua', 'Nanum Gothic', sans-serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1;
+  color: #47352d;
+}
+.bond-pics {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 3px;
+  width: calc(var(--cols) / 5 * 100%);
+}
+.bond-pic { --study-size: 100%; display: grid; place-items: center; aspect-ratio: 1; }
+.bond-pic > * { max-width: 100%; max-height: 100%; }
+/* 모르는 칸 — 점선 테두리에 큰 '?' (맞히면 채워짐) */
+.bond-node.q { border: 3px dashed #ff8fab; background: #fff; }
+.bond-node.q .bond-num { font-size: 52px; color: #ff8fab; }
+.bond-node.filled { animation: formula-pop 0.4s ease; border-color: #8cc9a5; background: #f0faf3; }
+.bond-node.filled .bond-num { color: #2f7d55; }
 
 /* 식만 볼 때는 그림 자리가 비니 숫자를 크게 */
-.bond.eq-only { margin: 10px auto 6px; }
-.bond.eq-only .bond-node { min-width: 110px; min-height: 96px; }
-.bond.eq-only .bond-num { font-size: 56px; }
+.bond.eq-only { --bond-w: 150px; margin: 10px auto 14px; }
+.bond.eq-only .bond-node { min-height: 110px; }
+.bond.eq-only .bond-num { font-size: 60px; }
 .bond.eq-only .bond-lines { height: 40px; }
 @media (max-width: 420px) {
-  .bond-lines { height: 18px; }
-  .bond-node { min-width: 80px; min-height: 60px; padding: 4px 10px; }
-  .bond-num { font-size: 28px; }
+  .bond-lines { height: 22px; }
+  .bond-node { min-height: 80px; padding: 8px 8px 10px; }
+  .bond-num { font-size: 30px; }
 }
 
 /* 숫자 보기는 정사각형일 필요가 없습니다 — 납작하게 두면 세로가 100px 넘게 남아
