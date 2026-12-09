@@ -208,3 +208,55 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* ---------------------------------------------------------------------------
+ * 동화풍 수업 화면(<body class="english-lesson">)의 시작 화면 머리 — 2026-12-09
+ * 영어 낱말 수업처럼 '과목 · 묶음' 꼬리표와, 제목 앞 이모지 대신 과목 카드의 그림(PAGES[].art)을 저절로 붙입니다.
+ * 수학 화면(numbers·hundred·clock·shape·measure)이 씁니다 — 화면 js 가 제목을 '🔢 세어 보기' 처럼 적어도 여기서 바꿉니다.
+ * 카드는 지금 주소(파일 + ?act=)와 href 가 같은 것, 없으면 파일 이름이 같은 첫 카드. game.js(play.html)는 스스로 하므로 건너뜁니다.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function card() {
+    var here = location.pathname.split('/').pop() + location.search;
+    var file = here.split('?')[0];
+    var act = /[?&]act=([^&]+)/.exec(location.search);
+    var list = window.PAGES || [], first = null;
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i].href || '';
+      if (h.split('?')[0] !== file) continue;
+      if (!first) first = list[i];
+      if (act && h.indexOf('act=' + act[1]) >= 0) return list[i];
+    }
+    return first;
+  }
+  function dress() {
+    var title = document.getElementById('startTitle');
+    if (!document.body.classList.contains('english-lesson') || !title || /play\.html$/.test(location.pathname)) return;
+    var c = card();
+    if (!c) return;
+    function apply() {
+      var text = (title.textContent || '').replace(/^[^0-9A-Za-z가-힣]+/, '').trim() || c.title;
+      title.textContent = text;
+      if (c.art) {
+        var img = document.createElement('img');
+        img.className = 'lesson-title-art';
+        img.src = c.art;
+        img.alt = '';
+        title.insertBefore(img, title.firstChild);
+      }
+    }
+    apply();
+    if (!document.querySelector('#startOverlay .lesson-path')) {
+      var tag = document.createElement('p');
+      tag.className = 'lesson-path';
+      tag.textContent = c.subject + (c.group ? ' · ' + c.group : '');
+      title.parentNode.insertBefore(tag, title);
+    }
+    // 화면 js 가 나중에 제목을 다시 적으면(놀이를 바꿀 때) 그림을 다시 붙입니다
+    new MutationObserver(function () {
+      if (!title.querySelector('.lesson-title-art')) apply();
+    }).observe(title, { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dress);
+  else dress();
+})();

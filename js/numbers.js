@@ -803,7 +803,8 @@
     var b = document.createElement('button');
     b.className = 'speak-btn small';
     b.id = 'speakBtn';
-    b.textContent = '🔊 다시 듣기';
+    b.setAttribute('data-speak', '');   // 스피커 그림 단추 — '우리말 스스로 읽기' 중에도 소리 (tts.js)
+    b.innerHTML = '<img class="chip-icon" src="art/ui/chip-speak.webp" alt="">다시 듣기';
     b.addEventListener('click', speakPrompt);
     return b;
   }

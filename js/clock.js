@@ -194,7 +194,7 @@
     act.levels.forEach(function (value, i) {
       var b = document.createElement('button');
       b.className = 'level-btn' + (value === state.level ? ' on' : '');
-      b.textContent = LEVEL_NAMES[i];
+      b.innerHTML = UI.levelName(i + 1) + '<span class="lb">' + LEVEL_NAMES[i] + '</span>';   // 새싹 단계 + 무엇인지 (2026-12-09)
       b.addEventListener('click', function () {
         state.level = value;
         UI.saveValue(LEVEL_KEY, String(value));

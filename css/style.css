@@ -6520,3 +6520,7 @@ button {
   to   { opacity: 1; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .book-spread.opening { animation: none; } }
+
+/* 단계 단추 아래 줄(무엇인지) — 길면 두 줄까지 (시계·모양·재고 견주기) */
+.level-btn:has(> .lv-art) .lb { display: block; white-space: normal; word-break: keep-all; font-size: .82em; font-weight: 700; color: #7a6a5c; line-height: 1.25; margin-top: 2px; }
+.level-btn.on:has(> .lv-art) .lb { color: inherit; }
