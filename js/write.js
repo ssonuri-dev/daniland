@@ -386,7 +386,7 @@
   var JUNG_LIST = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
   var JONG_LIST = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 
-  var TALL = ['ㅏ', 'ㅑ', 'ㅓ', 'ㅕ', 'ㅣ'];   // 세로로 선 모음 (오른쪽에 붙습니다)
+  var TALL = ['ㅏ', 'ㅑ', 'ㅓ', 'ㅕ', 'ㅣ', 'ㅐ', 'ㅒ', 'ㅔ', 'ㅖ'];   // 세로로 선 모음 (오른쪽에 붙습니다)
 
   // [왼쪽, 위, 너비, 높이] — 글자 칸을 1 × 1 로 봤을 때
   var BOXES = {
@@ -395,11 +395,39 @@
                 jong: [0.17, 0.62, 0.66, 0.34] },
     wide:     { cho: [0.25, 0.06, 0.50, 0.40], jung: [0.04, 0.46, 0.92, 0.48] },
     wideJong: { cho: [0.27, 0.02, 0.46, 0.30], jung: [0.04, 0.32, 0.92, 0.32],
-                jong: [0.22, 0.64, 0.56, 0.33] }
+                jong: [0.22, 0.64, 0.56, 0.33] },
+    // 섞인 모음(ㅘ ㅚ ㅟ ㅢ …) — 초성은 왼쪽 위, 가로 모음은 그 아래, 세로 모음은 오른쪽에 길게
+    mix:      { cho: [0.07, 0.04, 0.50, 0.48], wide: [0.02, 0.44, 0.62, 0.48], tall: [0.56, 0.02, 0.42, 0.94] },
+    mixJong:  { cho: [0.08, 0.01, 0.46, 0.34], wide: [0.02, 0.26, 0.60, 0.36], tall: [0.54, 0.00, 0.44, 0.62],
+                jong: [0.17, 0.64, 0.66, 0.34] }
   };
 
   var JAMO = {};   // 'ㄱ' → 획 목록 (자음·모음 표에서 그대로 씁니다)
   CONSONANTS.concat(VOWELS).forEach(function (it) { JAMO[it.ch] = it.strokes; });
+
+  /* 겹자모 (2026-12-09 사용자 — 한글 낱말 쓰기에 딸기·배·책·시계·키위가 빠져서)
+   * 쌍자음·겹받침은 홑자음 둘을 왼쪽·오른쪽 반 칸에 나란히, ㅐ·ㅔ·ㅒ·ㅖ 는 세로 모음에 ㅣ 를 하나 더.
+   * ㅘ·ㅚ·ㅟ·ㅢ 처럼 가로+세로가 섞인 모음은 글자 자리(BOXES 의 mix)에서 두 모음을 따로 놓습니다 (MIX). */
+  function pair(a, b) {
+    var out = [];
+    JAMO[a].forEach(function (st) { out.push(place(st, [-0.02, 0.04, 0.52, 0.92])); });
+    JAMO[b].forEach(function (st) { out.push(place(st, [0.50, 0.04, 0.52, 0.92])); });
+    return out;
+  }
+  [['ㄲ', 'ㄱ', 'ㄱ'], ['ㄸ', 'ㄷ', 'ㄷ'], ['ㅃ', 'ㅂ', 'ㅂ'], ['ㅆ', 'ㅅ', 'ㅅ'], ['ㅉ', 'ㅈ', 'ㅈ'],
+   ['ㄳ', 'ㄱ', 'ㅅ'], ['ㄵ', 'ㄴ', 'ㅈ'], ['ㄶ', 'ㄴ', 'ㅎ'], ['ㄺ', 'ㄹ', 'ㄱ'], ['ㄻ', 'ㄹ', 'ㅁ'], ['ㄼ', 'ㄹ', 'ㅂ'],
+   ['ㄽ', 'ㄹ', 'ㅅ'], ['ㄾ', 'ㄹ', 'ㅌ'], ['ㄿ', 'ㄹ', 'ㅍ'], ['ㅀ', 'ㄹ', 'ㅎ'], ['ㅄ', 'ㅂ', 'ㅅ']
+  ].forEach(function (d) { if (JAMO[d[1]] && JAMO[d[2]]) JAMO[d[0]] = pair(d[1], d[2]); });
+  // 세로 모음 + ㅣ — 획순: 앞 모음 → 오른쪽 ㅣ
+  JAMO['ㅐ'] = [ [[0.24, 0.10], [0.24, 0.90]], [[0.24, 0.50], [0.56, 0.50]], [[0.80, 0.10], [0.80, 0.90]] ];
+  JAMO['ㅒ'] = [ [[0.24, 0.10], [0.24, 0.90]], [[0.24, 0.36], [0.56, 0.36]], [[0.24, 0.64], [0.56, 0.64]], [[0.80, 0.10], [0.80, 0.90]] ];
+  JAMO['ㅔ'] = [ [[0.08, 0.50], [0.44, 0.50]], [[0.44, 0.10], [0.44, 0.90]], [[0.82, 0.10], [0.82, 0.90]] ];
+  JAMO['ㅖ'] = [ [[0.08, 0.36], [0.44, 0.36]], [[0.08, 0.64], [0.44, 0.64]], [[0.44, 0.10], [0.44, 0.90]], [[0.82, 0.10], [0.82, 0.90]] ];
+  // 섞인 모음 = [가로 모음, 세로 모음] — 가로 쪽을 먼저 씁니다 (ㅘ: ㅗ → ㅏ)
+  var DOUBLE = ['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ', 'ㄳ', 'ㄵ', 'ㄶ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅄ'];
+  var TWO_V = ['ㅐ', 'ㅒ', 'ㅔ', 'ㅖ'];
+  var MIX = { 'ㅘ': ['ㅗ', 'ㅏ'], 'ㅙ': ['ㅗ', 'ㅐ'], 'ㅚ': ['ㅗ', 'ㅣ'], 'ㅝ': ['ㅜ', 'ㅓ'],
+              'ㅞ': ['ㅜ', 'ㅔ'], 'ㅟ': ['ㅜ', 'ㅣ'], 'ㅢ': ['ㅡ', 'ㅣ'] };
 
   function place(pts, box) {
     return pts.map(function (p) {
@@ -416,19 +444,49 @@
     var jung = JUNG_LIST[Math.floor((code % 588) / 28)];
     var jong = JONG_LIST[code % 28];
 
-    if (!JAMO[cho] || !JAMO[jung]) return null;
+    if (!JAMO[cho]) return null;
     if (jong && !JAMO[jong]) return null;
 
-    var kind = (TALL.indexOf(jung) >= 0 ? 'tall' : 'wide') + (jong ? 'Jong' : '');
-    var box = BOXES[kind];
+    var dblCho = DOUBLE.indexOf(cho) >= 0;
+    var dblJong = !!jong && DOUBLE.indexOf(jong) >= 0;
+    var twoV = TWO_V.indexOf(jung) >= 0;          // ㅐ ㅒ ㅔ ㅖ — 세로획이 둘
     var out = [];
+    // 칸이 붐비는 글자(겹자모·섞인 모음)는 안내 획을 조금 가늘게 그립니다 (thin — 획끼리 덜 뭉침)
+    out.thin = dblCho || dblJong || twoV || !!MIX[jung];
 
-    JAMO[cho].forEach(function (s) { out.push(place(s, box.cho)); });
-    JAMO[jung].forEach(function (s) { out.push(place(s, box.jung)); });
-    if (jong) JAMO[jong].forEach(function (s) { out.push(place(s, box.jong)); });
+    if (MIX[jung]) {
+      var mb = BOXES[jong ? 'mixJong' : 'mix'], parts = MIX[jung];
+      JAMO[cho].forEach(function (s) { out.push(place(s, mb.cho)); });
+      JAMO[parts[0]].forEach(function (s) { out.push(place(s, mb.wide)); });
+      JAMO[parts[1]].forEach(function (s) { out.push(place(s, mb.tall)); });
+      if (jong) JAMO[jong].forEach(function (s) { out.push(place(s, dblJong ? widen(mb.jong) : mb.jong)); });
+      return out;
+    }
+    if (!JAMO[jung]) return null;
+
+    var tall = TALL.indexOf(jung) >= 0;
+    var box = BOXES[(tall ? 'tall' : 'wide') + (jong ? 'Jong' : '')];
+    var choBox = box.cho, jungBox = box.jung, jongBox = box.jong;
+    if (tall && (dblCho || twoV)) {
+      // 왼쪽 초성·오른쪽 모음의 너비를 나눠 갖습니다 — 쌍자음은 초성을, ㅐ·ㅔ 는 모음을 넓게
+      var cw = dblCho ? 0.54 : 0.42, jw = twoV ? 0.52 : 0.44, k = Math.min(1, 0.95 / (cw + jw));
+      cw *= k; jw *= k;
+      choBox = [0.02, choBox[1], cw, choBox[3]];
+      jungBox = [0.03 + cw, jungBox[1], jw, jungBox[3]];
+    } else if (!tall && dblCho) {
+      choBox = [0.13, choBox[1], 0.74, choBox[3]];
+    }
+    if (dblJong) jongBox = widen(jongBox);
+
+    JAMO[cho].forEach(function (s) { out.push(place(s, choBox)); });
+    JAMO[jung].forEach(function (s) { out.push(place(s, jungBox)); });
+    if (jong) JAMO[jong].forEach(function (s) { out.push(place(s, jongBox)); });
 
     return out;
   }
+
+  // 겹받침·쌍받침 자리는 옆으로 넓게
+  function widen(b) { return [0.08, b[1], 0.84, b[3]]; }
 
   // 한글 낱말은 2026-12-09 부터 낱말 수업(LESSONS 의 한글 '낱말 공부')에서 읽어 옵니다 — 여기에 낱말 배열을 두지 마세요.
 
@@ -728,7 +786,9 @@
       cells: chars.map(function (ch) {
         var strokes = set.letters ? set.letters[ch] : syllableStrokes(ch);
         var parts = strokes.map(function (pts) { return { pts: pts }; });
-        return makeCell(ch, parts);
+        var cell = makeCell(ch, parts);
+        cell.thin = !!strokes.thin;
+        return cell;
       })
     };
   }
@@ -853,12 +913,12 @@
       if (i < cell.at) return;                 // 이미 쓴 획은 아이 잉크로 보입니다
 
       var now = active && i === cell.at;
-      strokeLine(c, part.pts, s, s * 0.13, now ? '#bcd9ff' : 'rgba(64,50,58,0.13)');
+      strokeLine(c, part.pts, s, s * (cell.thin ? 0.085 : 0.13), now ? '#bcd9ff' : 'rgba(64,50,58,0.13)');
     });
 
     // 아이가 쓴 것
-    cell.ink.forEach(function (pts) { strokeLine(c, pts, s, s * 0.085, '#40323a'); });
-    if (cell.cur) strokeLine(c, cell.cur, s, s * 0.085, '#40323a');
+    cell.ink.forEach(function (pts) { strokeLine(c, pts, s, s * (cell.thin ? 0.07 : 0.085), '#40323a'); });
+    if (cell.cur) strokeLine(c, cell.cur, s, s * (cell.thin ? 0.07 : 0.085), '#40323a');
 
     // 지금 그을 획의 시작점과 번호
     if (active && cell.at < cell.parts.length && cell.parts[cell.at].pts) {
@@ -1183,7 +1243,7 @@
     function frame(now) {
       var f = Math.min(1, (now - t0) / dur);
       paintCell(cell);
-      strokeLine(cell.ctx, upTo(pts, f), cell.size, cell.size * 0.11, '#ff8fab');
+      strokeLine(cell.ctx, upTo(pts, f), cell.size, cell.size * (cell.thin ? 0.075 : 0.11), '#ff8fab');
       if (f < 1) {
         requestAnimationFrame(frame);
       } else {
