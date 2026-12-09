@@ -199,7 +199,8 @@
     startGame();
   });
 
-  el.endModes.addEventListener('click', function () {
+  // 결과 화면의 '다른 놀이' 단추는 2026-12-09 뺐습니다 (다른 수업으로 가는 것처럼 읽혀서) — 남은 페이지가 있어도 안 깨지게.
+  if (el.endModes) el.endModes.addEventListener('click', function () {
     el.endOverlay.hidden = true;
     el.startOverlay.hidden = false;
     resetBoard();
@@ -958,6 +959,7 @@
     go(el.backBtn, back);
     go(el.startHome, back);
     go(el.endHome, back);
+    go(document.getElementById('endTop'), 'index.html');   // 결과 화면 '처음으로' — 홈
 
     function go(btn, href) {
       if (!btn) return;
