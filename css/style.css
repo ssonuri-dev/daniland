@@ -6947,3 +6947,19 @@ button {
   .draw-page .pen-btn { flex-basis: 42px; min-width: 42px; font-size: 9.5px; }
   .draw-page .pen-btn .pi { width: 22px; height: 22px; }
 }
+
+/* 풍선 터뜨리기 (2026-12-09 디자인 가이드) — 풍선·꽃·하트·손은 삽화 (art/play/balloon-*, flower-*, art/study/heart) */
+.balloon .body { height: auto; border-radius: 0; box-shadow: none; background: none; }
+.balloon .body::after { display: none; }
+.balloon .body img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.balloon .string { display: none; }
+@media (max-width: 520px) { .balloon .body { height: auto; } }
+.play-scene img.flower { width: 30px; height: 30px; object-fit: contain; }
+.lives img { width: 26px; height: 26px; margin-left: 3px; vertical-align: middle; object-fit: contain; }
+.hand-cursor img { width: 100%; height: 100%; object-fit: contain; }
+.overlay .stars img.end-art, .stars img.end-art { width: 1.2em; height: 1.2em; margin: 0 6px 0 0; vertical-align: -0.2em; background: none; border-radius: 0; animation: none; }
+.play-lesson .level-chip { color: #523a31; border: 1px solid #e8e3da; box-shadow: none; }
+.play-lesson .banner { color: #523a31; }
+.balloon .pop-burst { position: absolute; left: 50%; top: 22%; width: 96px; height: 96px; margin-left: -48px; margin-top: -30px; pointer-events: none; animation: pop-burst 0.38s ease-out forwards; }
+@keyframes pop-burst { from { transform: scale(0.4); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+.banner img { width: 1.15em; height: 1.15em; margin-right: 8px; vertical-align: -0.18em; }

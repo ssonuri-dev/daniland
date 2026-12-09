@@ -22,10 +22,8 @@
 
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!'];
 
-  var COLORS = [
-    '#ff3b30', '#ff9500', '#ffd60a', '#34c759',
-    '#00c7be', '#0a84ff', '#af52de', '#ff5fa2'
-  ];
+  // 풍선 그림 여섯 색 (art/play/balloon-<색>.webp — 2026-12-09 css 덩어리 대신 삽화)
+  var COLORS = ['red', 'orange', 'yellow', 'green', 'blue', 'pink'];
 
   var BALLOON_W = 76;
   // 예전 판(10개 한 판)의 기록과 뜻이 달라 이름을 새로 씁니다.
@@ -325,7 +323,7 @@
 
     var body = document.createElement('div');
     body.className = 'body';
-    body.style.background = COLORS[UI.randInt(0, COLORS.length - 1)];
+    body.innerHTML = '<img src="art/play/balloon-' + COLORS[UI.randInt(0, COLORS.length - 1)] + '.webp" alt="" draggable="false">';
 
     var string = document.createElement('div');
     string.className = 'string';
@@ -362,7 +360,13 @@
     updateScore();
 
     balloon.classList.add('popped');
-    setTimeout(function () { balloon.remove(); }, 300);
+    // 터지는 자리에 '뻥' 그림 (art/ui/pop.webp)
+    var burst = document.createElement('img');
+    burst.className = 'pop-burst';
+    burst.src = 'art/ui/pop.webp';
+    burst.alt = '';
+    balloon.appendChild(burst);
+    setTimeout(function () { balloon.remove(); }, 380);
 
     step();
   }
@@ -396,7 +400,7 @@
     state.level += 1;
 
     if (window.SFX) SFX.finish();
-    showBanner('🎉 ' + state.level + '단계!');
+    showBanner('<img src="art/ui/party.webp" alt="">' + state.level + '단계!');
 
     bannerTimer = setTimeout(function () {
       hideBanner();
@@ -420,8 +424,9 @@
 
     buildStartRow();  // 기록이 올랐으면 고를 수 있는 시작 단계도 늘어납니다
 
-    el.endStars.textContent = '🎈 ' + state.level + '단계';
-    el.endTitle.textContent = isBest ? '새 최고 기록! 🏆' : PRAISE[UI.randInt(0, PRAISE.length - 1)];
+    el.endStars.innerHTML = '<img class="end-art" src="art/play/balloon.webp" alt="">' + state.level + '단계';
+    el.endTitle.textContent = isBest ? '새 최고 기록!' : PRAISE[UI.randInt(0, PRAISE.length - 1)];
+    if (isBest) el.endStars.insertAdjacentHTML('afterbegin', '<img class="end-art" src="art/ui/trophy.webp" alt="">');
     el.endText.textContent = (state.startLevel > 1 ? state.startLevel + '단계에서 시작해서 ' : '')
       + state.level + '단계까지 갔어요. 풍선 ' + state.popped + '개를 터뜨렸어요!';
     el.endOverlay.hidden = false;
@@ -433,8 +438,9 @@
     el.lives.innerHTML = '';
 
     for (var i = 0; i < LIVES; i++) {
-      var heart = document.createElement('span');
-      heart.textContent = '❤️';
+      var heart = document.createElement('img');   // 하트 그림 (art/ui/heart.webp)
+      heart.src = 'art/ui/heart.webp';
+      heart.alt = '';
       if (i >= state.lives) heart.className = 'gone';
       el.lives.appendChild(heart);
     }
@@ -446,7 +452,7 @@
   }
 
   function showBanner(text) {
-    el.banner.textContent = text;
+    el.banner.innerHTML = text;   // 글은 이 파일 안에서만 만듭니다 (그림 하나 + 단계)
     el.banner.hidden = false;
   }
 
