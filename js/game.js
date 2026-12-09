@@ -429,7 +429,7 @@
     updateBar(state.round, state.queue.length);
     el.questLabel.textContent = questTitle() + '  (' + (state.round + 1) + '/' + state.queue.length + ')';
 
-    if (canSpeak) state.repeatTimer = setTimeout(speakTarget, 350);
+    if (canSpeak && !readsAlone()) state.repeatTimer = setTimeout(speakTarget, 350);
   }
 
   function questTitle() {
@@ -533,7 +533,7 @@
       // 한 번 더 들려주고 다시 고르게 합니다.
       // 연달아 틀려도 마지막 한 번만 들려줍니다. (소리가 겹치지 않게)
       clearTimeout(state.repeatTimer);
-      state.repeatTimer = setTimeout(speakTarget, 700);
+      if (!readsAlone()) state.repeatTimer = setTimeout(speakTarget, 700);
     }
   }
 
@@ -894,6 +894,12 @@
       wait: false   // 끝나고 넘어갈 것이 없음 — 우리말을 끈 동안 '화면을 눌러요' 를 띄우지 않게
     });
     setTimeout(function () { if (btn) btn.classList.remove("speaking"); }, 2500);
+  }
+
+  // 한글 '글자 찾기' 는 그림을 보고 글자를 스스로 읽는 놀이 — 먼저 읽어 주면 답을 알려 주는 셈이라
+  // 문제를 낼 때·틀렸을 때 저절로 읽지 않습니다 (2026-12-09 사용자). '들어보기' 를 누르면 그때만 읽고, 맞히면 읽어 줍니다.
+  function readsAlone() {
+    return state.mode === 'word' && /^ko/i.test(cardLang());
   }
 
   function speakTarget() {
