@@ -33,7 +33,9 @@
 (function () {
   var ROUNDS = 10;
   var LANG = 'ko-KR';
-  var EMOJIS = ['🍎', '🍓', '🐥', '⭐', '🍪', '🎈', '🐞', '🍇', '🐟', '🌸', '🚗', '🦋'];
+  // 패턴 잇기의 그림 — 이모지 대신 낱말 공부와 같은 삽화 (art/study/<이름>.webp, 2026-12-09)
+  var PATTERN_PICS = ['apple', 'strawberry', 'duck', 'star', 'cake', 'ball', 'bee', 'grapes', 'fish', 'flower', 'car', 'butterfly'];
+  function patImg(name) { return '<img class="pat-img" src="art/study/' + name + '.webp" alt="" draggable="false">'; }
   var COUNT_ITEMS = [
     { word: 'apple', ko: '사과', emoji: '🍎' },
     { word: 'strawberry', ko: '딸기', emoji: '🍓' },
@@ -139,12 +141,12 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
-  var isCountingLesson = ['count', 'group', 'more', 'bond', 'plus', 'minus', 'times', 'divide'].includes(state.act);
+  var isCountingLesson = ['count', 'group', 'more', 'bond', 'plus', 'minus', 'times', 'divide', 'pattern'].includes(state.act);
   // 그림 / 식 둘 중 하나만 고르고(그림 + 식 없음), 10 넘는 단계는 늘 식 — 가르기·모으기·더하기·빼기·곱하기·나누기 (2026-12-09 사용자)
   var PLAIN_SHOW = ['bond', 'plus', 'minus', 'times', 'divide'].indexOf(state.act) >= 0;
   document.body.classList.toggle('count-lesson', isCountingLesson);
   // 세어 보기·가르기 모으기는 다시 듣기 단추를 물음 바로 옆에 둡니다
-  if (state.act === 'count' || PLAIN_SHOW) {
+  if (state.act === 'count' || state.act === 'pattern' || PLAIN_SHOW) {
     var countPrompt = document.createElement('div');
     countPrompt.className = 'count-prompt';
     el.questLabel.before(countPrompt);
@@ -419,7 +421,7 @@
   }
 
   function step() {
-    return (state.act === 'count' || PLAIN_SHOW) ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
+    return (state.act === 'count' || state.act === 'pattern' || PLAIN_SHOW) ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
   }
 
   // 🔢 세어 보기 — 그림을 보여주고 개수를 고릅니다.
@@ -757,7 +759,7 @@
     rule.forEach(function (k) { if (k + 1 > kinds) kinds = k + 1; });
 
     // 규칙에 쓸 그림 + 보기에만 나오는 딴 그림 하나
-    var picks = UI.shuffle(EMOJIS.slice()).slice(0, kinds + 1);
+    var picks = UI.shuffle(PATTERN_PICS.slice()).slice(0, kinds + 1);
     var shown = rule.length * 2;                       // 규칙이 적어도 두 번은 보이게
     if (shown < 5) shown += rule.length;
 
@@ -777,17 +779,21 @@
     for (var i = 0; i < shown; i++) {
       var box = document.createElement('div');
       box.className = 'seq-num';
-      box.textContent = picks[rule[i % rule.length]];
+      box.innerHTML = patImg(picks[rule[i % rule.length]]);
       row.appendChild(box);
     }
 
     var q = document.createElement('div');
     q.className = 'seq-num blank';
-    q.textContent = '❓';
+    q.textContent = '?';
     row.appendChild(q);
+    // 맞히면 '?' 자리에 그 그림이 들어갑니다
+    state.onRight = function () {
+      q.className = 'seq-num filled';
+      q.innerHTML = patImg(state.answer);
+    };
 
     el.stage.appendChild(row);
-    el.stage.appendChild(listenBtn());
 
     renderEmojiCards(picks);
   }
@@ -822,7 +828,7 @@
 
       var art = document.createElement('div');
       art.className = 'art';
-      art.textContent = emoji;
+      art.innerHTML = patImg(emoji);
 
       card.appendChild(art);
       card.addEventListener('click', function () { choose(card, emoji); });

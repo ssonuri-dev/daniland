@@ -6967,3 +6967,32 @@ button {
 .play-scene.meadow { background: #95d5fd url('../art/play/meadow-wide.webp') center bottom / cover no-repeat; }
 /* 세로 화면은 그림을 폭에 꼭 맞춰 아래에 붙이고(양옆 나무·해가 안 잘리게), 남는 위쪽은 그림 꼭대기와 같은 하늘색 */
 @media (orientation: portrait) { .play-scene.meadow { background-image: url('../art/play/meadow-tall.webp'); background-size: 100% auto; } }
+
+/* 패턴 잇기 (2026-12-09) — 그림은 낱말 삽화, 빈칸은 점선 '?', 맞히면 채워짐 */
+.pattern-row .seq-num .pat-img { width: 82%; height: 82%; object-fit: contain; display: block; }
+.pattern-row .seq-num.blank { border: 3px dashed #ff8fab; background: #fff; color: #ff8fab; font-family: 'Jua', 'Nanum Gothic', sans-serif; font-weight: 400; }
+.pattern-row .seq-num.filled { border: 2px solid #8cc9a5; background: #f0faf3; animation: formula-pop 0.4s ease; }
+.choice.emoji-card .art .pat-img { width: 72px; height: 72px; object-fit: contain; display: block; margin: auto; }
+@media (max-width: 440px) { .choice.emoji-card .art .pat-img { width: 56px; height: 56px; } }
+
+/* 스도쿠 (2026-12-09 디자인 가이드) — 그림은 낱말 삽화, 판은 갈색 선·살구빛 네모, 고른 칸은 연한 분홍 */
+.sdk-pic { display: block; width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
+.sdk-memo .sdk-pic { width: 90%; height: 90%; }
+.sdk-key .sdk-pic { width: 72%; height: 72%; margin: auto; }
+.maze-label .sdk-pic, .level-btn .sdk-pic { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -0.4em; margin: 0 1px; }
+.play-lesson .sdk-board { border: 3px solid #8a7466; box-shadow: none; }
+.play-lesson .sdk-cell { color: #2f7d55; background: #fff; border-right-color: #eadfd4; border-bottom-color: #eadfd4; }
+.play-lesson .sdk-cell.alt { background: #fff5ec; }
+.play-lesson .sdk-cell.br { border-right: 3px solid #8a7466; }
+.play-lesson .sdk-cell.bb { border-bottom: 3px solid #8a7466; }
+.play-lesson .sdk-cell.given { color: #47352d; }
+.play-lesson .sdk-cell.near { background: #fff0f3; }
+.play-lesson .sdk-cell.same { background: #ffe3ea; }
+.play-lesson .sdk-cell.sel { background: #ffe3ea; box-shadow: inset 0 0 0 3px #ff8fab; }
+.play-lesson .sdk-cell, .play-lesson .sdk-key { font-family: 'Jua', 'Nanum Gothic', sans-serif; font-weight: 400; }
+.play-lesson .sdk-key { color: #47352d; border: 1px solid #e8e3da; box-shadow: 0 3px 0 #ece4da; }
+.play-lesson .sdk-key.memo { color: #2f7d55; border: 2px dashed #70a392; }
+.overlay .level-btn img.sdk-pic { display: inline-block; width: 22px; height: 22px; margin: 0 1px; vertical-align: middle; background: none; border-radius: 0; animation: none; }
+.choice.emoji-card .art .pat-img { width: clamp(56px, 12vw, 96px); height: clamp(56px, 12vw, 96px); }
+.pattern-row { margin-bottom: 14px; }
+.sdk-pic-row { display: flex; justify-content: center; gap: 1px; }

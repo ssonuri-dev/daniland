@@ -41,7 +41,10 @@
   ];
 
   // 그림은 색과 모양이 다 다른 동물로 (과일은 🍎🍓 처럼 빨강이 겹쳤습니다)
-  var PICS = ['🐶', '🐱', '🐰', '🐸', '🐻', '🐷'];
+  // 그림 판의 그림 — 이모지 대신 낱말 공부와 같은 삽화 (art/study/<이름>.webp, 2026-12-09)
+  var PICS = ['dog', 'cat', 'rabbit', 'frog', 'bear', 'pig'];
+  var PIC_KO = { dog: '강아지', cat: '고양이', rabbit: '토끼', frog: '개구리', bear: '곰', pig: '돼지' };
+  function picImg(name) { return '<img class="sdk-pic" src="art/study/' + name + '.webp" alt="' + PIC_KO[name] + '" draggable="false">'; }
 
   var BEST_KEY = 'daniland.best.sudoku';
   var SIZE_KEY = 'daniland.sudokuSize';
@@ -186,7 +189,7 @@
     el.lookRow.hidden = !state.size.pics;
     el.lookRow.innerHTML = '';
     [
-      { id: 'pic', name: PICS.slice(0, 3).join(''), sub: '그림' },
+      { id: 'pic', name: '<span class="sdk-pic-row">' + PICS.slice(0, 3).map(picImg).join('') + '</span>', sub: '그림' },
       { id: 'num', name: '1 2 3', sub: '숫자' }
     ].forEach(function (o) {
       var b = levelBtn(o.name, o.sub, o.id === state.look);
@@ -212,8 +215,9 @@
 
   function usePics() { return state.size.pics && state.look === 'pic'; }
 
+  // 칸·단추·안내 줄에 넣는 html (그림이면 img, 숫자면 글자) — 이 파일 안에서만 만듭니다
   function symbol(v) {
-    return usePics() ? PICS[v - 1] : String(v);
+    return usePics() ? picImg(PICS[v - 1]) : String(v);
   }
 
   /* ---------- 판 만들기 ----------
@@ -344,8 +348,8 @@
     el.eraseBtn.hidden = sz.n < 6;
     el.memoBtn.classList.remove('on');
 
-    el.label.textContent = usePics()
-      ? '줄마다, 네모마다 ' + PICS.slice(0, sz.n).join('') + ' 하나씩!'
+    el.label.innerHTML = usePics()
+      ? '줄마다, 네모마다 ' + PICS.slice(0, sz.n).map(picImg).join('') + ' 하나씩!'
       : '줄마다, 네모마다 1부터 ' + sz.n + '까지 하나씩!';
 
     buildBoard();
@@ -387,7 +391,7 @@
     for (var v = 1; v <= n; v++) {
       var b = document.createElement('button');
       b.className = 'sdk-key';
-      b.textContent = symbol(v);
+      b.innerHTML = symbol(v);
       b.addEventListener('click', press.bind(null, v));
       el.pad.appendChild(b);
       state.keys.push(b);
@@ -399,8 +403,7 @@
     var cell = state.cells[i];
     var v = state.grid[i];
     if (v) {
-      cell.innerHTML = '';
-      cell.textContent = symbol(v);
+      cell.innerHTML = symbol(v);
       return;
     }
     var memo = state.memo[i];
@@ -414,7 +417,7 @@
     box.style.gridTemplateColumns = 'repeat(' + sz.bw + ', 1fr)';
     for (var m = 1; m <= sz.n; m++) {
       var s = document.createElement('span');
-      s.textContent = memo[m] ? symbol(m) : '';
+      s.innerHTML = memo[m] ? symbol(m) : '';
       box.appendChild(s);
     }
     cell.innerHTML = '';
@@ -462,7 +465,7 @@
     if (state.locked) return;
     var i = state.sel;
     if (i < 0) {
-      el.label.textContent = '먼저 빈칸을 눌러요 👆';
+      el.label.textContent = '먼저 빈칸을 눌러요';
       if (window.SFX) SFX.tap();
       return;
     }
@@ -567,7 +570,7 @@
     if (clash.length) {
       var where = Math.floor(clash[0] / n) === r ? '이 가로줄에'
                 : clash[0] % n === c ? '이 세로줄에' : '이 네모 안에';
-      el.label.textContent = where + ' 벌써 ' + symbol(v) + ' 있어요';
+      el.label.innerHTML = where + ' 벌써 ' + symbol(v) + ' 있어요';
     } else {
       el.label.textContent = '여기엔 안 맞아요 — 다른 칸을 먼저 볼까요?';
     }
@@ -585,7 +588,7 @@
     state.hints += 1;
     state.sel = i;
     place(i, state.solution[i]);
-    el.label.textContent = '💡 여기는 ' + symbol(state.solution[i]);
+    el.label.innerHTML = '<img class="sdk-pic" src="art/play/hint.webp" alt="">여기는 ' + symbol(state.solution[i]);
   }
 
   function easiestBlank() {
