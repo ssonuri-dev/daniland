@@ -16,8 +16,11 @@
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="panel">' +
-        '<h3>🎤 목소리 고르기</h3>' +
+        // 2026-12-09 '목소리' 단추가 '설정' 이 됨 — 우리말 읽기와 목소리를 칸으로 나눠 보여 줍니다
+        '<h3><img class="panel-icon" src="art/ui/chip-gear.webp" alt="">설정</h3>' +
+        '<p class="panel-sec">우리말 읽기</p>' +
         '<div class="quiet-row"><button class="chip quiet-btn"></button></div>' +
+        '<p class="panel-sec">목소리</p>' +
         '<p class="hint">눌러서 들어보고, 아이가 알아듣기 좋은 목소리를 골라 주세요.</p>' +
         '<div class="rate-row">' +
           '<span>느리게</span>' +

@@ -769,7 +769,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.foodAct` `daniland.soundAct` `daniland.safetyAct` `daniland.shopAct` `daniland.jobAct` `daniland.holidayAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기·나누기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
-| `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (🎤 패널, `js/tts.js`) |
+| `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (⚙️ 설정 판, `js/tts.js`) |
 | `daniland.drawer` | 그림 그리기 도장 서랍 접힘 상태 |
 | `daniland.pass` | 비밀번호를 맞힌 기기 표시 (`js/gate.js`) |
 
@@ -787,8 +787,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 TTS 는 브라우저 내장 `speechSynthesis` 뿐이고 오디오 자산이 없습니다.
 
 **📖 우리말 스스로 읽기 (2026-12-07, `daniland.quietKo`)** — 다은이가 한글을 읽기 시작해서 사용자가 청했습니다. 정한 것: **우리말만 끔**(영어는 그대로),
-**🔊 단추는 소리 남**, **듣기 놀이는 글자로**, 스위치는 **🎤 패널**. 전부 `tts.js` 한 곳에서 합니다 — 꺼진 우리말은 화면(`innerText`)에 그 글이 없으면
-자막(`.tts-caption`)으로 띄우고, **기다리는 시간은 없고 `onend` 는 아이가 화면 아무 곳이나 누를 때 부릅니다**(사용자가 정함 — 처음엔 글자당 0.3초를 기다렸는데 빼 달라고 함). 넘어갈 것이 있으면 자막에 '👆 다 읽으면 화면을 눌러요' 가 붙고, 글이 이미 화면에 있으면 그 한 줄만 뜹니다. `onend` 가 넘어가는 일이 아니면(단추 반짝임 끄기) `speak` 에 `wait: false` 를 주세요(`game.js` 가 선례) — 화면들의 `speak(text, then)` 은 `wait: !!then` 으로 넘깁니다(then 이 없는데 '눌러요' 가 뜨면 아이가 헛누름). 글이 이미 화면에 있으면 '눌러요' 한 줄은 그 글을 가리지 않게 오른쪽 아래 구석에 뜹니다. **글 자막은 화면을 반투명으로 덮고 가운데 카드에 띄웁니다(`.tts-modal`, 2026-12-08)** —
+**🔊 단추는 소리 남**, **듣기 놀이는 글자로**, 스위치는 **⚙️ 설정 판**(2026-12-09 까지 '🎤 목소리' 단추). 전부 `tts.js` 한 곳에서 합니다 — 꺼진 우리말은 화면(`innerText`)에 그 글이 없으면
+자막(`.tts-caption`)으로 띄우고, **기다리는 시간은 없고 `onend` 는 아이가 화면 아무 곳이나 누를 때 부릅니다**(사용자가 정함 — 처음엔 글자당 0.3초를 기다렸는데 빼 달라고 함). 넘어갈 것이 있으면 자막에 '👆 다 읽으면 화면을 눌러요' 가 붙고, 글이 이미 화면에 있으면 그 한 줄만 뜹니다. `onend` 가 넘어가는 일이 아니면(단추 반짝임 끄기) `speak` 에 `wait: false` 를 주세요(`game.js` 가 선례) — 화면들의 `speak(text, then)` 은 `wait: !!then` 으로 넘깁니다(then 이 없는데 '눌러요' 가 뜨면 아이가 헛누름). 글이 이미 화면에 있으면 '눌러요' 한 줄은 그 글을 가리지 않게 오른쪽 아래 구석에 뜹니다. ⚠️ **2026-12-09 덮개(팝업)를 없앴습니다 (사용자: '팝업은 다 거슬려')** — 글 자막은 그 화면의 안내 줄 `#questLabel` 에 바꿔 적고(`.tts-said`, `showSaid`), 다음 말이 오거나 넘어갈 때 원래 안내로 돌아갑니다. 안내 줄이 없는 화면만 위쪽에 누르기를 막지 않는 작은 말풍선(`.tts-toast`). 넘어갈 것이 있으면 구석에 '다 읽으면 톡'. 아래의 덮개 설명은 옛 구조입니다. (옛) **글 자막은 화면을 반투명으로 덮고 가운데 카드에 띄웁니다(`.tts-modal`, 2026-12-08)** —
 처음엔 안내 줄 밑에 끼워 넣고 `resize` 로 배치를 다시 쟀는데, 자막이 뜨고 꺼질 때마다 화면이 내려갔다 올라가서(바다 탐험, 사용자) 바꿨습니다. 덮개를 닫는 누르기는
 아래 화면에 닿지 않고(카드를 잘못 고르지 않게), 카드 안의 '🔊 들어 보기' 는 닫지도 넘어가지도 않고 소리만 냅니다(`replay`). 화면 배치는 자막 때문에 전혀 안 바뀝니다.
 듣고 찾기의 낱말(`caption: true`)은 고르는 동안 계속 보여야 해서 덮지 않고 안내 줄 앞에 크게 '🔎 낱말' 로 적습니다(`.tts-find`) — `wait: false` 가 options 를 비울 때 이 표시가 같이 지워지던 것도 고쳤습니다.
