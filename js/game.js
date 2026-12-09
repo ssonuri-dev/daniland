@@ -299,13 +299,20 @@
     });
   }
 
+  // 한글 낱말 공부의 듣고 찾기·글자 찾기는 단계 없이 늘 보기 넷 (2026-12-09 사용자)
+  function fixedFour() {
+    return lesson.subject === '한글' && (state.mode === 'listen' || state.mode === 'word');
+  }
+
   function buildLevelRow() {
     var def = modeDef(state.mode);
     el.levelHint.textContent = def.levelLabel;
     el.levelRow.innerHTML = '';
 
-    // 낱말 쓰기처럼 단계가 없는 놀이는 단계 줄을 감춥니다.
-    el.levelRow.hidden = el.levelHint.hidden = !def.levels.length;
+    // 낱말 쓰기처럼 단계가 없는 놀이는 단계 줄을 감춥니다. 한글 듣고 찾기·글자 찾기도 늘 넷 중 하나라 감춤.
+    var noLevels = !def.levels.length || fixedFour();
+    el.levelRow.hidden = el.levelHint.hidden = noLevels;
+    if (noLevels) return;
 
     def.levels.forEach(function (lv) {
       var b = document.createElement('button');
@@ -445,7 +452,7 @@
   // 정답 1개 + 나머지 보기들
   function buildChoices(target) {
     var others = (lesson.items || []).filter(function (it) { return it !== target; });
-    var count = state.level[state.mode] || 4;
+    var count = fixedFour() ? 4 : (state.level[state.mode] || 4);
     var picked = shuffle(others).slice(0, Math.max(0, count - 1));
     return shuffle([target].concat(picked));
   }
