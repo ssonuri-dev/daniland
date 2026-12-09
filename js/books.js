@@ -81,5 +81,35 @@ window.BOOKS = [
         text: 'Dani is back in bed. Yawn... *Good night*! The end.',
         ko: '다니가 침대로 돌아왔어요. 하아암… 잘 자요! 끝.' }
     ]
+  },
+
+  {
+    id: 'sea',
+    title: 'Dani and the Mermaid Party',
+    titleKo: '바닷속 생일잔치',
+    coverBook: 'art/books/sea.webp',
+    pages: [
+      { img: 'p1',
+        text: 'Look! A *letter* in a bottle. "Come to my birthday party! Love, Shelly the mermaid"',
+        ko: '저것 봐! 병 속에 편지가 있어요. "내 생일잔치에 와! 인어 셸리가"' },
+      { img: 'p2',
+        text: 'Sparkle! Dani has a mermaid *tail*! Splash!',
+        ko: '반짝! 다니에게 인어 꼬리가 생겼어요! 첨벙!' },
+      { img: 'p3',
+        text: '"Hello, *fish*! Where is the party?" "Ask the turtle!"',
+        ko: '"안녕, 물고기들아! 잔치가 어디야?" "거북에게 물어봐!"' },
+      { img: 'p4',
+        text: '"Hello, *turtle*! Where is the party?" "Ask the octopus!"',
+        ko: '"안녕, 거북아! 잔치가 어디야?" "문어에게 물어봐!"' },
+      { img: 'p5',
+        text: '"Hello, *octopus*! Where is the party?" "Follow the *bubbles*!"',
+        ko: '"안녕, 문어야! 잔치가 어디야?" "거품을 따라가!"' },
+      { img: 'p6',
+        text: '"Happy *birthday*, Shelly!" Dani gives her a shiny shell.',
+        ko: '"생일 축하해, 셸리!" 다니가 반짝이는 조개를 선물해요.' },
+      { img: 'p7',
+        text: 'Everyone sings and dances. What a happy party! The end.',
+        ko: '모두 노래하고 춤춰요. 정말 즐거운 잔치예요! 끝.' }
+    ]
   }
 ];
