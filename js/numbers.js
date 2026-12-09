@@ -139,10 +139,12 @@
   };
 
   if (!findAct(state.act)) state.act = 'count';
-  var isCountingLesson = ['count', 'group', 'more', 'bond'].includes(state.act);
+  var isCountingLesson = ['count', 'group', 'more', 'bond', 'plus', 'minus'].includes(state.act);
+  // 그림 / 식 둘 중 하나만 고르고(그림 + 식 없음), 3단계(1~20)는 늘 식 — 가르기·모으기·더하기·빼기 (2026-12-09 사용자)
+  var PLAIN_SHOW = ['bond', 'plus', 'minus'].indexOf(state.act) >= 0;
   document.body.classList.toggle('count-lesson', isCountingLesson);
   // 세어 보기·가르기 모으기는 다시 듣기 단추를 물음 바로 옆에 둡니다
-  if (state.act === 'count' || state.act === 'bond') {
+  if (state.act === 'count' || PLAIN_SHOW) {
     var countPrompt = document.createElement('div');
     countPrompt.className = 'count-prompt';
     el.questLabel.before(countPrompt);
@@ -265,7 +267,7 @@
         Array.prototype.forEach.call(el.levelRow.children, function (x) {
           x.classList.toggle('on', x === b);
         });
-        if (state.act === 'bond') buildShowRow();   // 가르기·모으기 1~20 은 보기 방식을 묻지 않음
+        if (PLAIN_SHOW) buildShowRow();   // 1~20 단계는 보기 방식을 묻지 않음
       });
       el.levelRow.appendChild(b);
     });
@@ -287,7 +289,7 @@
     el.showRow.innerHTML = '';
 
     // 가르기·모으기 1~20 단계는 문제가 늘 10 보다 커서 숫자로만 나옵니다 — 고를 것이 없어 감춥니다 (2026-12-09 사용자)
-    if (!usesShow() || (state.act === 'bond' && state.max > 10)) {
+    if (!usesShow() || (PLAIN_SHOW && state.max > 10)) {
       el.showRow.hidden = true;
       if (el.showHint) el.showHint.hidden = true;
       return;
@@ -297,8 +299,8 @@
     if (el.showHint) el.showHint.hidden = false;
 
     // 가르기·모으기는 '그림 + 식' 없이 그림 / 식 둘만 (2026-12-09 사용자)
-    var shows = state.act === 'bond' ? SHOWS.filter(function (sh) { return sh.id !== 'both'; }) : SHOWS;
-    var cur = (state.act === 'bond' && state.show === 'both') ? 'pic' : state.show;
+    var shows = PLAIN_SHOW ? SHOWS.filter(function (sh) { return sh.id !== 'both'; }) : SHOWS;
+    var cur = (PLAIN_SHOW && state.show === 'both') ? 'pic' : state.show;
     shows.forEach(function (sh) {
       var b = document.createElement('button');
       b.className = 'level-btn' + (cur === sh.id ? ' on' : '');
@@ -315,8 +317,13 @@
   }
 
   // 식만 볼 때는 '몇 개' 가 아니라 식을 읽어 줍니다 — "3 더하기 2는 얼마일까요?" (숫자는 삼·이로 읽힙니다)
+  // 이 문제를 식으로 볼지 — 더하기·빼기는 1~20 단계면 늘 식
+  function eqShown() {
+    return state.show === 'eq' || (PLAIN_SHOW && state.max > 10);
+  }
+
   function eqWords(reading, verb) {
-    if (state.show !== 'eq') return;
+    if (!eqShown()) return;
     state.prompt = reading + '는 얼마일까요?';
     el.questLabel.textContent = verb + ' 얼마일까요?' + step();
   }
@@ -330,6 +337,47 @@
       if (state.show === 'eq') f.classList.add('eq-only');
       el.stage.appendChild(f);
     }
+  }
+
+  // 더하기·빼기 (2026-12-09 가르기·모으기와 같은 모양) — 그림이면 살구빛 판의 그림만 '… = ?', 식이면 식만 크게.
+  // 그림과 숫자를 같이 두지 않습니다. 맞히면 '?' 칸에 답만큼 그림이 들어갑니다.
+  function plainProblem(nodes, parts, item) {
+    if (eqShown()) {
+      var f = formulaEl(parts);
+      f.classList.add('eq-only');
+      el.stage.appendChild(f);
+      return;
+    }
+    var hole = document.createElement('div');
+    hole.className = 'bond-node q';
+    hole.innerHTML = '<div class="bond-num">?</div>';
+    var row = document.createElement('div');
+    row.className = 'pic-sum';
+    nodes.concat([opEl('='), hole]).forEach(function (x) { row.appendChild(x); });
+    el.stage.appendChild(row);
+    state.onRight = function () {
+      var filled = picNode(state.answer, item);
+      filled.classList.add('filled');
+      if (!state.answer) { filled.innerHTML = '<div class="bond-num">0</div>'; }
+      hole.parentNode.replaceChild(filled, hole);
+    };
+  }
+
+  // 살구빛 판에 그림 n 개(다섯 개씩). goneFrom 번째부터는 덜어 낸 것(흐리게 ✖ — 빼기)
+  function picNode(n, item, goneFrom) {
+    var node = document.createElement('div');
+    node.className = 'bond-node';
+    var pics = document.createElement('div');
+    pics.className = 'bond-pics';
+    pics.style.setProperty('--cols', Math.max(1, Math.min(n, 5)));
+    for (var i = 0; i < n; i++) {
+      var cell = document.createElement('div');
+      cell.className = 'bond-pic' + (typeof goneFrom === 'number' && i >= goneFrom ? ' gone' : '');
+      StudyArt.render(cell, item);
+      pics.appendChild(cell);
+    }
+    node.appendChild(pics);
+    return node;
   }
 
   /* ---------- 게임 진행 ---------- */
@@ -381,7 +429,7 @@
   }
 
   function step() {
-    return (state.act === 'count' || state.act === 'bond') ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
+    return (state.act === 'count' || PLAIN_SHOW) ? '' : ' (' + (state.round + 1) + '/' + ROUNDS + ')';
   }
 
   // 🔢 세어 보기 — 그림을 보여주고 개수를 고릅니다.
@@ -541,7 +589,6 @@
 
   // ➕ 더하기 — 두 묶음을 합치면 몇 개일까요?
   function makePlus() {
-    var emoji = pick(EMOJIS);
     var a = UI.randInt(1, Math.max(1, state.max - 1));
     var b = UI.randInt(1, Math.max(1, state.max - a));
 
@@ -550,13 +597,8 @@
     el.questLabel.textContent = '모두 몇 개일까요?' + step();
     eqWords(a + ' 더하기 ' + b, '더하면');
 
-    putProblem(eqRow([
-      boxEl(groupEl(a, emoji, true)),
-      opEl('➕'),
-      boxEl(groupEl(b, emoji, true)),
-      opEl('= ❓')
-    ], true), [a, '+', b]);
-    el.stage.appendChild(listenBtn());
+    var item = pick(COUNT_ITEMS);
+    plainProblem([picNode(a, item), opEl('+'), picNode(b, item)], [a, '+', b], item);
 
     renderNumberCards(a + b, 1);
   }
@@ -565,7 +607,6 @@
   // 두 묶음을 나란히 놓는 대신 '먹은 것' 에 ✖ 를 씌워 흐리게 둡니다 —
   // 다섯 살에게는 덜어내는 그림이 두 묶음보다 훨씬 잘 읽힙니다.
   function makeMinus() {
-    var emoji = pick(EMOJIS);
     var a = UI.randInt(2, Math.max(2, state.max));
     var b = UI.randInt(1, a);
 
@@ -574,11 +615,8 @@
     el.questLabel.textContent = '몇 개가 남았을까요?' + step();
     eqWords(a + ' 빼기 ' + b, '빼면');
 
-    putProblem(eqRow([
-      boxEl(groupEl(a, emoji, true, a - b)),
-      opEl('= ❓')
-    ]), [a, '−', b]);
-    el.stage.appendChild(listenBtn());
+    var item = pick(COUNT_ITEMS);
+    plainProblem([picNode(a, item, a - b)], [a, '−', b], item);
 
     // 하나도 안 남는 경우가 있으니 보기에 0 도 나올 수 있게 합니다.
     renderNumberCards(a - b, 0);
@@ -964,7 +1002,7 @@
     if (state.say) return state.say;
     if (state.act === 'pattern') return '맞았어요!';
     if (state.act === 'order') return String(state.answer);
-    if (usesShow() && state.show === 'eq') return String(state.answer) + '!';   // 식만 볼 땐 '오!' 처럼 숫자로
+    if (usesShow() && eqShown()) return String(state.answer) + '!';   // 식만 볼 땐 '오!' 처럼 숫자로
     if (state.answer === 0) return '하나도 안 남았어요!';
     return koCount(state.answer) + ' 개!';
   }
