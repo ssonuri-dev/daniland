@@ -11,15 +11,16 @@
 
 (function () {
   // 도 레 미 파 솔 라 시 도 (C4 ~ C5)
+  // 색은 무지개 차례를 조금 차분하게 (2026-12-10 사용자: 쨍함) — 높은 도는 자주색 대신 분홍(자주색 금지)
   var KEYS = [
-    { note: '도', freq: 261.63, color: '#ff3b30' },
-    { note: '레', freq: 293.66, color: '#ff9500' },
-    { note: '미', freq: 329.63, color: '#ffd60a' },
-    { note: '파', freq: 349.23, color: '#34c759' },
-    { note: '솔', freq: 392.00, color: '#00c7be' },
-    { note: '라', freq: 440.00, color: '#0a84ff' },
-    { note: '시', freq: 493.88, color: '#4a5fd8' },
-    { note: '도', freq: 523.25, color: '#af52de' }
+    { note: '도', freq: 261.63, color: '#ec6a5e' },
+    { note: '레', freq: 293.66, color: '#f3a04f' },
+    { note: '미', freq: 329.63, color: '#f4cf52' },
+    { note: '파', freq: 349.23, color: '#6cc489' },
+    { note: '솔', freq: 392.00, color: '#4fbdb5' },
+    { note: '라', freq: 440.00, color: '#5b9de0' },
+    { note: '시', freq: 493.88, color: '#6f80cf' },
+    { note: '도', freq: 523.25, color: '#ee86a8' }
   ];
 
   var box = document.getElementById('xylo');
