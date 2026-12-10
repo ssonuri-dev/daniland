@@ -59,10 +59,10 @@
     sample: '새해 복 많이 받으세요!',
     praise: ['복 많이 받아요!', '최고예요!', '척척박사!'],
     acts: [
-      { id: 'seol', name: '설날 아침', icon: '🎍', desc: '한복 입고 세배하고 떡국 먹기 — 차례대로 골라요', best: 'stars' },
-      { id: 'song', name: '송편 빚기', icon: '🌕', desc: '추석 송편을 다섯 개 빚어 쪄요', best: 'done' },
-      { id: 'yut', name: '윷놀이', icon: '🎲', desc: '할머니와 윷놀이 — 먼저 한 바퀴 돌면 이겨요', best: 'done' },
-      { id: 'quiz', name: '퀴즈', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
+      { id: 'seol', name: '설날 아침', art: 'art/mode/seol.webp', icon: '🎍', desc: '한복 입고 세배하고 떡국 먹기 — 차례대로 골라요', best: 'stars' },
+      { id: 'song', name: '송편 빚기', art: 'art/mode/songpyeon.webp', icon: '🌕', desc: '추석 송편을 다섯 개 빚어 쪄요', best: 'done' },
+      { id: 'yut', name: '윷놀이', art: 'art/mode/yut.webp', icon: '🎲', desc: '할머니와 윷놀이 — 먼저 한 바퀴 돌면 이겨요', best: 'done' },
+      { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
     ],
     quiz: QUIZ, quizBg: ['#fff1f1', '#ffe0e0'],
     start: start, step: step, draw: draw, tap: tap

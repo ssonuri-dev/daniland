@@ -57,10 +57,10 @@
     sample: '사과 하나에 500원이에요.',
     praise: ['심부름 대장!', '최고예요!', '척척박사!'],
     acts: [
-      { id: 'lv1', name: '100원으로', icon: '🪙', desc: '100원짜리 동전만 — 하나씩 세어서 내요', best: 'stars' },
-      { id: 'lv2', name: '모아서 내기', icon: '💵', desc: '100원·500원 동전과 1000원 지폐 — 딱 맞게 내요', best: 'stars' },
-      { id: 'lv3', name: '거스름돈', icon: '🧾', desc: '1000원을 내면 얼마를 돌려받을까?', best: 'stars' },
-      { id: 'quiz', name: '퀴즈', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
+      { id: 'lv1', name: '100원으로', art: 'art/mode/coin.webp', icon: '🪙', desc: '100원짜리 동전만 — 하나씩 세어서 내요', best: 'stars' },
+      { id: 'lv2', name: '모아서 내기', art: 'art/mode/money.webp', icon: '💵', desc: '100원·500원 동전과 1000원 지폐 — 딱 맞게 내요', best: 'stars' },
+      { id: 'lv3', name: '거스름돈', art: 'art/mode/change.webp', icon: '🧾', desc: '1000원을 내면 얼마를 돌려받을까?', best: 'stars' },
+      { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
     ],
     quiz: QUIZ, quizBg: ['#fff7e6', '#ffe8c2'],
     start: startShop, step: step, draw: draw, tap: tap

@@ -60,9 +60,9 @@
   ];
 
   var ACTS = [
-    { id: 'prep', name: '타기',        icon: '🚏', desc: 'on 인지 in 인지 골라서 타요' },
-    { id: 'say',  name: '문장 고르기', icon: '💬', desc: '탈것이 오면 맞는 문장을 골라요' },
-    { id: 'both', name: '타고 내리기', icon: '🔁', desc: 'on · in 으로 타고, off · out of 로 내려요' }
+    { id: 'prep', name: '타기', art: 'art/english/ride.webp',        icon: '🚏', desc: 'on 인지 in 인지 골라서 타요' },
+    { id: 'say',  name: '문장 고르기', art: 'art/english/sentences.webp', icon: '💬', desc: '탈것이 오면 맞는 문장을 골라요' },
+    { id: 'both', name: '타고 내리기', art: 'art/mode/ride-both.webp', icon: '🔁', desc: 'on · in 으로 타고, off · out of 로 내려요' }
   ];
 
   var BEST_KEY = 'daniland.best.ride';       // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)
@@ -182,7 +182,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 

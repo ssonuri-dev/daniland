@@ -8,7 +8,7 @@
  *
  *   var K = Kit.create({
  *     lang, bestKey, actKey, backFile: 'safety.html', title: '🛡️ 안전 대장', sample: '목소리 들어 보기 글',
- *     acts: [{ id, name, icon, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
+ *     acts: [{ id, name, icon, art, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
  *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'],
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
@@ -266,7 +266,7 @@
       cfg.acts.forEach(function (a) {
         var b = document.createElement('button');
         b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-        b.innerHTML = '<span class="mi">' + a.icon + '</span><span class="mn">' + a.name + '</span><span class="mb">' + bestText(a) + '</span>';
+        b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span><span class="mn">' + a.name + '</span><span class="mb">' + bestText(a) + '</span>';
         b.addEventListener('click', function () {
           state.act = a.id;
           UI.saveValue(cfg.actKey, a.id);

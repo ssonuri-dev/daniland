@@ -153,9 +153,9 @@
   ];
 
   var ACTS = [
-    { id: 'look',   name: '구경하기',     icon: '🔎', desc: '나라를 누르면 대륙과 수도까지 알려줘요' },
-    { id: 'listen', name: '찾아가기',     icon: '👂', desc: '들려주는 나라로 날아가요' },
-    { id: 'find',   name: '무엇이 있을까', icon: '🐼', desc: '그림을 보고 어느 나라인지 찾아요' }
+    { id: 'look',   name: '구경하기', art: 'art/english/mode-look.webp',     icon: '🔎', desc: '나라를 누르면 대륙과 수도까지 알려줘요' },
+    { id: 'listen', name: '찾아가기', art: 'art/english/mode-listen.webp',     icon: '👂', desc: '들려주는 나라로 날아가요' },
+    { id: 'find',   name: '무엇이 있을까', art: 'art/study/panda.webp', icon: '🐼', desc: '그림을 보고 어느 나라인지 찾아요' }
   ];
 
   var BEST_KEY = 'daniland.best.world';      // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)
@@ -288,7 +288,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 

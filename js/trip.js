@@ -93,8 +93,8 @@
   ];
 
   var ACTS = [
-    { id: 'ride', name: '탈것 여행',   icon: '🚌', desc: '어떻게 갈지 탈것을 골라요' },
-    { id: 'care', name: '다니 돌보기', icon: '💛', desc: '가는 길에 목마르고 졸린 다니를 돌봐 줘요' }
+    { id: 'ride', name: '탈것 여행', art: 'art/english/transport.webp',   icon: '🚌', desc: '어떻게 갈지 탈것을 골라요' },
+    { id: 'care', name: '다니 돌보기', art: 'art/study/thirsty.webp', icon: '💛', desc: '가는 길에 목마르고 졸린 다니를 돌봐 줘요' }
   ];
 
   var BEST_KEY = 'daniland.best.trip';       // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)
@@ -215,7 +215,7 @@
     ACTS.forEach(function (a) {
       var b = document.createElement('button');
       b.className = 'mode-btn' + (a.id === state.act ? ' on' : '');
-      b.innerHTML = '<span class="mi">' + a.icon + '</span>' +
+      b.innerHTML = '<span class="mi">' + (a.art ? '<img class="mode-art" src="' + a.art + '" alt="">' : a.icon) + '</span>' +
                     '<span class="mn">' + a.name + '</span>' +
                     '<span class="mb">' + bestText(a.id) + '</span>';
 

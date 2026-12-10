@@ -61,8 +61,8 @@
     sample: '빨간불에는 멈춰서 기다려요.',
     praise: ['안전 대장!', '최고예요!', '척척박사!'],
     acts: [
-      { id: 'go', name: '할머니 댁 가는 길', icon: '🛡️', desc: '다니와 할머니 댁까지 — 길에서 만나는 일마다 안전하게!', best: 'stars' },
-      { id: 'quiz', name: '퀴즈', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
+      { id: 'go', name: '할머니 댁 가는 길', art: 'art/mode/safety-go.webp', icon: '🛡️', desc: '다니와 할머니 댁까지 — 길에서 만나는 일마다 안전하게!', best: 'stars' },
+      { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
     ],
     quiz: QUIZ, quizBg: ['#eef9ff', '#d6efff'],
     start: startGo, step: step, draw: draw
