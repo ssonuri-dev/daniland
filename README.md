@@ -384,12 +384,13 @@ index.html            🔤 영어   🔢 수학   🇰🇷 한글   🌍 세계 
              └ numbers.html?act=count         누른 카드가 곧 놀이 (숫자 범위만 고름)
         └ subject.html?name=수학&group=덧셈·뺄셈   가르기·모으기 · 더하기 · 빼기
         └ subject.html?name=수학&group=곱셈·나눗셈   곱하기 · 나누기
-        └ subject.html?name=수학&group=수 순서·백 판   수 순서 · 패턴 잇기 · 백 판 놀이
+        └ subject.html?name=수학&group=수 순서·백 판   수 순서 · 백 판 놀이
              └ hundred.html                   백 판 놀이 (놀이는 시작 화면에서 고름)
         └ subject.html?name=수학&group=모양   평면 모양 · 입체 모양 · 쌓기나무
              └ shape.html?act=flat            누른 카드가 곧 놀이 (단계만 고름)
         └ subject.html?name=수학&group=재고 견주기   길이 견주기 · 무게 견주기 · 들이 견주기 · 자로 재기
              └ measure.html?act=long          누른 카드가 곧 놀이 (단계만 고름)
+        └ numbers.html?act=pattern       패턴 잇기 — 묶음에 안 넣고 묶음 카드 옆에 바로 놓임
         └ subject.html?name=수학&group=시계   시계 읽기 · 바늘 맞추기 · 디지털 짝 · 하루 일과
              └ clock.html?act=read            누른 카드가 곧 놀이 (정각·30분·5분 단위만 고름)
    └ subject.html?name=한글      📖 낱말 공부 · ✏️ 글자 쓰기·만들기   (묶음 카드)
