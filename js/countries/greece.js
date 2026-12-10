@@ -18,7 +18,7 @@ window.COUNTRY_PAGES.greece = {
   icon: '🇬🇷',
   nativeLang: 'el-GR',
   nativeName: 'Ελλάδα · 엘라다',
-  tagline: '유럽 남쪽 끝, 파란 바다와 하얀 집 — 신들과 올림픽이 태어난 나라예요',
+  tagline: '파란 바다와 하얀 집의 나라예요',
   intro: '유럽 남쪽 끝에 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '그리스는 유럽의 남쪽 끝에 있어요.',
   findIcon: '🏛️',

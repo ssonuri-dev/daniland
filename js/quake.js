@@ -43,7 +43,7 @@
     { id: 'quake',   name: '지진 만들기', art: 'sci/quake/house.webp', desc: '땅 조각을 꾹 밀어 봐요 — 언제 미끄러질까?' },
     { id: 'volcano', name: '화산',       art: 'art/quake.webp', desc: '마그마를 채워 화산을 터뜨려 봐요 — 끈적한 것과 묽은 것' },
     { id: 'tsunami', name: '쓰나미',     art: 'sci/quake/boat.webp', desc: '바다 밑에서 지진이 나면 바닷물은 어떻게 될까?' },
-    { id: 'quiz',    name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'quiz',    name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제를 풀어요' }
   ];
 
   // 퀴즈 — 첫 보기가 정답 (보일 때는 섞습니다)

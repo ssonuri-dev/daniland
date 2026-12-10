@@ -33,7 +33,7 @@
     { id: 'chain',  name: '누가 누구를 먹을까', art: 'art/study/frog.webp', desc: '먹히는 것부터 먹는 것까지 차례로 눌러 화살표를 이어요' },
     { id: 'vanish', name: '하나가 사라지면?',  art: 'art/study/fox.webp', desc: '여우나 토끼가 떠나면 들판은 어떻게 될까? 먼저 맞혀 봐요' },
     { id: 'eco',    name: '다니의 들판',      art: 'art/study/rabbit.webp', desc: '토끼와 여우를 데려와 셋이 50일 동안 함께 살게 해 봐요' },
-    { id: 'quiz',   name: '퀴즈',            art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'quiz',   name: '퀴즈',            art: 'art/english/quiz.webp', desc: '열 문제를 풀어요' }
   ];
 
   // 먹이사슬 — 먹히는 것부터. draw 가 있으면 이모지 대신 캔버스로 그립니다

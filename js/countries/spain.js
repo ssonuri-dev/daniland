@@ -18,7 +18,7 @@ window.COUNTRY_PAGES.spain = {
   icon: '🇪🇸',
   nativeLang: 'es-ES',
   nativeName: 'España · 에스파냐',
-  tagline: '햇볕과 춤과 축제의 나라 — 가우디의 이상한 건물과 파에야의 나라예요',
+  tagline: '춤과 축제의 나라예요',
   intro: '유럽 남서쪽에 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '스페인은 유럽의 남서쪽에 있어요.',
   findIcon: '💃',

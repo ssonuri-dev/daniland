@@ -34,7 +34,7 @@
   var ACTS = [
     { id: 'trip', name: '방울이 여행', art: 'art/study/rainy.webp', desc: '물방울 방울이를 따라 바다 → 하늘 → 땅 → 바다로' },
     { id: 'pot',  name: '작은 하늘',   art: 'art/water.webp', desc: '냄비와 차가운 뚜껑으로 비를 만들어 봐요' },
-    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제를 풀어요' }
   ];
 
   var ALL_PATHS = [

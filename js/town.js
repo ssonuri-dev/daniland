@@ -26,9 +26,9 @@
   var PLACES = window.TOWN_PLACES;
 
   var ACTS = [
-    { id: 'look',   name: '구경하기', art: 'art/english/mode-look.webp',   icon: '🔎', desc: '건물을 누르면 이름을 알려줘요' },
-    { id: 'listen', name: '찾아가기', art: 'art/english/mode-listen.webp',   icon: '👂', desc: '들려주는 곳을 찾아가요' },
-    { id: 'errand', name: '심부름', art: 'art/mode/basket.webp',     icon: '🧺', desc: '무엇이 필요한지 듣고 그곳을 찾아가요' }
+    { id: 'look',   name: '구경하기', art: 'art/english/mode-look.webp',   icon: '🔎', desc: '누르면 이름을 알려 줘요' },
+    { id: 'listen', name: '찾아가기', art: 'art/english/mode-listen.webp',   icon: '👂', desc: '듣고 찾아가요' },
+    { id: 'errand', name: '심부름', art: 'art/mode/basket.webp',     icon: '🧺', desc: '필요한 곳을 찾아가요' }
   ];
 
   var BEST_KEY = 'daniland.best.town';       // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)

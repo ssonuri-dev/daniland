@@ -32,7 +32,7 @@ window.COUNTRY_PAGES.italy = {
   icon: '🇮🇹',
   nativeLang: 'it-IT',
   nativeName: 'Italia · 이탈리아',
-  tagline: '장화 모양의 나라 — 피자와 파스타, 콜로세움과 기울어진 탑, 물 위의 도시가 있는 나라예요',
+  tagline: '피자와 콜로세움의 나라예요',
   intro: '유럽 남쪽, 바다로 쭉 뻗은 장화 모양 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '이탈리아는 장화처럼 생겼어요.',
   findIcon: '🍕',

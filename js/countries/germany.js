@@ -18,7 +18,7 @@ window.COUNTRY_PAGES.germany = {
   icon: '🇩🇪',
   nativeLang: 'de-DE',
   nativeName: 'Deutschland · 도이칠란트',
-  tagline: '유럽 한가운데 — 동화와 성, 소시지와 자동차, 곰 젤리의 나라예요',
+  tagline: '동화와 성의 나라예요',
   intro: '유럽 한가운데 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '독일은 유럽의 한가운데에 있어요.',
   findIcon: '🥨',

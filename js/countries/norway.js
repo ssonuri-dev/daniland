@@ -21,7 +21,7 @@ window.COUNTRY_PAGES.norway = {
   icon: '🇳🇴',
   nativeLang: 'nb-NO',
   nativeName: 'Norge · 노르게',
-  tagline: '산과 바다가 만나는 피오르의 나라 — 바이킹과 트롤, 스키의 나라예요',
+  tagline: '피오르와 바이킹의 나라예요',
   intro: '유럽 북쪽, 스웨덴 왼쪽에 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '노르웨이는 유럽의 북쪽에 있어요.',
   findIcon: '🏞️',

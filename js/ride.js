@@ -60,9 +60,9 @@
   ];
 
   var ACTS = [
-    { id: 'prep', name: '타기', art: 'art/english/ride.webp',        icon: '🚏', desc: 'on 인지 in 인지 골라서 타요' },
-    { id: 'say',  name: '문장 고르기', art: 'art/english/sentences.webp', icon: '💬', desc: '탈것이 오면 맞는 문장을 골라요' },
-    { id: 'both', name: '타고 내리기', art: 'art/mode/ride-both.webp', icon: '🔁', desc: 'on · in 으로 타고, off · out of 로 내려요' }
+    { id: 'prep', name: '타기', art: 'art/english/ride.webp',        icon: '🚏', desc: 'on 인지 in 인지 골라요' },
+    { id: 'say',  name: '문장 고르기', art: 'art/english/sentences.webp', icon: '💬', desc: '맞는 문장을 골라요' },
+    { id: 'both', name: '타고 내리기', art: 'art/mode/ride-both.webp', icon: '🔁', desc: '타고 내려요' }
   ];
 
   var BEST_KEY = 'daniland.best.ride';       // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)

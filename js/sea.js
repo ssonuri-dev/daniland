@@ -37,7 +37,7 @@
 
   var ACTS = [
     { id: 'dive', name: '잠수함 탐험', art: 'art/study/fish.webp', desc: '꾹 눌러 잠수해요 — 바다에서 가장 깊은 곳까지 무엇을 만날까?' },
-    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'quiz', name: '퀴즈',       art: 'art/english/quiz.webp', desc: '열 문제를 풀어요' }
   ];
 
   // 퀴즈 — 첫 보기가 정답 (보일 때는 섞습니다)

@@ -24,7 +24,7 @@ window.COUNTRY_PAGES.japan = {
   icon: '🇯🇵',
   nativeLang: 'ja-JP',
   nativeName: '日本 · 니혼',
-  tagline: '해가 뜨는 섬나라 — 후지산과 신칸센, 초밥과 종이접기의 나라예요',
+  tagline: '후지산과 초밥의 나라예요',
   intro: '우리나라 바로 오른쪽, 바다 건너에 있는 섬나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '일본은 우리나라 바로 옆에 있어요.',
   findIcon: '🗻',

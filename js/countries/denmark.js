@@ -24,7 +24,7 @@ window.COUNTRY_PAGES.denmark = {
   icon: '🇩🇰',
   nativeLang: 'da-DK',
   nativeName: 'Danmark · 단마르크',
-  tagline: '안데르센 동화와 레고의 나라 — 자전거 타고 다니는 아늑한 나라예요',
+  tagline: '안데르센 동화와 레고의 나라예요',
   intro: '유럽 북쪽, 독일 위에 있는 작은 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '덴마크는 유럽의 북쪽에 있어요.',
   findIcon: '🧱',

@@ -33,7 +33,7 @@
     { id: 'vibe',   name: '떨려야 소리가 나요', art: 'sci/sound/drum.webp', desc: '고무줄을 튕기고 북을 쳐 봐요 — 떨림이 멈추면 소리는?' },
     { id: 'bottle', name: '물병 실로폰',       art: 'art/water.webp', desc: '물 높이를 바꿔 소리를 맞추고 노래를 연주해요' },
     { id: 'medium', name: '무엇을 타고 갈까',   art: 'art/english/mode-listen.webp', desc: '물속·책상·실 전화·우주 — 소리가 들릴까? 먼저 맞혀 봐요' },
-    { id: 'quiz',   name: '퀴즈',             art: 'art/english/quiz.webp', desc: '열 문제 — 맞히면 ⭐' }
+    { id: 'quiz',   name: '퀴즈',             art: 'art/english/quiz.webp', desc: '열 문제를 풀어요' }
   ];
 
   var QUIZ = [

@@ -63,11 +63,11 @@
     sample: '소방관은 불을 끄고 사람을 구해요.',
     praise: ['일 잘하는 다니!', '최고예요!', '척척박사!'],
     acts: [
-      { id: 'fire', name: '소방관', art: 'art/study/fire-fighter.webp', icon: '🚒', desc: '창문에 난 불을 눌러 물을 뿌려요 — 불 열 개를 꺼요', best: 'done' },
-      { id: 'doctor', name: '의사', art: 'art/study/doctor.webp', icon: '🩺', desc: '아픈 동물 친구에게 알맞은 도구를 골라요', best: 'stars' },
-      { id: 'chef', name: '요리사', art: 'art/mode/chef.webp', icon: '🍳', desc: '주문받은 음식을 차례대로 만들어요', best: 'stars' },
-      { id: 'police', name: '경찰관', art: 'art/study/police-officer.webp', icon: '👮', desc: '길 잃은 아이를 설명만 듣고 찾아요', best: 'stars' },
-      { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제 — 맞히면 ⭐', best: 'stars' }
+      { id: 'fire', name: '소방관', art: 'art/study/fire-fighter.webp', icon: '🚒', desc: '불을 눌러서 꺼요', best: 'done' },
+      { id: 'doctor', name: '의사', art: 'art/study/doctor.webp', icon: '🩺', desc: '아픈 동물을 고쳐요', best: 'stars' },
+      { id: 'chef', name: '요리사', art: 'art/mode/chef.webp', icon: '🍳', desc: '음식을 만들어요', best: 'stars' },
+      { id: 'police', name: '경찰관', art: 'art/study/police-officer.webp', icon: '👮', desc: '길 잃은 아이를 찾아요', best: 'stars' },
+      { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
     quiz: QUIZ, quizBg: ['#eef6ff', '#dbeaff'],
     start: start, step: step, draw: draw, tap: tap

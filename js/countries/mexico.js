@@ -25,7 +25,7 @@ window.COUNTRY_PAGES.mexico = {
   icon: '🇲🇽',
   nativeLang: 'es-MX',
   nativeName: 'México · 메히코',
-  tagline: '선인장과 피라미드의 나라 — 타코와 초콜릿, 나비 숲과 우파루파의 나라예요',
+  tagline: '선인장과 피라미드의 나라예요',
   intro: '미국 바로 아래, 바다 두 개 사이에 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '멕시코는 미국 바로 아래에 있어요.',
   findIcon: '🌵',

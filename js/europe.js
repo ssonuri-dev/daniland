@@ -290,10 +290,10 @@
   ];
 
   var ACTS = [
-    { id: 'look',   name: '구경하기', art: 'art/english/mode-look.webp',     icon: '🔎', desc: '나라를 누르면 다니가 날아가고 그 나라 이야기를 들려줘요' },
-    { id: 'listen', name: '찾아가기', art: 'art/english/mode-listen.webp',     icon: '👂', desc: '들려주는 나라로 날아가요' },
-    { id: 'find',   name: '무엇이 있을까', art: 'art/mode/landmark.webp', icon: '🗼', desc: '에펠탑은 어느 나라에 있을까요? 지도에서 찾아요' },
-    { id: 'flag',   name: '국기 찾기', art: 'art/mode/flag.webp',    icon: '🏁', desc: '국기를 보고 어느 나라인지 찾아요' }
+    { id: 'look',   name: '구경하기', art: 'art/english/mode-look.webp',     icon: '🔎', desc: '누르면 이야기를 들려줘요' },
+    { id: 'listen', name: '찾아가기', art: 'art/english/mode-listen.webp',     icon: '👂', desc: '듣고 찾아가요' },
+    { id: 'find',   name: '무엇이 있을까', art: 'art/mode/landmark.webp', icon: '🗼', desc: '명소가 있는 나라를 찾아요' },
+    { id: 'flag',   name: '국기 찾기', art: 'art/mode/flag.webp',    icon: '🏁', desc: '국기 보고 나라를 찾아요' }
   ];
 
   var BEST_KEY = 'daniland.best.europe';     // 카드에 보여 줄 기록 (놀이 중 제일 잘한 것)

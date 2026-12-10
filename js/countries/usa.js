@@ -27,7 +27,7 @@ window.COUNTRY_PAGES.usa = {
   icon: '🇺🇸',
   nativeLang: 'en-US',
   nativeName: 'United States of America · 유나이티드 스테이츠 오브 아메리카',
-  tagline: '바다 건너 아주 넓은 나라 — 자유의 여신상과 그랜드 캐니언, 달에 간 로켓의 나라예요',
+  tagline: '자유의 여신상과 그랜드 캐니언의 나라예요',
   intro: '우리나라에서 넓은 태평양을 건너 동쪽으로 가면 나오는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '미국 사람들은 영어로 말해요.',
   findIcon: '🗽',

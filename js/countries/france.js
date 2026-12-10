@@ -18,7 +18,7 @@ window.COUNTRY_PAGES.france = {
   icon: '🇫🇷',
   nativeLang: 'fr-FR',
   nativeName: 'France · 프랑스',
-  tagline: '에펠탑과 루브르, 바게트와 치즈 — 그림과 동화의 나라예요',
+  tagline: '에펠탑과 바게트의 나라예요',
   intro: '유럽 서쪽에 있는 나라예요. 카드를 하나씩 눌러 보세요.',
   sample: '프랑스는 유럽의 서쪽에 있어요.',
   findIcon: '🗼',

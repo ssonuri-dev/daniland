@@ -49,9 +49,9 @@
   }
 
   var ACTS = [
-    { id: 'look', name: '알아보기', art: 'art/english/mode-look.webp',     icon: '🔎', desc: '카드를 누르면 ' + NAME + ' 이야기를 읽어 줘요' },
-    { id: 'find', name: '무엇이 있을까', art: 'art/mode/landmark.webp', icon: C.findIcon || '🔍', desc: '넉 장 중 ' + NAME + '에 있는 것을 찾아요' },
-    { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp',         icon: '❓', desc: '알아보기에서 배운 것을 물어봐요' }
+    { id: 'look', name: '알아보기', art: 'art/english/mode-look.webp',     icon: '🔎', desc: '카드를 누르면 이야기를 들려줘요' },
+    { id: 'find', name: '무엇이 있을까', art: 'art/mode/landmark.webp', icon: C.findIcon || '🔍', desc: NAME + '에 있는 것을 찾아요' },
+    { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp',         icon: '❓', desc: '배운 것을 물어봐요' }
   ];
 
   // 폰이면 알아보기를 팝업 방식으로 (css 의 @media (max-width: 599px) 와 같은 기준)
