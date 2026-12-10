@@ -7050,3 +7050,9 @@ button {
 .overlay .stars { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; font-weight: 800; }
 .overlay .stars .star-art { width: min(44px, 8vw); height: min(44px, 8vw); }
 .lesson-card .best .star-art { width: 1.25em; height: 1.25em; margin-right: 3px; }
+
+/* 시작·결과 화면의 왼쪽 위 ← · 집 단추 (js/ui.js 맨 끝) — 원래 아래 큰 '뒤로'·'처음으로' 는 숨김 */
+.overlay-nav { position: absolute; display: flex; gap: 10px; z-index: 1; }
+.overlay-nav .icon-btn[hidden] { display: none; }
+.overlay .big-btn.moved-to-nav { display: none; }
+.overlay:has(> .overlay-nav) { padding-top: 84px; }

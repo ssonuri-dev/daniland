@@ -358,3 +358,65 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+// 시작·결과 화면의 '뒤로'·'처음으로' 를 왼쪽 위로 (2026-12-10 사용자: 뒤로 가기는 어디서든 왼쪽 위).
+// 판(.overlay)이 화면 위쪽 ← 를 덮으므로, 판 안 왼쪽 위에 같은 모양의 ← · 집 단추를 놓고
+// 누르면 원래 단추를 대신 눌러 줍니다(화면 js 의 동작은 그대로). 원래 큰 단추는 숨깁니다.
+// 아래 큰 단추에는 앞으로 가는 것(시작 · 한 번 더)만 남습니다.
+(function () {
+  function txt(b) { return b ? (b.textContent || '').trim() : ''; }
+  function pick(ov) {
+    var $ = function (id) { var b = document.getElementById(id); return b && ov.contains(b) ? b : null; };
+    var back = null, home = null;
+    if (ov.id === 'startOverlay') back = $('startHome');
+    else {
+      var cands = [$('endModes'), $('endHome'), $('endTop'), $('endLevels'), $('endShelf')];
+      cands.forEach(function (b) {
+        if (!b) return;
+        if (/처음으로/.test(txt(b))) { if (!home) home = b; }
+        else if (b.id === 'endModes' || b.id === 'endShelf' || /뒤로/.test(txt(b))) { if (!back) back = b; }
+      });
+    }
+    return { back: back, home: home };
+  }
+  function navBtn(orig, isBack) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'icon-btn header-nav' + (isBack ? ' header-nav--back' : '');
+    b.setAttribute('aria-label', isBack ? '뒤로' : '처음으로');
+    b.title = isBack ? '뒤로' : '처음으로';
+    b.innerHTML = '<span class="header-nav-icon" aria-hidden="true"></span>';
+    b.addEventListener('click', function () { orig.click(); });
+    orig.classList.add('moved-to-nav');
+    // 화면 js 가 원래 단추를 숨기면(hidden) 왼쪽 위 단추도 같이 숨깁니다
+    function sync() { b.hidden = orig.hidden; }
+    sync();
+    new MutationObserver(sync).observe(orig, { attributes: true, attributeFilter: ['hidden'] });
+    return b;
+  }
+  function place(nav) {
+    var top = document.getElementById('backBtn') || document.querySelector('.topbar .header-nav, .topbar .icon-btn');
+    var r = top && top.offsetParent ? top.getBoundingClientRect() : null;
+    nav.style.left = (r ? r.left : 16) + 'px';
+    nav.style.top = (r ? r.top : 20) + 'px';
+  }
+  function init() {
+    ['startOverlay', 'endOverlay'].forEach(function (id) {
+      var ov = document.getElementById(id);
+      if (!ov || ov.querySelector('.overlay-nav')) return;
+      var p = pick(ov);
+      if (!p.back && !p.home) return;
+      var nav = document.createElement('div');
+      nav.className = 'overlay-nav';
+      if (p.back) nav.appendChild(navBtn(p.back, true));
+      if (p.home) nav.appendChild(navBtn(p.home, false));
+      ov.insertBefore(nav, ov.firstChild);
+      place(nav);
+      window.addEventListener('resize', function () { place(nav); });
+      new MutationObserver(function () { if (!ov.hidden) place(nav); })
+        .observe(ov, { attributes: true, attributeFilter: ['hidden'] });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
