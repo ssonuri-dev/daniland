@@ -86,9 +86,19 @@
     bakery: { src: 'shop/bakery.jpg', shelf: 0.414, counter: 0.70, keeper: true },
     veg: { src: 'shop/veg.jpg', shelf: 0.414, counter: 0.70, keeper: true }
   };
+  // 세로 화면(폰)용 그림 — 긴 선반 두 줄이 그림에 있음(Codex, 2026-12-14). shelves = 두 선반 윗면, board = 선반 판 앞면 두께 (그림 높이 비율 — 그림을 바꾸면 다시 재기)
+  var TALL = {
+    stationery: { src: 'shop/stationery-tall.webp', shelves: [0.469, 0.596], board: 0.011, keeper: true },
+    fruit: { src: 'shop/fruit-tall.webp', shelves: [0.476, 0.595], board: 0.011, keeper: true },
+    bakery: { src: 'shop/bakery-tall.webp', shelves: [0.425, 0.568], board: 0.012, keeper: true },
+    veg: { src: 'shop/veg-tall.webp', shelves: [0.469, 0.599], board: 0.012, keeper: true }
+  };
+  Object.keys(TALL).forEach(function (id) { var im = new Image(); im.src = TALL[id].src; TALL[id].im = im; });
   var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
-  function bgOf(shop) {
+  function bgOf(shop, tall) {
+    var t = tall && shop && TALL[shop.id];
+    if (t && t.im.complete && t.im.naturalWidth) return t;
     var b = shop && BG[shop.id];
     return b && b.im.complete && b.im.naturalWidth ? b : null;
   }
@@ -144,8 +154,23 @@
     var shelfTop = tall ? 64 + sh.want.length * 28 : 54, shelfBot = H * 0.56, counter = H * 0.62;
     var n = sh.items.length, cols = W - left > 520 ? 6 : 3, rows = Math.ceil(n / cols);
     var cw = (W - left - 16) / cols, rh = (shelfBot - shelfTop) / rows;
-    var cell = Math.min(cw, rh), pos, b = bgOf(sh.shop), bg = null, planks = [];
-    if (b) {
+    var cell = Math.min(cw, rh), pos, b = bgOf(sh.shop, tall), bg = null, planks = [];
+    if (b && b.shelves) {
+      // 세로 그림 — 선반 두 줄이 그림에 있음. 둘째 줄은 다니 머리가 선반보다 높이 올라오면 다니 오른쪽에만
+      bg = bgRect(b, W, H);
+      var s1 = bg.y + bg.h * b.shelves[0], s2 = bg.y + bg.h * b.shelves[1], th = bg.h * b.board / 2;
+      dh = Math.max(110, Math.min(dh, H - 8 - s2 - 14));   // 다니 머리가 아래 선반보다 낮게 — 짧은 폰에서 물건을 가리지 않게
+      cols = 3;   // 그림의 선반 두 줄에 세 개씩
+      var lo = left + 4, hi = Math.min(W - 6, bg.x + bg.w * 0.96), cwT = (hi - lo) / cols;
+      var cellT = Math.min(cwT, (s2 - s1) * 1.25, 130);
+      var head = H - 8 - dh, x2T = head < s2 + 4 ? dh * 0.62 + 14 : lo, cw2T = (hi - x2T) / cols, cell2T = Math.min(cellT, cw2T);
+      counter = H * 0.62;
+      pos = sh.items.map(function (it, i) {
+        var row = Math.floor(i / cols), c0 = i % cols;
+        if (row === 0) return { x: lo + (c0 + 0.5) * cwT, y: s1 - cellT * 0.2, s: cellT, tagY: s1 + th };
+        return { x: x2T + (c0 + 0.5) * cw2T, y: s2 - cell2T * 0.2, s: cell2T, tagY: s2 + th };
+      });
+    } else if (b) {
       // 그림의 선반 위에 한 줄(폰은 두 줄 — 둘째 줄은 같은 나무 판을 하나 더 그림). 물건 밑동이 판에 닿게 놓습니다
       bg = bgRect(b, W, H);
       var surf = bg.y + bg.h * b.shelf, top = Math.max(shelfTop, bg.y + bg.h * 0.12);
@@ -315,7 +340,7 @@
     drawRest(g, c, memoW);
   }
   function drawBgShop(g) {
-    var W = g.W, b = BG[sh.shop.id], r = g.bg;
+    var W = g.W, b = bgOf(sh.shop, g.tall), r = g.bg;
     ctx.drawImage(b.im, r.x, r.y, r.w, r.h);
     // 폰의 둘째 줄 선반 — 그림의 선반과 같은 나무 판
     for (var k = 1; k < g.planks.length; k++) {
@@ -413,6 +438,7 @@
     // 돈 내는 동안 말풍선('문방구에 왔다!'·'앗, 모자라!')이 쟁반을 덮지 않게 쟁반 위에서 끝냄
     var dopt = { hold: { e: '🧺', hand: 'r', size: 200 } };
     if (sh.phase !== 'pick') dopt.bubbleMax = g.tray.y - 28;
+    else if (g.bg && bgOf(sh.shop, g.tall).shelves) dopt.bubbleAt = { x: g.dh * 0.3 + 8 + g.dh * 0.2, y: H - 8 - g.dh * 0.8 };   // 고르는 동안은 얼굴 옆 — 머리 위는 선반 물건 자리
     K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, dopt);
   }
 })();

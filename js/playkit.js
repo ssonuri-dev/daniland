@@ -133,7 +133,9 @@
       Dani.draw(ctx, x, foot, h, o);
       var by = foot - h - 18 - up - (o.jump - up);
       if (extra && extra.bubbleMax != null) by = Math.min(by, extra.bubbleMax);   // 말풍선 꼬리 끝이 이 높이(- 28px)보다 아래로 안 내려옴 — 시장 보기의 돈 쟁반
-      if (!(extra && extra.noBubble)) Dani.bubble(ctx, x + (side || 1) * h * 0.12, by, dani.text, side || 1, dani.t, W);
+      var bx = x + (side || 1) * h * 0.12;
+      if (extra && extra.bubbleAt) { bx = extra.bubbleAt.x; by = extra.bubbleAt.y; }   // 말풍선을 머리 위 대신 이 자리에 (시장 보기 폰 — 선반 물건을 안 가리게)
+      if (!(extra && extra.noBubble)) Dani.bubble(ctx, bx, by, dani.text, side || 1, dani.t, W);
     }
 
     /* ----- 단추 · 글 · 읽기 ----- */
