@@ -17,7 +17,7 @@
 (function () {
   var SHOPS = [
     { id: 'stationery', name: '문방구', keeper: '👩', awn: '#ff6b6b',
-      items: [{ e: '✏️', n: '연필' }, { e: '📒', n: '공책' }, { e: '🖍️', n: '크레파스' }, { e: '📏', n: '자' }, { e: '🎈', n: '풍선' }, { e: '🍬', n: '사탕' }] },
+      items: [{ e: '✏️', n: '연필', art: 'pencil' }, { e: '📒', n: '공책', art: 'notebook' }, { e: '🖍️', n: '크레파스', art: 'crayon' }, { e: '📏', n: '자', art: 'ruler' }, { e: '🎈', n: '풍선', art: 'balloon' }, { e: '🍬', n: '사탕', art: 'candy' }] },
     { id: 'fruit', name: '과일 가게', keeper: '👨‍🌾', awn: '#ffa94d',
       items: [
         { e: '🍎', n: '사과', word: 'apple' }, { e: '🍌', n: '바나나', word: 'banana' },
@@ -25,9 +25,9 @@
         { e: '🍓', n: '딸기', word: 'strawberry' }, { e: '🍑', n: '복숭아', word: 'peach' }
       ] },
     { id: 'bakery', name: '빵집', keeper: '🧑‍🍳', awn: '#c08552',
-      items: [{ e: '🍞', n: '식빵' }, { e: '🥐', n: '크루아상' }, { e: '🍩', n: '도넛' }, { e: '🍰', n: '케이크' }, { e: '🍪', n: '쿠키' }, { e: '🥯', n: '베이글' }] },
+      items: [{ e: '🍞', n: '식빵', art: 'bread' }, { e: '🥐', n: '크루아상', art: 'croissant' }, { e: '🍩', n: '도넛', art: 'donut' }, { e: '🍰', n: '케이크', art: 'cake' }, { e: '🍪', n: '쿠키', art: 'cookie' }, { e: '🥯', n: '베이글', art: 'bagel' }] },
     { id: 'veg', name: '채소 가게', keeper: '👵', awn: '#51cf66',
-      items: [{ e: '🥕', n: '당근' }, { e: '🥒', n: '오이' }, { e: '🥔', n: '감자' }, { e: '🌽', n: '옥수수' }, { e: '🥦', n: '브로콜리' }, { e: '🧅', n: '양파' }] }
+      items: [{ e: '🥕', n: '당근', art: 'carrot' }, { e: '🥒', n: '오이', art: 'cucumber' }, { e: '🥔', n: '감자', art: 'potato' }, { e: '🌽', n: '옥수수', art: 'corn' }, { e: '🥦', n: '브로콜리', art: 'broccoli' }, { e: '🧅', n: '양파', art: 'onion' }] }
   ];
   var LEVELS = {
     lv1: { lo: 1, hi: 5, items: 1, money: [100] },
@@ -36,24 +36,24 @@
   };
 
   var QUIZ = [
-    { e: '🪙', q: '100원짜리 동전 10개는 모두 얼마일까요?', a: ['1000원', '100원', '10원'], why: '100원이 열 개 모이면 1000원이에요.' },
-    { e: '🪙', q: '500원은 100원짜리 동전 몇 개와 같을까요?', a: ['5개', '50개', '2개'], why: '100, 200, 300, 400, 500 — 다섯 개예요.' },
-    { e: '🍬', q: '300원짜리 사탕을 사려면 100원짜리 동전이 몇 개 있어야 할까요?', a: ['3개', '30개', '1개'], why: '100원짜리 세 개면 300원이에요.' },
-    { e: '🧾', q: '1000원을 내고 700원짜리 과자를 샀어요. 거스름돈은?', a: ['300원', '700원', '1700원'], why: '1000원에서 700원을 빼면 300원이 남아요.' },
-    { e: '💵', q: '1000원짜리 지폐 다섯 장은 모두 얼마일까요?', a: ['5000원', '500원', '1500원'], why: '1000원이 다섯 장이면 5000원이에요.' },
-    { e: '🪙', q: '500원짜리 동전 두 개는 얼마일까요?', a: ['1000원', '500원', '200원'], why: '500원과 500원을 더하면 1000원이에요.' },
-    { e: '🏷️', q: '가격표에는 무엇이 적혀 있을까요?', a: ['💰 물건의 값', '🎂 가게 주인 생일', '🌦️ 오늘 날씨'], why: '가격표를 보면 그 물건이 얼마인지 알 수 있어요.' },
-    { e: '🧾', q: '물건을 사면 받는 영수증에는 무엇이 적혀 있을까요?', a: ['📝 무엇을 얼마에 샀는지', '🎨 그림', '📖 동화'], why: '영수증에는 산 물건과 값, 모두 얼마인지 적혀 있어요.' },
-    { e: '🐷', q: '돼지 저금통에 돈을 모으면 좋은 점은?', a: ['🎁 나중에 필요한 것을 살 수 있어요', '🐷 돼지가 배불러요', '💨 돈이 사라져요'], why: '조금씩 모으면 나중에 꼭 필요한 것을 살 수 있어요.' },
-    { e: '🛒', q: '사고 싶은 게 많은데 돈이 모자라요. 어떻게 할까요?', a: ['🤔 꼭 필요한 것부터 골라요', '🙈 몰래 가져가요', '😭 떼를 써요'], why: '돈이 모자라면 꼭 필요한 것부터 고르고, 나머지는 돈을 모아서 사요.' },
-    { e: '💳', q: '카드로 물건을 사면 돈은 어디서 나갈까요?', a: ['🏦 은행에 넣어 둔 내 돈', '🎁 공짜예요', '🧑‍🍳 가게 주인이 내요'], why: '카드로 사도 공짜가 아니에요. 은행에 넣어 둔 돈에서 나가요.' },
-    { e: '🏪', q: '물건 값을 내는 곳을 뭐라고 할까요?', a: ['🧾 계산대', '🛝 놀이터', '🛏️ 침대'], why: '가게에서는 계산대에서 물건 값을 내요.' }
+    { e: '🪙', art: 'money:100', q: '100원짜리 동전 10개는 모두 얼마일까요?', a: ['1000원', '100원', '10원'], why: '100원이 열 개 모이면 1000원이에요.' },
+    { e: '🪙', art: 'money:500', q: '500원은 100원짜리 동전 몇 개와 같을까요?', a: ['5개', '50개', '2개'], why: '100, 200, 300, 400, 500 — 다섯 개예요.' },
+    { e: '🍬', art: 'art/study/candy.webp', q: '300원짜리 사탕을 사려면 100원짜리 동전이 몇 개 있어야 할까요?', a: ['3개', '30개', '1개'], why: '100원짜리 세 개면 300원이에요.' },
+    { e: '🧾', art: 'shop/receipt.webp', q: '1000원을 내고 700원짜리 과자를 샀어요. 거스름돈은?', a: ['300원', '700원', '1700원'], why: '1000원에서 700원을 빼면 300원이 남아요.' },
+    { e: '💵', art: 'money:1000', q: '1000원짜리 지폐 다섯 장은 모두 얼마일까요?', a: ['5000원', '500원', '1500원'], why: '1000원이 다섯 장이면 5000원이에요.' },
+    { e: '🪙', art: 'money:500', q: '500원짜리 동전 두 개는 얼마일까요?', a: ['1000원', '500원', '200원'], why: '500원과 500원을 더하면 1000원이에요.' },
+    { e: '🏷️', art: 'shop/price-tag.webp', q: '가격표에는 무엇이 적혀 있을까요?', a: ['물건의 값', '가게 주인 생일', '오늘 날씨'], why: '가격표를 보면 그 물건이 얼마인지 알 수 있어요.' },
+    { e: '🧾', art: 'shop/receipt.webp', q: '물건을 사면 받는 영수증에는 무엇이 적혀 있을까요?', a: ['무엇을 얼마에 샀는지', '그림', '동화'], why: '영수증에는 산 물건과 값, 모두 얼마인지 적혀 있어요.' },
+    { e: '🐷', art: 'shop/piggy-bank.webp', q: '돼지 저금통에 돈을 모으면 좋은 점은?', a: ['나중에 필요한 것을 살 수 있어요', '돼지가 배불러요', '돈이 사라져요'], why: '조금씩 모으면 나중에 꼭 필요한 것을 살 수 있어요.' },
+    { e: '🛒', art: 'shop/cart.webp', q: '사고 싶은 게 많은데 돈이 모자라요. 어떻게 할까요?', a: ['꼭 필요한 것부터 골라요', '몰래 가져가요', '떼를 써요'], why: '돈이 모자라면 꼭 필요한 것부터 고르고, 나머지는 돈을 모아서 사요.' },
+    { e: '💳', art: 'shop/card.webp', q: '카드로 물건을 사면 돈은 어디서 나갈까요?', a: ['은행에 넣어 둔 내 돈', '공짜예요', '가게 주인이 내요'], why: '카드로 사도 공짜가 아니에요. 은행에 넣어 둔 돈에서 나가요.' },
+    { e: '🏪', art: 'shop/store.webp', q: '물건 값을 내는 곳을 뭐라고 할까요?', a: ['계산대', '놀이터', '침대'], why: '가게에서는 계산대에서 물건 값을 내요.' }
   ];
 
   var sh = { lv: 'lv1', list: [], idx: 0, shop: null, items: [], want: [], got: [], phase: 'pick', tray: [], firstTry: true, fly: [], total: 0, change: 0 };
 
   var K = Kit.create({
-    bestKey: 'daniland.best.shop', actKey: 'daniland.shopAct', backFile: 'shop.html', title: '🛒 다니의 시장 보기',
+    bestKey: 'daniland.best.shop', actKey: 'daniland.shopAct', backFile: 'shop.html', title: '다니의 시장 보기',
     sample: '사과 하나에 500원이에요.',
     praise: ['심부름 대장!', '최고예요!', '척척박사!'],
     acts: [
@@ -62,18 +62,35 @@
       { id: 'lv3', name: '거스름돈', art: 'art/mode/change.webp', icon: '🧾', desc: '거스름돈을 받아요', best: 'stars' },
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
-    quiz: QUIZ, quizBg: ['#fff7e6', '#ffe8c2'],
+    quiz: QUIZ, quizBg: ['#fff7e6', '#ffe8c2'], quizArt: drawQuizArt,
     start: startShop, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;
+  // 퀴즈 위 그림 (Kit 의 quizArt) — 'money:500' 이면 쟁반과 같은 돈(액수 적힘), 아니면 그림 파일
+  var quizPics = {};
+  function drawQuizArt(item, x, y, size) {
+    if (!item.art) return false;
+    if (item.art.indexOf('money:') === 0) {
+      var v = +item.art.slice(6);
+      coinOn(ctx, x, y, v, v >= 1000 ? size * 0.95 / 4.4 : size * 0.42 / (v === 500 ? 1.15 : 1));
+      return true;
+    }
+    var im = quizPics[item.art];
+    if (!im) { im = quizPics[item.art] = new Image(); im.src = item.art; }
+    if (!(im.complete && im.naturalWidth)) return true;
+    var k = size * 0.9 / Math.max(im.naturalWidth, im.naturalHeight);
+    ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+    return true;
+  }
+  // 물건 그림 — 영어 낱말이 있으면 낱말 그림(StudyArt), 없으면 art/study/<art>.webp. 이모지(e)는 그림을 못 받았을 때만
   var itemArt = new Map();
   SHOPS.forEach(function (shop) {
     shop.items.forEach(function (item) {
-      var src = StudyArt.src(item.word);
-      if (!src || itemArt.has(item.word)) return;
+      var src = item.art ? 'art/study/' + item.art + '.webp' : StudyArt.src(item.word);
+      if (!src || itemArt.has(item.n)) return;
       var image = new Image();
       image.src = src;
-      itemArt.set(item.word, image);
+      itemArt.set(item.n, image);
     });
   });
 
@@ -174,7 +191,7 @@
     var names = sh.want.map(function (w) { return w.n; });
     var t = sh.shop.name + '에 왔어요. 심부름 쪽지를 봐요. ' + (names.length > 1 ? K.josa(names[0], '과', '와') + ' ' + names[1] : names[0]) + '을 찾아서 눌러요!';
     t = t.replace(/(\S+)을 찾아서/, function (m, w) { return K.josa(w, '을', '를') + ' 찾아서'; });
-    K.label('📝 심부름: ' + sh.want.map(function (w) { return w.word ? w.n : w.e + ' ' + w.n; }).join(' · ') + ' — 찾아서 눌러요');
+    K.label('심부름: ' + sh.want.map(function (w) { return w.n; }).join(' · ') + ' — 찾아서 눌러요');
     K.say(sh.shop.name + '에 왔다!', 'jump');
     K.speak(t);
   }
@@ -272,7 +289,7 @@
       opts = UI.shuffle(opts);
       K.ctrl(opts.map(function (v) { return { text: won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; }));
       var t = '모두 ' + won(sh.total) + '이에요. 다니는 1000원짜리 한 장을 냈어요. 거스름돈은 얼마일까요?';
-      K.label('🧾 ' + won(sh.total) + ' — 1000원을 내면 거스름돈은?');
+      K.label('모두 ' + won(sh.total) + ' — 1000원을 내면 거스름돈은?');
       K.say('1000원 드릴게요!');
       K.speak(t);
       return;
@@ -282,11 +299,11 @@
     var list = L.money.map(function (v) {
       return { text: won(v), big: true, cls: 'money', fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
     });
-    list.push({ text: '↩️ 하나 빼기', cls: 'money', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
-    list.push({ text: '💳 내기', big: true, go: true, cls: 'money', fn: pay });
+    list.push({ text: '하나 빼기', cls: 'money', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
+    list.push({ text: '내기', big: true, go: true, cls: 'money', fn: pay });
     moneyButtons(K.ctrl(list), L.money);
     var t = '모두 ' + won(sh.total) + '이에요. 돈을 딱 맞게 올려놓고 내기를 눌러요.';
-    K.label('🧾 모두 ' + won(sh.total) + ' — 딱 맞게 내요');
+    K.label('모두 ' + won(sh.total) + ' — 딱 맞게 내요');
     K.speak(t);
   }
 
@@ -300,7 +317,7 @@
     if (window.SFX) SFX.wrong();
     var t = s < sh.total ? '조금 모자라요. ' + won(sh.total - s) + ' 더 내야 해요.' : '너무 많이 냈어요. ' + won(s - sh.total) + '만큼 빼 볼까요?';
     K.say(s < sh.total ? '앗, 모자라!' : '너무 많아!', 'shake');
-    K.label('💬 ' + t);
+    K.label(t);
     K.speak(t);
   }
 
@@ -311,7 +328,7 @@
     K.score('⭐ ' + K.state.stars);
     K.say('감사합니다!', 'cheer');
     var t = '딱 맞아요! 감사합니다, 또 오세요!';
-    K.label('✅ ' + t);
+    K.label(t);
     K.speak(t, function () { K.ctrl([{ text: sh.idx + 1 >= sh.list.length ? '집으로 ▶' : '다음 가게 ▶', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); nextShop(); } }]); });
   }
 
@@ -336,7 +353,7 @@
     K.say('거스름돈 ' + won(sh.change) + '!', 'cheer');
     var t = '맞아요! 1000원에서 ' + won(sh.total) + '을 빼면 ' + won(sh.change) + '이 남아요. 100원짜리 ' + (sh.change / 100) + '개를 돌려받았어요.';
     t = t.replace(won(sh.total) + '을', K.josa(won(sh.total), '을', '를'));
-    K.label('✅ 거스름돈 ' + won(sh.change));
+    K.label('거스름돈 ' + won(sh.change));
     K.speak(t, function () { K.ctrl([{ text: sh.idx + 1 >= sh.list.length ? '집으로 ▶' : '다음 가게 ▶', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); nextShop(); } }]); });
   }
 
@@ -406,7 +423,6 @@
       ctx.fillStyle = '#c47f3c'; [x0 + 18, x1 - 30].forEach(function (bx) { ctx.beginPath(); ctx.moveTo(bx, y + th); ctx.lineTo(bx + 12, y + th); ctx.lineTo(bx + 12, y + th * 3); ctx.fill(); });
     }
     sh.items.forEach(function (it, k) { drawItem(g, it, k, false); });
-    if (!b.keeper) K.emoji(sh.shop.keeper, W - (g.tall ? 70 : 150), g.counter - (g.tall ? 22 : 34), g.tall ? 44 : 70);
   }
   function drawItem(g, it, k, ledge) {
     var p = g.pos[k], c = K.clock();
@@ -419,6 +435,7 @@
   }
   // 손 자리(0, 20) 아래로 매달린 바구니 — 손잡이 꼭대기가 손에 걸림. 단위는 다니 그림 픽셀(다니 키 ≈ 870)
   function drawBasket(c) {
+    if (!(BASKET.complete && BASKET.naturalWidth)) return;
     var w = 250, x0 = -w / 2, y0 = -10, got = sh.got.filter(function (it) { return !sh.fly.some(function (f) { return f.item === it && f.t <= 0.7; }); });
     c.drawImage(BASKET, x0, y0, w, w);
     var rim = y0 + w * BASKET_CUT;
@@ -430,7 +447,7 @@
   }
   function drawItemArt(item, x, y, size) { drawItemArtOn(ctx, item, x, y, size); }
   function drawItemArtOn(ctx, item, x, y, size) {
-    var image = itemArt.get(item.word);
+    var image = itemArt.get(item.n);
     if (!image || !image.complete || !image.naturalWidth) {
       K.emoji(item.e, x, y, size);
       return;
@@ -448,14 +465,13 @@
       ctx.fillStyle = i % 2 ? '#ffffff' : sh.shop.awn;
       ctx.beginPath(); ctx.moveTo(i * sw, 0); ctx.lineTo((i + 1) * sw, 0); ctx.lineTo((i + 1) * sw, 30); ctx.arc((i + 0.5) * sw, 30, sw / 2, 0, Math.PI); ctx.closePath(); ctx.fill();
     }
-    K.tag('🏪 ' + sh.shop.name, W / 2, 16, { size: 14 });
+    K.tag(sh.shop.name, W / 2, 16, { size: 14 });
     // 선반 · 물건 · 가격표
     ctx.fillStyle = '#e8c79a'; ctx.fillRect(g.left - 8, g.shelfTop - 6, W - g.left, g.shelfBot - g.shelfTop + 12);
     sh.items.forEach(function (it, k) { drawItem(g, it, k, true); });
     // 계산대 · 주인
     ctx.fillStyle = '#b07a4a'; ctx.fillRect(g.left - 8, g.counter, W - g.left, H - g.counter);
     ctx.fillStyle = '#c98f5b'; ctx.fillRect(g.left - 8, g.counter, W - g.left, 10);
-    K.emoji(sh.shop.keeper, W - (g.tall ? 30 : 50), g.counter - (g.tall ? 20 : 30), g.tall ? 44 : 70);
   }
   function drawRest(g, c, memoW) {
     var W = g.W, H = g.H;
@@ -463,7 +479,7 @@
     ctx.fillStyle = '#fffbe0'; ctx.save(); ctx.translate(10, 44); ctx.rotate(-0.04);
     K.rr(0, 0, memoW, 26 + sh.want.length * 28, 6); ctx.fill(); ctx.strokeStyle = '#e0c060'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#7a5a20'; ctx.font = '700 13px "Nanum Gothic", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('📝 엄마 심부름', 8, 13);
+    ctx.fillText('엄마 심부름', 8, 13);
     sh.want.forEach(function (w, k) {
       drawItemArt(w, 19, 40 + k * 28, 22);
       ctx.textAlign = 'left';
@@ -495,7 +511,7 @@
       layout(r, true);
       var label = sh.phase === 'change' || (sh.phase === 'done' && sh.lv === 'lv3') ? (sh.phase === 'change' ? '다니가 낸 돈' : '돌려받은 돈') : '낸 돈 ' + won(traySum());
       K.tag(label, t.x + 8, t.y + 14, { align: 'left', size: 13 });
-      K.tag('🧾 모두 ' + won(sh.total), t.x + t.w - 8, t.w < 330 ? t.y + t.h - 16 : t.y + 14, { align: 'right', size: 14, bg: '#fff3bf', color: '#c2410c' });
+      K.tag('모두 ' + won(sh.total), t.x + t.w - 8, t.w < 330 ? t.y + t.h - 16 : t.y + 14, { align: 'right', size: 14, bg: '#fff3bf', color: '#c2410c' });
     }
     // 장바구니로 날아가는 물건
     var hp = Dani.hand(g.dh * 0.3 + 8, H - 8, g.dh, 'r');
@@ -506,7 +522,7 @@
       drawItemArt(f.item, K.lerp(f.x, hp.x, k), K.lerp(f.y, hp.y, k) - Math.sin(k * Math.PI) * 60, 40);
     });
     // 돈 내는 동안 말풍선('문방구에 왔다!'·'앗, 모자라!')이 쟁반을 덮지 않게 쟁반 위에서 끝냄
-    var dopt = { hold: { e: '🧺', hand: 'r', size: 200, draw: BASKET.complete && BASKET.naturalWidth ? drawBasket : null } };
+    var dopt = { hold: { e: '🧺', hand: 'r', size: 200, draw: drawBasket } };   // 바구니 그림을 받기 전엔 빈 손(이모지 🧺 는 폰마다 달라서 안 씀)
     if (sh.phase !== 'pick') dopt.bubbleMax = g.tray.y - 28;
     else if (g.bg && bgOf(sh.shop, g.tall).shelves) dopt.bubbleAt = { x: g.dh * 0.3 + 8 + g.dh * 0.2, y: H - 8 - g.dh * 0.8 };   // 고르는 동안은 얼굴 옆 — 머리 위는 선반 물건 자리
     K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, dopt);

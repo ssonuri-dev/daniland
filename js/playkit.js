@@ -9,7 +9,7 @@
  *   var K = Kit.create({
  *     lang, bestKey, actKey, backFile: 'safety.html', title: '🛡️ 안전 대장', sample: '목소리 들어 보기 글',
  *     acts: [{ id, name, icon, art, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
- *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'],
+ *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
  *   });
@@ -219,7 +219,7 @@
       score('⭐ ' + state.stars);
       quiz.round += 1;
       bar(quiz.round / quiz.deck.length);
-      toast('⭕ ' + text);
+      toast(text);
       var t = (quiz.firstTry ? '맞았어요! ' : '') + quiz.item.why;
       label(t);
       speak(t, function () { setTimeout(nextQuiz, 900); });
@@ -232,7 +232,8 @@
       if (!quiz.item) return;
       var dh = clamp(H * 0.62, 100, 300);
       var size = Math.min(H * 0.5, (W - dh * 0.5) * 0.4);
-      emoji(quiz.item.e, W * 0.58, H * 0.5 + Math.sin(clock * 2) * size * 0.03, size);
+      var qy = H * 0.5 + Math.sin(clock * 2) * size * 0.03;
+      if (!(cfg.quizArt && cfg.quizArt(quiz.item, W * 0.58, qy, size))) emoji(quiz.item.e, W * 0.58, qy, size);   // 그림이 있으면 그림(화면 js 의 quizArt) — 이모지는 폰마다 달라서
       drawDani(dh * 0.3 + 10, H - 8, dh, 1);
     }
 
@@ -263,7 +264,7 @@
     function bestText(a) {
       var key = cfg.bestKey + '.' + a.id, b = UI.readBest(key);
       if (!b) return '';
-      return a.best === 'done' ? '🏆' : '⭐ ' + b.stars + '/' + b.total;
+      return a.best === 'done' ? '🏆' : '<img class="star-art" src="art/study/star.webp" alt="">' + b.stars + '/' + b.total;   // 별은 그림(이모지는 폰마다 달라서)
     }
     function buildModeRow() {
       el.modeRow.innerHTML = '';
