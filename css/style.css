@@ -7061,3 +7061,11 @@ button {
 .overlay-nav .icon-btn[hidden] { display: none; }
 .overlay .big-btn.moved-to-nav { display: none; }
 .overlay:has(> .overlay-nav) { padding-top: 84px; }
+
+/* 시장 보기의 돈 단추 그림 (js/shop.js moneyButtons) — 지폐는 가로로 넓게 */
+.sci-ctrl .chip .money-icon { width: 30px; height: 30px; object-fit: contain; }
+.sci-ctrl .chip .money-icon.bill { width: 42px; }
+@media (max-width: 599px) {
+  .sci-ctrl .chip .money-icon { width: 24px; height: 24px; margin-right: 4px; }
+  .sci-ctrl .chip .money-icon.bill { width: 32px; }
+}

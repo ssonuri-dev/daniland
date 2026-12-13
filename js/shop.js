@@ -98,6 +98,21 @@
   var BASKET = new Image(), BASKET_FRONT = new Image();
   BASKET.src = 'shop/basket.webp'; BASKET_FRONT.src = 'shop/basket-front.webp';
   var BASKET_CUT = 0.62;
+  // 돈 그림 (Codex, 2026-12-14 — 진짜 화폐 도안이 아닌 장난감 돈, 숫자는 그림 위에 적음)
+  var MONEY = {};
+  [100, 500, 1000].forEach(function (v) { var im = new Image(); im.src = 'shop/' + (v >= 1000 ? 'bill' : 'coin') + v + '.webp'; MONEY[v] = im; });
+  function moneyArt(v) { var im = MONEY[v >= 1000 ? 1000 : v === 500 ? 500 : 100]; return im.complete && im.naturalWidth ? im : null; }
+  // 돈 단추 앞에 그림 — 이모지(🪙💵)는 폰마다 모양이 달라서. values[k] 는 k번째 단추에 붙일 그림의 돈(null 이면 안 붙임)
+  function moneyButtons(btns, values) {
+    values.forEach(function (v, k) {
+      var b = btns[k]; if (!b || v == null) return;
+      var im = document.createElement('img');
+      im.className = 'chip-icon money-icon' + (v >= 1000 ? ' bill' : '');
+      im.src = 'shop/' + (v >= 1000 ? 'bill1000' : v === 500 ? 'coin500' : 'coin100') + '.webp';
+      im.alt = '';
+      b.prepend(im);
+    });
+  }
   var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
   function bgOf(shop, tall) {
@@ -240,7 +255,8 @@
       var opts = [sh.change];
       [100, -100, 200, -200].forEach(function (d) { var v = sh.change + d; if (v > 0 && v < 1000 && opts.length < 3 && opts.indexOf(v) < 0) opts.push(v); });
       var right = won(sh.change);
-      K.ctrl(UI.shuffle(opts).map(function (v) { return { text: '🪙 ' + won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; }));
+      opts = UI.shuffle(opts);
+      moneyButtons(K.ctrl(opts.map(function (v) { return { text: won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; })), opts.map(function () { return 100; }));
       var t = '모두 ' + won(sh.total) + '이에요. 다니는 1000원짜리 한 장을 냈어요. 거스름돈은 얼마일까요?';
       K.label('🧾 ' + won(sh.total) + ' — 1000원을 내면 거스름돈은?');
       K.say('1000원 드릴게요!');
@@ -250,11 +266,11 @@
     sh.phase = 'pay';
     var L = LEVELS[sh.lv];
     var list = L.money.map(function (v) {
-      return { text: (v >= 1000 ? '💵 ' : '🪙 ') + won(v), big: true, cls: 'money', fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
+      return { text: won(v), big: true, cls: 'money', fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
     });
     list.push({ text: '↩️ 하나 빼기', cls: 'money', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
     list.push({ text: '💳 내기', big: true, go: true, cls: 'money', fn: pay });
-    K.ctrl(list);
+    moneyButtons(K.ctrl(list), L.money);
     var t = '모두 ' + won(sh.total) + '이에요. 돈을 딱 맞게 올려놓고 내기를 눌러요.';
     K.label('🧾 모두 ' + won(sh.total) + ' — 딱 맞게 내요');
     K.speak(t);
@@ -315,6 +331,15 @@
   /* ---------- 그림 ---------- */
 
   function coin(x, y, v, r) {
+    var art = moneyArt(v);
+    if (art) {
+      var bw = v >= 1000 ? r * 3.2 : (v === 500 ? r * 1.15 : r) * 2, bh = bw * art.naturalHeight / art.naturalWidth;
+      ctx.drawImage(art, x - bw / 2, y - bh / 2, bw, bh);
+      ctx.fillStyle = v >= 1000 ? '#24527a' : '#4a4652';
+      ctx.font = '800 ' + Math.round(v >= 1000 ? r * 0.8 : (v === 500 ? r * 1.15 : r) * 0.62) + 'px "Nanum Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(v >= 1000 ? '1,000' : String(v), x, y + 1);
+      return;
+    }
     if (v >= 1000) {
       var w = r * 3.2, h = r * 1.7;
       ctx.fillStyle = v >= 5000 ? '#ffcf8a' : '#9fd3ff';
