@@ -5748,7 +5748,7 @@ button {
   .sci-ctrl .chip.money { min-height: 52px; min-width: 0; padding: 6px 12px; font-size: 16px; }
 }
 @media (max-width: 379px) {
-  .sci-ctrl .chip.money { padding: 6px 9px; font-size: 15px; }
+  .sci-ctrl .chip.money { padding: 6px 8px; font-size: 15px; }
   .sci-say { font-size: 13px; }
 }
 
@@ -7063,9 +7063,12 @@ button {
 .overlay:has(> .overlay-nav) { padding-top: 84px; }
 
 /* 시장 보기의 돈 단추 그림 (js/shop.js moneyButtons) — 지폐는 가로로 넓게 */
-.sci-ctrl .chip .money-icon { width: 30px; height: 30px; object-fit: contain; }
-.sci-ctrl .chip .money-icon.bill { width: 42px; }
+.sci-ctrl .chip .money-icon { width: 54px; height: 54px; margin: 0; vertical-align: middle; }
+.sci-ctrl .chip .money-icon.bill { width: 118px; height: 52px; }
+.sci-ctrl .chip.big.money-only { min-width: 110px; padding: 6px 18px; }
 @media (max-width: 599px) {
-  .sci-ctrl .chip .money-icon { width: 24px; height: 24px; margin-right: 4px; }
-  .sci-ctrl .chip .money-icon.bill { width: 32px; }
+  .sci-ctrl .chip.money { padding: 6px 10px; }
+  .sci-ctrl .chip .money-icon { width: 42px; height: 42px; margin: 0; }
+  .sci-ctrl .chip .money-icon.bill { width: 88px; height: 39px; }
+  .sci-ctrl .chip.big.money-only { min-width: 84px; padding: 4px 12px; }
 }

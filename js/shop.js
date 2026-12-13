@@ -102,16 +102,30 @@
   var MONEY = {};
   [100, 500, 1000].forEach(function (v) { var im = new Image(); im.src = 'shop/' + (v >= 1000 ? 'bill' : 'coin') + v + '.webp'; MONEY[v] = im; });
   function moneyArt(v) { var im = MONEY[v >= 1000 ? 1000 : v === 500 ? 500 : 100]; return im.complete && im.naturalWidth ? im : null; }
-  // 돈 단추 앞에 그림 — 이모지(🪙💵)는 폰마다 모양이 달라서. values[k] 는 k번째 단추에 붙일 그림의 돈(null 이면 안 붙임)
+  // 돈 단추는 그림만 — 쟁반과 똑같이 액수를 적은 돈(coinOn)을 작은 캔버스에 그림. 이모지(🪙💵)는 폰마다 모양이 달라서 뺌.
+  // values[k] 는 k번째 단추에 붙일 돈(null 이면 안 붙임)
   function moneyButtons(btns, values) {
     values.forEach(function (v, k) {
       var b = btns[k]; if (!b || v == null) return;
-      var im = document.createElement('img');
-      im.className = 'chip-icon money-icon' + (v >= 1000 ? ' bill' : '');
-      im.src = 'shop/' + (v >= 1000 ? 'bill1000' : v === 500 ? 'coin500' : 'coin100') + '.webp';
-      im.alt = '';
-      b.prepend(im);
+      var cv = document.createElement('canvas');
+      cv.className = 'chip-icon money-icon' + (v >= 1000 ? ' bill' : '');
+      cv.setAttribute('aria-hidden', 'true');
+      b.textContent = '';   // 돈 그림에 액수가 적혀 있어 글자는 안 붙임 (2026-12-14 사용자)
+      b.setAttribute('aria-label', won(v));
+      b.classList.add('money-only');
+      b.appendChild(cv);
+      paintIcon(cv, v);
     });
+  }
+  function paintIcon(cv, v) {
+    var w = cv.clientWidth || 34, h = cv.clientHeight || 34, d = Math.min(3, (window.devicePixelRatio || 1) * 1.5);
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    var c = cv.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0);
+    var r = v >= 1000 ? w / 4.4 : v === 500 ? h / 2 / 1.15 - 0.5 : h / 2 - 0.5;
+    coinOn(c, w / 2, h / 2, v, r);
+    var art = MONEY[v >= 1000 ? 1000 : v === 500 ? 500 : 100];
+    if (!(art.complete && art.naturalWidth)) art.addEventListener('load', function () { paintIcon(cv, v); }, { once: true });
   }
   var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
@@ -256,7 +270,7 @@
       [100, -100, 200, -200].forEach(function (d) { var v = sh.change + d; if (v > 0 && v < 1000 && opts.length < 3 && opts.indexOf(v) < 0) opts.push(v); });
       var right = won(sh.change);
       opts = UI.shuffle(opts);
-      moneyButtons(K.ctrl(opts.map(function (v) { return { text: won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; })), opts.map(function () { return 100; }));
+      K.ctrl(opts.map(function (v) { return { text: won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; }));
       var t = '모두 ' + won(sh.total) + '이에요. 다니는 1000원짜리 한 장을 냈어요. 거스름돈은 얼마일까요?';
       K.label('🧾 ' + won(sh.total) + ' — 1000원을 내면 거스름돈은?');
       K.say('1000원 드릴게요!');
@@ -330,7 +344,8 @@
 
   /* ---------- 그림 ---------- */
 
-  function coin(x, y, v, r) {
+  function coin(x, y, v, r) { coinOn(ctx, x, y, v, r); }
+  function coinOn(ctx, x, y, v, r) {
     var art = moneyArt(v);
     if (art) {
       var bw = v >= 1000 ? r * 4.4 : (v === 500 ? r * 1.15 : r) * 2, bh = bw * art.naturalHeight / art.naturalWidth;
