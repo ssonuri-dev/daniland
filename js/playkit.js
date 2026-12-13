@@ -13,7 +13,7 @@
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
  *   });
- *   K.ctx · K.W() · K.H() · K.clock() · K.state(act·playing·stars) · K.ctrl([{ text, big, go, on, off, fn }]) · K.label(t)
+ *   K.ctx · K.W() · K.H() · K.clock() · K.state(act·playing·stars) · K.ctrl([{ text, big, go, on, off, cls, fn }]) · K.label(t)
  *   K.speak(t, then) · K.toast(t) · K.finish(stars, total, text, saveKey) · K.say(t, 'jump'|'cheer'|'shake') · K.dani(x, 발끝, 키, side, opt)
  *   K.person(이름, x, 발끝, 키, { flip, walk, nod, alpha }) — people/<이름>.png 어른 그림 · K.people([이름…]) 미리 받기
  *   K.emoji · K.tag · K.rr(roundRect) · K.blob · K.clamp · K.lerp · K.rnd · K.josa · K.bar(0~1) · K.score(t)
@@ -139,7 +139,7 @@
       el.ctrl.innerHTML = '';
       list.forEach(function (o) {
         var b = document.createElement('button');
-        b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '');
+        b.className = 'chip' + (o.big ? ' big' : '') + (o.go ? ' go' : '') + (o.on ? ' on' : '') + (o.cls ? ' ' + o.cls : '');
         b.textContent = o.text;
         if (o.off) b.disabled = true;
         b.addEventListener('click', function () { o.fn(b); });

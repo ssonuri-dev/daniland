@@ -167,8 +167,17 @@
       });
     }
     var tx = tall ? dh * 0.5 + 12 : left + 10;
+    // 돈 쟁반은 그림 칸 아래쪽 위에 겹쳐 뜨는 단추 줄(#ctrl, js/ui.js) 바로 위에서 끝납니다 — 폰에서 단추가 두세 줄이 되면 쟁반을 덮었음
+    var cover = coverOf(), trayBot = Math.min(H * 0.96, H - cover - 6);
+    var trayTop = Math.min(H * 0.66, trayBot - 74);
     return { W: W, H: H, dh: dh, left: left, tall: tall, shelfTop: shelfTop, shelfBot: shelfBot, pos: pos, counter: counter, bg: bg, planks: planks,
-             tray: { x: tx, y: H * 0.66, w: Math.min(W - tx - 10, 520), h: H * 0.3 } };
+             tray: { x: tx, y: trayTop, w: Math.min(W - tx - 10, 520), h: trayBot - trayTop } };
+  }
+  // 단추 줄이 그림 칸 아래를 가리는 높이 (겹쳐 뜨지 않거나 비었으면 0)
+  function coverOf() {
+    var c = K.el.ctrl;
+    if (!c || c.hidden || !c.children.length || !c.classList.contains('over-stage')) return 0;
+    return c.offsetHeight + 12;
   }
 
   function tap(x, y) {
@@ -212,10 +221,10 @@
     sh.phase = 'pay';
     var L = LEVELS[sh.lv];
     var list = L.money.map(function (v) {
-      return { text: (v >= 1000 ? '💵 ' : '🪙 ') + won(v), big: true, fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
+      return { text: (v >= 1000 ? '💵 ' : '🪙 ') + won(v), big: true, cls: 'money', fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
     });
-    list.push({ text: '↩️ 하나 빼기', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
-    list.push({ text: '💳 내기', big: true, go: true, fn: pay });
+    list.push({ text: '↩️ 하나 빼기', cls: 'money', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
+    list.push({ text: '💳 내기', big: true, go: true, cls: 'money', fn: pay });
     K.ctrl(list);
     var t = '모두 ' + won(sh.total) + '이에요. 돈을 딱 맞게 올려놓고 내기를 눌러요.';
     K.label('🧾 모두 ' + won(sh.total) + ' — 딱 맞게 내요');
@@ -374,7 +383,17 @@
     if (sh.phase !== 'pick') {
       var t = g.tray;
       ctx.fillStyle = 'rgba(255,255,255,0.85)'; K.rr(t.x, t.y, t.w, t.h, 14); ctx.fill();
-      var r = K.clamp(t.h * 0.18, 14, 26), x = t.x + r * 1.8, y = t.y + t.h * 0.42;
+      // 쟁반이 낮아도 돈이 넘치지 않게 — 들어갈 때까지 크기를 줄임
+      var r = K.clamp(t.h * 0.18, 14, 26);
+      for (; r > 9; r--) {
+        var rows = 1, cx = t.x + r * 1.8;
+        sh.tray.forEach(function (v) {
+          if (cx > t.x + t.w - r * 1.6) { cx = t.x + r * 1.8; rows++; }
+          cx += v >= 1000 ? r * 3.5 : r * 2.4;
+        });
+        if (Math.max(t.h * 0.42, 28 + r) + (rows - 1) * r * 2.1 + r * 1.1 <= t.h - (t.w < 330 ? 28 : 0)) break;
+      }
+      var x = t.x + r * 1.8, y = t.y + Math.max(t.h * 0.42, 28 + r);   // '낸 돈' 이름표 아래부터
       sh.tray.forEach(function (v, k) {
         if (x > t.x + t.w - r * 1.6) { x = t.x + r * 1.8; y += r * 2.1; }
         coin(x, y, v, r);

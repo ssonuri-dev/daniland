@@ -5744,6 +5744,11 @@ button {
   .sci-ctrl { gap: 6px; }
   .sci-ctrl .chip { min-height: 44px; padding: 6px 12px; font-size: 14px; }
   .sci-ctrl .chip.big { min-height: 64px; min-width: 130px; font-size: 18px; }
+  /* 시장 보기의 돈 단추 — 폰에서 두 줄 안에 들도록 작게(쟁반을 덜 가림) */
+  .sci-ctrl .chip.money { min-height: 52px; min-width: 0; padding: 6px 12px; font-size: 16px; }
+}
+@media (max-width: 379px) {
+  .sci-ctrl .chip.money { padding: 6px 9px; font-size: 15px; }
   .sci-say { font-size: 13px; }
 }
 
