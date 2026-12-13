@@ -333,11 +333,22 @@
   function coin(x, y, v, r) {
     var art = moneyArt(v);
     if (art) {
-      var bw = v >= 1000 ? r * 3.2 : (v === 500 ? r * 1.15 : r) * 2, bh = bw * art.naturalHeight / art.naturalWidth;
+      var bw = v >= 1000 ? r * 4.4 : (v === 500 ? r * 1.15 : r) * 2, bh = bw * art.naturalHeight / art.naturalWidth;
       ctx.drawImage(art, x - bw / 2, y - bh / 2, bw, bh);
-      ctx.fillStyle = v >= 1000 ? '#24527a' : '#4a4652';
-      ctx.font = '800 ' + Math.round(v >= 1000 ? r * 0.8 : (v === 500 ? r * 1.15 : r) * 0.62) + 'px "Nanum Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(v >= 1000 ? '1,000' : String(v), x, y + 1);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (v >= 1000) {
+        // 지폐의 빈 타원 칸(가로 36% 자리, 폭 54% · 높이 70%) 안에 — 그림을 바꾸면 다시 재기
+        var fs = Math.round(bh * 0.4);
+        ctx.font = '800 ' + fs + 'px "Nanum Gothic", sans-serif';
+        var tw = ctx.measureText('1,000').width;
+        if (tw > bw * 0.44) { fs = Math.floor(fs * bw * 0.44 / tw); ctx.font = '800 ' + fs + 'px "Nanum Gothic", sans-serif'; }
+        ctx.fillStyle = '#2f6f62';
+        ctx.fillText('1,000', x - bw * 0.14, y + 1);
+        return;
+      }
+      ctx.fillStyle = '#4a4652';
+      ctx.font = '800 ' + Math.round((v === 500 ? r * 1.15 : r) * 0.62) + 'px "Nanum Gothic", sans-serif';
+      ctx.fillText(String(v), x, y + 1);
       return;
     }
     if (v >= 1000) {
@@ -451,20 +462,22 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)'; K.rr(t.x, t.y, t.w, t.h, 14); ctx.fill();
       // 쟁반이 낮아도 돈이 넘치지 않게 — 들어갈 때까지 크기를 줄임
       var r = K.clamp(t.h * 0.18, 14, 26);
-      for (; r > 9; r--) {
-        var rows = 1, cx = t.x + r * 1.8;
+      // 돈 하나의 폭(지폐 4.4r · 500원 2.3r · 100원 2r)대로 왼쪽부터 늘어놓고, 넘치면 다음 줄
+      function wOf(v, r) { return v >= 1000 ? r * 4.4 : v === 500 ? r * 2.3 : r * 2; }
+      function layout(r, put) {
+        var rows = 1, lx = t.x + r * 0.8, y = t.y + Math.max(t.h * 0.42, 28 + r);   // '낸 돈' 이름표 아래부터
         sh.tray.forEach(function (v) {
-          if (cx > t.x + t.w - r * 1.6) { cx = t.x + r * 1.8; rows++; }
-          cx += v >= 1000 ? r * 3.5 : r * 2.4;
+          var wv = wOf(v, r);
+          if (lx + wv > t.x + t.w - r * 0.6) { lx = t.x + r * 0.8; y += r * 2.1; rows++; }
+          if (put) coin(lx + wv / 2, y, v, r);
+          lx += wv + r * 0.3;
         });
-        if (Math.max(t.h * 0.42, 28 + r) + (rows - 1) * r * 2.1 + r * 1.1 <= t.h - (t.w < 330 ? 28 : 0)) break;
+        return rows;
       }
-      var x = t.x + r * 1.8, y = t.y + Math.max(t.h * 0.42, 28 + r);   // '낸 돈' 이름표 아래부터
-      sh.tray.forEach(function (v, k) {
-        if (x > t.x + t.w - r * 1.6) { x = t.x + r * 1.8; y += r * 2.1; }
-        coin(x, y, v, r);
-        x += v >= 1000 ? r * 3.5 : r * 2.4;
-      });
+      for (; r > 9; r--) {
+        if (Math.max(t.h * 0.42, 28 + r) + (layout(r) - 1) * r * 2.1 + r * 1.1 <= t.h - (t.w < 330 ? 28 : 0)) break;
+      }
+      layout(r, true);
       var label = sh.phase === 'change' || (sh.phase === 'done' && sh.lv === 'lv3') ? (sh.phase === 'change' ? '다니가 낸 돈' : '돌려받은 돈') : '낸 돈 ' + won(traySum());
       K.tag(label, t.x + 8, t.y + 14, { align: 'left', size: 13 });
       K.tag('🧾 모두 ' + won(sh.total), t.x + t.w - 8, t.w < 330 ? t.y + t.h - 16 : t.y + 14, { align: 'right', size: 14, bg: '#fff3bf', color: '#c2410c' });
