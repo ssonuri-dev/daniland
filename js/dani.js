@@ -14,7 +14,7 @@
  *     opt.costume  'dani'(기본) · 'basic'(단발 평상복) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.png)
  *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 일옷 (costume-dani-<일옷>.png 로 바꿔 그림)
  *     opt.jump     위로 뜬 높이(px) · opt.walk 걷는 박자(초, 0 이면 서 있음) · opt.shake 도리도리 세기(0~1)
- *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot } 손에 든 것 · opt.alpha
+ *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot, draw(ctx) } 손에 든 것(draw 가 있으면 이모지 대신 그것으로 그림) · opt.alpha
  *   Dani.kneel(ctx, x, footY, h, opt)  한복 입고 무릎 꿇고 앉은 다니 — opt.bow 숙인 정도(0 꼿꼿이 앉음 ~ 1 큰절) · opt.alpha (세배)
  *   Dani.head(ctx, cx, cy, size, ring)  얼굴만 동그랗게
  *   Dani.bubble(ctx, x, y, text, side, t, W)  말풍선 (t 는 띄운 뒤 흐른 초 — 4초면 사라짐)
@@ -119,8 +119,11 @@
       ctx.translate(hp[0], hp[1] - 20);
       if (opt.hold.rot) ctx.rotate(opt.hold.rot);
       if (opt.flip) ctx.scale(-1, 1);
-      ctx.font = Math.round(opt.hold.size || 170) + 'px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
-      ctx.fillText(opt.hold.e, 0, 0);
+      if (opt.hold.draw) opt.hold.draw(ctx);   // 그림으로 그리는 손에 든 것 — 손 자리가 (0, 20), 단위는 다니 그림(600×1000) 픽셀
+      else {
+        ctx.font = Math.round(opt.hold.size || 170) + 'px ' + EMOJI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+        ctx.fillText(opt.hold.e, 0, 0);
+      }
       ctx.restore();
     }
     ctx.restore();

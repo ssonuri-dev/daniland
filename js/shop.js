@@ -94,6 +94,10 @@
     veg: { src: 'shop/veg-tall.webp', shelves: [0.469, 0.599], board: 0.012, keeper: true }
   };
   Object.keys(TALL).forEach(function (id) { var im = new Image(); im.src = TALL[id].src; TALL[id].im = im; });
+  // 다니의 장바구니 (Codex, 2026-12-14 — 🧺 이모지가 폰에 따라 달걀 바구니로 보였음). 앞 테두리(front, 그림 아래 38%)를 산 물건 위에 겹쳐 그려 안에 담긴 것처럼
+  var BASKET = new Image(), BASKET_FRONT = new Image();
+  BASKET.src = 'shop/basket.webp'; BASKET_FRONT.src = 'shop/basket-front.webp';
+  var BASKET_CUT = 0.62;
   var BOARD = 0.026;   // 그림 선반 판의 앞면 두께 (그림 높이 비율) — 가격표를 이 앞면에 붙입니다
   Object.keys(BG).forEach(function (id) { var im = new Image(); im.src = BG[id].src; BG[id].im = im; });
   function bgOf(shop, tall) {
@@ -362,7 +366,19 @@
     // 가격표 — 그림 가게는 선반 판 앞면에 붙은 이름표처럼, 캔버스 가게는 물건 아래
     K.tag(won(it.p), p.x, p.tagY != null ? p.tagY : p.y + p.s * 0.36, { size: K.clamp(p.s * 0.13, 11, 15), bg: '#fffbe6', color: '#c2410c' });
   }
-  function drawItemArt(item, x, y, size) {
+  // 손 자리(0, 20) 아래로 매달린 바구니 — 손잡이 꼭대기가 손에 걸림. 단위는 다니 그림 픽셀(다니 키 ≈ 870)
+  function drawBasket(c) {
+    var w = 250, x0 = -w / 2, y0 = -10, got = sh.got.filter(function (it) { return !sh.fly.some(function (f) { return f.item === it && f.t <= 0.7; }); });
+    c.drawImage(BASKET, x0, y0, w, w);
+    var rim = y0 + w * BASKET_CUT;
+    got.forEach(function (it, k) {
+      var n = got.length, dx = n > 1 ? (k / (n - 1) - 0.5) * w * 0.42 : 0;
+      drawItemArtOn(c, it, dx, rim - 42 + (k % 2) * 10, 110);
+    });
+    if (BASKET_FRONT.complete && BASKET_FRONT.naturalWidth) c.drawImage(BASKET_FRONT, x0, rim, w, w * (1 - BASKET_CUT));
+  }
+  function drawItemArt(item, x, y, size) { drawItemArtOn(ctx, item, x, y, size); }
+  function drawItemArtOn(ctx, item, x, y, size) {
     var image = itemArt.get(item.word);
     if (!image || !image.complete || !image.naturalWidth) {
       K.emoji(item.e, x, y, size);
@@ -430,13 +446,14 @@
     }
     // 장바구니로 날아가는 물건
     var hp = Dani.hand(g.dh * 0.3 + 8, H - 8, g.dh, 'r');
+    hp.y += g.dh * 0.15;   // 손이 아니라 바구니 안으로
     sh.fly.forEach(function (f) {
       if (f.t > 0.7) return;
       var k = f.t / 0.7;
       drawItemArt(f.item, K.lerp(f.x, hp.x, k), K.lerp(f.y, hp.y, k) - Math.sin(k * Math.PI) * 60, 40);
     });
     // 돈 내는 동안 말풍선('문방구에 왔다!'·'앗, 모자라!')이 쟁반을 덮지 않게 쟁반 위에서 끝냄
-    var dopt = { hold: { e: '🧺', hand: 'r', size: 200 } };
+    var dopt = { hold: { e: '🧺', hand: 'r', size: 200, draw: BASKET.complete && BASKET.naturalWidth ? drawBasket : null } };
     if (sh.phase !== 'pick') dopt.bubbleMax = g.tray.y - 28;
     else if (g.bg && bgOf(sh.shop, g.tall).shelves) dopt.bubbleAt = { x: g.dh * 0.3 + 8 + g.dh * 0.2, y: H - 8 - g.dh * 0.8 };   // 고르는 동안은 얼굴 옆 — 머리 위는 선반 물건 자리
     K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, dopt);
