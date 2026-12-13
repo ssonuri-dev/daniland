@@ -410,6 +410,9 @@
       var k = f.t / 0.7;
       drawItemArt(f.item, K.lerp(f.x, hp.x, k), K.lerp(f.y, hp.y, k) - Math.sin(k * Math.PI) * 60, 40);
     });
-    K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, { hold: { e: '🧺', hand: 'r', size: 200 } });
+    // 돈 내는 동안 말풍선('문방구에 왔다!'·'앗, 모자라!')이 쟁반을 덮지 않게 쟁반 위에서 끝냄
+    var dopt = { hold: { e: '🧺', hand: 'r', size: 200 } };
+    if (sh.phase !== 'pick') dopt.bubbleMax = g.tray.y - 28;
+    K.dani(g.dh * 0.3 + 8, H - 8, g.dh, 1, dopt);
   }
 })();

@@ -131,7 +131,9 @@
       var o = { jump: up, shake: dani.shakeT < 0.6 ? 1 - dani.shakeT / 0.6 : 0, clock: clock };
       if (extra) for (var k in extra) o[k] = extra[k];
       Dani.draw(ctx, x, foot, h, o);
-      if (!(extra && extra.noBubble)) Dani.bubble(ctx, x + (side || 1) * h * 0.12, foot - h - 18 - up - (o.jump - up), dani.text, side || 1, dani.t, W);
+      var by = foot - h - 18 - up - (o.jump - up);
+      if (extra && extra.bubbleMax != null) by = Math.min(by, extra.bubbleMax);   // 말풍선 꼬리 끝이 이 높이(- 28px)보다 아래로 안 내려옴 — 시장 보기의 돈 쟁반
+      if (!(extra && extra.noBubble)) Dani.bubble(ctx, x + (side || 1) * h * 0.12, by, dani.text, side || 1, dani.t, W);
     }
 
     /* ----- 단추 · 글 · 읽기 ----- */
