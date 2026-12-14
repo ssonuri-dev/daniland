@@ -529,7 +529,7 @@
   // 윷놀이 그림 (사용자가 그려 줌, yut/ — 2026-12-08 WebP). 판 그림 안의 네모(바깥 칸 줄)가 차지하는 비율
   var YIMG = {};
   function yimg(n) { if (!YIMG[n]) { var im = new Image(); im.src = 'yut/' + n + '.webp'; YIMG[n] = im; } return YIMG[n]; }
-  ['room', 'board', 'stick-flat', 'stick-round', 'piece-red', 'piece-blue', 'res-mo', 'res-do', 'res-gae', 'res-geol', 'res-yut'].forEach(yimg);
+  ['board', 'stick-flat', 'stick-round', 'piece-red', 'piece-blue', 'res-mo', 'res-do', 'res-gae', 'res-geol', 'res-yut'].forEach(yimg);
   function yok(im) { return im.complete && im.naturalWidth; }
   var BOARD_IN = { x0: 0.128, x1: 0.881, y0: 0.133, y1: 0.872 };
   function bigNode(n) { return n === 'C' || n === 'o0' || n === 'o5' || n === 'o10' || n === 'o15'; }
@@ -725,10 +725,11 @@
   }
   function drawYut() {
     var g = yutGeom(), W = g.W, H = g.H, c = K.clock(), b = g.b, s = b.s, r = tokenR(b);
-    // 방(멍석) — 화면을 덮어 그림
-    var room = yimg('room');
+    // 방은 설날 아침과 같은 그림(seol/bg-*.webp, 2026-12-14 사용자: 윷놀이 방도 설날 방으로) — 못 받았으면 예전 방(yut/room)
     ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H);
-    if (yok(room)) { var rk = Math.max(W / room.naturalWidth, H / room.naturalHeight), rw = room.naturalWidth * rk, rh = room.naturalHeight * rk;
+    var room;
+    if (seolRoom(W, H)) { /* 설날 방을 화면에 꽉 차게 그림 */ }
+    else if (yok(room = yimg('room'))) { var rk = Math.max(W / room.naturalWidth, H / room.naturalHeight), rw = room.naturalWidth * rk, rh = room.naturalHeight * rk;
       ctx.drawImage(room, (W - rw) / 2, (H - rh) * 0.7, rw, rh); }
     // 판 — 그림 안의 네모가 b 에 꼭 맞게 (자리 29개는 그림에 있음)
     var bd = yimg('board');
