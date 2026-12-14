@@ -64,7 +64,7 @@
       { id: 'go', name: '할머니 댁 가는 길', art: 'art/mode/safety-go.webp', icon: '🛡️', desc: '길에서 안전하게 해요', best: 'stars' },
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
-    quiz: QUIZ, quizBg: ['#eef9ff', '#d6efff'], quizScene: { wide: 'art/quiz/safety-wide.webp', tall: 'art/quiz/safety-tall.webp' },
+    quiz: QUIZ, quizBg: ['#eef9ff', '#d6efff'], quizScene: { wide: 'art/quiz/safety-wide.webp', tall: 'art/quiz/safety-tall.webp', ground: { wide: 0.613, tall: 0.503 } }   /* ground: 그림의 땅 안쪽 끝(높이 비율) — 그림을 바꾸면 다시 재기 */,
     start: startGo, step: step, draw: draw
   });
   var ctx = K.ctx;

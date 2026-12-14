@@ -725,12 +725,9 @@
   }
   function drawYut() {
     var g = yutGeom(), W = g.W, H = g.H, c = K.clock(), b = g.b, s = b.s, r = tokenR(b);
-    // 방은 설날 아침과 같은 그림(seol/bg-*.webp, 2026-12-14 사용자: 윷놀이 방도 설날 방으로) — 못 받았으면 예전 방(yut/room)
+    // 방은 설날 아침과 같은 그림(seol/bg-*.webp, 2026-12-14 사용자: 윷놀이 방도 설날 방으로 — 옛 yut/room 은 지움). 못 받으면 바탕색만
     ctx.fillStyle = '#fbeedd'; ctx.fillRect(0, 0, W, H);
-    var room;
-    if (seolRoom(W, H)) { /* 설날 방을 화면에 꽉 차게 그림 */ }
-    else if (yok(room = yimg('room'))) { var rk = Math.max(W / room.naturalWidth, H / room.naturalHeight), rw = room.naturalWidth * rk, rh = room.naturalHeight * rk;
-      ctx.drawImage(room, (W - rw) / 2, (H - rh) * 0.7, rw, rh); }
+    seolRoom(W, H);
     // 판 — 그림 안의 네모가 b 에 꼭 맞게 (자리 29개는 그림에 있음)
     var bd = yimg('board');
     if (yok(bd)) {

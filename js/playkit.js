@@ -9,7 +9,7 @@
  *   var K = Kit.create({
  *     lang, bestKey, actKey, backFile: 'safety.html', title: '🛡️ 안전 대장', sample: '목소리 들어 보기 글',
  *     acts: [{ id, name, icon, art, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
- *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizScene: { wide, tall } (퀴즈 배경 그림), 문제마다 art: '그림 경로' 면 이모지 대신 그림, quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
+ *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizScene: { wide, tall, ground? } (퀴즈 배경 그림 · ground 는 땅 안쪽 끝의 높이 비율 { wide, tall } — 있으면 그 줄을 다니 발에 맞춤), 문제마다 art: '그림 경로' 면 이모지 대신 그림, quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
  *   });
@@ -245,12 +245,22 @@
       ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
       return true;
     }
-    function drawQuizScene() {
-      var im = sceneImg(W < H * 0.9 ? 'tall' : 'wide') || sceneImg(W < H * 0.9 ? 'wide' : 'tall');
+    // ground(cfg.quizScene.ground = { wide, tall } — 그림 높이 비율로 잰 땅의 안쪽 끝)가 있으면 그 줄이 다니 발(footY) 조금 뒤에 오게
+    // 그림을 올리거나 내립니다(최대 1.6배까지 키움, 모자란 아래는 그림 맨 아래 줄을 늘여 채움 — 땅은 민무늬라 티가 안 남).
+    // 없으면 화면에 꽉 차게(넘치면 위를 조금 더 자름).
+    function drawQuizScene(footY) {
+      var tall = W < H * 0.9, im = sceneImg(tall ? 'tall' : 'wide') || sceneImg(tall ? 'wide' : 'tall');
       if (!im) return;
       var k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
-      var iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-      ctx.drawImage(im, (W - iw) / 2, (H - ih) * 0.6, iw, ih);   // 넘치면 위를 조금 더 자름(바닥은 남김)
+      var iw = im.naturalWidth * k, ih = im.naturalHeight * k, iy = (H - ih) * 0.6;
+      var gv = cfg.quizScene.ground && cfg.quizScene.ground[tall ? 'tall' : 'wide'];
+      if (gv && footY) {
+        var target = footY, need = Math.max(ih, target / gv, (H - target) / (1 - gv));
+        ih = Math.min(need, ih * 1.6); iw = ih * im.naturalWidth / im.naturalHeight;
+        iy = Math.min(0, Math.max(target - ih * gv, H - ih - (H - target) * 0.5));
+      }
+      ctx.drawImage(im, (W - iw) / 2, iy, iw, ih);
+      if (iy + ih < H) ctx.drawImage(im, 0, im.naturalHeight - 2, im.naturalWidth, 2, (W - iw) / 2, iy + ih - 1, iw, H - iy - ih + 1);
     }
     // 모든 문제 가운데 보기 단추 줄이 가장 높은 것 — 화면 크기가 바뀔 때만 다시 잽니다.
     // 지금 단추(눌린 것·흐린 것)는 잠깐 빼 두었다가 그대로 되돌립니다.
@@ -285,14 +295,16 @@
       var c = cfg.quizBg || ['#fff8ec', '#ffe6c9'];
       bg.addColorStop(0, c[0]); bg.addColorStop(1, c[1]);
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      drawQuizScene();
-      if (!quiz.item) return;
+      if (!quiz.item) { drawQuizScene(0); return; }
       // 보기 단추 줄은 그림 칸 아래에 겹쳐 뜹니다(ui.js .over-stage) — 다니와 그림은 그 위 빈 곳에 둡니다.
       // 폰에서 보기가 두세 줄이 되면 다니 몸이 단추 뒤에 깔려 보기가 어지러웠습니다(2026-12-14 사용자).
       var c2 = el.ctrl, cover = (c2 && !c2.hidden && c2.children.length && c2.classList.contains('over-stage')) ? c2.offsetHeight + 12 : 0;
-      if (cover) cover = Math.max(cover, quizCover());   // 문제마다 보기 줄 수가 달라도 다니 크기·자리는 그대로(2026-12-14 사용자)
+      // 문제마다 보기 줄 수가 달라도 다니 크기·자리는 그대로(2026-12-14 사용자) — 가장 높은 보기 줄에 맞추되,
+      // 좁은 폰에서 보기 넷이 한 줄씩 서면 다니가 손톱만 해지고 위로 떠서(사용자) 화면의 42% 까지만 비웁니다(그보다 높으면 발이 조금 가림)
+      if (cover) cover = Math.min(Math.max(cover, quizCover()), H * 0.42);
       var base = H - 8 - cover;
       var dh = clamp(Math.min(H * 0.62, base * 0.92, cover ? (base - 110) / 0.9 : 1e9), 80, 300);   // 머리 위 말풍선이 위쪽 알림(.sci-say)과 안 겹치게
+      drawQuizScene(base - dh * 0.06);
       var size = Math.min(base * 0.55, (W - dh * 0.5) * 0.4);
       var qy = (cover ? Math.max(size * 0.55 + 10, base - dh * 0.6) : H * 0.5) + Math.sin(clock * 2) * size * 0.03;
       if (!(cfg.quizArt && cfg.quizArt(quiz.item, W * 0.58, qy, size)) && !quizPic(quiz.item.art, W * 0.58, qy, size)) emoji(quiz.item.e, W * 0.58, qy, size);   // 그림이 있으면 그림(화면 js 의 quizArt) — 이모지는 폰마다 달라서
