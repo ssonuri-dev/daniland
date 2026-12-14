@@ -175,8 +175,10 @@
     if (sc.phase === 'walk' || !it) {
       var home = sc.phase === 'home' || (!it && sc.phase !== 'intro');
       var scroll = sc.phase === 'walk' ? (sc.walkFrom + sc.t) * 160 : 0;
-      street(W, H, ground, scroll, it && it.place === 'park', home);
-      if (home) grandmaHouse(W, H, ground, g);
+      if (home) {
+        if (drawBg('grandma', W, H)) K.person('grandma-wave', Math.min(Math.max(W * 0.46, g.dx + g.dh * 0.72), W - g.dh * 0.3), g.foot, g.dh * 1.22);
+        else { street(W, H, ground, scroll, false, true); grandmaHouse(W, H, ground, g); }
+      } else if (!drawStrip(it && it.place === 'park' ? 'walkpark' : 'street', W, H, scroll)) street(W, H, ground, scroll, it && it.place === 'park', false);
       K.dani(g.dx, g.foot, g.dh, 1, { walk: sc.phase === 'walk' ? c : 0 });
       if (sc.phase === 'walk' && it) K.tag('🚶 다니가 가는 중…', W / 2, 18, { size: 13 });
       if (sc.phase === 'walk' && it && it.place === 'mart' && sc.t > FRONT_AT) martFront(g, sc.t - FRONT_AT, c);
@@ -207,6 +209,125 @@
     var fade = 1 - K.clamp((t - 2.1) / 0.45, 0, 1);
     ctx.restore();
     if (fade > 0) K.dani(K.lerp(x0, doorX, e), K.lerp(y0, doorY, e), K.lerp(dh0, dh1, e), 1, { walk: k < 1 ? c : 0, alpha: fade * K.clamp(t / 0.4, 0, 1) });
+  }
+
+  /* ----- 그림 (Codex 2026-12-14 — 사용자: 가는 길을 예쁘게) -----
+     배경은 장면마다 가로(-wide)·세로(-tall) 두 장(safety/bg-<이름>-*.webp)을 화면에 꽉 차게(바닥을 화면 아래에 맞춤) 깔고,
+     걸어가는 길은 옆으로 이어지는 띠 그림(safety/strip-*.webp)을 흘립니다. 소품(차·신호등·자전거·헬멧·카시트·탁자·휴대폰·카트·공·
+     젖은 수건·손)도 그림이고, 신호등 불빛·차의 움직임·불꽃·연기·흔들림은 그 위에 코드로 그립니다.
+     그림을 아직 못 받았으면 아래의 예전 캔버스 그림으로 그립니다. 횡단보도의 찻길 자리(ROAD)는 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요. */
+  var IMG = {};
+  function pic(src) {
+    var im = IMG[src];
+    if (!im) { im = IMG[src] = new Image(); im.src = src; }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  function isTall() { return K.W() < K.H() * 0.9; }
+  function bgPic(name) {
+    var a = 'safety/bg-' + name + '-' + (isTall() ? 'tall' : 'wide') + '.webp';
+    return pic(a);
+  }
+  // 그림을 화면에 꽉 차게 — 바닥이 화면 아래에 오게(넘치는 위쪽 하늘·천장을 자름), 가로는 가운데
+  function coverRect(im, W, H) {
+    var k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    return { x: (W - w) / 2, y: H - h, w: w, h: h };
+  }
+  function drawBg(name, W, H) {
+    var im = bgPic(name);
+    if (!im) return null;
+    var r = coverRect(im, W, H);
+    ctx.drawImage(im, r.x, r.y, r.w, r.h);
+    return r;
+  }
+  // 띠 그림을 옆으로 흘림 (scroll 은 화면 픽셀)
+  function drawStrip(name, W, H, scroll) {
+    var im = pic('safety/strip-' + name + '.webp');
+    if (!im) return false;
+    var k = Math.max(H / im.naturalHeight, W / im.naturalWidth * 0.5), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var x0 = -wrap(scroll, w);
+    for (var x = x0; x < W; x += w) ctx.drawImage(im, Math.floor(x), H - h, Math.ceil(w) + 1, h);
+    return true;
+  }
+  // 소품 그림 — (x, 바닥 y) 에 높이 h 로 (가운데 맞춤). 그림이 없으면 false
+  function prop(name, x, base, h, opt) {
+    var im = pic('safety/' + name + '.webp');
+    if (!im) return false;
+    var w = h * im.naturalWidth / im.naturalHeight;
+    opt = opt || {};
+    ctx.save(); ctx.translate(x, base);
+    if (opt.rot) ctx.rotate(opt.rot);
+    if (opt.flip) ctx.scale(-1, 1);
+    if (opt.alpha != null) ctx.globalAlpha = opt.alpha;
+    ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.restore();
+    return true;
+  }
+  // 다니 손에 든 것을 그림으로 (Dani.draw 의 hold.draw — 손 자리가 (0, 20), 단위는 다니 그림 픽셀)
+  function holdPic(name, size) {
+    return function (c) {
+      var im = pic('safety/' + name + '.webp');
+      if (!im) return;
+      var w = size, h = size * im.naturalHeight / im.naturalWidth;
+      c.drawImage(im, -w / 2, -h / 2, w, h);
+    };
+  }
+  ['crossing', 'park', 'car', 'fire', 'room', 'mart', 'grandma'].forEach(function (n) { pic('safety/bg-' + n + '-wide.webp'); pic('safety/bg-' + n + '-tall.webp'); });
+  ['strip-street', 'strip-walkpark', 'car-front', 'car-back', 'taxi-front', 'signal', 'lamp-red', 'lamp-green', 'bicycle', 'helmet', 'carseat',
+    'towel', 'table', 'hand', 'phone', 'ball', 'cart', 'books', 'fire-truck'].forEach(function (n) { pic('safety/' + n + '.webp'); });
+
+  // 횡단보도 그림의 찻길 (그림 비율): 소실점 vu·vv, 맨 아래의 찻길 왼쪽·오른쪽 끝 u0·u1, 횡단보도 줄의 위·아래 cw0·cw1
+  var ROAD = {
+    wide: { vu: 0.555, vv: 0.45, u0: 0.33, u1: 0.79, cw0: 0.75, cw1: 0.84 },
+    tall: { vu: 0.555, vv: 0.385, u0: 0.335, u1: 0.78, cw0: 0.71, cw1: 0.81 }
+  };
+  function roadFromPic(r, tall) {
+    var d = ROAD[tall ? 'tall' : 'wide'];
+    var vx = r.x + r.w * d.vu, vy = r.y + r.h * d.vv, yb = r.y + r.h;
+    var b0 = r.x + r.w * d.u0, b1 = r.x + r.w * d.u1, hz = vy + r.h * 0.015;
+    return {
+      hz: hz, vy: vy,
+      X: function (u, y) { return vx + (b0 + u * (b1 - b0) - vx) * (y - vy) / (yb - vy); },
+      Y: function (z) { return vy + (yb - vy) / z; },
+      zFar: (yb - vy) / (hz - vy),
+      lane: b1 - b0,
+      cross: { y0: r.y + r.h * d.cw0, y1: r.y + r.h * d.cw1 }
+    };
+  }
+  // 지나가는 차 (빨간불일 때만) — 다가오는 차는 왼쪽 길(앞모습), 멀어지는 차는 오른쪽 길(뒷모습)
+  var CAR_PICS = ['car-front', 'car-back', 'taxi-front', 'car-back'];
+  function carsOnRoad(R, c, W, H) {
+    var cars = [];
+    for (var n = 0; n < 4; n++) {
+      var lane = n % 2, ph = (c * 0.22 + n * 0.25 + (lane ? 0.11 : 0)) % 1;
+      var z = lane ? K.lerp(0.62, R.zFar, ph * ph) : K.lerp(R.zFar, 0.62, Math.sqrt(ph));
+      cars.push({ z: z, lane: lane, name: lane ? 'car-back' : (n === 2 ? 'taxi-front' : 'car-front') });
+    }
+    cars.sort(function (a, b) { return b.z - a.z; });
+    ctx.save(); ctx.beginPath(); ctx.rect(0, R.hz, W, H - R.hz); ctx.clip();
+    cars.forEach(function (o) {
+      var y = R.Y(o.z), w = R.lane * 0.4 / o.z, im = pic('safety/' + o.name + '.webp');
+      if (!im) return;
+      var h = w * im.naturalHeight / im.naturalWidth;
+      ctx.drawImage(im, R.X(o.lane ? 0.74 : 0.26, y) - w / 2, y - h * 0.92, w, h);
+    });
+    ctx.restore();
+  }
+  // 신호등 그림 + 불빛 (위 칸 빨강 · 아래 칸 초록, 깜빡이면 초록이 꺼졌다 켜졌다)
+  var LAMP = { x: 0.646, top: 0.212, bot: 0.555, size: 0.47 };   // 신호등 그림 안 등 칸 자리(그림 비율)
+  function signalPic(x, base, h, color, blink) {
+    var im = pic('safety/signal.webp');
+    if (!im) return false;
+    var w = h * im.naturalWidth / im.naturalHeight, x0 = x - w / 2, y0 = base - h;
+    ctx.drawImage(im, x0, y0, w, h);
+    var on = !blink || Math.sin(K.clock() * 12) > 0, ls = w * LAMP.size;
+    var lamp = color === 'red' ? 'lamp-red' : (on ? 'lamp-green' : null), ly = color === 'red' ? LAMP.top : LAMP.bot;
+    var li = lamp && pic('safety/' + lamp + '.webp');
+    if (li) {
+      ctx.save(); ctx.shadowColor = color === 'red' ? 'rgba(255,60,40,0.8)' : 'rgba(60,230,110,0.8)'; ctx.shadowBlur = ls * 0.35;
+      ctx.drawImage(li, x0 + w * LAMP.x - ls / 2, y0 + h * ly - ls / 2, ls, ls);
+      ctx.restore();
+    }
+    return true;
   }
 
   /* ----- 그리기 조각 ----- */
@@ -608,6 +729,7 @@
   }
   function helmetOn(dx, foot, dh, held) {
     var hy = foot - dh * 0.86 - K.lift() * dh * 0.16, hr = dh * 0.17;
+    if (prop('helmet', dx, hy + dh * 0.04, dh * 0.27)) return;
     ctx.fillStyle = '#3fa0e0'; ctx.beginPath(); ctx.arc(dx, hy, hr, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(dx - hr * 0.1, hy - hr * 0.95, hr * 0.2, hr * 0.9);
     ctx.fillStyle = '#2b7bb8'; ctx.fillRect(dx - hr * 1.05, hy - 2, hr * 2.1, hr * 0.18);
@@ -657,6 +779,18 @@
     ctx.fillStyle = '#fff1a0'; ctx.beginPath(); ctx.moveTo(x - s * 0.22, base);
     ctx.quadraticCurveTo(x - s * 0.25, base - s * 0.35, x + sway * 0.6, base - s * 0.7);
     ctx.quadraticCurveTo(x + s * 0.25, base - s * 0.35, x + s * 0.22, base); ctx.fill();
+  }
+  // 불난 복도 그림 위 — 열린 문(FIRE_DOOR, 그림 비율)에서 불꽃 · 천장에 모이는 연기
+  var FIRE_DOOR = { wide: { u: 0.37, v: 0.745, w: 0.12 }, tall: { u: 0.36, v: 0.68, w: 0.14 } };
+  function fireOnPic(r, W, H, c) {
+    var d = FIRE_DOOR[isTall() ? 'tall' : 'wide'], fx = r.x + r.w * d.u, fb = r.y + r.h * d.v, dw = r.w * d.w;
+    ctx.fillStyle = 'rgba(255,120,40,' + (0.18 + Math.sin(c * 10) * 0.08) + ')'; K.blob(fx, fb - dw * 0.8, dw * 0.9, dw * 1.1, ctx.fillStyle);
+    for (var f = 0; f < 3; f++) flame(fx + (f - 1) * dw * 0.3, fb, dw * 0.36, c + f * 1.7);
+    ctx.fillStyle = fillGrad(0, 0, 0, H * 0.45, ['rgba(50,45,45,0.7)', 'rgba(60,55,55,0)']); ctx.fillRect(0, 0, W, H * 0.45);
+    for (var sm = 0; sm < 10; sm++) {
+      var ph = (c * 0.25 + sm / 10) % 1;
+      K.blob(fx + (sm - 4) * W * 0.09 + ph * 30, H * (0.14 - ph * 0.06), 60, 24, 'rgba(55,50,50,' + (0.45 * (1 - ph)) + ')');
+    }
   }
   function fireHall(W, H, ground, c) {
     // 아파트 복도 — 벽 · 바닥 타일
@@ -854,30 +988,42 @@
     var W = g.W, H = g.H, c = K.clock(), k = actK(), acted = sc.phase === 'act';
     var dx = g.dx, dh = g.dh, foot = g.foot, extra = {};
     if (it.place === 'road') {
-      var R = roadGeo(W, H);
       var light = it.id === 'red' ? 'red' : (it.id === 'blink' ? (acted && k > 0.4 ? 'red' : 'green') : (it.id === 'ball' ? 'red' : 'green'));
-      drawCrossing(W, H, R, c, light);
-      var sy = R.Y(1.12);
-      signal(R.X(1.32, sy), sy, K.clamp(H * 0.1, 24, 48), light, it.id === 'blink' && !(acted && k > 0.4));
+      var blinking = it.id === 'blink' && !(acted && k > 0.4);
+      var rb = drawBg('crossing', W, H), R;
+      if (rb) {
+        R = roadFromPic(rb, isTall());
+        if (light === 'red') carsOnRoad(R, c, W, H);
+        var sh2 = K.clamp(Math.min(H * 0.42, W * 0.4), 100, 230), sb = R.cross.y1 + (H - R.cross.y1) * 0.15;
+        var sx2 = Math.min(Math.max(R.X(1.25, sb), R.X(1, sb) + sh2 * 0.2), W - sh2 * 0.32);   // 찻길 오른쪽 보도 — 찻길을 가리지 않게
+        if (!signalPic(sx2, sb, sh2, light, blinking)) signal(sx2, sb, K.clamp(H * 0.1, 24, 48), light, blinking);
+      } else {
+        R = roadGeo(W, H);
+        drawCrossing(W, H, R, c, light);
+        var sy = R.Y(1.12);
+        signal(R.X(1.32, sy), sy, K.clamp(H * 0.1, 24, 48), light, blinking);
+      }
       if (it.id === 'ball') {
         var by = foot - 14, bx = R.X(0.12, by) + (acted ? -k * 20 : Math.sin(c * 3) * 6);
-        K.emoji('⚽', bx, by - 10, dh * 0.18);
+        if (!prop('ball', bx, by, dh * 0.17, { rot: acted ? -k * 2 : Math.sin(c * 3) * 0.3 })) K.emoji('⚽', bx, by - 10, dh * 0.18);
         if (acted) K.person(k > 0.7 ? 'mom-reach' : 'mom', K.lerp(-dh * 0.4, Math.max(dx + dh * 0.3, bx - dh * 0.32), K.clamp(k * 1.4, 0, 1)), foot, dh * 1.3, { walk: k < 0.7 ? c : 0 });
       }
-      if (acted && it.act === 'cross') { dx = K.lerp(g.dx, W * 0.86, K.clamp((k - 0.25) / 0.75, 0, 1)); extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3 }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12; }
-      if (acted && it.act === 'wait') extra.hold = { e: '✋', hand: 'r', size: 150 };
+      if (acted && it.act === 'cross') { dx = K.lerp(g.dx, W * 0.86, K.clamp((k - 0.25) / 0.75, 0, 1)); extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3, draw: holdPic('hand', 150) }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12; }
+      if (acted && it.act === 'wait') extra.hold = { e: '✋', hand: 'r', size: 150, draw: holdPic('hand', 150) };
     } else if (it.place === 'park') {
-      parkBack(W, H, ground);
+      if (!drawBg('park', W, H)) parkBack(W, H, ground);
       if (it.id === 'stranger') {
         var away = acted ? k : 0;
         K.person('stranger', Math.min(W * 0.66, W - dh * 0.4) + away * 50, foot, dh * 1.3);
         if (acted) { K.person('mom', K.lerp(-dh * 0.4, W * 0.1, k), foot, dh * 1.3, { walk: k < 1 ? c : 0 }); dx = K.lerp(g.dx, W * 0.26, k); extra.flip = true; extra.walk = k < 1 ? c : 0; }
       } else {
-        bicycle(W * 0.58, foot, dh * 0.9);
+        if (!prop('bicycle', Math.min(W * 0.6, W - dh * 0.45), foot, dh * 0.62)) bicycle(W * 0.58, foot, dh * 0.9);
         if (acted) { K.dani(dx, foot, dh, 1, extra); helmetOn(dx, foot, dh); return; }
+        prop('helmet', Math.min(W * 0.6, W - dh * 0.45) + dh * 0.22, foot - dh * 0.5, dh * 0.2);   // 자전거 바구니 옆 헬멧
       }
     } else if (it.place === 'car') {
-      carInside(W, H, c, g);
+      if (drawBg('car', W, H)) prop('carseat', dx, foot + dh * 0.04, dh * 1.12);
+      else carInside(W, H, c, g);
       if (acted) {
         K.dani(dx, foot, dh, 1, {});
         // 안전띠 (어깨에서 허리로)
@@ -889,17 +1035,19 @@
         return;
       }
     } else if (it.place === 'fire') {
-      fireHall(W, H, ground, c);
-      if (acted) { dh = g.dh * 0.68; dx = K.lerp(g.dx, W * 0.86, k); extra.walk = k < 1 ? c : 0; extra.tilt = 0.25; extra.hold = { e: '🧣', hand: 'r', size: 180, rot: -0.6 }; }
+      var rf = drawBg('fire', W, H);
+      if (rf) fireOnPic(rf, W, H, c); else fireHall(W, H, ground, c);
+      if (acted) { dh = g.dh * 0.68; dx = K.lerp(g.dx, W * 0.86, k); extra.walk = k < 1 ? c : 0; extra.tilt = 0.25; extra.hold = { e: '🧣', hand: 'r', size: 180, rot: -0.6, draw: holdPic('towel', 190) }; }
     } else if (it.place === 'room') {
       var quake = it.id === 'quake';
       var shake = quake && !(acted && k > 0.6) ? Math.sin(c * 40) * 4 : 0;
       ctx.save(); ctx.translate(shake, 0);
-      livingRoom(W, H, ground, shake, c, quake && !(acted && k > 0.6));
+      if (!drawBg('room', W, H)) livingRoom(W, H, ground, shake, c, quake && !(acted && k > 0.6));
       if (quake) {
         var tx = W * 0.55, tw = Math.max(dh * 0.95, W * 0.22), th = dh * 0.55;
-        if (acted) { dx = K.lerp(g.dx, tx, K.clamp(k * 1.6, 0, 1)); dh = g.dh * K.lerp(1, 0.48, K.clamp(k * 1.6, 0, 1)); extra.hold = { e: '🙌', hand: 'r', size: 140, rot: -0.8 }; }
+        if (acted) { dx = K.lerp(g.dx, tx, K.clamp(k * 1.6, 0, 1)); dh = g.dh * K.lerp(1, pic('safety/table.webp') ? 0.4 : 0.48, K.clamp(k * 1.6, 0, 1)); extra.hold = { e: '🙌', hand: 'r', size: 140, rot: -0.8, draw: holdPic('hand', 140) }; }
         K.dani(dx, foot, dh, 1, extra);
+        if (prop('table', tx, foot + 2, g.dh * 0.8)) { prop('books', tx + g.dh * 0.32, foot - g.dh * 0.62, g.dh * 0.22); ctx.restore(); return; }   // 탁자 그림은 위에서 비스듬히 본 모습이라 크게(다니가 다리 사이로 보이게)
         // 튼튼한 나무 탁자 (다니 앞에 그려야 밑에 들어간 것처럼 보임)
         ctx.fillStyle = '#9a6435'; K.rr(tx - tw / 2 - 6, foot - th - 4, tw + 12, g.dh * 0.07 + 6, 4); ctx.fill();
         ctx.fillStyle = '#b97a43'; ctx.fillRect(tx - tw / 2 - 6, foot - th - 4, tw + 12, 5);
@@ -909,11 +1057,11 @@
         return;
       }
       phone(W * 0.58, H * 0.45, H * 0.6, c, acted);
-      if (acted) fireTruck(K.lerp(W + 60, W * 0.84, k), ground + (H - ground) * 0.6, Math.min(W * 0.2, H * 0.5));
+      if (acted) { var ftx = K.lerp(W + 60, W * 0.84, k), ftb = ground + (H - ground) * 0.6, fts = Math.min(W * 0.2, H * 0.5); if (!prop('fire-truck', ftx, ftb, fts * 0.55)) fireTruck(ftx, ftb, fts); }
       ctx.restore();
     } else if (it.place === 'mart') {
-      martBack(W, H, ground);
-      cart(W * 0.3, foot, dh * 0.62);
+      if (!drawBg('mart', W, H)) martBack(W, H, ground);
+      if (!prop('cart', W * 0.3 + dh * 0.1, foot, dh * 0.5)) cart(W * 0.3, foot, dh * 0.62);
       if (acted) { var stx = Math.min(W * 0.8, W - dh * 0.36); K.person(k > 0.8 ? 'staff-reach' : 'staff', stx, foot, dh * 1.3); dx = K.lerp(g.dx, Math.max(g.dx, stx - dh * 0.5), k); extra.walk = k < 1 ? c : 0; }
     }
     K.dani(dx, foot, dh, 1, extra);
