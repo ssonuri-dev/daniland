@@ -287,7 +287,7 @@
       [100, -100, 200, -200].forEach(function (d) { var v = sh.change + d; if (v > 0 && v < 1000 && opts.length < 3 && opts.indexOf(v) < 0) opts.push(v); });
       var right = won(sh.change);
       opts = UI.shuffle(opts);
-      K.ctrl(opts.map(function (v) { return { text: won(v), big: true, fn: function (b) { pickChange(won(v) === right, b); } }; }));
+      K.ctrl(opts.map(function (v) { return { text: won(v), big: true, cls: 'change-pick', fn: function (b) { pickChange(won(v) === right, b); } }; }));
       var t = '모두 ' + won(sh.total) + '이에요. 다니는 1000원짜리 한 장을 냈어요. 거스름돈은 얼마일까요?';
       K.label('모두 ' + won(sh.total) + ' — 1000원을 내면 거스름돈은?');
       K.say('1000원 드릴게요!');
@@ -493,6 +493,11 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)'; K.rr(t.x, t.y, t.w, t.h, 14); ctx.fill();
       // 쟁반이 낮아도 돈이 넘치지 않게 — 들어갈 때까지 크기를 줄임
       var r = K.clamp(t.h * 0.18, 14, 26);
+      var label = sh.phase === 'change' || (sh.phase === 'done' && sh.lv === 'lv3') ? (sh.phase === 'change' ? '다니가 낸 돈' : '돌려받은 돈') : '낸 돈 ' + won(traySum());
+      // '모두 n원' 은 이름표와 한 줄에 들어가면 위에, 아니면 아래 — 아래에 두면 돈 자리가 줄어 폰에서 돈이 손톱만 했음
+      ctx.font = '700 14px "Nanum Gothic", sans-serif';
+      var totalW = ctx.measureText('모두 ' + won(sh.total)).width + ctx.measureText(label).width + 50;
+      var tagLow = totalW > t.w, low = tagLow ? 28 : 0;
       // 돈 하나의 폭(지폐 4.4r · 500원 2.3r · 100원 2r)대로 왼쪽부터 늘어놓고, 넘치면 다음 줄
       function wOf(v, r) { return v >= 1000 ? r * 4.4 : v === 500 ? r * 2.3 : r * 2; }
       function layout(r, put) {
@@ -506,12 +511,11 @@
         return rows;
       }
       for (; r > 9; r--) {
-        if (Math.max(t.h * 0.42, 28 + r) + (layout(r) - 1) * r * 2.1 + r * 1.1 <= t.h - (t.w < 330 ? 28 : 0)) break;
+        if (Math.max(t.h * 0.42, 28 + r) + (layout(r) - 1) * r * 2.1 + r * 1.1 <= t.h - low) break;
       }
       layout(r, true);
-      var label = sh.phase === 'change' || (sh.phase === 'done' && sh.lv === 'lv3') ? (sh.phase === 'change' ? '다니가 낸 돈' : '돌려받은 돈') : '낸 돈 ' + won(traySum());
       K.tag(label, t.x + 8, t.y + 14, { align: 'left', size: 13 });
-      K.tag('모두 ' + won(sh.total), t.x + t.w - 8, t.w < 330 ? t.y + t.h - 16 : t.y + 14, { align: 'right', size: 14, bg: '#fff3bf', color: '#c2410c' });
+      K.tag('모두 ' + won(sh.total), t.x + t.w - 8, tagLow ? t.y + t.h - 16 : t.y + 14, { align: 'right', size: 14, bg: '#fff3bf', color: '#c2410c' });
     }
     // 장바구니로 날아가는 물건
     var hp = Dani.hand(g.dh * 0.3 + 8, H - 8, g.dh, 'r');

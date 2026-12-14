@@ -7099,6 +7099,11 @@ button {
 @media (max-width: 599px) {
   .sci-ctrl .chip.big.money-act { width: 100px; }
 }
+/* 거스름돈 보기 셋 — 폰에서도 한 줄(두 줄이면 다니 몸과 쟁반을 덮었음) */
+.sci-ctrl .chip.big.change-pick { width: 150px; min-width: 0; padding-left: 8px; padding-right: 8px; justify-content: center; }
+@media (max-width: 599px) {
+  .sci-ctrl .chip.big.change-pick { width: 96px; }
+}
 @media (max-width: 379px) {
   .sci-ctrl .chip.big.money-act { width: 92px; }
 }
