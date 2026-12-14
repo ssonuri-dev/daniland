@@ -1274,6 +1274,7 @@ window.PAGES = [
     icon: '🎍',
     meta: '설날 아침 · 송편 빚기 · 윷놀이 · 퀴즈',
     href: 'holiday.html',
+    art: 'art/holiday.webp',
     bestKey: 'daniland.best.holiday'
   },
 
