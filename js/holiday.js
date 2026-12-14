@@ -211,21 +211,50 @@
       ctx.beginPath(); ctx.moveTo(x + (st - 1) * s * 0.1, by - s * 0.04 - ph * s * 0.3); ctx.quadraticCurveTo(x + (st - 1) * s * 0.1 + 6, by - s * 0.1 - ph * s * 0.3, x + (st - 1) * s * 0.1, by - s * 0.16 - ph * s * 0.3); ctx.stroke();
     }
   }
+  // 설날 아침 그림 — 한옥 방(seol/bg-wide·tall.webp, Codex 2026-12-14 — 사용자: 윷놀이 방을 쓰니 구림 → 새로) · 떡국(art/mode/seol.webp)·복주머니·별은 있던 그림.
+  // 두 분은 그림 속 방석(SEOL_BG — 그림 비율: 방석 가운데 u · 방석 앞끝 v · 방석 너비 cw)에 앉습니다. 그림을 바꾸면 다시 재세요.
+  var SEOL_BG = { wide: { gm: 0.56, gp: 0.835, v: 0.75, cw: 0.26 }, tall: { gm: 0.54, gp: 0.835, v: 0.625, cw: 0.28 } };
+  var SEOL_IMG = {};
+  function simg(src) { if (!SEOL_IMG[src]) { var im = new Image(); im.src = src; SEOL_IMG[src] = im; } var m = SEOL_IMG[src]; return m.complete && m.naturalWidth ? m : null; }
+  ['art/mode/seol.webp', 'art/study/lucky-pouch.webp', 'art/study/star.webp', 'seol/bg-wide.webp', 'seol/bg-tall.webp'].forEach(simg);
+  function seolRoom(W, H) {
+    var tall = W < H * 0.9, room = simg('seol/bg-' + (tall ? 'tall' : 'wide') + '.webp');
+    if (!room) return null;
+    var rk = Math.max(W / room.naturalWidth, H / room.naturalHeight), rw = room.naturalWidth * rk, rh = room.naturalHeight * rk, rx = (W - rw) / 2, ry = H - rh;
+    ctx.drawImage(room, rx, ry, rw, rh);
+    var d = SEOL_BG[tall ? 'tall' : 'wide'];
+    return { gmx: rx + rw * d.gm, gpx: rx + rw * d.gp, base: ry + rh * d.v, es: rw * d.cw };
+  }
+  // 그림 한 장을 (x, 바닥 y) 에 너비 w 로 — 그림이 없으면 false
+  function seolPic(src, x, base, w, a) {
+    var im = simg(src); if (!im) return false;
+    var h = w * im.naturalHeight / im.naturalWidth;
+    if (a != null) ctx.globalAlpha = a;
+    ctx.drawImage(im, x - w / 2, base - h, w, h);
+    ctx.globalAlpha = 1;
+    return true;
+  }
   function drawSeol() {
     var g = geom(), W = g.W, H = g.H, c = K.clock();
-    drawRoom(W, H);
+    var room = seolRoom(W, H);
+    if (!room) drawRoom(W, H);
+    else {   // 겹쳐 뜨는 단추 줄 위로 올려 세움 — 방바닥이 넓어 떠 보이지 않음(폰에서 두 분이 단추 뒤에 가렸음)
+      var cb = K.el.ctrl, cover = cb && !cb.hidden && cb.children.length && cb.classList.contains('over-stage') ? cb.offsetHeight + 12 : 0;
+      g.foot = Math.max(H * 0.72, H - 8 - cover * (W < H * 0.9 ? 0.85 : 0.5));
+    }
     var s = SEOL[H_.i] || {}, acting = H_.phase === 'act', k = K.clamp(H_.t / 1.2, 0, 1);
     // 할머니(다니 쪽) · 할아버지 — 병풍 앞 방석에 나란히
     // 세로(폰)는 다니를 줄이고 두 분을 키워 키를 맞춥니다 — 그냥 두면 다니만 크고 두 분이 발밑에 작게 겹쳤습니다
     var tall = W < H * 0.9, ddh = tall ? Math.min(g.dh, W * 0.55) : g.dh;
     var es = tall ? W * 0.3 : Math.min(g.dh * 0.95, W * 0.26), base = g.foot - 4;
     var gpx = Math.min(W * 0.84, W - es * 0.55), gmx = gpx - es * 0.98;
+    if (room) { gpx = room.gpx; gmx = room.gmx; base = room.base; es = room.es; }   // 그림 속 방석 위
     var nod = acting && (s.act === 'bow' || s.act === 'say') ? Math.abs(Math.sin(H_.t * 5)) * (H_.t < 1.6 ? 1 : 0) : 0;
     elder(gpx, base, es, 'gp', { nod: nod });
     elder(gmx, base, es, 'gm', { nod: nod, give: acting && s.act === 'money' ? K.clamp(H_.t / 0.8, 0, 1) * (H_.t < 2.4 ? 1 : 0) : 0 });
     var o = {}, dh = ddh * (1 + H_.age * 0.06), dx = tall ? ddh * 0.3 + 8 : g.dx + (H_.i >= 1 ? W * 0.12 : 0);
     if (H_.hanbok) o.wear = 'hanbok';
-    if (acting && s.act === 'wear' && k < 0.6) for (var sp = 0; sp < 6; sp++) K.emoji('✨', dx + Math.cos(sp + c * 3) * dh * 0.3, g.foot - dh * 0.5 + Math.sin(sp * 2 + c * 3) * dh * 0.35, 22);
+    if (acting && s.act === 'wear' && k < 0.6) for (var sp = 0; sp < 6; sp++) { var spx = dx + Math.cos(sp + c * 3) * dh * 0.3, spy = g.foot - dh * 0.5 + Math.sin(sp * 2 + c * 3) * dh * 0.35, spw = 18 + 8 * Math.abs(Math.sin(c * 6 + sp)); if (!seolPic('art/study/star.webp', spx, spy + spw / 2, spw, 1 - k / 0.6 * 0.5)) K.emoji('✨', spx, spy, 22); }
     // 세배: 무릎 꿇고 앉아(0.35초) → 모은 손 위로 이마를 숙여 큰절(0.6~1.9초 머무름) → 일어나 다시 섭니다
     var bowAng = null;
     if (acting && s.act === 'bow') {
@@ -233,10 +262,19 @@
       if (bt < 0.35) dh *= 1 - bt / 0.35 * 0.12;
       else if (bt < 2.6) { var be = bt < 0.6 ? 0 : (bt < 1.1 ? (bt - 0.6) / 0.5 : (bt < 1.9 ? 1 : (bt < 2.3 ? 1 - (bt - 1.9) / 0.4 : 0))); bowAng = be; }
     }
-    if (acting && s.act === 'money' && H_.t > 2.0) o.hold = { e: '👛', hand: 'r', size: 150 };
+    if (acting && s.act === 'money' && H_.t > 2.0) o.hold = { e: '👛', hand: 'r', size: 150, draw: function (cx) { var im = simg('art/study/lucky-pouch.webp'); if (im) cx.drawImage(im, -85, -95, 170, 170 * im.naturalHeight / im.naturalWidth); } };
     if (bowAng != null) { dx = Math.max(dx, dh * 0.36 + 6); Dani.kneel(ctx, dx, g.foot, dh, { wear: 'hanbok', bow: bowAng }); K.dani(dx, g.foot, dh * 0.62, 1, { alpha: 0 }); }
     else K.dani(dx, g.foot, dh, 1, o);
-    if (acting && s.act === 'eat') { tteokguk(dx + dh * (tall ? 0.36 : 0.42), g.foot, dh * (tall ? 0.45 : 0.6)); if (k > 0.5) K.tag('🎂 한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' }); }
+    if (acting && s.act === 'eat') {
+      var bx = dx + dh * (tall ? 0.36 : 0.42), bs = dh * (tall ? 0.45 : 0.6);
+      if (!seolPic('art/mode/seol.webp', bx, g.foot, bs * 0.75)) tteokguk(bx, g.foot, bs);
+      else for (var st = 0; st < 3; st++) {   // 김
+        var ph = (c * 0.6 + st / 3) % 1, sx0 = bx - bs * 0.06 + (st - 1) * bs * 0.08, sy0 = g.foot - bs * 0.5 - ph * bs * 0.3;
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - ph)) + ')'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.quadraticCurveTo(sx0 + 7, sy0 - bs * 0.06, sx0, sy0 - bs * 0.12); ctx.stroke();
+      }
+      if (k > 0.5) K.tag('한 살 더!', dx, g.foot - dh - 40, { size: 16, bg: '#fff3bf' });
+    }
   }
 
   /* ===== 🌕 송편 빚기 =====
