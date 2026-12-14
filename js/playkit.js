@@ -188,7 +188,7 @@
     var quiz = { deck: [], round: 0, item: null, firstTry: true, locked: false };
     function startQuiz() {
       quiz.deck = UI.shuffle(cfg.quiz.slice()).slice(0, cfg.quizRounds || 10);
-      quiz.round = 0; state.stars = 0;
+      quiz.round = 0; state.stars = 0; quiz.coverKey = '';
       score('⭐ 0');
       nextQuiz();
     }
@@ -252,6 +252,34 @@
       var iw = im.naturalWidth * k, ih = im.naturalHeight * k;
       ctx.drawImage(im, (W - iw) / 2, (H - ih) * 0.6, iw, ih);   // 넘치면 위를 조금 더 자름(바닥은 남김)
     }
+    // 모든 문제 가운데 보기 단추 줄이 가장 높은 것 — 화면 크기가 바뀔 때만 다시 잽니다.
+    // 지금 단추(눌린 것·흐린 것)는 잠깐 빼 두었다가 그대로 되돌립니다.
+    function quizCover() {
+      var key = W + 'x' + H + ':' + (document.fonts ? document.fonts.status : '');   // 글꼴이 다 오면 단추 폭이 달라져 다시 잼
+      if (quiz.coverKey === key) return quiz.cover;
+      var keep = Array.prototype.slice.call(el.ctrl.children), max = 0;
+      function perms(a) {   // 보기는 섞여 나오고 줄바꿈은 순서에 따라 달라서, 나올 수 있는 순서를 다 잼(보기 넷이면 24가지)
+        if (a.length < 2) return [a];
+        var out = [];
+        a.forEach(function (x, i) { perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(function (p) { out.push([x].concat(p)); }); });
+        return out;
+      }
+      cfg.quiz.forEach(function (it) {   // 이 판에 안 나온 문제까지 — 판을 다시 해도 크기가 같게
+        perms(it.a.slice(0, 5)).forEach(function (order) {
+          el.ctrl.innerHTML = '';
+          order.forEach(function (t) {
+            var b = document.createElement('button');
+            b.className = 'chip big'; b.textContent = t;
+            el.ctrl.appendChild(b);
+          });
+          max = Math.max(max, el.ctrl.offsetHeight);
+        });
+      });
+      el.ctrl.innerHTML = '';
+      keep.forEach(function (b) { el.ctrl.appendChild(b); });
+      quiz.coverKey = key; quiz.cover = max ? max + 12 : 0;
+      return quiz.cover;
+    }
     function drawQuiz() {
       var bg = ctx.createLinearGradient(0, 0, 0, H);
       var c = cfg.quizBg || ['#fff8ec', '#ffe6c9'];
@@ -262,6 +290,7 @@
       // 보기 단추 줄은 그림 칸 아래에 겹쳐 뜹니다(ui.js .over-stage) — 다니와 그림은 그 위 빈 곳에 둡니다.
       // 폰에서 보기가 두세 줄이 되면 다니 몸이 단추 뒤에 깔려 보기가 어지러웠습니다(2026-12-14 사용자).
       var c2 = el.ctrl, cover = (c2 && !c2.hidden && c2.children.length && c2.classList.contains('over-stage')) ? c2.offsetHeight + 12 : 0;
+      if (cover) cover = Math.max(cover, quizCover());   // 문제마다 보기 줄 수가 달라도 다니 크기·자리는 그대로(2026-12-14 사용자)
       var base = H - 8 - cover;
       var dh = clamp(Math.min(H * 0.62, base * 0.92, cover ? (base - 110) / 0.9 : 1e9), 80, 300);   // 머리 위 말풍선이 위쪽 알림(.sci-say)과 안 겹치게
       var size = Math.min(base * 0.55, (W - dh * 0.5) * 0.4);
