@@ -299,8 +299,8 @@
     var list = L.money.map(function (v) {
       return { text: won(v), big: true, cls: 'money', fn: function () { sh.tray.push(v); sh.tray.sort(function (a, b) { return b - a; }); if (window.SFX) SFX.tap(); } };
     });
-    list.push({ text: '하나 빼기', cls: 'money', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
-    list.push({ text: '내기', big: true, go: true, cls: 'money', fn: pay });
+    list.push({ text: '하나 빼기', big: true, cls: 'money money-act', fn: function () { if (sh.tray.length) { sh.tray.pop(); if (window.SFX) SFX.tap(); } } });
+    list.push({ text: '내기', big: true, go: true, cls: 'money money-act', fn: pay });
     moneyButtons(K.ctrl(list), L.money);
     var t = '모두 ' + won(sh.total) + '이에요. 돈을 딱 맞게 올려놓고 내기를 눌러요.';
     K.label('모두 ' + won(sh.total) + ' — 딱 맞게 내요');

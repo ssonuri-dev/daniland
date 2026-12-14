@@ -7093,5 +7093,13 @@ button {
   .sci-ctrl .chip .money-icon.bill { width: 88px; height: 39px; }
   .sci-ctrl .chip.big.money-only { min-width: 84px; padding: 4px 12px; }
 }
+/* 시장 보기의 '하나 빼기'·'내기' — 너비를 같게(2026-12-14 사용자) */
+.sci-ctrl .chip.big.money-act { width: 140px; min-width: 0; padding-left: 8px; padding-right: 8px; justify-content: center; white-space: nowrap; }
+@media (max-width: 599px) {
+  .sci-ctrl .chip.big.money-act { width: 100px; }
+}
+@media (max-width: 379px) {
+  .sci-ctrl .chip.big.money-act { width: 92px; }
+}
 /* 놀이 고르기 단추의 최고 기록 별 (js/playkit.js bestText) — 글자만 한 크기 */
 .mode-btn .mb .star-art { width: 1.2em; height: 1.2em; margin-right: 2px; vertical-align: -0.25em; }
