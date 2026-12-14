@@ -9,7 +9,7 @@
  *   var K = Kit.create({
  *     lang, bestKey, actKey, backFile: 'safety.html', title: '🛡️ 안전 대장', sample: '목소리 들어 보기 글',
  *     acts: [{ id, name, icon, art, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
- *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizScene: { wide, tall } (퀴즈 배경 그림), quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
+ *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizScene: { wide, tall } (퀴즈 배경 그림), 문제마다 art: '그림 경로' 면 이모지 대신 그림, quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
  *   });
@@ -234,6 +234,17 @@
       return im.complete && im.naturalWidth ? im : null;
     }
     if (cfg.quizScene) { sceneImg('wide'); sceneImg('tall'); }
+    // 퀴즈 문제 그림 — 문제에 art(그림 파일 경로)가 있으면 이모지 대신 그것(이모지는 폰마다 달라서, 2026-12-14 사용자)
+    var quizPics = {};
+    function quizPic(src, x, y, size) {
+      if (!src) return false;
+      var im = quizPics[src];
+      if (!im) { im = quizPics[src] = new Image(); im.src = src; }
+      if (!(im.complete && im.naturalWidth)) return true;   // 받는 동안은 빈 자리(이모지로 떨어지지 않음)
+      var k = size * 0.9 / Math.max(im.naturalWidth, im.naturalHeight);
+      ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+      return true;
+    }
     function drawQuizScene() {
       var im = sceneImg(W < H * 0.9 ? 'tall' : 'wide') || sceneImg(W < H * 0.9 ? 'wide' : 'tall');
       if (!im) return;
@@ -255,7 +266,7 @@
       var dh = clamp(Math.min(H * 0.62, base * 0.92, cover ? (base - 110) / 0.9 : 1e9), 80, 300);   // 머리 위 말풍선이 위쪽 알림(.sci-say)과 안 겹치게
       var size = Math.min(base * 0.55, (W - dh * 0.5) * 0.4);
       var qy = (cover ? Math.max(size * 0.55 + 10, base - dh * 0.6) : H * 0.5) + Math.sin(clock * 2) * size * 0.03;
-      if (!(cfg.quizArt && cfg.quizArt(quiz.item, W * 0.58, qy, size))) emoji(quiz.item.e, W * 0.58, qy, size);   // 그림이 있으면 그림(화면 js 의 quizArt) — 이모지는 폰마다 달라서
+      if (!(cfg.quizArt && cfg.quizArt(quiz.item, W * 0.58, qy, size)) && !quizPic(quiz.item.art, W * 0.58, qy, size)) emoji(quiz.item.e, W * 0.58, qy, size);   // 그림이 있으면 그림(화면 js 의 quizArt) — 이모지는 폰마다 달라서
       drawDani(dh * 0.3 + 10, base, dh, 1);
     }
 
