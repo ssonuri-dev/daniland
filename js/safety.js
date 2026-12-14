@@ -280,6 +280,7 @@
     wide: { vu: 0.555, vv: 0.45, u0: 0.33, u1: 0.79, cw0: 0.75, cw1: 0.84 },
     tall: { vu: 0.555, vv: 0.385, u0: 0.335, u1: 0.78, cw0: 0.71, cw1: 0.81 }
   };
+  var CAR_SEAT = { wide: { u: 0.5, v: 0.68, h: 0.44 }, tall: { u: 0.55, v: 0.64, h: 0.33 } };   // 차 안 그림의 카시트 자리(뒷좌석 위)
   function roadFromPic(r, tall) {
     var d = ROAD[tall ? 'tall' : 'wide'];
     var vx = r.x + r.w * d.vu, vy = r.y + r.h * d.vv, yb = r.y + r.h;
@@ -1022,8 +1023,25 @@
         prop('helmet', Math.min(W * 0.6, W - dh * 0.45) + dh * 0.22, foot - dh * 0.5, dh * 0.2);   // 자전거 바구니 옆 헬멧
       }
     } else if (it.place === 'car') {
-      if (drawBg('car', W, H)) prop('carseat', dx, foot + dh * 0.04, dh * 1.12);
-      else carInside(W, H, c, g);
+      var rc = drawBg('car', W, H), sit = pic('dress/dani-sit.png');
+      if (rc && pic('safety/carseat.webp')) {
+        // 카시트는 뒷좌석 위(CAR_SEAT, 그림 비율). 맞히면 다니가 그 안에 앉고(앉은 그림 dress/dani-sit.png) 안전띠를 맵니다
+        var cs = CAR_SEAT[isTall() ? 'tall' : 'wide'], sH = Math.min(rc.h * cs.h, H * 0.62), sX = Math.min(Math.max(rc.x + rc.w * cs.u, dx + dh * 0.3 + sH * 0.45), W - sH * 0.47), sB = Math.min(rc.y + rc.h * cs.v, H * 0.8);
+        prop('carseat', sX, sB, sH);
+        if (acted && sit) {
+          var kh = sH * 0.8, kw = kh * sit.naturalWidth / sit.naturalHeight, kb = sB - sH * 0.1, hop = (1 - K.clamp(k * 2, 0, 1)) * sH * 0.15;
+          ctx.drawImage(sit, sX - kw / 2, kb - kh - hop, kw, kh);
+          if (k > 0.5) {   // 안전띠 (왼쪽 어깨에서 오른쪽 허리로 · 허리띠 · 버클)
+            var bw = kh * 0.06; ctx.lineCap = 'round'; ctx.strokeStyle = '#3a3a44'; ctx.lineWidth = bw;
+            ctx.beginPath(); ctx.moveTo(sX - kw * 0.3, kb - kh * 0.66); ctx.lineTo(sX + kw * 0.22, kb - kh * 0.36); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(sX - kw * 0.42, kb - kh * 0.33); ctx.lineTo(sX + kw * 0.42, kb - kh * 0.33); ctx.stroke();
+            ctx.fillStyle = '#c9ccd2'; K.rr(sX - kh * 0.07, kb - kh * 0.37, kh * 0.14, kh * 0.08, 4); ctx.fill();
+            ctx.fillStyle = '#d8202a'; ctx.fillRect(sX - kh * 0.025, kb - kh * 0.355, kh * 0.05, kh * 0.04);
+          }
+          K.dani(sX, kb - hop, kh * 1.05, 1, { alpha: 0 });   // 말풍선만 (앉은 다니 머리 위)
+          return;
+        }
+      } else if (!rc) carInside(W, H, c, g);
       if (acted) {
         K.dani(dx, foot, dh, 1, {});
         // 안전띠 (어깨에서 허리로)
