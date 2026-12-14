@@ -775,7 +775,10 @@ button {
   position: fixed;
   z-index: 30;
   pointer-events: none;
-  font-size: 26px;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  object-fit: contain;
   animation: fly 1s ease-out forwards;
 }
 

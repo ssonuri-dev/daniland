@@ -3,7 +3,10 @@
  * ========================================================================= */
 
 (function () {
-  var CONFETTI = ['⭐', '🎉', '💖', '✨', '🌟', '🐾'];
+  // 정답 폭죽 — 이모지는 폰마다 그림이 달라서 그림을 씁니다(2026-12-14 사용자)
+  var CONFETTI = ['art/study/star.webp', 'art/ui/heart.webp', 'art/ui/party.webp', 'art/study/star.webp'];
+  // 처음 맞혔을 때 그림이 늦게 떠서 빈 폭죽이 되지 않게 미리 받아 둡니다
+  CONFETTI.forEach(function (src) { new Image().src = src; });
 
   // 👩‍🏫 처럼 부호 여러 개가 합쳐진 이모지를 한 글자로 세어 주는 도구
   var segmenter = (window.Intl && Intl.Segmenter)
@@ -141,9 +144,10 @@
       var cy = box.top + box.height / 2;
 
       for (var i = 0; i < 14; i++) {
-        var s = document.createElement('div');
+        var s = document.createElement('img');
         s.className = 'confetti';
-        s.textContent = CONFETTI[i % CONFETTI.length];
+        s.alt = '';
+        s.src = CONFETTI[i % CONFETTI.length];
         s.style.left = cx + 'px';
         s.style.top = cy + 'px';
         s.style.setProperty('--dx', (Math.random() * 260 - 130).toFixed(0) + 'px');
