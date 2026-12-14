@@ -62,7 +62,7 @@
       { id: 'lv3', name: '거스름돈', art: 'art/mode/change.webp', icon: '🧾', desc: '거스름돈을 받아요', best: 'stars' },
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
-    quiz: QUIZ, quizBg: ['#fff7e6', '#ffe8c2'], quizArt: drawQuizArt,
+    quiz: QUIZ, quizBg: ['#fff7e6', '#ffe8c2'], quizScene: { wide: 'art/quiz/shop-wide.webp', tall: 'art/quiz/shop-tall.webp' }, quizArt: drawQuizArt,
     start: startShop, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;

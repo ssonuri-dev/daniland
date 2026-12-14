@@ -7103,3 +7103,6 @@ button {
 }
 /* 놀이 고르기 단추의 최고 기록 별 (js/playkit.js bestText) — 글자만 한 크기 */
 .mode-btn .mb .star-art { width: 1.2em; height: 1.2em; margin-right: 2px; vertical-align: -0.25em; }
+
+/* 사회 화면 — 맞힌 보기 단추는 초록(2026-12-14 사용자, 연보라 대신) */
+.social-lesson .sci-ctrl .chip.big.picked { color: #fff; background: #4cb782; border-color: #3a9c6b; box-shadow: 0 3px 0 #3a9c6b; }

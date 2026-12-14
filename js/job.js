@@ -69,7 +69,7 @@
       { id: 'police', name: '경찰관', art: 'art/study/police-officer.webp', icon: '👮', desc: '길 잃은 아이를 찾아요', best: 'stars' },
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
-    quiz: QUIZ, quizBg: ['#eef6ff', '#dbeaff'],
+    quiz: QUIZ, quizBg: ['#eef6ff', '#dbeaff'], quizScene: { wide: 'art/quiz/job-wide.webp', tall: 'art/quiz/job-tall.webp' },
     start: start, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;

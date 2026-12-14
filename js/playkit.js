@@ -9,7 +9,7 @@
  *   var K = Kit.create({
  *     lang, bestKey, actKey, backFile: 'safety.html', title: '🛡️ 안전 대장', sample: '목소리 들어 보기 글',
  *     acts: [{ id, name, icon, art, desc, best: 'stars' | 'done' | null }],   // id 'quiz' 는 틀이 다 맡습니다 (quiz: [...] 필요)
- *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
+ *     quiz: [{ e, q, a: [정답, …], why }], quizBg: ['#위', '#아래'], quizScene: { wide, tall } (퀴즈 배경 그림), quizArt(item, x, y, size) → true 면 이모지 대신 그것으로 그림,
  *     start: function (act) {}, step: function (dt) {}, draw: function () {}, tap: function (x, y) {},
  *     down / move / up: function (x, y) {}   // 끌기가 필요한 화면만
  *   });
@@ -224,11 +224,29 @@
       label(t);
       speak(t, function () { setTimeout(nextQuiz, 900); });
     }
+    // 퀴즈 배경 그림(cfg.quizScene = { wide, tall }, Codex 2026-12-14 — 빈 바탕이 밋밋하다는 사용자 말).
+    // 가로 화면은 wide, 세로(폰·세운 태블릿)는 tall 을 화면에 꽉 차게(cover) 깔고, 못 받았으면 색 바탕만.
+    var quizScene = {};
+    function sceneImg(k) {
+      if (!cfg.quizScene || !cfg.quizScene[k]) return null;
+      if (!quizScene[k]) { quizScene[k] = new Image(); quizScene[k].src = cfg.quizScene[k]; }
+      var im = quizScene[k];
+      return im.complete && im.naturalWidth ? im : null;
+    }
+    if (cfg.quizScene) { sceneImg('wide'); sceneImg('tall'); }
+    function drawQuizScene() {
+      var im = sceneImg(W < H * 0.9 ? 'tall' : 'wide') || sceneImg(W < H * 0.9 ? 'wide' : 'tall');
+      if (!im) return;
+      var k = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+      var iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+      ctx.drawImage(im, (W - iw) / 2, (H - ih) * 0.6, iw, ih);   // 넘치면 위를 조금 더 자름(바닥은 남김)
+    }
     function drawQuiz() {
       var bg = ctx.createLinearGradient(0, 0, 0, H);
       var c = cfg.quizBg || ['#fff8ec', '#ffe6c9'];
       bg.addColorStop(0, c[0]); bg.addColorStop(1, c[1]);
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      drawQuizScene();
       if (!quiz.item) return;
       // 보기 단추 줄은 그림 칸 아래에 겹쳐 뜹니다(ui.js .over-stage) — 다니와 그림은 그 위 빈 곳에 둡니다.
       // 폰에서 보기가 두세 줄이 되면 다니 몸이 단추 뒤에 깔려 보기가 어지러웠습니다(2026-12-14 사용자).

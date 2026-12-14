@@ -64,7 +64,7 @@
       { id: 'yut', name: '윷놀이', art: 'art/mode/yut.webp', icon: '🎲', desc: '할머니와 윷놀이해요', best: 'done' },
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
-    quiz: QUIZ, quizBg: ['#fff1f1', '#ffe0e0'],
+    quiz: QUIZ, quizBg: ['#fff1f1', '#ffe0e0'], quizScene: { wide: 'art/quiz/holiday-wide.webp', tall: 'art/quiz/holiday-tall.webp' },
     start: start, step: step, draw: draw, tap: tap
   });
   var ctx = K.ctx;
