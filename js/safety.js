@@ -85,7 +85,7 @@
 
   function nextScene() {
     sc.idx += 1;
-    sc.phase = 'walk'; sc.t = 0;
+    sc.phase = 'walk'; sc.t = 0; sc.cover = 0;
     K.ctrl([]);
     K.bar(sc.idx / sc.list.length);
     if (sc.idx >= sc.list.length) { sc.item = null; return; }
@@ -179,7 +179,9 @@
         if (drawBg('grandma', W, H)) K.person('grandma-wave', Math.min(Math.max(W * 0.46, g.dx + g.dh * 0.72), W - g.dh * 0.3), g.foot, g.dh * 1.22);
         else { street(W, H, ground, scroll, false, true); grandmaHouse(W, H, ground, g); }
       } else if (!drawStrip(it && it.place === 'park' ? 'walkpark' : 'street', W, H, scroll)) street(W, H, ground, scroll, it && it.place === 'park', false);
-      K.dani(g.dx, g.foot, g.dh, 1, { walk: sc.phase === 'walk' ? c : 0 });
+      // 걷는 길에서는 가게 문(그림 키의 약 22%)에 견줘 너무 크지 않게(2026-12-14 사용자: 원근을 무시함)
+      var wdh = home ? g.dh : Math.min(g.dh, H * 0.44);
+      K.dani(home ? g.dx : Math.max(g.dx * 0.8, wdh * 0.3 + 6), g.foot - (home ? 0 : H * 0.03), wdh, 1, { walk: sc.phase === 'walk' ? c : 0 });
       if (sc.phase === 'walk' && it) K.tag('🚶 다니가 가는 중…', W / 2, 18, { size: 13 });
       if (sc.phase === 'walk' && it && it.place === 'mart' && sc.t > FRONT_AT) martFront(g, sc.t - FRONT_AT, c);
       return;
@@ -232,6 +234,21 @@
     var k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
     return { x: (W - w) / 2, y: H - h, w: w, h: h };
   }
+  // 세로 화면에서 그림의 한 줄(v)이 겹쳐 뜨는 단추 줄 위(targetY)에 오게 — 조금 키우고 위로 올림(아래는 단추 밑이라 잘려도 됨).
+  // 횡단보도가 그림 아래쪽이라 폰에서 건너는 다니가 단추 뒤에 숨었습니다. 남는 아래는 그림 맨 아래 줄을 늘여 채움.
+  function drawBgLift(name, W, H, v, targetY) {
+    var im = bgPic(name);
+    if (!im) return null;
+    var r = coverRect(im, W, H), at = r.y + r.h * v;
+    if (at > targetY) {
+      var h = Math.min(Math.max(r.h, (H - targetY) / (1 - v) * 0.55), r.h * 1.5);
+      var w = h * im.naturalWidth / im.naturalHeight, y = Math.min(Math.max(targetY - h * v, H - h - h * (1 - v) * 0.6), 0);
+      r = { x: (W - w) / 2, y: y, w: w, h: h };
+    }
+    ctx.drawImage(im, r.x, r.y, r.w, r.h);
+    if (r.y + r.h < H) ctx.drawImage(im, 0, im.naturalHeight - 2, im.naturalWidth, 2, r.x, r.y + r.h - 1, r.w, H - r.y - r.h + 1);
+    return r;
+  }
   function drawBg(name, W, H) {
     var im = bgPic(name);
     if (!im) return null;
@@ -273,7 +290,7 @@
   }
   ['crossing', 'park', 'car', 'fire', 'room', 'mart', 'grandma'].forEach(function (n) { pic('safety/bg-' + n + '-wide.webp'); pic('safety/bg-' + n + '-tall.webp'); });
   ['strip-street', 'strip-walkpark', 'car-front', 'car-back', 'taxi-front', 'signal', 'lamp-red', 'lamp-green', 'bicycle', 'helmet', 'carseat',
-    'towel', 'table', 'hand', 'phone', 'ball', 'cart', 'books', 'fire-truck'].forEach(function (n) { pic('safety/' + n + '.webp'); });
+    'towel', 'table', 'hand', 'phone', 'ball', 'cart', 'books', 'fire-truck', 'helmet-front', 'smoke1', 'smoke2', 'smoke3', 'smoke4', 'smoke5'].forEach(function (n) { pic('safety/' + n + '.webp'); });
 
   // 횡단보도 그림의 찻길 (그림 비율): 소실점 vu·vv, 맨 아래의 찻길 왼쪽·오른쪽 끝 u0·u1, 횡단보도 줄의 위·아래 cw0·cw1
   var ROAD = {
@@ -730,6 +747,27 @@
   }
   function helmetOn(dx, foot, dh, held) {
     var hy = foot - dh * 0.86 - K.lift() * dh * 0.16, hr = dh * 0.17;
+    // 앞에서 본 헬멧(safety/helmet-front.webp — 껍데기만)을 머리에 씌우고 턱끈은 얼굴 옆을 따라 턱 밑으로 그립니다.
+    // 자리는 다니 그림 단위(600×1000, 머리끝 110 · 발끝 980): 헬멧 꼭대기 45, 너비 340 — 그림을 바꾸면 다시 맞추기
+    var hf = pic('safety/helmet-front.webp');
+    if (hf) {
+      var u = dh / 870, lift = K.lift() * dh * 0.16, hw = 340 * u, hh2 = hw * hf.naturalHeight / hf.naturalWidth;
+      var top = foot - 935 * u - lift, bot = top + hh2;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      [-1, 1].forEach(function (s) {
+        [['#283c5a', hw * 0.038], ['#5a96d7', hw * 0.024]].forEach(function (st) {
+          ctx.strokeStyle = st[0]; ctx.lineWidth = st[1];
+          ctx.beginPath(); ctx.moveTo(dx + s * hw * 0.33, bot - hw * 0.06);
+          ctx.quadraticCurveTo(dx + s * hw * 0.29, bot + hw * 0.2, dx + s * hw * 0.03, bot + hw * 0.38);
+          ctx.stroke();
+        });
+      });
+      ctx.fillStyle = '#7887aa'; ctx.strokeStyle = '#283c5a'; ctx.lineWidth = hw * 0.01;
+      K.rr(dx - hw * 0.06, bot + hw * 0.35, hw * 0.12, hw * 0.07, hw * 0.015); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.drawImage(hf, dx - hw / 2, top, hw, hh2);
+      return;
+    }
     if (prop('helmet', dx, hy + dh * 0.04, dh * 0.27)) return;
     ctx.fillStyle = '#3fa0e0'; ctx.beginPath(); ctx.arc(dx, hy, hr, Math.PI, 0); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(dx - hr * 0.1, hy - hr * 0.95, hr * 0.2, hr * 0.9);
@@ -788,9 +826,20 @@
     ctx.fillStyle = 'rgba(255,120,40,' + (0.18 + Math.sin(c * 10) * 0.08) + ')'; K.blob(fx, fb - dw * 0.8, dw * 0.9, dw * 1.1, ctx.fillStyle);
     for (var f = 0; f < 3; f++) flame(fx + (f - 1) * dw * 0.3, fb, dw * 0.36, c + f * 1.7);
     ctx.fillStyle = fillGrad(0, 0, 0, H * 0.45, ['rgba(50,45,45,0.7)', 'rgba(60,55,55,0)']); ctx.fillRect(0, 0, W, H * 0.45);
-    for (var sm = 0; sm < 10; sm++) {
-      var ph = (c * 0.25 + sm / 10) % 1;
-      K.blob(fx + (sm - 4) * W * 0.09 + ph * 30, H * (0.14 - ph * 0.06), 60, 24, 'rgba(55,50,50,' + (0.45 * (1 - ph)) + ')');
+    // 연기 구름 그림(safety/smoke1~5, Codex)이 문 위에서 피어올라 천장에 닿고 양옆으로 퍼지며 커지고 옅어짐
+    var top = fb - dw * 1.85, ceil = Math.max(r.y + r.h * 0.04, 0) + dw * 0.3, N = 16;
+    for (var sm = 0; sm < N; sm++) {
+      var ph = (c * 0.08 + sm / N) % 1, side = sm % 2 ? 1 : -1;
+      var rise = K.clamp(ph / 0.3, 0, 1), spread = K.clamp((ph - 0.3) / 0.7, 0, 1), ez = 1 - (1 - rise) * (1 - rise);
+      var im = pic('safety/smoke' + (1 + sm % 5) + '.webp');
+      if (!im) { K.blob(fx + side * spread * W * 0.5, K.lerp(top, ceil, ez), 60, 24, 'rgba(55,50,50,' + (0.45 * (1 - spread)) + ')'); continue; }
+      var sx = fx + side * (dw * 0.12 * rise + spread * W * 0.55) + Math.sin(c * 0.9 + sm) * dw * 0.08;
+      var sy = K.lerp(top, ceil, ez) + Math.sin(c * 0.7 + sm * 1.3) * dw * 0.05;
+      var sw = dw * (0.6 + 0.3 * rise + 1.1 * spread), shh = sw * im.naturalHeight / im.naturalWidth;
+      ctx.save(); ctx.globalAlpha = Math.min(1, ph / 0.06) * (1 - spread * 0.8) * 0.9;
+      ctx.translate(sx, sy); if (side < 0) ctx.scale(-1, 1);
+      ctx.drawImage(im, -sw / 2, -shh / 2, sw, shh);
+      ctx.restore();
     }
   }
   function fireHall(W, H, ground, c) {
@@ -987,29 +1036,45 @@
 
   function drawScene(g, it, ground) {
     var W = g.W, H = g.H, c = K.clock(), k = actK(), acted = sc.phase === 'act';
-    var dx = g.dx, dh = g.dh, foot = g.foot, extra = {};
+    var dx = g.dx, dh = g.dh, foot = g.foot, extra = {}, late = null;
     if (it.place === 'road') {
       var light = it.id === 'red' ? 'red' : (it.id === 'blink' ? (acted && k > 0.4 ? 'red' : 'green') : (it.id === 'ball' ? 'red' : 'green'));
       var blinking = it.id === 'blink' && !(acted && k > 0.4);
-      var rb = drawBg('crossing', W, H), R;
+      var cv = K.el.ctrl && K.el.ctrl.classList.contains('over-stage') ? K.el.ctrl.offsetHeight + 12 : 0;
+      sc.cover = Math.max(sc.cover || 0, cv);   // 물음일 때(단추가 가장 많을 때) 높이로 고정 — 단추가 바뀌어도 그림이 안 움직이게
+      var rb = isTall() && sc.cover ? drawBgLift('crossing', W, H, ROAD.tall.cw1, H - sc.cover - 30) : drawBg('crossing', W, H), R, persp = null;
       if (rb) {
         R = roadFromPic(rb, isTall());
+        // 원근 — 사람 키는 그 자리 찻길 폭에 비례(2026-12-14 사용자: 찻길에 비해 다니·엄마가 너무 큼).
+        // 다니는 횡단보도 앞 왼쪽 보도에 서고, 건널 때는 횡단보도 위로 올라가 그 깊이의 크기로 건넙니다.
+        var yc = (R.cross.y0 + R.cross.y1) / 2, fy = Math.min(H - 10, isTall() && sc.cover ? R.cross.y1 + 10 : R.cross.y1 + (H - R.cross.y1) * 0.45);   // 폰은 단추 줄이 아래를 덮어 횡단보도 바로 앞
+        var sizeAt = function (y) { return K.clamp((R.X(1, y) - R.X(0, y)) * (isTall() ? 0.62 : 0.5), 70, g.dh); };
+        persp = { yc: yc, fy: fy, sizeAt: sizeAt };
+        foot = fy; dh = sizeAt(fy); dx = Math.min(g.dx, R.X(0, fy) - dh * 0.32);
         if (light === 'red') carsOnRoad(R, c, W, H);
         var sh2 = K.clamp(Math.min(H * 0.42, W * 0.4), 100, 230), sb = R.cross.y1 + (H - R.cross.y1) * 0.15;
         var sx2 = Math.min(Math.max(R.X(1.25, sb), R.X(1, sb) + sh2 * 0.2), W - sh2 * 0.32);   // 찻길 오른쪽 보도 — 찻길을 가리지 않게
-        if (!signalPic(sx2, sb, sh2, light, blinking)) signal(sx2, sb, K.clamp(H * 0.1, 24, 48), light, blinking);
+        late = function () { if (!signalPic(sx2, sb, sh2, light, blinking)) signal(sx2, sb, K.clamp(H * 0.1, 24, 48), light, blinking); };
       } else {
         R = roadGeo(W, H);
         drawCrossing(W, H, R, c, light);
         var sy = R.Y(1.12);
         signal(R.X(1.32, sy), sy, K.clamp(H * 0.1, 24, 48), light, blinking);
       }
+      if (late) { late(); late = null; }   // 신호등은 사람들보다 먼저(건너는 다니의 말풍선을 가리지 않게)
       if (it.id === 'ball') {
         var by = foot - 14, bx = R.X(0.12, by) + (acted ? -k * 20 : Math.sin(c * 3) * 6);
         if (!prop('ball', bx, by, dh * 0.17, { rot: acted ? -k * 2 : Math.sin(c * 3) * 0.3 })) K.emoji('⚽', bx, by - 10, dh * 0.18);
         if (acted) K.person(k > 0.7 ? 'mom-reach' : 'mom', K.lerp(-dh * 0.4, Math.max(dx + dh * 0.3, bx - dh * 0.32), K.clamp(k * 1.4, 0, 1)), foot, dh * 1.3, { walk: k < 0.7 ? c : 0 });
       }
-      if (acted && it.act === 'cross') { dx = K.lerp(g.dx, W * 0.86, K.clamp((k - 0.25) / 0.75, 0, 1)); extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3, draw: holdPic('hand', 150) }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12; }
+      if (acted && it.act === 'cross' && persp) {
+        // 보도 → 횡단보도 왼쪽 끝(앞으로 들어가며 작아짐) → 횡단보도를 따라 건너편까지
+        var q = K.clamp((k - 0.25) / 0.75, 0, 1), q1 = K.clamp(q / 0.25, 0, 1), q2 = K.clamp((q - 0.25) / 0.75, 0, 1);
+        var cx0 = R.X(-0.12, persp.yc), cx1 = R.X(1.18, persp.yc);
+        foot = K.lerp(persp.fy, persp.yc, q1); dh = persp.sizeAt(foot);
+        dx = q < 0.25 ? K.lerp(dx, cx0, q1) : K.lerp(cx0, cx1, q2);
+        extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3, draw: holdPic('hand', 150) }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12;
+      } else if (acted && it.act === 'cross') { dx = K.lerp(g.dx, W * 0.86, K.clamp((k - 0.25) / 0.75, 0, 1)); extra.walk = k > 0.25 && k < 1 ? c : 0; extra.hold = { e: '✋', hand: 'r', size: 150, rot: -0.3, draw: holdPic('hand', 150) }; if (k < 0.25) extra.tilt = Math.sin(c * 6) * 0.12; }
       if (acted && it.act === 'wait') extra.hold = { e: '✋', hand: 'r', size: 150, draw: holdPic('hand', 150) };
     } else if (it.place === 'park') {
       if (!drawBg('park', W, H)) parkBack(W, H, ground);
@@ -1082,6 +1147,7 @@
       if (!prop('cart', W * 0.3 + dh * 0.1, foot, dh * 0.5)) cart(W * 0.3, foot, dh * 0.62);
       if (acted) { var stx = Math.min(W * 0.8, W - dh * 0.36); K.person(k > 0.8 ? 'staff-reach' : 'staff', stx, foot, dh * 1.3); dx = K.lerp(g.dx, Math.max(g.dx, stx - dh * 0.5), k); extra.walk = k < 1 ? c : 0; }
     }
+    if (late) late();
     K.dani(dx, foot, dh, 1, extra);
   }
 })();

@@ -443,6 +443,14 @@
     nav.style.top = (r ? r.top : 20) + 'px';
   }
   function init() {
+    // 놀이 중 위 줄의 ← 도 시작·목록 화면과 같은 살구빛 네모 화살표로 (2026-12-14 사용자: 퀴즈와 카드의 뒤로 단추 모양이 다름).
+    // 옛 화면(사회·세계·영어 문장 등)의 html 은 흰 동그라미 '←' 글자 그대로라 여기서 한꺼번에 바꿉니다.
+    var bb = document.getElementById('backBtn');
+    if (bb && !bb.classList.contains('header-nav')) {
+      bb.classList.add('header-nav', 'header-nav--back');
+      bb.setAttribute('aria-label', bb.getAttribute('aria-label') || '뒤로');
+      bb.innerHTML = '<span class="header-nav-icon" aria-hidden="true"></span>';
+    }
     ['startOverlay', 'endOverlay'].forEach(function (id) {
       var ov = document.getElementById(id);
       if (!ov || ov.querySelector('.overlay-nav')) return;
