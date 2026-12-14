@@ -230,11 +230,15 @@
       bg.addColorStop(0, c[0]); bg.addColorStop(1, c[1]);
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       if (!quiz.item) return;
-      var dh = clamp(H * 0.62, 100, 300);
-      var size = Math.min(H * 0.5, (W - dh * 0.5) * 0.4);
-      var qy = H * 0.5 + Math.sin(clock * 2) * size * 0.03;
+      // 보기 단추 줄은 그림 칸 아래에 겹쳐 뜹니다(ui.js .over-stage) — 다니와 그림은 그 위 빈 곳에 둡니다.
+      // 폰에서 보기가 두세 줄이 되면 다니 몸이 단추 뒤에 깔려 보기가 어지러웠습니다(2026-12-14 사용자).
+      var c2 = el.ctrl, cover = (c2 && !c2.hidden && c2.children.length && c2.classList.contains('over-stage')) ? c2.offsetHeight + 12 : 0;
+      var base = H - 8 - cover;
+      var dh = clamp(Math.min(H * 0.62, base * 0.92, cover ? (base - 110) / 0.9 : 1e9), 80, 300);   // 머리 위 말풍선이 위쪽 알림(.sci-say)과 안 겹치게
+      var size = Math.min(base * 0.55, (W - dh * 0.5) * 0.4);
+      var qy = (cover ? Math.max(size * 0.55 + 10, base - dh * 0.6) : H * 0.5) + Math.sin(clock * 2) * size * 0.03;
       if (!(cfg.quizArt && cfg.quizArt(quiz.item, W * 0.58, qy, size))) emoji(quiz.item.e, W * 0.58, qy, size);   // 그림이 있으면 그림(화면 js 의 quizArt) — 이모지는 폰마다 달라서
-      drawDani(dh * 0.3 + 10, H - 8, dh, 1);
+      drawDani(dh * 0.3 + 10, base, dh, 1);
     }
 
     /* ----- 흐름 ----- */
