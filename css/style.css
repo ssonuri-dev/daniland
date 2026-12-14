@@ -777,9 +777,27 @@ button {
   pointer-events: none;
   width: 30px;
   height: 30px;
-  margin: -15px 0 0 -15px;
   object-fit: contain;
-  animation: fly 1s ease-out forwards;
+  filter: drop-shadow(0 2px 3px rgba(120, 80, 60, 0.18));
+}
+.confetti.css-fly { animation: fly 1s ease-out forwards; }
+
+/* 폭죽이 터질 때 가운데의 부드러운 빛 */
+.confetti-glow {
+  position: fixed;
+  z-index: 29;
+  pointer-events: none;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 236, 160, 0.6) 30%, rgba(255, 190, 210, 0.3) 55%, rgba(255, 190, 210, 0) 72%);
+  animation: confetti-glow 0.6s ease-out forwards;
+}
+@keyframes confetti-glow {
+  0%   { opacity: 0; transform: scale(0.2); }
+  30%  { opacity: 1; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.4); }
 }
 
 @keyframes fly {

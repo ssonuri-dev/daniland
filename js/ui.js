@@ -137,24 +137,62 @@
       card.appendChild(m);
     },
 
-    // 정답을 맞혔을 때 터지는 폭죽
+    // 정답을 맞혔을 때 터지는 폭죽 — 가운데서 반짝 빛나고, 그림이 둥글게 퐁 튀어나갔다가
+    // 살랑살랑 떨어지며 사라집니다. 크기를 섞고 고르게 퍼뜨려 뭉치지 않게 합니다.
     confettiAt: function (card) {
       var box = card.getBoundingClientRect();
       var cx = box.left + box.width / 2;
       var cy = box.top + box.height / 2;
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      for (var i = 0; i < 14; i++) {
+      function drop(node, ms) { setTimeout(function () { node.remove(); }, ms); }
+
+      var glow = document.createElement('div');
+      glow.className = 'confetti-glow';
+      glow.style.left = cx + 'px';
+      glow.style.top = cy + 'px';
+      document.body.appendChild(glow);
+      drop(glow, 700);
+
+      var n = calm ? 6 : 16;
+      var reach = Math.max(90, Math.min(170, Math.max(box.width, box.height) * 0.6 + 60));
+      for (var i = 0; i < n; i++) {
         var s = document.createElement('img');
+        var size = i % 3 === 0 ? 38 : (i % 3 === 1 ? 28 : 22);
         s.className = 'confetti';
         s.alt = '';
         s.src = CONFETTI[i % CONFETTI.length];
         s.style.left = cx + 'px';
         s.style.top = cy + 'px';
-        s.style.setProperty('--dx', (Math.random() * 260 - 130).toFixed(0) + 'px');
-        s.style.setProperty('--dy', (-Math.random() * 200 - 60).toFixed(0) + 'px');
-        s.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+        s.style.width = s.style.height = size + 'px';
+        s.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
         document.body.appendChild(s);
-        (function (node) { setTimeout(function () { node.remove(); }, 1100); })(s);
+
+        // 둥글게 고르게 + 조금씩 흔들어, 위쪽으로 조금 더 높이
+        var a = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+        var r = reach * (0.65 + Math.random() * 0.45);
+        var dx = Math.cos(a) * r;
+        var dy = Math.sin(a) * r * 0.8 - 40;
+        var spin = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 200);
+        var tilt = (Math.random() - 0.5) * 40;
+        var ms = 1150 + Math.random() * 350;
+        var delay = Math.random() * 80;
+
+        if (s.animate && !calm) {
+          s.animate([
+            { transform: 'translate(0,0) scale(0.2) rotate(' + tilt + 'deg)', opacity: 0, easing: 'cubic-bezier(.15,.8,.3,1.2)' },
+            { transform: 'translate(' + (dx * 0.25) + 'px,' + (dy * 0.25) + 'px) scale(1.15) rotate(' + tilt + 'deg)', opacity: 1, offset: 0.12, easing: 'cubic-bezier(.2,.7,.3,1)' },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1) rotate(' + (tilt + spin * 0.6) + 'deg)', opacity: 1, offset: 0.5, easing: 'ease-in' },
+            { transform: 'translate(' + (dx * 1.08 + (Math.random() - 0.5) * 30) + 'px,' + (dy + 90) + 'px) scale(0.7) rotate(' + (tilt + spin) + 'deg)', opacity: 0 }
+          ], { duration: ms, delay: delay, fill: 'both' });
+          drop(s, ms + delay + 50);
+        } else {
+          s.style.setProperty('--dx', dx.toFixed(0) + 'px');
+          s.style.setProperty('--dy', dy.toFixed(0) + 'px');
+          s.style.setProperty('--rot', spin.toFixed(0) + 'deg');
+          s.classList.add('css-fly');
+          drop(s, 1100);
+        }
       }
     },
 
