@@ -6957,6 +6957,7 @@ button {
 .draw-page .pen-btn.on { color: #285b4d; border-color: #70a392; background: #e9f5ef; }
 .draw-page .tool.on { color: #285b4d; background: #e9f5ef; box-shadow: inset 0 0 0 2px #70a392; }
 .draw-page .stamp-btn img { width: 34px; height: 34px; object-fit: contain; display: block; margin: auto; }
+.draw-page .stamp-btn .stamp-art { width: 34px; height: 34px; display: block; margin: auto; background-repeat: no-repeat; }   /* js/draw.js STAMP_BOX — 보이는 덩어리를 가운데로 */
 .draw-page .stamp-btn.on { background: #e9f5ef; border-color: #70a392; }
 .draw-page .stamp-toggle img { width: 28px; height: 28px; object-fit: contain; display: block; margin: auto; }
 .draw-page .swatch.custom span img { width: 22px; height: 22px; display: block; }

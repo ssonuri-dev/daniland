@@ -50,6 +50,58 @@
   var STAMP_IMG = {};
   STAMPS.forEach(function (n) { var im = new Image(); im.src = stampSrc(n); STAMP_IMG[n] = im; });
   function stampSrc(n) { return 'art/study/' + n + '.webp'; }
+  // 그림마다 투명 여백이 고르지 않아 도장이 위·옆으로 치우쳤음(2026-12-09 사용자) — 그림 안에서 실제로 보이는 덩어리 자리
+  // [왼쪽, 위, 너비, 높이] (그림 크기에 대한 비율). 찍을 때와 서랍 단추 모두 이 덩어리의 가운데를 기준으로 맞춥니다.
+  // 그림에서 잰 값이라(투명도 40 넘는 곳) 그림을 바꾸거나 도장을 더하면 다시 재세요. 없으면 그림 전체.
+  var STAMP_BOX = {
+    'dog': [0.228, 0.239, 0.7, 0.7],
+    'cat': [0.217, 0.217, 0.628, 0.717],
+    'rabbit': [0.235, 0.178, 0.503, 0.778],
+    'bear': [0.156, 0.222, 0.611, 0.728],
+    'panda': [0.156, 0.061, 0.628, 0.733],
+    'fox': [0.178, 0.039, 0.717, 0.761],
+    'frog': [0.0, 0.196, 0.856, 0.659],
+    'monkey': [0.128, 0.122, 0.722, 0.744],
+    'lion': [0.217, 0.05, 0.756, 0.778],
+    'tiger': [0.083, 0.228, 0.644, 0.717],
+    'elephant': [0.194, 0.173, 0.806, 0.693],
+    'giraffe': [0.194, 0.0, 0.622, 0.844],
+    'pig': [0.1, 0.162, 0.683, 0.704],
+    'penguin': [0.122, 0.167, 0.694, 0.75],
+    'duck': [0.183, 0.161, 0.689, 0.767],
+    'owl': [0.156, 0.178, 0.676, 0.75],
+    'turtle': [0.139, 0.235, 0.783, 0.542],
+    'fish': [0.083, 0.244, 0.778, 0.606],
+    'butterfly': [0.083, 0.173, 0.778, 0.609],
+    'bee': [0.122, 0.161, 0.694, 0.667],
+    'snail': [0.111, 0.196, 0.744, 0.603],
+    'star': [0.067, 0.078, 0.856, 0.844],
+    'rainbow': [0.128, 0.233, 0.844, 0.556],
+    'sunny': [0.189, 0.183, 0.717, 0.706],
+    'moon': [0.094, 0.067, 0.811, 0.861],
+    'cloudy': [0.078, 0.267, 0.833, 0.578],
+    'flower': [0.133, 0.067, 0.728, 0.861],
+    'tree': [0.089, 0.067, 0.817, 0.861],
+    'heart': [0.139, 0.067, 0.717, 0.861],
+    'ring': [0.144, 0.067, 0.706, 0.861],
+    'apple': [0.206, 0.202, 0.656, 0.753],
+    'strawberry': [0.15, 0.208, 0.617, 0.747],
+    'watermelon': [0.178, 0.232, 0.728, 0.661],
+    'cherry': [0.106, 0.169, 0.733, 0.719],
+    'cake': [0.067, 0.094, 0.861, 0.811],
+    'ice-cream': [0.222, 0.067, 0.556, 0.861],
+    'lollipop': [0.139, 0.156, 0.656, 0.644],
+    'candy': [0.067, 0.128, 0.861, 0.744],
+    'car': [0.078, 0.333, 0.772, 0.522],
+    'bus': [0.156, 0.333, 0.772, 0.522],
+    'train': [0.15, 0.333, 0.822, 0.522],
+    'plane': [0.106, 0.306, 0.788, 0.522],
+    'rocket': [0.2, 0.117, 0.528, 0.7],
+    'ship': [0.15, 0.218, 0.822, 0.581],
+    'house': [0.117, 0.2, 0.767, 0.656],
+    'ball': [0.072, 0.067, 0.85, 0.861]
+  };
+  function stampBox(n) { return STAMP_BOX[n] || [0, 0, 1, 1]; }
 
   // 무지개 펜이 한 번에 함께 그리는 일곱 색
   var RAINBOW = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#00c7be', '#0a84ff', '#af52de'];
@@ -196,7 +248,11 @@
       var b = document.createElement('button');
       b.className = 'stamp-btn' + (name === state.stamp ? ' on' : '');
       b.dataset.stamp = name;
-      b.innerHTML = '<img src="' + stampSrc(name) + '" alt="">';
+      // 단추 그림도 보이는 덩어리를 34px 칸 가운데에 (css .stamp-art)
+      var bx = stampBox(name), B = 34, S = B / Math.max(bx[2], bx[3]);
+      b.innerHTML = '<span class="stamp-art" style="background-image:url(\'' + stampSrc(name) + '\');background-size:' +
+        S.toFixed(1) + 'px ' + S.toFixed(1) + 'px;background-position:' + (B / 2 - (bx[0] + bx[2] / 2) * S).toFixed(1) + 'px ' +
+        (B / 2 - (bx[1] + bx[3] / 2) * S).toFixed(1) + 'px"></span>';
       b.addEventListener('click', function () {
         state.stamp = name;
         state.erasing = false;
@@ -676,9 +732,11 @@
     var size = STAMP_SIZES[state.sizeIndex];
     var im = STAMP_IMG[state.stamp];
     if (im && im.complete && im.naturalWidth) {
-      var k = size / Math.max(im.naturalWidth, im.naturalHeight);
-      var w = im.naturalWidth * k, h = im.naturalHeight * k;
-      ctx.drawImage(im, x - w / 2, y - h / 2, w, h);   // 누른 곳이 그림 가운데
+      var bx = stampBox(state.stamp), iw = im.naturalWidth, ih = im.naturalHeight;
+      var sx = bx[0] * iw, sy = bx[1] * ih, sw = bx[2] * iw, sh = bx[3] * ih;
+      var k = size / Math.max(sw, sh);
+      var w = sw * k, h = sh * k;
+      ctx.drawImage(im, sx, sy, sw, sh, x - w / 2, y - h / 2, w, h);   // 누른 곳이 보이는 덩어리의 가운데
     }
     state.lastStamp = { x: x, y: y };
   }
