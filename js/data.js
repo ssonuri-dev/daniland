@@ -1651,6 +1651,15 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '트리 꾸미기',
+    icon: '🎄',
+    meta: '장식을 끌어서 트리에 달아요',
+    art: 'art/play/tree.webp',
+    href: 'tree.html'   // 점수 없는 자유 놀이라 bestKey 없음 — 단 장식은 daniland.tree 에 남습니다
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',

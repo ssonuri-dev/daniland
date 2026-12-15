@@ -7137,3 +7137,45 @@ button {
 
 /* 사회 화면 — 맞힌 보기 단추는 초록(2026-12-14 사용자, 연보라 대신) */
 .social-lesson .sci-ctrl .chip.big.picked { color: #fff; background: #4cb782; border-color: #3a9c6b; box-shadow: 0 3px 0 #3a9c6b; }
+
+/* ---------- 트리 꾸미기 (tree.html, js/tree.js — 2026-12-16) ---------- */
+.tree-page { padding-bottom: 10px; }
+.tree-page .topbar { flex-wrap: nowrap; gap: 8px; padding-bottom: 8px; }
+.tree-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #f6e7d6;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tree-stage canvas { display: block; touch-action: none; }
+/* 장식 칸 — 태블릿은 한 줄 열둘, 폰은 여섯씩 두 줄 */
+.tree-tray {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  touch-action: none;
+}
+.tree-orn {
+  height: 64px;
+  min-width: 0;
+  padding: 4px;
+  background: #fff;
+  border: 3px solid #e8e3da;
+  border-radius: 16px;
+  touch-action: none;
+}
+.tree-orn img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.tree-orn:active { transform: scale(0.94); }
+.tree-orn.on { border-color: #70a392; background: #e9f5ef; }
+.tree-light-btn.on { background: #fff3bf; box-shadow: 0 0 0 3px #ffd84d; }
+@media (max-width: 700px) {
+  .tree-tray { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tree-orn { height: 56px; }
+  .tree-page .dress-title { font-size: 18px; }
+  .tree-page .dress-title .title-art { display: none; }
+}

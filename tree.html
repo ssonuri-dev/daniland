@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#ff8fab">
+  <title>트리 꾸미기 · 다니랜드</title>
+  <link rel="icon" href="art/dani.webp">
+  <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/analytics.js"></script>
+</head>
+<body class="english-lesson play-lesson">
+  <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
+  <script src="js/gate.js"></script>
+
+  <div class="wrap tree-page">
+    <div class="topbar">
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
+      <div class="dress-title"><img class="title-art" src="art/play/tree.webp" alt="">트리 꾸미기</div>
+      <button class="icon-btn tree-light-btn" id="lightBtn" title="불 켜기" aria-label="불 켜기" aria-pressed="false"><img class="tool-art" src="tree/bulb.webp" alt=""></button>
+      <button class="icon-btn" id="saveBtn" title="사진 저장" aria-label="사진 저장"><img class="tool-art" src="art/play/save.webp" alt=""></button>
+      <button class="icon-btn" id="resetBtn" title="처음으로" aria-label="처음으로"><img class="tool-art" src="art/ui/btn-again.webp" alt=""></button>
+    </div>
+
+    <!-- 무대 — 거실 배경·트리·장식·다니를 캔버스 한 장에 그립니다 (js/tree.js). 크기는 tree.js 가 화면에 맞춥니다 -->
+    <div class="tree-stage" id="stage"><canvas id="canvas"></canvas></div>
+
+    <!-- 장식 칸 — 끌어서 트리에 달거나, 눌러서 고른 뒤 트리를 눌러요 -->
+    <div class="tree-tray" id="tray"></div>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/dani.js"></script>
+  <script src="js/tree.js"></script>
+</body>
+</html>
