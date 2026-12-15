@@ -328,7 +328,7 @@
 
     if (state.lit) drawLights(g, onTree);
 
-    if (window.Dani) Dani.bubble(ctx, g.dx + g.dh * 0.12, g.dfoot - g.dh * 1.02, state.say, 1, state.t - state.sayAt, g.W);
+    if (window.Dani && state.say) drawSay(g);
 
     // 끌고 있는 장식은 손가락 아래에
     var d = state.drag;
@@ -341,6 +341,28 @@
       if (ready(im)) ctx.drawImage(im, p.x - s / 2, p.y - s / 2, s, s * im.naturalHeight / im.naturalWidth);
       ctx.restore();
     }
+  }
+
+  // 다니 말풍선 — 트리를 가리지 않게 트리 왼쪽 빈 곳에만 (2026-12-16 사용자: 안내 말이 트리 윗부분을 가림).
+  // 머리 위에서 시작해 자리가 모자라면 트리가 좁은 위쪽으로 올리고, 그래도 모자라면 그 폭 안에서 줄을 바꿉니다.
+  function drawSay(g) {
+    var x = g.dx + g.dh * 0.12, head = g.dfoot - g.dh * 1.02;
+    ctx.save();
+    ctx.font = (g.W < 500 ? 16 : 18) + 'px "Jua", "Nanum Gothic", sans-serif';
+    var need = ctx.measureText(state.say).width + 28 + 12;
+    ctx.restore();
+    function room(y) {   // 말풍선 높이(두 줄이면 y-44 ~ y+16)에서 트리 잎이 시작하는 가장 왼쪽 x
+      var r = g.W;
+      for (var dy = -44; dy <= 16; dy += 6) {
+        var span = spanAt((y + dy - g.ty) / g.th);
+        if (span) r = Math.min(r, g.tx + span[0] * g.tw);
+      }
+      return r - 6;
+    }
+    var y = head, best = head, bestRoom = room(head);
+    for (; y > 54 && bestRoom < need; y -= 8) { var r = room(y); if (r > bestRoom) { bestRoom = r; best = y; } }
+    var lim = Math.max(140, Math.min(g.W, bestRoom));
+    Dani.bubble(ctx, Math.min(x, lim - 30), best, state.say, 1, state.t - state.sayAt, lim);
   }
 
   function drawItem(g, it) {
