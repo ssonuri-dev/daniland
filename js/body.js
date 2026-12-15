@@ -244,7 +244,7 @@
 
     if (state.act === 'look') {
       el.bar.style.width = '0%';
-      el.score.textContent = '🔎 0/' + PARTS.length;
+      el.score.textContent = '0/' + PARTS.length;
       el.speakBtn.hidden = true;
       el.questItem.hidden = true;
       el.questLabel.textContent = '몸을 눌러 보세요';
@@ -304,7 +304,7 @@
     if (part.id === state.target.id) {
       state.locked = true;
       if (window.SFX) SFX.correct();
-      markAll(part, 'correct', '⭕');
+      markAll(part, 'correct');
       UI.confettiAt(spot);
 
       if (state.firstTry) { state.stars += 1; updateScore(); }
@@ -327,24 +327,32 @@
       setTimeout(function () {
         spot.classList.remove('wrong');
         spot.classList.add('dim');
-        UI.addMark(spot, '❌');
       }, 400);
       setTimeout(speakPrompt, 700);
     }
   }
 
   // 눈·손처럼 둘인 곳은 한 쪽을 눌러도 양쪽이 같이 표시됩니다 (같은 이름이니까요).
-  function markAll(part, cls, mark) {
-    part.els.forEach(function (b) {
-      b.classList.add(cls);
-      if (mark) UI.addMark(b, mark);
-    });
+  function markAll(part, cls) {
+    part.els.forEach(function (b) { b.classList.add(cls); });
   }
 
   function showName(part) {
     el.questItem.hidden = false;
-    el.questItem.textContent = part.icon;
+    zoomTo(part);
     el.questLabel.textContent = name(part) + ' · ' + part.ko;
+  }
+
+  /* 이름 옆 동그라미 — 이모지(👂🎒…) 대신 몸 그림에서 그 부위(첫 칸)를 크게 오려 보입니다.
+   * 칸은 그림 기준 % 이고 그림은 FIG_RATIO(가로÷세로)라, 가로 % 와 세로 % 를 같은 길이로 맞춰 정사각형을 고릅니다. */
+  function zoomTo(part) {
+    var b = part.boxes[0];
+    var cx = b[0] + b[2] / 2, cy = (b[1] + b[3] / 2) / FIG_RATIO;   // 세로 % 를 가로 % 단위로
+    var side = Math.max(b[2], b[3] / FIG_RATIO) * 1.35;              // 오려 낼 한 변 (가로 % 단위)
+    var D = el.questItem.clientWidth || 56;
+    var k = D / side;                                                 // 가로 1% 가 몇 px
+    el.questItem.style.backgroundSize = Math.round(100 * k) + 'px ' + Math.round(100 / FIG_RATIO * k) + 'px';
+    el.questItem.style.backgroundPosition = Math.round(D / 2 - cx * k) + 'px ' + Math.round(D / 2 - cy * k) + 'px';
   }
 
   // 🔎 구경하기
@@ -359,12 +367,12 @@
     if (!state.visited[part.id]) {
       state.visited[part.id] = true;
       var n = countVisited();
-      el.score.textContent = '🔎 ' + n + '/' + PARTS.length;
+      el.score.textContent = n + '/' + PARTS.length;
       el.bar.style.width = Math.round((n / PARTS.length) * 100) + '%';
 
       if (n === PARTS.length) {
         if (window.SFX) SFX.finish();
-        showBanner('몸 이름을 다 알아봤어요! 🎉');
+        showBanner('몸 이름을 다 알아봤어요!');
       }
     }
 

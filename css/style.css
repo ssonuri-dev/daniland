@@ -2469,7 +2469,7 @@ button {
 .town-map  { background-color: #cdeb8b; background-image: url('../town.jpg'); }
 .world-map { background-color: #29a8ec; background-image: url('../world.jpg'); }
 /* 몸 그림은 몸 이름 전용 다니 (art/body/dani.webp, 2026-12-09 Codex — 양갈래·반팔·반바지).
-   옛 그림(dress/costume-basic.png)과 같은 자리(600×1000 비율, 머리끝·발끝·가운데)에 맞춰 넣어서 부위 칸을 안 고쳤습니다. */
+   부위 칸(js/body-parts.js boxes)은 2026-12-16 이 그림에서 다시 잼 — 옛 그림 자리 그대로라 귀 칸이 양갈래 위에 있었음. */
 .body-fig  { background-color: #fff;    background-image: url('../art/body/dani.webp'); }
 
 .town-spots,
@@ -2515,8 +2515,24 @@ button {
   font-size: 28px;
 }
 
-/* 얼굴 쪽 칸은 작아서 ⭕ ❌ 가 칸보다 커 보입니다 — 몸에서는 한 치수 줄입니다. */
-.body-spot .mark { top: 2px; right: 4px; font-size: 20px; }
+/* 몸 이름의 표시는 네모 칸 테두리·⭕❌ 대신 부위 위에 부드러운 빛 하나 (2026-12-16 사용자: 어수선함) —
+   맞힘·구경 = 초록 빛, 틀림 = 분홍 빛이 살짝 흔들린 뒤 뿌연 흰 빛으로 남김 */
+.body-spot { border-radius: 50%; }
+.body-spot.correct {
+  background: radial-gradient(closest-side, rgba(80, 200, 105, 0.62), rgba(80, 200, 105, 0.4) 60%, rgba(80, 200, 105, 0) 100%);
+  box-shadow: none;
+}
+.body-spot.wrong {
+  background: radial-gradient(closest-side, rgba(255, 143, 171, 0.45), rgba(255, 143, 171, 0) 100%);
+  box-shadow: none;
+}
+.body-spot.dim { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.4) 60%, rgba(255, 255, 255, 0) 100%); }   /* 회색이면 얼굴에 얼룩처럼 보였음 */
+/* 이름 옆 동그라미 — 몸 그림에서 그 부위를 크게 오려 보임 (js/body.js zoomTo) */
+.body-item {
+  width: 56px; height: 56px; flex: none; border-radius: 50%;
+  background: #fff url('../art/body/dani.webp') no-repeat;
+  box-shadow: 0 0 0 2px #e8e3da, 0 2px 6px rgba(64, 50, 58, 0.12);
+}
 
 /* 다니 — 발끝이 길에 닿도록 아래쪽을 기준으로 놓습니다 */
 .town-dani {
