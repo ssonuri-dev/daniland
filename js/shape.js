@@ -414,7 +414,7 @@
     } else {
       big.className = 'shape-prop';
       big.textContent = q.prop.q;
-      state.prompt = q.prop.q.replace(/\?$/, '') + '을 찾아요.';
+      state.prompt = q.prop.q.replace(/은\?$/, '') + '을 찾아요.';   // '…모양은?' → '…모양을 찾아요.' (은 을 떼지 않으면 '모양은을')
       el.questLabel.textContent = '어떤 모양일까요?' + step();
       state.say = state.answer.name + '!';
     }

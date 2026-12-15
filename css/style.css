@@ -3697,6 +3697,14 @@ button {
 .jamo-btn.on    { color: var(--green); border-color: var(--green); }
 .jamo-btn.dim   { opacity: 0.35; }
 .jamo-btn.wrong { animation: shake 0.4s; border-color: var(--pink); }
+/* 보기 다섯(2·3단계)도 폰에서 무조건 한 줄 (2026-12-09 사용자) — 줄바꿈 대신 단추가 폭에 맞춰 조금 줄어듦(360px 폰에서 약 60px) */
+.jamo-row { flex-wrap: nowrap; }
+.jamo-btn { flex: 0 1 64px; }
+@media (max-width: 420px) {
+  .jamo-row { gap: 6px; }
+  .jamo-btn { min-width: 52px; padding: 0 4px; font-size: 30px; }
+  .jamo-btn.none { font-size: 16px; }
+}
 
 /* ---------- 나라 알아보기 (country.html — 스웨덴·그리스…) ----------
  * 나라 한 곳을 깊이 보는 화면. 화면 하나를 모든 나라가 함께 씁니다 (js/country.js + js/countries/<id>.js).
