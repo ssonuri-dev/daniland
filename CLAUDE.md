@@ -170,6 +170,7 @@ index.html            과목 카드            home.js
       ├ town.html                           town.js     (지도 그림 town.jpg 위, 놀이 3종)
       ├ world.html                          world.js    (지도 그림 world.jpg 위, 놀이 3종)
       ├ trip.html                           trip.js     (풍경 그림 trip.jpg 위, 놀이 2종 — 영어 문장·대화)
+      ├ phonics.html                        phonics.js  (영어 '파닉스': 글자 소리 — 알파벳 26개를 누르면 소리 파일 sounds/phonics/<글자>.wav 두 번 + 예시 낱말 TTS)
       ├ body.html                           body.js     (몸 그림 art/body/dani.webp 위, 놀이 3종 — 몸의 부위 영어 이름)
       ├ write.html                          write.js    (글자 따라 쓰기 — 카드는 한글 자음·모음·숫자 + 영어 대문자·소문자.
       │                                                 영어 카드는 ?lang=en · 낱말 수업의 '낱말 쓰기' 놀이는 ?lesson=<id>(한글) · ?lang=en&kind=word&lesson=<id>(영어))
@@ -756,6 +757,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.book.last` `daniland.book.ko` | 마지막에 본 책 · 우리말 뜻 보이기 |
 | `daniland.best.fish.level` | 낚시에서 도달한 최고 단계 (카드의 ⭐ 는 이것을 `bestUnit: '단계'` 로 읽습니다 — 풍선 터뜨리기와 같은 얼개) |
 | `daniland.best.archery.level` | 활쏘기에서 도달한 최고 단계 (카드의 ⭐ 는 이것을 `bestUnit: '단계'` 로 읽습니다 — 낚시와 같은 얼개) |
+| `daniland.phonics.heard` | 글자 소리에서 들어 본 글자 목록 (단추 아래 작은 초록 점) |
 | `daniland.tree` | 트리 꾸미기에 단 장식 `[{ k, u, v }]` — 자리는 트리 그림 칸에 대한 비율(선물은 바닥이라 v 가 1 을 넘음) |
 | `daniland.lotto.mine` | 다니 로또에서 마지막에 고른 번호 여섯 개 |
 | `daniland.lotto.stats` | 다니 로또 `{ plays, ranks: [1등…5등 횟수] }` — 기록장 맨 위 숫자 |
@@ -787,7 +789,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 
 ### 소리
 
-TTS 는 브라우저 내장 `speechSynthesis` 뿐이고 오디오 자산이 없습니다.
+TTS 는 브라우저 내장 `speechSynthesis` 이고, **오디오 파일은 글자 소리(`sounds/phonics/a~z.wav`) 하나뿐**입니다 (2026-12-16 — 브라우저 목소리는 'b' 를 '비' 로 읽어 파닉스 소리를 못 냄. Open Letter Sounds 의 CC0 녹음, 출처 `sounds/phonics/CREDITS.md`). `<audio>`(`new Audio`)로 틀어서 `file://` 에서도 납니다. 예시 낱말은 그 글자 **소리**로 시작해야 합니다(ice·orange 안 됨).
 
 **📖 우리말 스스로 읽기 (2026-12-07, `daniland.quietKo`)** — 다은이가 한글을 읽기 시작해서 사용자가 청했습니다. 정한 것: **우리말만 끔**(영어는 그대로),
 **🔊 단추는 소리 남**, **듣기 놀이는 글자로**, 스위치는 **⚙️ 설정 판**(2026-12-09 까지 '🎤 목소리' 단추). 전부 `tts.js` 한 곳에서 합니다 — 꺼진 우리말은 화면(`innerText`)에 그 글이 없으면

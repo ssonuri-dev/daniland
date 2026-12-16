@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#ff8fab">
+  <title>글자 소리 · 다니랜드</title>
+  <link rel="icon" href="art/dani.webp">
+  <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/analytics.js"></script>
+</head>
+<body class="english-lesson phonics-lesson">
+  <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
+  <script src="js/gate.js"></script>
+
+  <div class="wrap phonics-page">
+    <div class="topbar">
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
+      <div class="dress-title"><img class="title-art" src="art/english/phonics.webp" alt="">글자 소리</div>
+    </div>
+
+    <div class="ph-quest" id="questLabel">글자를 누르면 소리가 나요</div>
+
+    <!-- 고른 글자 — 큰 글자 · 예시 그림 · 낱말. 누르면 다시 들려줍니다 (js/phonics.js) -->
+    <div class="ph-panel" id="panel" role="button" tabindex="0" aria-label="다시 듣기">
+      <div class="ph-letter" id="bigLetter"></div>
+      <div class="ph-pic"><img id="pic" alt=""></div>
+      <div class="ph-word" id="word"></div>
+      <!-- 큰 글자 아래 칸 (css 가 grid 2줄 1칸에 놓음) -->
+      <button class="speak-btn small" id="speakBtn" data-speak aria-label="다시 듣기" title="다시 듣기"><img class="chip-icon" src="art/ui/chip-speak.webp" alt=""></button>
+    </div>
+
+    <div class="ph-grid" id="grid"></div>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/phonics.js"></script>
+</body>
+</html>

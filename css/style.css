@@ -7179,3 +7179,92 @@ button {
   .tree-page .dress-title { font-size: 18px; }
   .tree-page .dress-title .title-art { display: none; }
 }
+
+/* ---------- 글자 소리 (phonics.html, 영어 '파닉스') ----------
+   위: 고른 글자 판(큰 글자·스피커 | 예시 그림·낱말, 누르면 다시 들려줌)  아래: 알파벳 26개
+   넓은 화면은 아홉 칸씩 세 줄, 세운 태블릿은 일곱 칸씩 네 줄, 폰은 여섯 칸씩 다섯 줄 — 마지막 줄은 가운데로. */
+.phonics-page { padding-bottom: 14px; }
+.phonics-page .topbar { flex-wrap: nowrap; gap: 8px; padding-bottom: 6px; }
+.ph-quest { text-align: center; font-size: 17px; color: #6b5448; margin: 0 0 8px; min-height: 1.4em; }
+.ph-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  justify-items: center;
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 14px 16px 12px;
+  background: #fff;
+  border: 1.5px solid #e8e3da;
+  border-radius: 24px;
+  box-shadow: 0 4px 0 #efe7dc;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-letter { font-family: "Jua", "Nanum Gothic", sans-serif; font-size: 112px; line-height: 1; color: #e2574c; white-space: nowrap; }
+.ph-letter .lo { margin-left: 0.12em; color: #3a8fb7; }
+.ph-pic img { display: block; width: 150px; height: 150px; object-fit: contain; }
+.ph-word { grid-row: 2; grid-column: 2; font-family: "Jua", "Nanum Gothic", sans-serif; font-size: 34px; color: #523a31; line-height: 1.1; }
+.ph-word b { font-weight: 400; color: #e2574c; }
+.ph-panel .speak-btn { grid-row: 2; grid-column: 1; }
+.ph-panel.pop .ph-letter, .ph-panel.pop .ph-pic img { animation: ph-pop 0.45s ease; }
+@keyframes ph-pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+.ph-grid {
+  --n: 9;
+  --gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.ph-key {
+  position: relative;
+  flex: none;
+  width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  font-family: "Jua", "Nanum Gothic", sans-serif;
+  font-size: 32px;
+  line-height: inherit;
+  color: #523a31;
+  background: #fff;
+  border: 1.5px solid #e8e3da;
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #efe7dc;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-key .lo { margin-left: 0.08em; color: #8a7466; font-size: 0.82em; }
+.ph-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #efe7dc; }
+/* 들어 본 글자 — 아래쪽 작은 민트 점 */
+.ph-key.heard::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #7cc79a; }
+.ph-key.on { background: #ff8fab; border-color: #ff8fab; box-shadow: 0 3px 0 #e8728f; color: #fff; }
+.ph-key.on .lo { color: #fff; }
+.ph-key.on.heard::after { background: #fff; }
+
+@media (max-width: 599px) {
+  .phonics-page .dress-title { font-size: 20px; }
+  .ph-quest { font-size: 15px; margin-bottom: 6px; }
+  .ph-panel { padding: 10px 10px 8px; margin-bottom: 10px; border-radius: 20px; }
+  .ph-letter { font-size: 76px; }
+  .ph-pic img { width: 104px; height: 104px; }
+  .ph-word { font-size: 26px; }
+  .ph-grid { --n: 6; --gap: 6px; }
+  .ph-key { font-size: 24px; border-radius: 14px; }
+  .ph-key.heard::after { bottom: 4px; width: 6px; height: 6px; margin-left: -3px; }
+}
+/* 세운 태블릿 — 아래가 비지 않게 일곱 칸씩, 판도 크게 */
+@media (min-width: 600px) and (max-width: 900px) and (orientation: portrait) {
+  .ph-grid { --n: 7; --gap: 10px; }
+  .ph-key { font-size: 40px; border-radius: 22px; }
+  .ph-panel { padding: 22px 20px 18px; margin-bottom: 20px; }
+  .ph-letter { font-size: 150px; }
+  .ph-pic img { width: 200px; height: 200px; }
+  .ph-word { font-size: 42px; }
+}

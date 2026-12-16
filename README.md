@@ -208,6 +208,7 @@ daniland/
 ├─ europe.html       유럽 — 지도에서 나라 열여덟 곳 찾기·나라 이야기·국기 (세계)
 ├─ europe/           유럽 나라별 사진 18장 + CREDITS.md(출처 — 사진을 바꾸면 같이 고칠 것)
 ├─ country.html      나라 알아보기 — 스웨덴·그리스… 한 화면이 모든 나라를 씁니다 (?country=sweden) (세계)
+├─ sounds/phonics/   글자 소리 a.wav~z.wav (Open Letter Sounds, CC0) + CREDITS.md — 다니랜드의 유일한 소리 파일
 ├─ sweden/           스웨덴 사진 16장 + CREDITS.md(출처 — 사진을 바꾸면 같이 고칠 것)
 ├─ greece/           그리스 사진 14장 + CREDITS.md
 ├─ germany/          독일 사진 13장 + CREDITS.md
@@ -249,6 +250,7 @@ daniland/
 ├─ shop.html        다니의 시장 보기 — 심부름하고 돈 내기·거스름돈·퀴즈 (사회)
 ├─ job.html         다니의 직업 체험 — 소방관·의사·요리사·경찰관·퀴즈 (사회)
 ├─ holiday.html     다니의 명절 — 설날 아침·송편 빚기·윷놀이·퀴즈 (사회)
+├─ phonics.html      글자 소리 — 알파벳 26개를 누르면 글자 소리(진짜 녹음)와 예시 낱말 (영어 · 파닉스)
 ├─ body.html         몸 이름 — 몸 그림 위에서 부위를 눌러 영어 이름을 익힘 (영어)
 ├─ write.html        글자 쓰기 — 따라 쓰기 (한글 · 영어 알파벳 · 영어 낱말)
 ├─ make.html         글자 만들기 — 자음+모음 (한글)
@@ -334,6 +336,7 @@ daniland/
 │  ├─ speak.js       따라 말하기 화면
 │  ├─ speak-sentences.js 따라 말하기 문장 — 묶음별로 (문장을 더할 때는 여기만)
 │  ├─ speak-engine.js 따라 말하기 받아쓰기·채점 (나중에 Azure 발음 평가로 바꿀 자리)
+│  ├─ phonics.js     글자 소리 (글자·예시 낱말 표 LETTERS, 소리는 sounds/phonics/)
 │  ├─ body.js        몸 이름 (몸 그림 위 단추 — 마을 지도와 같은 얼개)
 │  ├─ body-parts.js  몸 이름의 부위 열세 곳 — 이름·칸·힌트 (단어 퀴즈도 이름을 읽습니다)
 │  ├─ write.js       글자 쓰기 (획순 안내 + 손가락으로 덧그리기)
@@ -367,11 +370,13 @@ daniland/
 
 ```
 index.html            🔤 영어   🔢 수학   🇰🇷 한글   🌍 세계   🪐 우주   🎨 놀이
-   └ subject.html?name=영어      📖 단어 공부 · 📚 책 읽기 · 🎮 문장·놀이 · ✏️ 알파벳 쓰기   (묶음 카드 셋 + 묶음에 안 넣은 카드 하나)
+   └ subject.html?name=영어      📖 단어 공부 · 📚 책 읽기 · 🎮 문장·놀이 · 🔤 파닉스 · ✏️ 알파벳 쓰기   (묶음 카드 넷 + 묶음에 안 넣은 카드 하나)
         └ subject.html?name=영어&group=단어 공부   과일 · 동물 · 색깔 · 숫자 세기 · 직업과 일터 · 날씨 · 요일 · 탈것 · 기분 · 몸 이름
              └ play.html?lesson=en-fruits     놀이를 고르고 난이도를 고름
              └ write.html?lang=en&kind=word&lesson=en-fruits   수업 안의 '낱말 쓰기' (글자 쓰기와 같은 화면 — 태블릿 이상)
              └ body.html                      몸 이름 (놀이는 시작 화면에서 고름)
+        └ subject.html?name=영어&group=파닉스     글자 소리
+             └ phonics.html                   글자 소리 (알파벳을 누르면 소리 파일 + 예시 낱말)
         └ write.html?lang=en             알파벳 쓰기 (글자 쓰기와 같은 화면 — 대문자·소문자만 보임)
         └ subject.html?name=영어&group=책 읽기     Princess Dani · Princess Dani's Wish · (책마다 카드 한 장)
              └ book.html?book=princess        읽어 주는 책 · 내가 만드는 책 중에 고름
@@ -562,6 +567,23 @@ index.html            🔤 영어   🔢 수학   🇰🇷 한글   🌍 세계 
 틀린 보기는 아이들이 실제로 헷갈리는 것에서 고릅니다 — 짧은 바늘을 다음 숫자로 읽기(3시 55분 → 4시 55분),
 긴 바늘이 가리키는 숫자를 그대로 분으로 읽기(3시 25분 → 3시 5분), 두 바늘을 바꿔 읽기.
 하루 일과의 시각표(7시 일어나기 · 8시 아침 · 9시 유치원 · … · 9시 잠)는 `js/clock.js` 의 `ROUTINE` 에서 고칠 수 있습니다.
+
+---
+
+## 🔤 글자 소리 (파닉스)
+
+홈에서 **🔤 영어 → 🔤 파닉스** 안에 있습니다. 알파벳 26개 단추 중 하나를 누르면
+
+1. 그 글자의 **소리**를 두 번 들려주고 (A 는 '에이' 가 아니라 apple 의 '애')
+2. 예시 낱말을 읽어 주며, 위 판에 **큰 글자 · 그림 · 낱말**(소리 나는 글자에 빨간 색)을 보여 줍니다.
+
+위 판이나 스피커 단추를 누르면 다시 들려줍니다. 들어 본 글자에는 아래에 작은 초록 점이 남습니다(기기에 기억).
+점수는 없는 둘러보기입니다.
+
+- 글자 소리는 브라우저 목소리가 아니라 **진짜 소리 파일**(`sounds/phonics/a.wav` ~ `z.wav`)입니다 — 브라우저 목소리는 'b' 를 '비' 로 읽어서
+  파닉스 소리를 못 냅니다. 파일은 [Open Letter Sounds](https://github.com/purplecomputerorg/openlettersounds)(CC0, 마음대로 써도 됨)의 미국 영어 목소리입니다.
+- 모음은 짧은 소리(a·e·i·o·u = apple·egg·igloo·octopus·umbrella), C·G 는 cat·grapes 의 딱딱한 소리, X 는 fox 의 끝소리 /ks/ 입니다.
+- 예시 낱말·그림을 바꾸려면 `js/phonics.js` 의 `LETTERS` — 그 글자 **소리**로 시작하는 낱말만 넣으세요(ice·orange 처럼 이름 소리로 시작하는 것은 안 됨).
 
 ---
 

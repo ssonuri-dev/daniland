@@ -48,7 +48,8 @@ window.SUBJECTS = [
     groups: [
       { name: '단어 공부', icon: '📖', art: 'art/english/vocabulary.webp', desc: '그림을 보고 낱말을 익혀요' },
       { name: '책 읽기',   icon: '📚', art: 'art/english/reading.webp', desc: '그림책을 읽어요' },
-      { name: '문장·놀이', icon: '🎮', art: 'art/english/sentences.webp', desc: '배운 문장으로 놀아요' }
+      { name: '문장·놀이', icon: '🎮', art: 'art/english/sentences.webp', desc: '배운 문장으로 놀아요' },
+      { name: '파닉스',    icon: '🔤', art: 'art/english/phonics.webp', desc: '글자 소리를 들어요' }
     ] },
   { name: '수학', art: 'math', icon: '🔢', desc: '세고 더해요',
     groups: [
@@ -1301,6 +1302,17 @@ window.PAGES = [
     href: 'write.html?lang=en',
     art: 'art/english/writing.webp',
     bestKey: 'daniland.best.write.en'
+  },
+
+  // 알파벳 26개의 글자 소리 — 진짜 소리 파일(sounds/phonics/, CC0)을 쓰는 첫 화면입니다 (js/phonics.js 머리 주석).
+  {
+    subject: '영어',
+    group: '파닉스',
+    title: '글자 소리',
+    icon: '🔤',
+    meta: '글자를 누르면 소리가 나요',
+    art: 'art/english/phonics.webp',
+    href: 'phonics.html'   // 점수 없는 둘러보기라 bestKey 없음 — 들어 본 글자는 daniland.phonics.heard
   },
 
   // 몸의 부위는 '어디인지' 가 곧 뜻이라 낱말 카드에 안 담깁니다 — 마을 지도처럼
