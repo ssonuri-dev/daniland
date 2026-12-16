@@ -168,10 +168,11 @@
     if (window.SFX) SFX.tap();
   }
 
-  // 선물은 바닥에, 나머지는 트리 잎 위에
+  // 선물은 무대 어디에 놓아도 바닥으로 내려 놓고(toUV), 나머지는 트리 잎 위에만
+  // (2026-12-16 사용자: 선물을 트리 위에 놓으면 안 놓여서 '상자가 안 나온다' — 바닥 띠가 좁은 폰에서 특히)
   function canPlace(k, x, y) {
     var g = geom(), o = BY_ID[k];
-    if (o.gift) return y > g.floor && y < state.H && x > 0 && x < state.W;
+    if (o.gift) return x >= 0 && x <= state.W && y >= 0 && y <= state.H;
     var u = (x - g.tx) / g.tw, v = (y - g.ty) / g.th;
     if (o.top && v < 0.2 && Math.abs(u - TREE.tip.u) < 0.2) return true;   // 꼭대기 근처면 별을 끼움
     var span = spanAt(v);
@@ -189,7 +190,13 @@
     return null;
   }
   function toUV(g, k, x, y) {
-    var o = BY_ID[k], u = (x - g.tx) / g.tw, v = (y - g.ty) / g.th;
+    var o = BY_ID[k];
+    if (o.gift) {   // 바닥 띠 안으로 — 상자가 화면 밖으로 잘리지 않게
+      var s = o.size * g.tw;
+      x = Math.max(s * 0.5, Math.min(g.W - s * 0.5, x));
+      y = Math.max(g.floor + s * 0.35, Math.min(g.H - s * 0.45, y));
+    }
+    var u = (x - g.tx) / g.tw, v = (y - g.ty) / g.th;
     if (o.top && v < 0.2 && Math.abs(u - TREE.tip.u) < 0.2) { u = TREE.tip.u; v = TREE.tip.v; }   // 꼭대기에 딱
     return { u: u, v: v };
   }
