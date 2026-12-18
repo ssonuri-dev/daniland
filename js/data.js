@@ -1672,6 +1672,16 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '붕어빵 가게',
+    icon: '🐟',
+    meta: '붕어빵을 구워서 팔아요',
+    art: 'art/play/bungeo.webp',
+    href: 'bungeo.html',
+    bestKey: 'daniland.best.bungeo'   // 하루에 웃으며 간 손님 수 /8 — 돈·틀 칸·초코는 daniland.bungeo
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',

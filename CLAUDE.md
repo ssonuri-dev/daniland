@@ -220,6 +220,7 @@ index.html            과목 카드            home.js
       ├ archery.html                        archery.js  (활쏘기 — 위아래로 오르내리는 사과를 가로로 쏘는 타이밍 놀이, 단계·화살통. 낚시와 같은 얼개)
       ├ lotto.html                          lotto.js    (다니 로또 — 1~45 에서 여섯 개, 추첨기를 캔버스에 그리고 공을 직접 튕김. 진짜 규칙·상금 없음)
       ├ tree.html                           tree.js     (트리 꾸미기 — 거실 캔버스에 장식을 끌어 달기·불 켜기, 다니 폴짝. 자유 놀이)
+      ├ bungeo.html                         bungeo.js   (붕어빵 가게 — 포장마차 캔버스, 도구 고르고 틀 칸 누르기: 반죽→속→덮기→뒤집기→꺼내기, 손님 여덟 명이 하루, 번 돈으로 틀·초코)
       └ draw.html                           draw.js     (독립 — 다른 js 를 전혀 안 씀)
 ```
 
@@ -761,6 +762,8 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.fish.level` | 낚시에서 도달한 최고 단계 (카드의 ⭐ 는 이것을 `bestUnit: '단계'` 로 읽습니다 — 풍선 터뜨리기와 같은 얼개) |
 | `daniland.best.archery.level` | 활쏘기에서 도달한 최고 단계 (카드의 ⭐ 는 이것을 `bestUnit: '단계'` 로 읽습니다 — 낚시와 같은 얼개) |
 | `daniland.phonics.heard` | 글자 소리에서 들어 본 글자 목록 (단추 아래 작은 초록 점) |
+| `daniland.bungeo` | 붕어빵 가게 `{ money, slots(3~6), choco, day }` — 모은 돈·틀 칸 수·초코를 샀나·몇째 날 |
+| `daniland.best.bungeo` | 붕어빵 가게 하루에 웃으며 간 손님 수 /8 (카드의 ⭐) |
 | `daniland.tree` | 트리 꾸미기에 단 장식 `[{ k, u, v }]` — 자리는 트리 그림 칸에 대한 비율(선물은 바닥이라 v 가 1 을 넘음) |
 | `daniland.lotto.mine` | 다니 로또에서 마지막에 고른 번호 여섯 개 |
 | `daniland.lotto.stats` | 다니 로또 `{ plays, ranks: [1등…5등 횟수] }` — 기록장 맨 위 숫자 |

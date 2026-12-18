@@ -7268,3 +7268,67 @@ button {
   .ph-pic img { width: 200px; height: 200px; }
   .ph-word { font-size: 42px; }
 }
+
+/* ---------- 붕어빵 가게 (bungeo.html, js/bungeo.js — 2026-12-18) ----------
+   위: 돈 칸 · 안내 줄  가운데: 포장마차 캔버스(화면에 꽉)  아래: 도구 단추(반죽·팥·슈크림·초코) 한 줄 */
+.bg-page { padding-bottom: 10px; }
+.bg-page .topbar { flex-wrap: nowrap; gap: 8px; padding-bottom: 6px; }
+.bg-money {
+  display: flex; align-items: center; gap: 6px; flex: none;
+  padding: 4px 14px 4px 6px; border-radius: 999px;
+  background: #fff; border: 1.5px solid #e8e3da;
+  font-family: "Jua", sans-serif; font-size: 22px; color: #5a4636;
+}
+.bg-money img { width: 34px; height: 34px; }
+.bg-quest { min-height: 34px; margin-bottom: 6px; font-family: "Jua", sans-serif; font-size: 22px; color: #5a4636; }
+.bg-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #e9d2b4;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bg-stage canvas { display: block; touch-action: manipulation; }
+.bg-tools {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 8px;
+  max-width: 560px;
+  margin: 10px auto 0;
+}
+.bg-tool {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  height: 72px; min-width: 0; padding: 4px 8px;
+  background: #fff; border: 3px solid #e8e3da; border-radius: 18px;
+  font-family: "Jua", sans-serif; font-size: 20px; color: #5a4636; line-height: inherit;
+}
+.bg-tool img { width: 54px; height: 54px; object-fit: contain; flex: none; pointer-events: none; }
+.bg-tool span { white-space: nowrap; }
+.bg-tool:active { transform: scale(0.95); }
+.bg-tool.on { border-color: #ff8fab; background: #fff0f4; }
+.bg-tool.hint { animation: bg-hint 1.2s ease-in-out infinite; }
+@keyframes bg-hint { 50% { box-shadow: 0 0 0 4px #ffd84d; } }
+@media (prefers-reduced-motion: reduce) { .bg-tool.hint { animation: none; box-shadow: 0 0 0 3px #ffd84d; } }
+/* 결과 화면의 가게 꾸리기 */
+.bg-buy { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.bg-buy[hidden] { display: none; }
+.bg-have { display: flex; align-items: center; gap: 4px; width: 100%; justify-content: center; font-family: "Jua", sans-serif; font-size: 20px; color: #5a4636; }
+.bg-have img { width: 28px; height: 28px; }
+.bg-buy-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px 6px 8px; border-radius: 16px;
+  background: #fff; border: 2px solid #e8e3da; box-shadow: 0 3px 0 #e8e3da;
+  font-family: "Jua", sans-serif; font-size: 18px; color: #5a4636; line-height: inherit;
+}
+.bg-buy-btn img { width: 44px; height: 44px; object-fit: contain; }
+.bg-buy-btn:disabled { opacity: 0.45; }
+@media (max-width: 600px) {
+  .bg-tool { flex-direction: column; gap: 0; height: 74px; font-size: 15px; padding: 2px; }
+  .bg-tool img { width: 44px; height: 44px; }
+  .bg-money { font-size: 18px; }
+  .bg-money img { width: 28px; height: 28px; }
+  .bg-quest { font-size: 19px; }
+}

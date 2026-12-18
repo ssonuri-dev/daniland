@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#ff8fab">
+  <title>붕어빵 가게 · 다니랜드</title>
+  <link rel="icon" href="art/dani.webp">
+  <!-- 구글 웹폰트: 제목은 Jua, 본문은 나눔고딕 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/analytics.js"></script>
+</head>
+<body class="english-lesson play-lesson">
+  <!-- 들어올 때 비밀번호 (문패입니다 — js/gate.js 주석 참고) -->
+  <script src="js/gate.js"></script>
+
+  <div class="wrap bg-page">
+    <div class="topbar">
+      <button class="icon-btn header-nav header-nav--back" id="backBtn" title="뒤로" aria-label="뒤로"><span class="header-nav-icon" aria-hidden="true"></span></button>
+      <div class="progress"><div class="progress-bar" id="bar"></div></div>
+      <div class="bg-money" id="money"><img src="shop/coin500.webp" alt=""><span id="moneyNum">0원</span></div>
+    </div>
+
+    <div class="space-quest bg-quest" id="questLabel">반죽을 부어요</div>
+
+    <!-- 포장마차 — 배경·손님·붕어빵 틀·쟁반·다니를 캔버스 한 장에 그립니다 (js/bungeo.js). 크기는 bungeo.js 가 화면에 맞춥니다 -->
+    <div class="bg-stage" id="stage"><canvas id="canvas"></canvas></div>
+
+    <!-- 도구 — 고른 뒤 틀 칸을 눌러요 -->
+    <div class="bg-tools" id="tools"></div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="overlay" id="startOverlay">
+    <img src="art/dani.webp" alt="다니">
+    <h2 id="startTitle">붕어빵 가게</h2>
+    <p class="hint">붕어빵을 구워서 팔아요</p>
+    <button class="big-btn" id="startBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">시작</button>
+    <button class="big-btn ghost" id="startHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
+  </div>
+
+  <!-- 결과 화면 — 오늘 번 돈 · 웃으며 간 손님(별) · 가게 꾸리기 -->
+  <div class="overlay" id="endOverlay" hidden>
+    <img src="art/dani.webp" alt="다니">
+    <h2 id="endTitle">오늘 번 돈 0원</h2>
+    <div class="stars" id="endStars"></div>
+    <div class="bg-buy" id="buyRow"></div>
+    <button class="big-btn" id="againBtn"><img class="btn-icon" src="art/ui/btn-start.webp" alt="">다음 날</button>
+    <button class="big-btn ghost" id="endHome"><img class="btn-icon" src="art/ui/btn-back.webp" alt="">뒤로</button>
+  </div>
+
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/tts.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="js/dani.js"></script>
+  <script src="js/bungeo.js"></script>
+</body>
+</html>
