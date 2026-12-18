@@ -7309,9 +7309,9 @@ button {
 .bg-tool span { white-space: nowrap; }
 .bg-tool:active { transform: scale(0.95); }
 .bg-tool.on { border-color: #ff8fab; background: #fff0f4; }
-.bg-tool.hint { animation: bg-hint 1.2s ease-in-out infinite; }
+.bg-tool.bg-next { animation: bg-hint 1.2s ease-in-out infinite; }
 @keyframes bg-hint { 50% { box-shadow: 0 0 0 4px #ffd84d; } }
-@media (prefers-reduced-motion: reduce) { .bg-tool.hint { animation: none; box-shadow: 0 0 0 3px #ffd84d; } }
+@media (prefers-reduced-motion: reduce) { .bg-tool.bg-next { animation: none; box-shadow: 0 0 0 3px #ffd84d; } }
 /* 결과 화면의 가게 꾸리기 */
 .bg-buy { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .bg-buy[hidden] { display: none; }

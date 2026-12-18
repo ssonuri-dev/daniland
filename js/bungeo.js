@@ -156,7 +156,7 @@
     var need = neededTool();
     Array.prototype.forEach.call(el.tools.children, function (b) {
       b.classList.toggle('on', b.dataset.k === state.tool);
-      b.classList.toggle('hint', !!need && need !== state.tool && (b.dataset.k === need || (need === 'fill' && FILL[b.dataset.k])));
+      b.classList.toggle('bg-next', !!need && need !== state.tool && (b.dataset.k === need || (need === 'fill' && FILL[b.dataset.k])));
     });
   }
 
