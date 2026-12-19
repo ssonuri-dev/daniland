@@ -18,6 +18,9 @@
     { id: 'red',    name: '빨간 방울',   size: 0.13 },
     { id: 'gold',   name: '금 방울',     size: 0.13 },
     { id: 'blue',   name: '파란 방울',   size: 0.13 },
+    { id: 'silver', name: '은 방울',     size: 0.13 },
+    { id: 'green',  name: '초록 방울',   size: 0.13 },
+    { id: 'heart',  name: '하트',        size: 0.13 },
     { id: 'star',   name: '별',          size: 0.22, top: true },
     { id: 'bow',    name: '리본',        size: 0.14 },
     { id: 'cane',   name: '지팡이 사탕', size: 0.14 },
@@ -25,8 +28,17 @@
     { id: 'snow',   name: '눈송이',      size: 0.13 },
     { id: 'bell',   name: '종',          size: 0.13 },
     { id: 'bulb',   name: '전구',        size: 0.09, light: true },
+    { id: 'pine',   name: '솔방울',      size: 0.13 },
+    { id: 'snowman', name: '눈사람',     size: 0.14 },
+    { id: 'deer',   name: '루돌프',      size: 0.14 },
+    { id: 'mitten', name: '벙어리장갑',  size: 0.13 },
+    { id: 'sock',   name: '양말',        size: 0.15 },
+    { id: 'bear',   name: '곰 인형',     size: 0.14 },
+    { id: 'house',  name: '과자 집',     size: 0.15 },
+    { id: 'dani',   name: '다니',        size: 0.15 },
     { id: 'giftR',  name: '빨간 선물',   size: 0.24, gift: true },
-    { id: 'giftG',  name: '초록 선물',   size: 0.24, gift: true }
+    { id: 'giftG',  name: '초록 선물',   size: 0.24, gift: true },
+    { id: 'giftB',  name: '파란 선물',   size: 0.24, gift: true }
   ];
   var BY_ID = {};
   ORN.forEach(function (o) { BY_ID[o.id] = o; });

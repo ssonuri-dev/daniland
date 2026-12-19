@@ -7153,7 +7153,7 @@ button {
   -webkit-user-select: none;
 }
 .tree-stage canvas { display: block; touch-action: none; }
-/* 장식 칸 — 태블릿은 한 줄 열둘, 폰은 여섯씩 두 줄 */
+/* 장식 칸 — 스물넷: 태블릿은 열둘씩 두 줄, 폰은 여덟씩 세 줄 (2026-12-19 사용자: 장식이 부족함) */
 .tree-tray {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -7175,8 +7175,8 @@ button {
 .tree-orn.on { border-color: #70a392; background: #e9f5ef; }
 .tree-light-btn.on { background: #fff3bf; box-shadow: 0 0 0 3px #ffd84d; }
 @media (max-width: 700px) {
-  .tree-tray { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tree-orn { height: 56px; }
+  .tree-tray { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+  .tree-orn { height: 50px; padding: 3px; border-width: 2px; border-radius: 12px; }
   .tree-page .dress-title { font-size: 18px; }
   .tree-page .dress-title .title-art { display: none; }
 }
