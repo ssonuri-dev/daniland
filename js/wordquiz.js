@@ -142,6 +142,7 @@
 
   // 그림 문제(listen·pic)는 그림이 딱 한 개인 낱말만 — 사탕 열 개는 보기 카드에 안 들어갑니다.
   function hasPic(item) {
+    if (item.src) return true;   // 낱말 그림을 직접 적은 수업(음식·동작 …)
     return !!item.emoji && UI.countEmoji(item.emoji) === 1;
   }
 
@@ -178,7 +179,7 @@
     var pic = KINDS[q.kind].pic;
     var list = q.group.items.filter(function (it) {
       if (it === a || it.word === a.word || it.ko === a.ko) return false;
-      if (pic && (!hasPic(it) || it.emoji === a.emoji)) return false;
+      if (pic && (!hasPic(it) || (it.src || it.emoji) === (a.src || a.emoji))) return false;
       return true;
     });
     return UI.shuffle(list).slice(0, 3);
