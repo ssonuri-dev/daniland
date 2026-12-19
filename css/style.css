@@ -5732,6 +5732,7 @@ button {
 }
 
 .sci-stage canvas { display: block; }
+.ins-stage canvas { touch-action: none; }
 
 /* 그림 위 말풍선 — 지금 일어난 일을 한 줄로 */
 .sci-say {

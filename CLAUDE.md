@@ -199,7 +199,7 @@ index.html            과목 카드            home.js
       ├ circuit.html                        circuit.js  (과학: 전기 회로 — 단자를 끌어 전선 잇기, 마디 전압을 진짜로 풀어 불이 켜지는지 정함. 놀이 넷: 불 켜기·한 줄·갈래·통할까?·마음대로)
       ├ float.html                          float.js    (과학: 뜰까 가라앉을까 — 물통 하나, 밀도로 뜨고 잠기는 깊이가 정해짐)
       ├ life.html                           life.js     (과학: 한살이 — 별의 일생과 같은 뼈대, 그림은 전부 캔버스. 데이터는 js/life-cycles.js)
-      ├ insides.html                        insides.js  (과학: 우리 몸 — 몸 속 기관·핏줄을 캔버스에, 음식의 여행·심장과 피·퀴즈)
+      ├ insides.html                        insides.js  (과학: 우리 몸 — 몸 속이 비치는 다니 그림 위에 기관 열둘·뼈 여섯, 몸 속 구경·제자리 찾기·음식의 여행·심장과 피·퀴즈)
       ├ food.html                           food.js     (과학: 먹이사슬 — 사슬 잇기·하나가 사라지면?·다니의 들판(풀/토끼/여우 계산)·퀴즈)
       ├ magnet.html                         magnet.js   (과학: 자석 — 붙을까?·두 자석(끌어서)·철가루와 나침반, 극을 점으로 본 힘 계산)
       ├ shadow.html                         shadow.js   (과학: 그림자와 빛 — 그림자 크기(손전등 끌기)·빛이 통할까·해 그림자(서울의 진짜 해))
@@ -540,6 +540,12 @@ index.html            과목 카드            home.js
   나머지는 한 번 누르면 흘러감), 심장 빠르기는 다섯 살 보통 값(쉴 때 95·잘 때 75·달릴 때 160, 숨 24·20·45)으로 **진짜 시간에 맞춰** 뜁니다.
   **피를 파랗게 그리지 마세요** — 산소를 나눠 준 피는 어두운 빨강(`DARK`)이고, 퀴즈에서도 '파란색' 은 틀린 보기입니다.
   퀴즈는 맞힌 뒤에만 그 기관에 이름표를 붙입니다(미리 붙이면 답이 보임). 작은창자 길이는 숫자 대신 '어른은 몇 미터' 로만 — 살아 있을 때와 잰 값이 달라서요.
+  **2026-12-19 그림을 전부 Codex 그림으로 바꾸고 내장기관·뼈를 더했습니다** (사용자: 그림이 허접함 · 내장기관 특히 · 뼈도). 바탕은 몸 속이 비치는 창이 있는 양갈래 다니(`sci/insides/dani.webp` 1200×2000 —
+  옷을 벗긴 몸은 Codex 가 그려 주지 않아 블라우스·치마에 창을 낸 모습), 그 위에 기관 열둘(뇌·식도·허파·심장·간·쓸개·위·이자·작은창자·큰창자·콩팥·방광)과
+  뼈 여섯(머리뼈·갈비뼈·등뼈·골반·팔뼈·다리뼈, 팔·다리는 한쪽 그림을 뒤집어 양쪽)을 **바탕 그림 픽셀 자리**(`ORGANS`·`BONES` 의 `at`·`h`)에 얹습니다 — 바탕을 바꾸면 다시 재세요.
+  콩팥은 진짜로는 창자 뒤지만 다 가려져서 작은창자 앞에 그립니다. 기관 그림의 파란 핏줄은 어두운 빨강으로 칠해 넣었습니다(피 색 규칙).
+  새 놀이 둘: **몸 속 구경**(누르면 이름·하는 일, 허파는 숨 쉬고 심장은 뜀)과 **제자리 찾기**(칸의 그림을 끌어 넣기 — 몸 위를 톡 눌러도 됨, 두 번 틀리면 제자리가 반짝),
+  둘 다 아래 '기관 / 뼈' 단추로 바꿉니다. 설명은 아래 이야기 판 대신 위 안내 줄에 적어 그림 칸을 크게 씁니다. 음식 덩어리·피 알갱이·핏줄은 그대로 캔버스이고, 음식은 이모지 대신 낱말 그림(`FOODS[].art`).
 - **자석(`magnet.js`)** — 다섯째 카드(2026-12-01). 붙을까의 물건은 **붙는지가 분명한 것만**: 열쇠(놋쇠/철)·숟가락(스테인리스 종류)·돌(자철석)은 정답이 둘이라 뺐고,
   '금속인데 안 붙는 것'(우리나라 동전 — 넷 다 철이 없음 · 음료수 캔 알루미늄 · 금반지)을 한 판에 적어도 둘 넣습니다(`startStick`). 극 색은 N 빨강 · S 파랑.
   두 자석은 거리 제곱에 반비례하는 힘 + 마찰이고, 힘이 닿는 거리(`pole.reach`)는 **처음 자리에서 저절로 붙지 않게** 화면 폭으로 정합니다(폰에서 시작하자마자 붙던 것 고침).
@@ -737,7 +743,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.float.guess` `daniland.best.float` | 뜰까 가라앉을까 맞혀 보기 최고 별 (소금물·찰흙 배는 점수 없음) |
 | `daniland.best.life.order` `daniland.best.life.quiz` `daniland.best.life` | 한살이 순서 맞추기·퀴즈 최고 별 (지켜보기는 점수 없음) |
 | `daniland.life.seen` | 한살이 지켜보기를 끝까지 본 생물 id 목록 (👀 n/5) |
-| `daniland.best.insides.quiz` `daniland.best.insides` | 우리 몸 퀴즈 최고 별 (음식의 여행·심장과 피는 점수 없음) |
+| `daniland.best.insides.quiz` `daniland.best.insides.place` `daniland.best.insides.bones` `daniland.best.insides` | 우리 몸 퀴즈·기관 제자리 찾기(/12)·뼈 제자리 찾기(/6) 최고 별 (카드의 ⭐ = 퀴즈 — 몸 속 구경·음식의 여행·심장과 피는 점수 없음) |
 | `daniland.insides.ate` | 우리 몸 음식의 여행을 끝까지 해 본 음식 id 목록 (🍽️ n/4) |
 | `daniland.best.magnet.stick` `daniland.best.magnet` | 자석 붙을까? 최고 별 (두 자석·철가루는 점수 없음) |
 | `daniland.best.shadow.through` `daniland.best.shadow` | 그림자와 빛 — 빛이 통할까 최고 별 (그림자 크기·해 그림자는 점수 없음) |
@@ -777,7 +783,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.sudoku` | 다 채워 본 제일 큰 판 — stars 가 칸 수(4·6·9) (카드는 `bestUnit: '칸 판'`) |
 | `daniland.balloonMode` `daniland.smashMode` | 그 놀이를 마지막에 누르기로 했나 손으로 했나 (`tap` / `hand`) |
 | `daniland.smashStart` | 부수기에서 마지막에 고른 시작 단계 |
-| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.foodAct` `daniland.soundAct` `daniland.safetyAct` `daniland.shopAct` `daniland.jobAct` `daniland.holidayAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기·나누기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
+| `daniland.mode` `daniland.numMax.<act>` `daniland.showLabel` `daniland.balloonStart` `daniland.dodgeStart` `daniland.fishStart` `daniland.archeryStart` `daniland.townAct` `daniland.worldAct` `daniland.bodyAct` `daniland.tripAct` `daniland.rideAct` `daniland.swedenAct` `daniland.greeceAct` `daniland.germanyAct` `daniland.franceAct` `daniland.norwayAct` `daniland.spainAct` `daniland.denmarkAct` `daniland.japanAct` `daniland.usaAct` `daniland.mexicoAct` `daniland.italyAct` `daniland.europeAct` `daniland.spaceAct` `daniland.spaceSpeed` `daniland.starAct` `daniland.starMass` `daniland.earthAct` `daniland.debrisAct` `daniland.airAct` `daniland.rocketAct` `daniland.orbitAct` `daniland.orbitSpeed` `daniland.jumpAct` `daniland.jumpWorld` `daniland.moonAct` `daniland.skyAct` `daniland.issAct` `daniland.circuitAct` `daniland.floatAct` `daniland.lifeAct` `daniland.lifeKind` `daniland.insidesAct` `daniland.insidesFood` `daniland.insidesSet`(organs/bones) `daniland.magnetAct` `daniland.shadowAct` `daniland.waterAct` `daniland.quakeAct` `daniland.cycleAct` `daniland.seaAct` `daniland.foodAct` `daniland.soundAct` `daniland.safetyAct` `daniland.shopAct` `daniland.jobAct` `daniland.holidayAct` `daniland.speakSet` `daniland.numShow`(가르기·모으기·더하기·빼기·곱하기·나누기의 그림/식/둘 다) `daniland.writeSet` `daniland.makeLevel` `daniland.hundredAct` `daniland.hundred.<act>` `daniland.clock.<act>`(시계 단계 60·30·5) `daniland.shape.<act>` `daniland.measure.<act>`(모양·재고 견주기 단계 1·2) `daniland.mazeSize` `daniland.sudokuSize` `daniland.sudokuLevel` `daniland.sudokuLook`(pic/num) | 마지막에 고른 설정 |
 | `daniland.numMax` | 수학 놀이가 넷뿐이던 시절의 숫자 범위 — 읽기만 합니다 (`numbers.js` 의 `loadMax()`) |
 | `daniland.rate` `daniland.voice.<lang>` | 목소리·속도 |
 | `daniland.quietKo` | `'1'` 이면 우리말 목소리를 끄고 글자로 (⚙️ 설정 판, `js/tts.js`) |

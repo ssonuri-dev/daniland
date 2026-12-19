@@ -1147,7 +1147,7 @@ window.PAGES = [
     group: '생명',
     title: '우리 몸',
     icon: '🫀',
-    meta: '먹은 음식의 여행 · 심장과 피 · 퀴즈',
+    meta: '몸 속 구경 · 제자리 찾기 · 음식의 여행 · 심장과 피 · 퀴즈',
     art: 'art/english/body.webp',
     href: 'insides.html',
     bestKey: 'daniland.best.insides'
