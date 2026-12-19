@@ -228,6 +228,30 @@
   var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-dani.png 에서 얼굴 칸 (땅속 탐험과 같음)
   var kidImg = new Image();
   kidImg.src = 'dress/costume-dani.png';
+  // 그림 (Codex, sci/sea/ — 2026-12-20 사용자: 캔버스 그림이 남아 있음). 못 받으면 아래 캔버스 그림(ART·fish·jelly·drawSub)으로 그립니다.
+  // 물빛·햇살·불빛·깊이 막대·다 내려간 뒤의 단면은 원리를 보여 주는 그림이라 캔버스 그대로입니다.
+  var pic = {};
+  ['reef', 'turtle', 'diver', 'jelly', 'squid', 'angler', 'whale', 'vent', 'dumbo', 'cucumber', 'snailfish', 'amphipod',
+   'sub', 'prop', 'everest', 'ship', 'fish1', 'fish2', 'fish3', 'fish4', 'jelly-s', 'gull'].forEach(function (n) {
+    var im = new Image();
+    im.src = 'sci/sea/' + n + '.webp';
+    pic[n] = im;
+  });
+  pic.sun = new Image();
+  pic.sun.src = 'art/study/sunny.webp';
+  function ready(n) { var im = pic[n]; return !!(im && im.complete && im.naturalWidth); }
+  // 그림 한 장을 (x, y) 가운데에 너비 w 로 — 높이는 그림 비율대로. 돌려준 값은 그린 높이
+  function art(n, x, y, w, flip) {
+    var im = pic[n], h = w * im.naturalHeight / im.naturalWidth;
+    if (flip) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1);
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    } else {
+      ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    }
+    return h;
+  }
 
   var dive = { v: 0, found: 0, hold: false, pause: false, done: false, spin: 0, pop: 0, bits: [], hits: [], sel: null,
                bubble: null, cheerT: 3, started: false, lights: false, lightT: 0, blubT: 0, creakT: 6 };
@@ -418,9 +442,13 @@
       sky.addColorStop(1, '#e4f6ff');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, surfY);
-      emoji('☀️', W * 0.12, surfY - H * 0.3, 34);
-      emoji('🚢', sx + sw * 0.9, surfY - 22 + Math.sin(clock * 1.5) * 2, 54);
-      emoji('🐦', W * 0.3 + Math.sin(clock * 0.7) * 30, surfY - H * 0.22, 22);
+      if (ready('sun')) art('sun', W * 0.12, surfY - H * 0.3, 44);
+      else emoji('☀️', W * 0.12, surfY - H * 0.3, 34);
+      if (ready('ship')) art('ship', sx + sw * 0.95, surfY - 24 + Math.sin(clock * 1.5) * 2, 76);
+      else emoji('🚢', sx + sw * 0.9, surfY - 22 + Math.sin(clock * 1.5) * 2, 54);
+      var gx = W * 0.3 + Math.sin(clock * 0.7) * 30;
+      if (ready('gull')) art('gull', gx, surfY - H * 0.22 + Math.sin(clock * 3) * 3, 40, Math.cos(clock * 0.7) < 0);
+      else emoji('🐦', gx, surfY - H * 0.22, 22);
     }
     // 물 — 줄마다 그 깊이의 색
     var y0 = Math.max(0, Math.floor(surfY));
@@ -535,14 +563,26 @@
         var xx = rnd(b, k + 9) * W;
         if (z === 'sun') {
           var dir = rnd(b, k + 2) < 0.5 ? -1 : 1, sp = 18 + rnd(b, k + 3) * 20;
-          var col = ['#ffb347', '#ffe066', '#7fd1ff', '#ff8fa3'][Math.floor(rnd(b, k + 4) * 4)];
+          var ci = Math.floor(rnd(b, k + 4) * 4);
+          var col = ['#ffb347', '#ffe066', '#7fd1ff', '#ff8fa3'][ci];
           for (var n = 0; n < 3; n++) {
             var fx = ((xx + dir * clock * sp + n * 22) % (W + 60) + W + 60) % (W + 60) - 30;
-            fish(fx, yy + n * 9 - 9 + Math.sin(clock * 2 + n) * 2, 9, dir, col);
+            var fy = yy + n * 9 - 9 + Math.sin(clock * 2 + n) * 2;
+            if (ready('fish' + (ci + 1))) art('fish' + (ci + 1), fx, fy, 24, dir < 0);
+            else fish(fx, fy, 9, dir, col);
           }
         } else if (z === 'dusk') {
           var jx = xx + Math.sin(clock * 0.5 + b) * 16, jy = yy + Math.sin(clock * 1.2 + k) * 8;
-          jelly(jx, jy, 10 + rnd(b, k + 5) * 6, 'rgba(200,170,255,0.55)');
+          var jr = 10 + rnd(b, k + 5) * 6;
+          if (ready('jelly-s')) {
+            ctx.globalAlpha = 0.6;
+            ctx.save(); ctx.translate(jx, jy); ctx.scale(1 + Math.sin(clock * 3 + b) * 0.06, 1 - Math.sin(clock * 3 + b) * 0.06);
+            art('jelly-s', 0, jr * 0.4, jr * 2);
+            ctx.restore();
+            ctx.globalAlpha = 1;
+          } else {
+            jelly(jx, jy, jr, 'rgba(200,170,255,0.55)');
+          }
         } else {
           var tw = Math.max(0, Math.sin(clock * (1 + rnd(b, k + 6)) + b * 3 + k));
           ctx.fillStyle = 'rgba(120,255,230,' + (0.8 * tw) + ')';
@@ -1027,6 +1067,138 @@
     }
   };
 
+  // 만나는 곳의 그림(Codex) — ART 와 같은 100칸 상자. 그림은 가만히 있고 움직임은 흔들기·찌부러뜨리기와 덧그린 것(방울·불빛·연기)
+  var PIC_ART = {
+    reef: function () {
+      ctx.save(); ctx.transform(1, 0, Math.sin(clock * 1.5) * 0.04, 1, 0, 0);
+      art('reef', 0, 4, 98);
+      ctx.restore();
+      bubbles(-24, -20, 3, 3);
+    },
+    turtle: function () {
+      ctx.save();
+      ctx.translate(Math.sin(clock * 0.6) * 6, Math.sin(clock * 1.2) * 4); ctx.rotate(Math.sin(clock * 1.2) * 0.06);
+      art('turtle', 0, 0, 98);
+      ctx.restore();
+      bubbles(46, -16, 2, 2);
+    },
+    diver: function () {
+      ctx.save();
+      ctx.translate(Math.sin(clock * 0.5) * 4, Math.sin(clock * 1.4) * 3); ctx.rotate(Math.sin(clock * 1.4) * 0.05);
+      art('diver', 0, 0, 98);
+      ctx.restore();
+      bubbles(30, -24, 3, 3);
+    },
+    dusk: function () {
+      var p = 0.55 + 0.35 * Math.sin(clock * 3), jy = Math.sin(clock * 1.2) * 6;
+      var gl = ctx.createRadialGradient(0, jy, 4, 0, jy, 46);
+      gl.addColorStop(0, 'rgba(255,220,190,' + (0.45 * p) + ')');
+      gl.addColorStop(1, 'rgba(160,210,255,0)');
+      ctx.fillStyle = gl; ctx.fillRect(-50, jy - 50, 100, 100);
+      var sq = 1 + Math.sin(clock * 3) * 0.08;
+      ctx.save(); ctx.translate(0, jy); ctx.scale(sq, 1 / sq);
+      art('jelly', 0, 0, 70);
+      ctx.restore();
+    },
+    squid: function () {
+      var s = Math.sin(clock * 3) * 0.05;
+      ctx.save();
+      ctx.translate(Math.sin(clock * 0.8) * 4, Math.sin(clock * 1.3) * 3); ctx.scale(1 + s, 1 - s);
+      art('squid', 0, 0, 100);
+      ctx.restore();
+    },
+    angler: function () {
+      var p = 0.6 + 0.4 * Math.sin(clock * 3), by = Math.sin(clock * 1.2) * 3;
+      // 작은 물고기 — 불빛에 다가갔다가 놀라서 달아납니다
+      var ph = (clock * 0.35) % 1;
+      if (ph < 0.85 && ready('fish3')) art('fish3', 60 - ph * 16, -26 + Math.sin(clock * 3) * 2, 16, true);
+      var h = art('angler', 0, by, 96);
+      // 꾀임 불빛 — 그림 속 전구 자리(그림의 가로 0.917 · 세로 0.237)
+      var lx = -48 + 0.917 * 96, ly = by - h / 2 + 0.237 * h;
+      var gl = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
+      gl.addColorStop(0, 'rgba(200,255,245,' + (0.75 * p) + ')');
+      gl.addColorStop(1, 'rgba(180,255,240,0)');
+      ctx.fillStyle = gl; ctx.fillRect(lx - 26, ly - 26, 52, 52);
+    },
+    whale: function () {
+      ctx.save();
+      ctx.translate(Math.sin(clock * 0.5) * 4, Math.sin(clock * 0.9) * 2); ctx.rotate(0.14 + Math.sin(clock * 0.8) * 0.03);
+      art('whale', 0, 0, 102);
+      ctx.restore();
+    },
+    vent: function () {
+      var h = art('vent', 0, 2, 96);
+      // 굴뚝 꼭대기(그림의 가로 0.42 · 세로 0.27)에서 까만 물이 계속 뿜어 나옵니다
+      var cx = -48 + 0.42 * 96, cy = 2 - h / 2 + 0.27 * h;
+      for (var i = 0; i < 6; i++) {
+        var ph = (clock * 0.45 + i / 6) % 1;
+        ctx.fillStyle = 'rgba(40,36,40,' + (0.7 * (1 - ph)) + ')';
+        ctx.beginPath(); ctx.arc(cx + ph * 18 + Math.sin(ph * 6 + i) * 3, cy - ph * 30, 3 + ph * 9, 0, TWO_PI); ctx.fill();
+      }
+    },
+    dumbo: function () {
+      var s = Math.sin(clock * 3) * 0.06;
+      ctx.save();
+      ctx.translate(0, Math.sin(clock * 1.4) * 6); ctx.scale(1 + s, 1 - s);
+      art('dumbo', 0, 0, 88);
+      ctx.restore();
+    },
+    trench: function () {
+      var s = Math.sin(clock * 2) * 0.05;
+      ctx.save(); ctx.translate(Math.sin(clock * 0.4) * 6, 22); ctx.scale(1 + s, 1 - s);
+      art('cucumber', 0, 0, 92);
+      ctx.restore();
+      // 판이 밑으로 파고드는 화살
+      var b = Math.sin(clock * 2) * 2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-44, -36 + b); ctx.quadraticCurveTo(-24, -34 + b, -10, -16 + b); ctx.stroke();
+      poly([-6, -12 + b, -14, -16 + b, -8, -22 + b], 'rgba(255,255,255,0.7)');
+      ctx.font = '700 9px "Nanum Gothic", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillText('판', -46, -44);
+    },
+    snail: function () {
+      ctx.save();
+      ctx.translate(Math.sin(clock * 0.7) * 6, Math.sin(clock * 1.1) * 4);
+      ctx.transform(1, Math.sin(clock * 3) * 0.04, 0, 1, 0, 0);
+      art('snailfish', 0, 0, 100);
+      ctx.restore();
+      bubbles(-34, 6, 2, 2);
+    },
+    everest: function () {
+      var h = art('everest', -8, 4, 80);
+      var top = 4 - h / 2 + 0.17 * h, base = 4 + h / 2;   // 깃발 아래 산꼭대기 ~ 산 밑
+      var b = Math.sin(clock * 2) * 1.5;
+      line([40, base, 40, top], 'rgba(255,255,255,0.85)', 1.6);
+      line([36, top, 44, top], 'rgba(255,255,255,0.85)', 1.6);
+      line([36, base, 44, base], 'rgba(255,255,255,0.85)', 1.6);
+      ctx.save(); ctx.translate(46, (top + base) / 2 + b); ctx.rotate(-Math.PI / 2);
+      ctx.font = '700 10px "Nanum Gothic", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#ffffff'; ctx.fillText('8,849m', 0, 0);
+      ctx.restore();
+    },
+    bottom: function (f) {
+      ctx.save(); ctx.translate(-10, 12 - Math.abs(Math.sin(clock * 2.5)) * 4);
+      art('amphipod', 0, 0, 80);
+      ctx.restore();
+      // 다니의 깃발 · 반짝이 꽃가루는 캔버스 그대로
+      line([34, 40, 34, -14], '#d9d2c6', 2);
+      var fl = Math.sin(clock * 3) * 2;
+      poly([34, -14, 52, -9 + fl, 34, -4], '#ffd23f', '#c99a00', 1);
+      var cols = ['#ff6b8b', '#5cc8ff', '#7ed957', '#ffb347', '#ffe066'];
+      for (var k = 0; k < 14; k++) {
+        var p2 = (clock * 0.5 + rnd(k, 1)) % 1, a2 = rnd(k, 2) * TWO_PI, d = 10 + p2 * 44;
+        ctx.globalAlpha = 1 - p2;
+        ctx.fillStyle = cols[k % cols.length];
+        ctx.save(); ctx.translate(Math.cos(a2) * d, -10 + Math.sin(a2) * d * 0.6); ctx.rotate(p2 * 8 + k);
+        ctx.fillRect(-2.5, -1.5, 5, 3);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      if (f < 2) sparkle(-20, -26, 6, 0.9 * (1 - f / 2));
+    }
+  };
+  var PIC_OF = { dusk: 'jelly', trench: 'cucumber', snail: 'snailfish', bottom: 'amphipod' };
+
   function drawArt(id, x, y, a, f) {
     var u = a / 100;
     ctx.save();
@@ -1034,7 +1206,8 @@
     ctx.scale(u, u);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ART[id](f);
+    if (PIC_ART[id] && ready(PIC_OF[id] || id)) PIC_ART[id](f);
+    else ART[id](f);
     ctx.restore();
   }
 
@@ -1084,7 +1257,7 @@
   function drawSubLight(x, y, L, tilt) {
     var lightK = lightLevel();
     if (lightK <= 0) return;
-    var R = L * 0.3, nx = L * 0.47, ny = R * 0.25, len = L * 1.7;
+    var R = L * 0.3, nx = ready('sub') ? L * SUB.nose : L * 0.47, ny = ready('sub') ? 0 : R * 0.25, len = L * 1.7;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(tilt);
@@ -1100,7 +1273,52 @@
   }
 
   // 잠수함 — 노란 몸통 · 큰 창 안의 다니 · 도는 프로펠러
+  // 잠수함 그림(sci/sea/sub.webp, 큰 창 자리는 투명) — 그림 너비는 몸 길이 L 의 1.3 배, 큰 창 가운데가 몸의 축(y=0).
+  // 창 자리(win)·코(nose)·꼬리(tail)는 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요.
+  var SUB = { k: 1.3, ratio: 383 / 524, winX: 0.672, winY: 0.671, winR: 0.137, left: -0.68, nose: 0.6, tailY: -0.035 };
+
+  function drawSubPic(x, y, L, d, tilt) {
+    var lightK = lightLevel();
+    var iw = L * SUB.k, ih = iw * SUB.ratio, ix = L * SUB.left, iy = -ih * SUB.winY;
+    var wx = ix + iw * SUB.winX, wy = 0, wr = iw * SUB.winR;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    // 프로펠러 — 꼬리 뒤에서 빙글빙글 (옆에서 보면 날개가 늘었다 줄었다)
+    if (ready('prop')) {
+      var sp = Math.cos(dive.spin * 25);
+      ctx.save(); ctx.translate(ix - L * 0.01, L * SUB.tailY); ctx.rotate(Math.PI / 2); ctx.scale(Math.max(0.15, Math.abs(sp)), 1);
+      art('prop', 0, 0, L * 0.36);
+      ctx.restore();
+    }
+    // 큰 창 안 — 다니
+    var hop = dive.pop < 0.4 && !dive.done && dive.found > 0 ? -Math.sin(dive.pop / 0.4 * Math.PI) * wr * 0.3 : 0;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(wx, wy, wr + 2, 0, TWO_PI);
+    ctx.fillStyle = d > 200 ? '#3b5a7a' : '#d6f0ff';
+    ctx.fill();
+    ctx.clip();
+    kidHead(wx, wy + hop, wr * 2.2);
+    if (d > 200) {
+      ctx.fillStyle = 'rgba(80,160,255,' + clamp(Math.log(d / 200) / Math.log(50), 0, 1) * 0.18 + ')';
+      ctx.fillRect(wx - wr, wy - wr, wr * 2, wr * 2);
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.ellipse(wx - wr * 0.4, wy - wr * 0.45, wr * 0.35, wr * 0.15, -0.6, 0, TWO_PI); ctx.fill();
+    ctx.restore();
+    ctx.drawImage(pic.sub, ix, iy, iw, ih);
+    // 앞 등 — 불을 켜면 빛남
+    if (lightK > 0) {
+      var gl = ctx.createRadialGradient(L * SUB.nose, 0, 1, L * SUB.nose, 0, L * 0.09);
+      gl.addColorStop(0, 'rgba(255,250,210,' + lightK + ')');
+      gl.addColorStop(1, 'rgba(255,250,210,0)');
+      ctx.fillStyle = gl; ctx.fillRect(L * (SUB.nose - 0.1), -L * 0.1, L * 0.2, L * 0.2);
+    }
+    ctx.restore();
+  }
+
   function drawSub(x, y, L, d, tilt) {
+    if (ready('sub')) return drawSubPic(x, y, L, d, tilt);
     var R = L * 0.3;
     var lightK = lightLevel();
     ctx.save();
@@ -1233,7 +1451,8 @@
     // 잠수함이 내려온 길
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.setLineDash([2, 6]);
     ctx.beginPath(); ctx.moveTo(xt, top); ctx.lineTo(xt, base); ctx.stroke(); ctx.setLineDash([]);
-    emoji('🚢', xt, top - 14 + Math.sin(clock * 1.5) * 1.5, 30);
+    if (ready('ship')) art('ship', xt, top - 16 + Math.sin(clock * 1.5) * 1.5, 44);
+    else emoji('🚢', xt, top - 14 + Math.sin(clock * 1.5) * 1.5, 30);
     // 바다 위 물결
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(0, top - 2, W, 3);
     // 지나온 곳 — 이름표는 겹치지 않게 아래로 밀고 점과 줄로 잇습니다
@@ -1371,7 +1590,16 @@
     }
     if (!quiz.item) return;
     var size = Math.min(H * 0.55, W * 0.4);
-    emoji(quiz.item.e, W / 2, H * 0.55 + Math.sin(clock * 2) * size * 0.03, size);
+    var qy = H * 0.55 + Math.sin(clock * 2) * size * 0.03;
+    // 그 생물·물건의 그림이 있으면 그림으로 (나머지는 이모지)
+    var qp = { '🐠': 'reef', '🏮': 'angler', '🐋': 'whale', '🛟': 'sub', '🏔️': 'everest', '♨️': 'vent',
+               '🦑': 'squid', '🐢': 'turtle', '🤿': 'diver', '🦐': 'amphipod' }[quiz.item.e];
+    if (qp && ready(qp)) {
+      var im = pic[qp], qw = Math.min(size * 1.5, size * 1.3 * im.naturalWidth / im.naturalHeight, W * 0.8);
+      art(qp, W / 2, qy, qw);
+    } else {
+      emoji(quiz.item.e, W / 2, qy, size);
+    }
   }
 
   /* ---------- 누르기 ---------- */
