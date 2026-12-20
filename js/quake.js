@@ -483,7 +483,8 @@
       sky.addColorStop(1, '#dff3ff');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, surfY);
-      emoji('☀️', W * 0.12, surfY - H * 0.32, 34);
+      if (SUN_IMG.complete && SUN_IMG.naturalWidth) ctx.drawImage(SUN_IMG, W * 0.12 - 26, surfY - H * 0.32 - 26, 52, 52);
+      else emoji('☀️', W * 0.12, surfY - H * 0.32, 34);
     }
     // 땅 — 줄마다 그 깊이의 색
     var y0 = Math.max(0, Math.floor(surfY));
@@ -1003,6 +1004,169 @@
     }
   };
 
+  /* 만나는 곳의 그림 (Codex, sci/quake/dig-*.webp — 2026-12-20 사용자: 땅속 탐험도 그림으로). ART 와 같은 100칸 상자에 그리고,
+     그림은 가만히 있으니 움직임은 흔들기·찌부러뜨리기와 덧그린 것(방울·김·흔들림 고리·화살)으로 냅니다. 그림을 못 받으면 위 ART 로 */
+  var DIG = {};
+  ['worm', 'fossil', 'subway', 'water', 'warm', 'mine', 'hole', 'quake', 'apple', 'magma', 'flow', 'outer', 'inner', 'center', 'drill'].forEach(function (n) {
+    var im = new Image(); im.src = 'sci/quake/dig-' + n + '.webp'; DIG[n] = im;
+  });
+  var SUN_IMG = new Image(); SUN_IMG.src = 'art/study/sunny.webp';
+  function digReady(n) { var im = DIG[n]; return !!(im && im.complete && im.naturalWidth); }
+  // 그림 한 장을 (x, y) 가운데에 너비 w 로 — 그린 높이를 돌려줌
+  function dpic(n, x, y, w) {
+    var im = DIG[n], h = w * im.naturalHeight / im.naturalWidth;
+    ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    return h;
+  }
+  function wobble(n, w, rx, ry, rot, sq) {
+    ctx.save();
+    ctx.translate(Math.sin(clock * 0.9) * rx, Math.sin(clock * 1.6) * ry);
+    ctx.rotate(Math.sin(clock * 1.6) * rot);
+    var k = 1 + Math.sin(clock * 3) * sq;
+    ctx.scale(k, 1 / k);
+    var h = dpic(n, 0, 0, w);
+    ctx.restore();
+    return h;
+  }
+  var DIG_PIC = {
+    worm: function () {
+      ctx.save(); ctx.transform(1, 0, Math.sin(clock * 3) * 0.06, 1, 0, 0);
+      var k = 1 + Math.sin(clock * 4) * 0.04; ctx.scale(k, 1 / k);
+      dpic('worm', 0, 0, 98);
+      ctx.restore();
+    },
+    fossil: function (f) {
+      dpic('fossil', 0, 0, 100);
+      if (f < 2) for (var q = 0; q < 4; q++) sparkle(-30 + q * 22, -24 + (q % 2) * 40, 5, 0.9 * (1 - f / 2));
+    },
+    subway: function () {
+      ctx.save(); ctx.translate(0, Math.abs(Math.sin(clock * 9)) * -1.2);
+      dpic('subway', 0, 0, 96);
+      ctx.restore();
+    },
+    water: function () {
+      var h = dpic('water', 0, 6, 96);
+      for (var d = 0; d < 2; d++) {                     // 똑똑 떨어지는 방울과 파문
+        var ph = (clock * 0.9 + d * 0.5) % 1, dx = -12 + d * 22, dy = -48 + ph * 34;
+        ctx.fillStyle = '#8fd2ff';
+        ctx.beginPath(); ctx.arc(dx, dy, 3.5, 0, Math.PI); ctx.lineTo(dx, dy - 8); ctx.closePath(); ctx.fill();
+        if (ph > 0.7) {
+          ctx.strokeStyle = 'rgba(255,255,255,' + (1 - (ph - 0.7) / 0.3) + ')'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(dx, 6 - h * 0.05, (ph - 0.7) * 50, (ph - 0.7) * 12, 0, 0, TWO_PI); ctx.stroke();
+        }
+      }
+    },
+    warm: function () {
+      var gl = ctx.createRadialGradient(0, 10, 4, 0, 10, 56);
+      gl.addColorStop(0, 'rgba(255,140,60,' + (0.4 + 0.15 * Math.sin(clock * 2)) + ')');
+      gl.addColorStop(1, 'rgba(255,140,60,0)');
+      ctx.fillStyle = gl; ctx.fillRect(-58, -48, 116, 106);
+      dpic('warm', 0, 4, 98);
+      for (var i = 0; i < 3; i++) {                     // 김
+        var x0 = -16 + i * 16, ph = (clock * 0.6 + i * 0.33) % 1;
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - ph)) + ')'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        for (var y = -10; y >= -52; y -= 3) {
+          var yy = y - ph * 14, xx = x0 + Math.sin(yy * 0.13 + clock * 3 + i) * 5;
+          if (y === -10) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        }
+        ctx.stroke();
+      }
+    },
+    mine: function () {
+      dpic('mine', 0, 0, 100);
+      var lamp = 0.35 + 0.12 * Math.sin(clock * 7);
+      var lg = ctx.createRadialGradient(8, -22, 2, 8, -22, 30);
+      lg.addColorStop(0, 'rgba(255,230,140,' + lamp + ')');
+      lg.addColorStop(1, 'rgba(255,230,140,0)');
+      ctx.fillStyle = lg; ctx.fillRect(-22, -52, 60, 60);
+    },
+    hole: function (f, top) {
+      var w = 96, h = w * DIG.hole.naturalHeight / DIG.hole.naturalWidth;
+      line([-1, top, -1, -h / 2 + 4], '#7d858d', 6);            // 땅 위에서부터 내려온 쇠 막대
+      line([-2.5, top, -2.5, -h / 2 + 4], 'rgba(255,255,255,0.35)', 1.5);
+      var p = 0.5 + 0.5 * Math.sin(clock * 3);
+      ctx.save(); ctx.globalAlpha = 0.85 + 0.15 * p;
+      dpic('hole', 0, 0, w);
+      ctx.restore();
+    },
+    quake: function () {
+      for (var i = 0; i < 3; i++) {                     // 진원에서 퍼지는 흔들림
+        var r = (clock * 30 + i * 20) % 60;
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - r / 60)) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(2, 2, r, 0, TWO_PI); ctx.stroke();
+      }
+      ctx.save(); ctx.translate(Math.sin(clock * 30) * 1.5 * (Math.sin(clock * 2) > 0.3 ? 1 : 0), 0);
+      dpic('quake', 0, 0, 96);
+      ctx.restore();
+    },
+    apple: function () {
+      dpic('apple', 0, 2, 88);
+      var bob = Math.sin(clock * 4) * 2;                // 껍질을 가리키는 화살
+      line([54 + bob, -34 - bob, 42, -24], '#fff', 3);
+      poly([39, -21, 46, -22, 42, -28], '#fff');
+    },
+    magma: function () {
+      var p = 0.5 + 0.5 * Math.sin(clock * 2.5);
+      var gl = ctx.createRadialGradient(0, 10, 3, 0, 10, 52 + p * 4);
+      gl.addColorStop(0, 'rgba(255,200,80,0.55)');
+      gl.addColorStop(1, 'rgba(255,60,0,0)');
+      ctx.fillStyle = gl; ctx.fillRect(-58, -48, 116, 112);
+      var k = 1 + Math.sin(clock * 2.5) * 0.05;
+      ctx.save(); ctx.translate(0, 30); ctx.scale(k, 1 / k); dpic('magma', 0, -30, 96); ctx.restore();
+    },
+    flow: function () {
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, 0, 50, 36, 0, 0, TWO_PI); ctx.stroke();
+      for (var i = 0; i < 3; i++) {                     // 아주 천천히 도는 화살
+        var a = clock * 0.35 + i * TWO_PI / 3, ax = Math.cos(a) * 50, ay = Math.sin(a) * 36;
+        var tx = -Math.sin(a) * 50, ty = Math.cos(a) * 36, tl = Math.sqrt(tx * tx + ty * ty);
+        tx /= tl; ty /= tl;
+        poly([ax + tx * 9, ay + ty * 9, ax - ty * 6, ay + tx * 6, ax + ty * 6, ay - tx * 6], '#fff');
+      }
+      ctx.save(); ctx.translate(Math.sin(clock * 0.3) * 6, 0);
+      dpic('flow', 0, 2, 80);
+      ctx.restore();
+    },
+    outer: function () {
+      var gl = ctx.createRadialGradient(-8, 0, 4, -8, 0, 54);
+      gl.addColorStop(0, 'rgba(255,220,120,' + (0.35 + 0.15 * Math.sin(clock * 2)) + ')');
+      gl.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gl; ctx.fillRect(-60, -50, 120, 100);
+      wobble('outer', 98, 0, 2, 0.03, 0.03);
+    },
+    inner: function () {
+      for (var i = 0; i < 4; i++) {                     // 사방에서 꾹 누르는 힘
+        var a = Math.PI / 4 + i * Math.PI / 2, d = 50 + Math.sin(clock * 3) * 4;
+        var bx = Math.cos(a) * d, by = Math.sin(a) * d, ux = -Math.cos(a), uy = -Math.sin(a);
+        line([bx - ux * 6, by - uy * 6, bx + ux * 4, by + uy * 4], 'rgba(120,60,20,0.75)', 4);
+        poly([bx + ux * 10, by + uy * 10, bx + uy * 6, by - ux * 6, bx - uy * 6, by + ux * 6], 'rgba(120,60,20,0.75)');
+      }
+      var k = 1 - Math.abs(Math.sin(clock * 3)) * 0.03;
+      ctx.save(); ctx.scale(k, k); dpic('inner', 0, 0, 80); ctx.restore();
+      sparkle(-12, -14, 7, 0.5 + 0.5 * Math.abs(Math.sin(clock * 3)));
+    },
+    center: function () {
+      var gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
+      gl.addColorStop(0, 'rgba(255,255,220,0.95)');
+      gl.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = gl; ctx.fillRect(-55, -55, 110, 110);
+      ctx.save(); ctx.translate(0, Math.sin(clock * 2) * 3); ctx.rotate(Math.sin(clock * 1.5) * 0.08);
+      dpic('center', 0, 0, 90);
+      ctx.restore();
+      var cols = ['#ff6b8b', '#5cc8ff', '#7ed957', '#ffb347', '#ffe066'];
+      for (var k = 0; k < 16; k++) {                    // 꽃가루
+        var ph = (clock * 0.5 + rnd(k, 1)) % 1, a2 = rnd(k, 2) * TWO_PI, d = 10 + ph * 50;
+        ctx.globalAlpha = 1 - ph;
+        ctx.fillStyle = cols[k % cols.length];
+        ctx.save(); ctx.translate(Math.cos(a2) * d, Math.sin(a2) * d + ph * 10); ctx.rotate(ph * 8 + k);
+        ctx.fillRect(-2.5, -1.5, 5, 3);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
   // 지진 칸: 화면을 가로지르는 금 — 위아래 돌이 서로 어긋납니다
   function drawFault(y, slip) {
     var pts = [];
@@ -1027,7 +1191,8 @@
     ctx.scale(u, u);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ART[id](f, -y / u - 10);
+    if (DIG_PIC[id] && digReady(id)) DIG_PIC[id](f, -y / u - 10);
+    else ART[id](f, -y / u - 10);
     ctx.restore();
   }
 
@@ -1059,7 +1224,55 @@
   }
 
   // 굴착기: 노란 몸통 · 창 안의 다니 · 돌아가는 송곳 (뜨거워질수록 붉어집니다)
+  // 굴착기 그림(Codex, dig-drill.webp) — 큰 창 자리는 투명이라 그 뒤에 다니 얼굴을 그립니다.
+  // 창 자리(가운데·반지름)는 그림에서 잰 비율 — 그림을 바꾸면 다시 재기. 그림 높이를 몸통+송곳(w 의 1.8배)에 맞춤
+  var DRILL = { ratio: 304 / 227, winX: 0.498, winY: 0.429, winR: 0.257 };
+  var tintCv = null;
+  function drawDrillPic(x, tipY, w, temp) {
+    var hot = clamp(Math.log(Math.max(temp, 60) / 60) / Math.log(5400 / 60), 0, 1);
+    var dh = w * 1.8, dw = dh / DRILL.ratio, top = tipY - dh;
+    var wx = x - dw / 2 + DRILL.winX * dw, wy = top + DRILL.winY * dh, wr = DRILL.winR * dw;
+    var hop = dig.pop < 0.4 && !dig.done && dig.found > 0 ? -Math.sin(dig.pop / 0.4 * Math.PI) * wr * 0.35 : 0;
+    // 창 속 — 다니
+    ctx.save();
+    ctx.beginPath(); ctx.arc(wx, wy, wr + 2, 0, TWO_PI);
+    ctx.fillStyle = '#d6f0ff'; ctx.fill(); ctx.clip();
+    if (kidImg.complete && kidImg.naturalWidth) {
+      var hs = wr * 2.2;
+      ctx.drawImage(kidImg, KID_HEAD.x, KID_HEAD.y, KID_HEAD.w, KID_HEAD.h, wx - hs / 2, wy - hs * 0.46 + hop, hs, hs * KID_HEAD.h / KID_HEAD.w);
+    } else emoji('👧', wx, wy + hop, wr * 1.5);
+    if (temp > 40) {                                 // 더우면 볼이 빨개지고 땀이 흐릅니다
+      ctx.fillStyle = 'rgba(255,80,60,' + (0.12 + hot * 0.2) + ')';
+      ctx.fillRect(wx - wr, wy - wr, wr * 2, wr * 2);
+      var sp = (clock * 0.8) % 1;
+      ctx.fillStyle = 'rgba(120,200,255,' + (1 - sp) + ')';
+      var dx = wx + wr * 0.55, dy = wy - wr * 0.3 + sp * wr * 0.8 + hop;
+      ctx.beginPath(); ctx.arc(dx, dy, wr * 0.11, 0, Math.PI); ctx.lineTo(dx, dy - wr * 0.25); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';         // 유리 반짝
+    ctx.beginPath(); ctx.ellipse(wx - wr * 0.4, wy - wr * 0.45, wr * 0.32, wr * 0.16, -0.6, 0, TWO_PI); ctx.fill();
+    ctx.restore();
+    // 굴착기 — 뜨거워질수록 붉게 (그림만 물들이려고 작은 캔버스에 칠함)
+    var im = DIG.drill, spin = dig.hold && !dig.pause && !dig.done ? Math.sin(dig.spin * 40) * 0.6 : 0;
+    ctx.save();
+    ctx.translate(x, tipY); ctx.rotate(spin * 0.02); ctx.translate(-x, -tipY);
+    if (hot > 0.02) {
+      if (!tintCv) tintCv = document.createElement('canvas');
+      tintCv.width = im.naturalWidth; tintCv.height = im.naturalHeight;
+      var tc = tintCv.getContext('2d');
+      tc.clearRect(0, 0, tintCv.width, tintCv.height);
+      tc.drawImage(im, 0, 0);
+      tc.globalCompositeOperation = 'source-atop';
+      tc.fillStyle = 'rgba(255,80,30,' + (hot * 0.45).toFixed(3) + ')';
+      tc.fillRect(0, 0, tintCv.width, tintCv.height);
+      tc.globalCompositeOperation = 'source-over';
+      ctx.drawImage(tintCv, x - dw / 2, top, dw, dh);
+    } else ctx.drawImage(im, x - dw / 2, top, dw, dh);
+    ctx.restore();
+  }
+
   function drawDrill(x, tipY, w, temp) {
+    if (digReady('drill')) return drawDrillPic(x, tipY, w, temp);
     var coneH = w * 0.7, bodyH = w * 1.1, top = tipY - coneH - bodyH;
     var hot = clamp(Math.log(Math.max(temp, 60) / 60) / Math.log(5400 / 60), 0, 1);
     // 송곳

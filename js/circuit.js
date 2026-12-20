@@ -123,24 +123,41 @@
    * c: 'metal' 쇠붙이(잘 통함) · 'lead' 연필심(조금 통함 — 흐리게 켜짐) · 'none' 안 통함.
    * 물기·소금이 있어 애매한 것(과일·젖은 것·물)은 넣지 않습니다 — 정답이 둘이 됩니다. */
   var ITEMS = [
-    { e: '📎', n: '클립', c: 'metal', why: '클립은 쇠로 만들어서 전기가 잘 지나가요.' },
-    { e: '🪙', n: '동전', c: 'metal', why: '동전은 구리 같은 금속이라 전기가 잘 지나가요.' },
-    { e: '🔑', n: '열쇠', c: 'metal', why: '열쇠는 금속이라 전기가 잘 지나가요.' },
-    { e: '🥄', n: '쇠숟가락', c: 'metal', why: '쇠숟가락은 금속이라 전기가 잘 지나가요.' },
-    { e: '🔩', n: '나사', c: 'metal', why: '나사는 쇠라서 전기가 잘 지나가요.' },
-    { e: '💍', n: '반지', c: 'metal', why: '금속 반지라서 전기가 잘 지나가요.' },
-    { e: '✂️', n: '가위 날', c: 'metal', why: '가위의 쇠 날을 끼웠어요. 쇠는 전기가 잘 지나가요.' },
-    { e: '✏️', n: '연필심', c: 'lead', why: '연필심(흑연)은 금속이 아닌데도 전기가 조금 지나가요. 그래서 불이 흐리게 켜졌어요.' },
-    { e: '🥢', n: '나무젓가락', c: 'none', why: '나무는 전기가 지나가지 못해요.' },
-    { e: '📄', n: '종이', c: 'none', why: '종이는 전기가 지나가지 못해요.' },
-    { e: '🎈', n: '풍선', c: 'none', why: '풍선은 고무라서 전기가 지나가지 못해요. 그래서 전선 겉을 고무나 비닐로 감싸요.' },
-    { e: '🧶', n: '털실', c: 'none', why: '털실은 전기가 지나가지 못해요.' },
-    { e: '🖍️', n: '크레파스', c: 'none', why: '크레파스는 전기가 지나가지 못해요.' },
-    { e: '🪨', n: '돌멩이', c: 'none', why: '마른 돌은 전기가 지나가지 못해요.' },
-    { e: '🔮', n: '유리구슬', c: 'none', why: '유리는 전기가 지나가지 못해요.' },
-    { e: '🧦', n: '양말', c: 'none', why: '천은 전기가 지나가지 못해요.' },
-    { e: '🪵', n: '나무토막', c: 'none', why: '나무는 전기가 지나가지 못해요.' }
+    { e: '📎', n: '클립', img: 'sci/magnet/clip.webp', c: 'metal', why: '클립은 쇠로 만들어서 전기가 잘 지나가요.' },
+    { e: '🪙', n: '동전', img: 'sci/magnet/coin.webp', c: 'metal', why: '동전은 구리 같은 금속이라 전기가 잘 지나가요.' },
+    { e: '🔑', n: '열쇠', img: 'sci/float/key.webp', c: 'metal', why: '열쇠는 금속이라 전기가 잘 지나가요.' },
+    { e: '🥄', n: '쇠숟가락', img: 'sci/circuit/spoon.webp', c: 'metal', why: '쇠숟가락은 금속이라 전기가 잘 지나가요.' },
+    { e: '🔩', n: '나사', img: 'sci/magnet/screw.webp', c: 'metal', why: '나사는 쇠라서 전기가 잘 지나가요.' },
+    { e: '💍', n: '반지', img: 'sci/magnet/ring.webp', c: 'metal', why: '금속 반지라서 전기가 잘 지나가요.' },
+    { e: '✂️', n: '가위 날', img: 'art/study/scissors.webp', c: 'metal', why: '가위의 쇠 날을 끼웠어요. 쇠는 전기가 잘 지나가요.' },
+    { e: '✏️', n: '연필심', img: 'sci/magnet/pencil.webp', c: 'lead', why: '연필심(흑연)은 금속이 아닌데도 전기가 조금 지나가요. 그래서 불이 흐리게 켜졌어요.' },
+    { e: '🥢', n: '나무젓가락', img: 'sci/circuit/chopsticks.webp', c: 'none', why: '나무는 전기가 지나가지 못해요.' },
+    { e: '📄', n: '종이', img: 'sci/magnet/paper.webp', c: 'none', why: '종이는 전기가 지나가지 못해요.' },
+    { e: '🎈', n: '풍선', img: 'art/study/balloon.webp', c: 'none', why: '풍선은 고무라서 전기가 지나가지 못해요. 그래서 전선 겉을 고무나 비닐로 감싸요.' },
+    { e: '🧶', n: '털실', img: 'sci/circuit/yarn.webp', c: 'none', why: '털실은 전기가 지나가지 못해요.' },
+    { e: '🖍️', n: '크레파스', img: 'art/study/crayon.webp', c: 'none', why: '크레파스는 전기가 지나가지 못해요.' },
+    { e: '🪨', n: '돌멩이', img: 'sci/float/stone.webp', c: 'none', why: '마른 돌은 전기가 지나가지 못해요.' },
+    { e: '🔮', n: '유리구슬', img: 'sci/magnet/marble.webp', c: 'none', why: '유리는 전기가 지나가지 못해요.' },
+    { e: '🧦', n: '양말', img: 'art/study/socks.webp', c: 'none', why: '천은 전기가 지나가지 못해요.' },
+    { e: '🪵', n: '나무토막', img: 'sci/magnet/wood.webp', c: 'none', why: '나무는 전기가 지나가지 못해요.' }
   ];
+
+  /* 그림 (Codex, sci/circuit/ — 2026-12-20 사용자: 전기 회로도 그림으로). 전지·꼬마전구(꺼짐/켜짐)·전구 받침·스위치 받침과 막대·집게·단자 나사.
+     전선·흐르는 전기·불빛은 계산해서 그리는 그림이라 캔버스 그대로이고, 그림을 못 받으면 예전 캔버스 그림으로 그립니다.
+     '통할까?' 물건은 있던 낱말·자석 그림을 같이 씁니다(ITEMS[].img). */
+  var CP = {};
+  ['battery', 'bulb-off', 'bulb-on', 'holder', 'switch-base', 'lever', 'screw', 'clip'].forEach(function (n) {
+    var im = new Image(); im.src = 'sci/circuit/' + n + '.webp'; CP[n] = im;
+  });
+  ITEMS.forEach(function (it) { if (it.img) { var im = new Image(); im.src = it.img; CP['item:' + it.n] = im; } });
+  function cpOk(n) { var im = CP[n]; return !!(im && im.complete && im.naturalWidth); }
+  // 그림 한 장 — 가운데 (x, y), 너비 w (flip 은 좌우 뒤집기)
+  function cpic(n, x, y, w, flip) {
+    var im = CP[n], h = w * im.naturalHeight / im.naturalWidth;
+    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    return h;
+  }
 
   var TEST_PARTS = [
     { id: 'B1', type: 'battery', x: 0.27, y: 0.7, p: [0.3, 0.8] },
@@ -604,6 +621,7 @@
       ctx.arc(q.x, q.y, R * 2.1, 0, Math.PI * 2);
       ctx.fill();
     }
+    if (cpOk('screw')) { cpic('screw', q.x, q.y, R * 2.1); return; }
     var g = ctx.createRadialGradient(q.x - R * 0.3, q.y - R * 0.3, R * 0.1, q.x, q.y, R);
     g.addColorStop(0, '#ffffff');
     g.addColorStop(0.5, '#cfd5dd');
@@ -657,6 +675,10 @@
       ctx.fill();
     }
 
+    if (cpOk('battery')) {
+      cpic('battery', c.x + S * 0.04, c.y, w + S * 0.12);
+      if (hot) { ctx.fillStyle = 'rgba(255,90,40,0.35)'; roundRect(x, y, w, h, h * 0.22); ctx.fill(); }
+    } else {
     // 몸통: 왼쪽 2/3 는 까만색, 오른쪽은 금색
     roundRect(x, y, w, h, h * 0.22);
     ctx.save();
@@ -671,6 +693,7 @@
     // + 꼭지
     ctx.fillStyle = '#c9ced6';
     ctx.fillRect(x + w, c.y - h * 0.18, S * 0.08, h * 0.36);
+    }
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold ' + Math.round(h * 0.62) + 'px sans-serif';
@@ -687,7 +710,7 @@
   function drawGlow(p, b) {
     if (b < 0.05) return;
     var c = center(p);
-    var gy = c.y - S * 0.2;
+    var gy = c.y - S * (cpOk('bulb-off') ? 0.42 : 0.2);
     var R = S * (0.45 + b * 1.0);
     var g = ctx.createRadialGradient(c.x, gy, S * 0.2, c.x, gy, R);
     g.addColorStop(0, 'rgba(255,230,120,' + Math.min(0.85, 0.12 + b * 0.6).toFixed(2) + ')');
@@ -701,6 +724,7 @@
   // 꼬마전구 — 유리알 · 필라멘트 · 쇠 꼭지 · 받침
   function drawBulb(p, b) {
     var c = center(p);
+    if (cpOk('bulb-off') && cpOk('bulb-on') && cpOk('holder')) return drawBulbPic(p, b, c);
     var gr = S * 0.4;
     var gy = c.y - S * 0.2;
 
@@ -766,9 +790,34 @@
     ctx.restore();
   }
 
+  // 그림 전구 — 받침(나사 단자 둘)에서 단자까지 쇠 다리, 그 위에 꼬마전구. 밝기만큼 켜진 그림을 겹칩니다
+  function drawBulbPic(p, b, c) {
+    var hw = S * 1.1, hh = hw * CP.holder.naturalHeight / CP.holder.naturalWidth;
+    var htop = c.y + S * 0.68 - hh;
+    ctx.strokeStyle = '#8a93a0';
+    ctx.lineWidth = Math.max(3, S * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(c.x - hw * 0.34, htop + hh * 0.4); ctx.lineTo(c.x - S * 0.46, c.y + S * 0.62);
+    ctx.moveTo(c.x + hw * 0.34, htop + hh * 0.4); ctx.lineTo(c.x + S * 0.46, c.y + S * 0.62);
+    ctx.stroke();
+    ctx.drawImage(CP.holder, c.x - hw / 2, htop, hw, hh);
+    var lift = p.lift || 0;
+    ctx.save();
+    if (lift) { ctx.globalAlpha = 1 - 0.45 * lift; ctx.translate(0, -lift * S * 0.55); }
+    var bw = S * 0.66, bh = bw * CP['bulb-off'].naturalHeight / CP['bulb-off'].naturalWidth;
+    var bx = c.x - bw / 2, by = htop + hh * 0.3 - bh;
+    ctx.drawImage(CP['bulb-off'], bx, by, bw, bh);
+    if (b > 0.05) {
+      ctx.globalAlpha = (lift ? 1 - 0.45 * lift : 1) * Math.min(1, 0.25 + b * 0.9);
+      ctx.drawImage(CP['bulb-on'], bx, by, bw, bh);
+    }
+    ctx.restore();
+  }
+
   // 스위치 — 쇠 막대가 내려와 두 쇠를 이으면 켜진 것
   function drawSwitch(p) {
     var c = center(p);
+    if (cpOk('switch-base') && cpOk('lever')) return drawSwitchPic(p, c);
     ctx.fillStyle = '#5b8ed6';
     roundRect(c.x - S * 0.85, c.y - S * 0.08, S * 1.7, S * 0.32, S * 0.08);
     ctx.fill();
@@ -801,6 +850,30 @@
     ctx.fillText(p.on ? '켜짐' : '꺼짐', c.x, c.y + S * 0.42);
   }
 
+  // 그림 스위치 — 파란 받침의 쇠 집게 둘(가운데 ±0.5S), 막대는 왼쪽 집게를 축으로 돌아 오른쪽 집게에 꽂히면 켜짐
+  function drawSwitchPic(p, c) {
+    var bw = S * 1.47, bh = bw * CP['switch-base'].naturalHeight / CP['switch-base'].naturalWidth;
+    var top = c.y - bh * 0.25;
+    ctx.strokeStyle = '#8a93a0';
+    ctx.lineWidth = Math.max(4, S * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(c.x - S * 0.78, c.y + S * 0.08); ctx.lineTo(c.x - bw * 0.46, top + bh * 0.62);
+    ctx.moveTo(c.x + S * 0.78, c.y + S * 0.08); ctx.lineTo(c.x + bw * 0.46, top + bh * 0.62);
+    ctx.stroke();
+    ctx.drawImage(CP['switch-base'], c.x - bw / 2, top, bw, bh);
+    var ax = c.x - S * 0.5, y = c.y, ang = p.on ? 0 : -0.7;
+    var lw = S * 1.18, lh = lw * CP.lever.naturalHeight / CP.lever.naturalWidth;
+    ctx.save();
+    ctx.translate(ax, y); ctx.rotate(ang);
+    ctx.drawImage(CP.lever, -lh * 0.4, -lh / 2, lw, lh);
+    ctx.restore();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold ' + Math.round(S * 0.17) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.on ? '켜짐' : '꺼짐', c.x, top + bh * 0.8);
+  }
+
   // 끊긴 자리 — 집게 둘 사이에 물건을 끼웁니다
   function drawGap(p) {
     var c = center(p);
@@ -812,7 +885,10 @@
     ctx.stroke();
     // 집게
     ctx.fillStyle = '#d64a4a';
-    [-1, 1].forEach(function (s) {
+    if (cpOk('clip')) {        // 그림 집게 — 쇠 입이 가운데(물건 쪽)를 봅니다
+      cpic('clip', c.x - S * 0.58, c.y - S * 0.06, S * 0.6, true);
+      cpic('clip', c.x + S * 0.58, c.y - S * 0.06, S * 0.6, false);
+    } else [-1, 1].forEach(function (s) {
       ctx.save();
       ctx.translate(c.x + s * S * 0.38, c.y);
       ctx.beginPath();
@@ -845,11 +921,16 @@
     var e = t * t * (3 - 2 * t);
     var x = from.x + (c.x - from.x) * e;
     var y = from.y + (c.y - from.y) * e;
-    var size = S * 0.62;
-    ctx.font = Math.round(size) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(state.item.e, x, y);
+    var size = S * 0.62, ik = 'item:' + state.item.n;
+    if (cpOk(ik)) {
+      var im = CP[ik], k = size * 1.1 / Math.max(im.naturalWidth, im.naturalHeight);
+      ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+    } else {
+      ctx.font = Math.round(size) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.item.e, x, y);
+    }
     if (t < 0.5) {
       ctx.fillStyle = 'rgba(64,50,58,0.85)';
       ctx.font = 'bold ' + Math.round(Math.max(13, S * 0.2)) + 'px sans-serif';
@@ -1414,7 +1495,7 @@
 
     buildCtrl([
       { text: '💡 켜진다', big: true, fn: function (b) { pick(true, b); } },
-      { text: '🌑 안 켜진다', big: true, fn: function (b) { pick(false, b); } }
+      { text: '⚫ 안 켜진다', big: true, fn: function (b) { pick(false, b); } }
     ]);
     var ask = josa(state.item.n, '을', '를') + ' 끼우면 불이 켜질까요?';
     setLabel(state.item.e + ' ' + ask + ' (' + (state.round + 1) + '/' + state.deck.length + ')');

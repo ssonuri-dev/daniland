@@ -83,6 +83,28 @@
 
   var dani = new Image();
   dani.src = 'dress/costume-dani.png';
+  /* 그림 (2026-12-20 사용자: 놀이 속 이모지·캔버스 그림을 그림으로) — 이모지 자리에 낱말 그림(art/study)·놀이 그림(art/game, Codex)을 그립니다.
+     [그림 경로, 그림이 오른쪽을 보나]. 그림을 못 받으면 이모지 그대로 */
+  var PIC_OF = {
+    '🍎': ['art/study/apple.webp', false], '🍏': ['art/game/apple-gold.webp', false],
+    '☀️': ['art/study/sunny.webp', false], '☁️': ['sci/cycle/cloud.webp', false], '🌿': ['art/game/branch.webp', false]
+  };
+  var PICS = {};
+  Object.keys(PIC_OF).forEach(function (k) { var im = new Image(); im.src = PIC_OF[k][0]; PICS[k] = im; });
+  function picOk(k) { var im = PICS[k]; return !!(im && im.complete && im.naturalWidth); }
+  // 이모지 ch 를 (x, y) 가운데에 크기 size 로 — 그림이 있으면 그림(긴 쪽이 size), faceRight: 그 방향을 보게(이모지처럼 왼쪽이 기본)
+  function drawPic(ch, x, y, size, faceRight) {
+    if (!picOk(ch)) {
+      if (faceRight) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.font = emojiFontPx(size); ctx.fillText(ch, 0, 0); ctx.restore(); }
+      else { ctx.font = emojiFontPx(size); ctx.fillText(ch, x, y); }
+      return;
+    }
+    var im = PICS[ch], k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var flip = faceRight == null ? false : (!!faceRight !== !!PIC_OF[ch][1]);
+    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+  }
+  function emojiFontPx(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,
@@ -557,12 +579,8 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = emojiFont(Math.min(W, H) * 0.12);
-    ctx.fillText('☀️', W * 0.1, H * 0.16);
-    state.clouds.forEach(function (c) {
-      ctx.font = emojiFont(Math.min(W, H) * c.size * 1.3);
-      ctx.fillText('☁️', c.x * W, c.y * H);
-    });
+    drawPic('☀️', W * 0.1, H * 0.16, Math.min(W, H) * 0.13);
+    state.clouds.forEach(function (c) { drawPic('☁️', c.x * W, c.y * H, Math.min(W, H) * c.size * (picOk('☁️') ? 1.8 : 1.3)); });
 
     // 풀밭
     ctx.fillStyle = '#9ad86b';
@@ -621,6 +639,11 @@
   function drawBranch() {
     var W = state.W, H = state.H;
     var y = BRANCH_Y * H;
+    if (picOk('🌿')) {              // 나뭇가지 그림을 가로로 길게 — 사과 줄은 이 높이에 매달립니다
+      var x0 = appleRange().lo * W - W * 0.14, x1 = W * 1.04, bh = Math.max(26, H * 0.09);
+      ctx.drawImage(PICS['🌿'], x0, y - bh * 0.55, x1 - x0, bh);
+      return;
+    }
     ctx.strokeStyle = '#8a5a34';
     ctx.lineCap = 'round';
     ctx.lineWidth = Math.max(8, H * 0.022);
@@ -674,7 +697,15 @@
     ctx.lineTo(x, y - r * 0.85);
     ctx.stroke();
 
-    if (a.gold) {
+    if (picOk(a.gold ? '🍏' : '🍎')) {
+      drawPic(a.gold ? '🍏' : '🍎', x, y + r * 0.05, r * 2.15);
+      if (a.gold) {
+        ctx.font = emojiFont(r * 0.8);
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.time * 8);
+        sparkle(x + r * 0.95, y - r * 0.6, r * 0.3); sparkle(x - r * 0.95, y + r * 0.5, r * 0.22);
+        ctx.globalAlpha = 1;
+      }
+    } else if (a.gold) {
       // 황금 사과 — 그림 글자로는 없어서 직접 그립니다
       var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
       g.addColorStop(0, '#fff7c2');
@@ -698,6 +729,15 @@
       ctx.font = emojiFont(r * 2);
       ctx.fillText('🍎', x, y + r * 0.08);
     }
+  }
+
+  // 반짝 — 네모 별
+  function sparkle(x, y, r) {
+    ctx.fillStyle = '#fff6b0';
+    ctx.beginPath();
+    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
   }
 
   function arrowLen() { return Math.max(46, Math.min(90, state.W * 0.1)); }

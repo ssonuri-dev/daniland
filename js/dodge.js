@@ -98,6 +98,31 @@
   // 크기는 '키' 로 정합니다(길 너비 × DANI_W × DANI_TALL) — 그림이 세로로 길어 너비로 정하면 너무 커집니다.
   var dani = new Image();
   dani.src = 'dress/dani-walk.png';
+  /* 그림 (2026-12-20 사용자: 놀이 속 이모지·캔버스 그림을 그림으로) — 이모지 자리에 낱말 그림(art/study)·놀이 그림(art/game, Codex)을 그립니다.
+     [그림 경로, 그림이 오른쪽을 보나]. 그림을 못 받으면 이모지 그대로 */
+  var PIC_OF = {
+    '🪨': ['art/study/stone.webp', false], '🌵': ['art/game/cactus.webp', false], '🐌': ['art/study/snail.webp', false],
+    '🚧': ['art/game/barrier.webp', false], '🪵': ['sci/float/log.webp', false], '🐢': ['art/study/turtle.webp', false],
+    '🍄': ['art/study/mushroom.webp', false], '🦴': ['art/game/bone.webp', false], '🍖': ['art/game/meat.webp', false],
+    '🍎': ['art/study/apple.webp', false], '🍓': ['art/study/strawberry.webp', false], '🧁': ['art/game/cupcake.webp', false],
+    '🍪': ['art/study/cookie.webp', false], '⭐': ['art/study/star.webp', false], '🏁': ['art/game/flag.webp', false]
+  };
+  var PICS = {};
+  Object.keys(PIC_OF).forEach(function (k) { var im = new Image(); im.src = PIC_OF[k][0]; PICS[k] = im; });
+  function picOk(k) { var im = PICS[k]; return !!(im && im.complete && im.naturalWidth); }
+  // 이모지 ch 를 (x, y) 가운데에 크기 size 로 — 그림이 있으면 그림(긴 쪽이 size), faceRight: 그 방향을 보게(이모지처럼 왼쪽이 기본)
+  function drawPic(ch, x, y, size, faceRight) {
+    if (!picOk(ch)) {
+      if (faceRight) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.font = emojiFontPx(size); ctx.fillText(ch, 0, 0); ctx.restore(); }
+      else { ctx.font = emojiFontPx(size); ctx.fillText(ch, x, y); }
+      return;
+    }
+    var im = PICS[ch], k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var flip = faceRight == null ? false : (!!faceRight !== !!PIC_OF[ch][1]);
+    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+  }
+  function emojiFontPx(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
   var DANI_TALL = 1.5;
   function daniSize(roadW) { var h = roadW * DANI_W * DANI_TALL; return { w: h * (dani.naturalWidth / (dani.naturalHeight || 1) || 0.55), h: h }; }
 
@@ -571,7 +596,7 @@
       if (o.done) continue;
       var sy = (o.wy + state.dist) * H;
       if (sy < -size || sy > H + size) continue;
-      ctx.fillText(o.emoji, laneX(o.lane), sy);
+      drawPic(o.emoji, laneX(o.lane), sy, size);
     }
 
     drawDani(roadW);
@@ -580,8 +605,7 @@
     for (var p = 0; p < state.pops.length; p++) {
       var pop = state.pops[p];
       ctx.globalAlpha = 1 - pop.t / 0.8;
-      ctx.font = Math.round(size * 0.8) + 'px ' + EMOJI_FONT;
-      ctx.fillText('⭐', pop.x, pop.y - pop.t * H * 0.15);
+      drawPic('⭐', pop.x, pop.y - pop.t * H * 0.15, size * 0.8);
     }
     ctx.globalAlpha = 1;
   }
@@ -603,8 +627,8 @@
     ctx.font = Math.round(h * 1.6) + 'px ' + EMOJI_FONT;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🏁', grass / 2, fy - h * 0.4);
-    ctx.fillText('🏁', state.W - grass / 2, fy - h * 0.4);
+    drawPic('🏁', grass / 2, fy - h * 0.4, h * 1.8);
+    drawPic('🏁', state.W - grass / 2, fy - h * 0.4, h * 1.8);
   }
 
   function puffDust() {

@@ -87,6 +87,34 @@
 
   var dani = new Image();
   dani.src = 'art/dani.webp';
+  /* 그림 (2026-12-20 사용자: 놀이 속 이모지·캔버스 그림을 그림으로) — 이모지 자리에 낱말 그림(art/study)·놀이 그림(art/game, Codex)을 그립니다.
+     [그림 경로, 그림이 오른쪽을 보나]. 그림을 못 받으면 이모지 그대로 */
+  var PIC_OF = {
+    '🐟': ['art/study/fish.webp', false], '🐠': ['art/game/clownfish.webp', true], '🐡': ['art/game/puffer.webp', true],
+    '🦑': ['art/study/squid.webp', false], '🐙': ['art/study/octopus.webp', false], '🦐': ['art/study/shrimp.webp', false],
+    '🥫': ['art/game/can.webp', false], '👢': ['art/game/boot.webp', false], '🍾': ['art/game/bottle.webp', false],
+    '🧦': ['art/study/socks.webp', false], '🥾': ['art/study/shoes.webp', false],
+    '🌿': ['art/game/seaweed.webp', false], '🐚': ['art/game/shell.webp', false], '🪨': ['art/study/stone.webp', false], '🌱': ['art/game/seaweed.webp', false],
+    '☀️': ['art/study/sunny.webp', false], '☁️': ['sci/cycle/cloud.webp', false], '⭐': ['art/study/star.webp', false]
+  };
+  var PICS = {};
+  Object.keys(PIC_OF).forEach(function (k) { var im = new Image(); im.src = PIC_OF[k][0]; PICS[k] = im; });
+  function picOk(k) { var im = PICS[k]; return !!(im && im.complete && im.naturalWidth); }
+  // 이모지 ch 를 (x, y) 가운데에 크기 size 로 — 그림이 있으면 그림(긴 쪽이 size), faceRight: 그 방향을 보게(이모지처럼 왼쪽이 기본)
+  function drawPic(ch, x, y, size, faceRight) {
+    if (!picOk(ch)) {
+      if (faceRight) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.font = emojiFontPx(size); ctx.fillText(ch, 0, 0); ctx.restore(); }
+      else { ctx.font = emojiFontPx(size); ctx.fillText(ch, x, y); }
+      return;
+    }
+    var im = PICS[ch], k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var flip = faceRight == null ? false : (!!faceRight !== !!PIC_OF[ch][1]);
+    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+  }
+  function emojiFontPx(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
+  var BOAT = new Image();
+  BOAT.src = 'art/game/rowboat.webp';
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,
@@ -537,12 +565,8 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = emojiFont(W * 0.11);
-    ctx.fillText('☀️', W * 0.88, H * 0.08);
-    state.clouds.forEach(function (c) {
-      ctx.font = emojiFont(W * c.size);
-      ctx.fillText('☁️', c.x * W, c.y * H);
-    });
+    drawPic('☀️', W * 0.88, H * 0.08, W * 0.11);
+    state.clouds.forEach(function (c) { drawPic('☁️', c.x * W, c.y * H, W * c.size * (picOk('☁️') ? 1.4 : 1)); });
 
     // 물
     var sea = ctx.createLinearGradient(0, sy, 0, H);
@@ -565,8 +589,15 @@
     ctx.fill();
     ctx.textBaseline = 'bottom';
     state.decor.forEach(function (d) {
-      ctx.font = emojiFont(W * d.size);
-      ctx.fillText(d.emoji, d.x * W, by + H * 0.012);
+      if (picOk(d.emoji)) {           // 그림은 밑동을 모래에 — 물풀은 살랑살랑
+        var dim = PICS[d.emoji], ds = W * d.size * (d.emoji === '🌱' ? 0.8 : 1.15), dk = ds / Math.max(dim.naturalWidth, dim.naturalHeight);
+        var dw = dim.naturalWidth * dk, dh = dim.naturalHeight * dk, sw = (d.emoji === '🌿' || d.emoji === '🌱') ? Math.sin(state.time * 1.5 + d.x * 9) * 0.08 : 0;
+        ctx.save(); ctx.translate(d.x * W, by + H * 0.02); ctx.transform(1, 0, sw, 1, 0, 0);
+        ctx.drawImage(dim, -dw / 2, -dh, dw, dh); ctx.restore();
+      } else {
+        ctx.font = emojiFont(W * d.size);
+        ctx.fillText(d.emoji, d.x * W, by + H * 0.012);
+      }
     });
     ctx.textBaseline = 'middle';
 
@@ -615,8 +646,7 @@
       var pop = state.pops[p];
       if (pop.t < 0) continue;
       ctx.globalAlpha = 1 - pop.t / 0.9;
-      ctx.font = emojiFont(W * 0.09);
-      ctx.fillText(pop.emoji, pop.x * W, pop.y * H - pop.t * H * 0.12);
+      drawPic(pop.emoji, pop.x * W, pop.y * H - pop.t * H * 0.12, W * 0.09);
     }
     ctx.globalAlpha = 1;
   }
@@ -626,10 +656,9 @@
     var size = FISH_SIZE * f.size * state.W;
     ctx.save();
     ctx.translate(px, py);
-    if (flip && f.kind !== 'trash') ctx.scale(-1, 1);
     ctx.rotate(tilt);
-    ctx.font = emojiFont(size);
-    ctx.fillText(f.emoji, 0, 0);
+    // 그림은 이모지보다 조금 크게 (이모지 글자 칸에는 여백이 있음)
+    drawPic(f.emoji, 0, 0, picOk(f.emoji) ? size * 1.1 : size, f.kind === 'trash' ? null : !!flip);
     ctx.restore();
   }
 
@@ -651,6 +680,8 @@
     ctx.translate(bx, sy + bob);
     ctx.rotate(state.lean * 0.05);
 
+    var boatPic = BOAT.complete && BOAT.naturalWidth;
+    if (!boatPic) {
     // 배 몸통 — 위가 넓고 아래가 좁은 통
     ctx.fillStyle = '#c96a3c';
     ctx.beginPath();
@@ -666,12 +697,17 @@
     ctx.fillRect(-bw / 2, -bh * 0.15, bw, bh * 0.16);
     ctx.fillStyle = '#8e4526';
     ctx.fillRect(-bw / 2, bh * 0.01, bw, bh * 0.06);
+    }
 
     // 다니 — 배 위 오른쪽에 서서 왼쪽(낚싯대 쪽)을 봅니다
     if (dani.complete && dani.naturalWidth) {
       var dw = bw * 0.48;
       var dh = dw * dani.naturalHeight / dani.naturalWidth;
-      ctx.drawImage(dani, bw * 0.12 - dw / 2, -bh * 0.15 - dh * 0.92, dw, dh);
+      ctx.drawImage(dani, bw * 0.12 - dw / 2, -bh * 0.15 - dh * (boatPic ? 0.8 : 0.92), dw, dh);
+    }
+    if (boatPic) {                  // 그림 배(나무 조각배)는 다니 앞에 — 다니가 배 안에 선 모습
+      var bwp = bw * 1.08, bhp = bwp * BOAT.naturalHeight / BOAT.naturalWidth;
+      ctx.drawImage(BOAT, -bwp / 2, -bh * 0.3, bwp, bhp);
     }
     ctx.restore();
 

@@ -98,7 +98,7 @@
     { name: '반짝반짝 작은 별', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
     { name: '나비야', notes: [4, 2, 2, 3, 1, 1, 0, 1, 2, 3, 4, 4, 4, 4, 2, 2, 2, 3, 1, 1, 1, 0, 2, 4, 4, 2, 2, 2] }
   ];
-  var WATER_COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa', '#f783ac'];
+  var WATER_COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#2f6fd6', '#f783ac'];   // 시는 보라 대신 진한 파랑(사용자가 자주색을 아주 싫어함)
 
   var el = {
     stage: document.getElementById('stage'),
@@ -387,6 +387,19 @@
   function vimg(n) { if (!VIMG[n]) { var im = new Image(); im.src = 'sci/sound/' + n + '.webp'; VIMG[n] = im; } return VIMG[n]; }
   function vok(im) { return im && im.complete && im.naturalWidth; }
   ['boxguitar', 'drum', 'stick'].forEach(vimg);
+  /* 물병 실로폰·무엇을 타고 갈까의 그림 (Codex, sci/sound/ — 2026-12-20 사용자: 캔버스 그림을 그림으로). 물병·선반·종이컵·자명종·두드리는 손·지구·돌멩이·유리 덮개·친구 둘.
+     물 높이·떨림 알갱이·소리 고리는 계산해서 그리는 그림이라 캔버스 그대로이고, 그림을 못 받으면 예전 그림·이모지로 그립니다 */
+  ['bottle', 'shelf', 'cup', 'alarm', 'knock', 'earth', 'pebbles', 'jar', 'friend-talk', 'friend-astro'].forEach(vimg);
+  var SIMG = { ear: 'art/study/ear.webp', note: 'art/study/song.webp', diver: 'sci/sea/diver.webp' };
+  Object.keys(SIMG).forEach(function (k) { var im = new Image(); im.src = SIMG[k]; VIMG[k] = im; });
+  function vok(n) { var im = VIMG[n]; return !!(im && im.complete && im.naturalWidth); }
+  // 그림 한 장 — 가운데 (x, y), 긴 쪽이 size. 그림이 없으면 이모지 ch
+  function vpic(n, ch, x, y, size, rot) {
+    if (!vok(n)) { if (ch) emoji(ch, x, y, size); return; }
+    var im = VIMG[n], k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+  }
   function vibeGeom() {
     var wide = W > H * 1.1;
     var scopeH = clamp(H * 0.16, 50, 90);
@@ -633,6 +646,12 @@
     var dh = clamp(bh * 1.05, 90, 250), left = dh * 0.42 + 12;
     var sp = (W - left - 10) / n;
     var bw = Math.min(sp * 0.72, 74);
+    if (vok('bottle')) {             // 그림 물병(동그란 몸 · 좁은 목) — 높이는 그림 비율대로, 선반은 겹쳐 뜨는 단추 줄 위에
+      bw = Math.min(sp * 0.86, 110);
+      var cover = el.ctrl.hidden ? 0 : el.ctrl.offsetHeight + 12;
+      bottom = Math.max(top + 60, H - cover - 30);
+      bh = Math.min(bottom - top, bw * VIMG.bottle.naturalHeight / VIMG.bottle.naturalWidth);
+    }
     var y0 = bottom - bh;
     return { n: n, sp: sp, bw: bw, y0: y0, bh: bh, bottom: bottom, neck: bh * 0.28, left: left, dh: dh };
   }
@@ -712,11 +731,12 @@
 
   function drawBottle() {
     var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#f3f0ff'); bg.addColorStop(1, '#e3dcff');
+    bg.addColorStop(0, '#f1f8ff'); bg.addColorStop(1, '#ddeefa');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    var g = bottleGeom();
+    var g = bottleGeom(), pic = vok('bottle');
     // 선반
-    ctx.fillStyle = '#c99a6b'; ctx.fillRect(0, g.bottom, W, 10);
+    if (vok('shelf')) ctx.drawImage(VIMG.shelf, -6, g.bottom - 3, W + 12, 18);
+    else { ctx.fillStyle = '#c99a6b'; ctx.fillRect(0, g.bottom, W, 10); }
     var next = bt.song != null ? SONGS[bt.song].notes[bt.pos] : -1;
     for (var i = 0; i < g.n; i++) {
       var cx = bottleX(g, i), bw = g.bw;
@@ -729,8 +749,25 @@
         var gl = 0.4 + 0.4 * Math.abs(Math.sin(clock * 5));
         ctx.fillStyle = 'rgba(255,220,80,' + gl + ')';
         roundRect(-bw / 2 - 8, g.y0 - 8, bw + 16, g.bh + 16, 14); ctx.fill();
-        emoji('⬇️', 0, g.y0 - 22 - Math.abs(Math.sin(clock * 5)) * 6, 22);
+        var ay = g.y0 - 14 - Math.abs(Math.sin(clock * 5)) * 6;
+        ctx.fillStyle = '#ff8a3d';
+        ctx.beginPath(); ctx.moveTo(0, ay + 6); ctx.lineTo(-10, ay - 6); ctx.lineTo(-4, ay - 6); ctx.lineTo(-4, ay - 18); ctx.lineTo(4, ay - 18); ctx.lineTo(4, ay - 6); ctx.lineTo(10, ay - 6); ctx.closePath(); ctx.fill();
       }
+      if (pic) {
+        // 그림 물병 위에 물 — 그림의 몸(아래 동그라미)과 목 안에서만, 아래부터 채움
+        ctx.drawImage(VIMG.bottle, -bw / 2, g.y0, bw, g.bh);
+        var bt0 = g.y0 + g.bh * 0.34, bb = g.y0 + g.bh * 0.95, lvl = bb - (bb - bt0) * bt.fills[i];
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(0, g.y0 + g.bh * 0.63, bw * 0.44, g.bh * 0.32, 0, 0, TWO_PI); ctx.clip();
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = WATER_COLORS[i];
+        ctx.fillRect(-bw / 2, lvl, bw, bb - lvl + 6);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.fillRect(-bw / 2, lvl, bw, 2.5);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.ellipse(-bw * 0.22, g.y0 + g.bh * 0.55, bw * 0.06, g.bh * 0.12, 0.3, 0, TWO_PI); ctx.fill();
+      } else {
       // 물
       var fh = (g.bottom - bodyTop) * bt.fills[i];
       ctx.fillStyle = WATER_COLORS[i];
@@ -751,19 +788,20 @@
       ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.5)';
       ctx.fillRect(-bw / 2 + 6, bodyTop + 6, 4, (g.bottom - bodyTop) * 0.5);
+      }
       // 울림 고리
       if (rt < 0.8) {
         for (var r = 0; r < 2; r++) {
           var k = rt / 0.8 + r * 0.2;
           if (k > 1) continue;
-          ctx.strokeStyle = 'rgba(120,100,220,' + (0.6 * (1 - k)) + ')'; ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(60,140,220,' + (0.6 * (1 - k)) + ')'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(0, (g.y0 + g.bottom) / 2, bw * (0.6 + k * 0.6), -0.6, 0.6); ctx.stroke();
           ctx.beginPath(); ctx.arc(0, (g.y0 + g.bottom) / 2, bw * (0.6 + k * 0.6), Math.PI - 0.6, Math.PI + 0.6); ctx.stroke();
         }
       }
       ctx.restore();
       var nm = noteName(i);
-      tag(nm === '높은 도' ? '도↑' : nm, cx, g.bottom + 22, { size: 13, color: nm === '?' ? '#999' : '#5b4bb0' });
+      tag(nm === '높은 도' ? '도↑' : nm, cx, g.bottom + 22, { size: 13, color: nm === '?' ? '#999' : '#2f6f9f' });
     }
     // 노래 줄
     if (bt.song != null) {
@@ -779,13 +817,14 @@
     var lean = bt.last != null && dani.swingT < 0.4 ? 0.06 : 0;
     drawDaniAt(g.left * 0.48, g.bottom + 4, g.dh, 1, {
       walk: bt.song != null ? clock * 0.35 : 0, tilt: lean,
-      hold: { e: '🥢', hand: 'r', rot: -1.1 + sw * 1.3, size: 190 }
+      hold: vok('stick') ? { hand: 'r', rot: -0.4 + sw * 1.3, draw: function (c) { c.drawImage(VIMG.stick, -30, -170, 200, 200); } }
+                        : { e: '🥢', hand: 'r', rot: -1.1 + sw * 1.3, size: 190 }
     });
     // 친 병에서 다니 쪽으로 날아오는 음표
     if (bt.last != null && clock - bt.ring[bt.last] < 1) {
       var k = clock - bt.ring[bt.last];
       ctx.globalAlpha = 1 - k;
-      emoji('🎵', lerp(bottleX(g, bt.last), g.left * 0.6, k * 0.6), g.y0 - 10 - k * 40, 22);
+      vpic('note', '🎵', lerp(bottleX(g, bt.last), g.left * 0.6, k * 0.6), g.y0 - 10 - k * 40, 28);
       ctx.globalAlpha = 1;
     }
   }
@@ -894,6 +933,15 @@
     }
   }
 
+  // 말소리 — 입에서 퍼지는 고리 셋
+  function talkWaves(x, y, s) {
+    for (var i = 0; i < 3; i++) {
+      var k = (clock * 1.5 + i / 3) % 1;
+      ctx.strokeStyle = 'rgba(60,110,170,' + (0.7 * (1 - k)) + ')'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, s * (0.08 + k * 0.25), -0.6, 0.6); ctx.stroke();
+    }
+  }
+
   function drawMedium() {
     var it = md.item;
     if (!it) { ctx.fillStyle = '#eef6ff'; ctx.fillRect(0, 0, W, H); return; }
@@ -911,13 +959,14 @@
     var y = g.y, src = g.sx;
     if (it.id === 'air') {
       particles(g.x0 - 20, g.x1 + 10, y - H * 0.25, y + H * 0.25, gap, 'rgba(90,120,160,0.45)', front);
-      emoji('🧒', src, y, g.hs * 0.8);
-      if (going && md.t < 1) emoji('🗣️', src + g.hs * 0.45, y - g.hs * 0.35, g.hs * 0.35);
+      var fs = g.dh * 0.82;
+      vpic('friend-talk', '🧒', src, g.foot - fs / 2, fs);
+      if (going && md.t < 1) talkWaves(src + fs * 0.22, g.foot - fs * 0.78, g.hs);
     } else if (it.id === 'water') {
       for (var b = 0; b < 8; b++) { var ph = (clock * 0.3 + b / 8) % 1; ctx.strokeStyle = 'rgba(255,255,255,' + (0.6 * (1 - ph)) + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(W * (0.1 + b * 0.11), H * (1 - ph), 4, 0, TWO_PI); ctx.stroke(); }
       particles(g.x0 - 20, g.x1 + 10, y - H * 0.3, y + H * 0.3, gap * 0.75, 'rgba(255,255,255,0.45)', front);
-      emoji('🤿', src, y, g.hs * 0.8);
-      if (going && md.t < 1.2) emoji('🪨', src + g.hs * 0.5, y + g.hs * 0.3 + Math.sin(clock * 20) * 3, g.hs * 0.3);
+      vpic('diver', '🤿', src, y, g.hs * 1.5);
+      if (going && md.t < 1.2) vpic('pebbles', '🪨', src + g.hs * 0.55, y + g.hs * 0.3 + Math.sin(clock * 20) * 3, g.hs * 0.35);
     } else if (it.id === 'desk') {
       var dy = y + g.hs * 0.45, dh = Math.max(30, H * 0.1);
       ctx.fillStyle = '#c98a4b'; ctx.fillRect(W * 0.08, dy, W * 0.86, dh);
@@ -928,7 +977,7 @@
       particles(g.x0 - 30, g.x1 + 10, dy + 5, dy + dh - 4, gap * 0.6, 'rgba(90,50,20,0.45)', front, null, 1.8);
       ctx.restore();
       var knock = going && md.t < 1 ? Math.abs(Math.sin(md.t * 14)) * 10 : 0;
-      emoji('✊', src, dy - 18 - knock, g.hs * 0.45);
+      vpic('knock', '✊', src, dy - 18 - knock, g.hs * 0.55);
       y = dy - g.hs * 0.3;                     // 다니는 책상에 귀를 댑니다
     } else if (it.id === 'tight' || it.id === 'loose') {
       var cy = y, cxL = src + g.hs * 0.3, cxR = g.lx - g.hs * 0.55;
@@ -945,16 +994,15 @@
         if (s === 0) ctx.moveTo(sx, sy + wv); else ctx.lineTo(sx, sy + wv);
       }
       ctx.stroke();
-      emoji('🥤', cxL, cy, g.hs * 0.45);
-      emoji('🥤', cxR, cy, g.hs * 0.45);
-      emoji('🧒', src - g.hs * 0.15, cy, g.hs * 0.7);
+      vpic('friend-talk', '🧒', src - g.hs * 0.35, cy + g.dh * 0.82 * 0.28, g.dh * 0.82);
+      vpic('cup', '🥤', cxL, cy, g.hs * 0.4, -Math.PI / 2);    // 컵 입구는 말하는 쪽, 바닥(실 구멍)은 실 쪽
+      vpic('cup', '🥤', cxR, cy, g.hs * 0.4, Math.PI / 2);
       tag(it.id === 'loose' ? '〰️ 느슨한 실' : '📏 팽팽한 실', W / 2, cy - 24 + (it.id === 'loose' ? 0 : 0), { size: 12 });
     } else if (it.id === 'space') {
       for (var st = 0; st < 60; st++) blob(rnd(st, 1) * W, rnd(st, 2) * H, 1.2, 1.2, 'rgba(255,255,255,' + (0.4 + 0.5 * Math.abs(Math.sin(clock + st))) + ')');
-      emoji('🌍', W * 0.5, H * 0.92, H * 0.5);
-      emoji('🧑‍🚀', src, y, g.hs * 0.8);
+      vpic('earth', '🌍', W * 0.5, H * 0.92 + H * 0.12, H * 0.62);
+      vpic('friend-astro', '🧑‍🚀', src, y, g.dh * 0.75);
       if (going && md.t < 1.5) {
-        emoji('🗣️', src + g.hs * 0.45, y - g.hs * 0.35, g.hs * 0.35);
         // 소리가 나아가지 못하고 그 자리에서 사라짐
         var k = clamp(md.t / 1.5, 0, 1);
         ctx.strokeStyle = 'rgba(255,255,255,' + (0.6 * (1 - k)) + ')'; ctx.lineWidth = 2;
@@ -964,6 +1012,12 @@
     } else if (it.id === 'jar') {
       particles(g.x0 + W * 0.05, g.x1 + 10, y - H * 0.25, y + H * 0.25, gap, 'rgba(90,120,160,0.45)', null);
       var jx = src, jr = g.hs * 0.62;
+      if (vok('jar') && vok('alarm')) {
+        var shk = going && md.t < 2 ? Math.sin(clock * 50) * 3 : 0;
+        vpic('alarm', '', jx + shk, y + jr * 0.35, jr * 0.95);
+        ctx.globalAlpha = 0.85; vpic('jar', '', jx, y + jr * 0.05, jr * 2.6); ctx.globalAlpha = 1;
+        tag('공기를 뺀 병', jx, y + jr + 30, { size: 12 });
+      } else {
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.beginPath(); ctx.moveTo(jx - jr, y + jr); ctx.lineTo(jx - jr, y - jr * 0.4); ctx.quadraticCurveTo(jx - jr, y - jr * 1.3, jx, y - jr * 1.3);
       ctx.quadraticCurveTo(jx + jr, y - jr * 1.3, jx + jr, y - jr * 0.4); ctx.lineTo(jx + jr, y + jr); ctx.closePath(); ctx.fill();
@@ -972,6 +1026,7 @@
       var shake = going && md.t < 2 ? Math.sin(clock * 50) * 3 : 0;
       emoji('⏰', jx + shake, y + jr * 0.2, jr * 0.9);
       tag('공기를 뺀 병', jx, y + jr + 24, { size: 12 });
+      }
     }
     // 빠르기 이름표
     if (it.speed && going) tag('💨 ' + it.speed, W / 2, 20, { size: 13 });
@@ -987,9 +1042,9 @@
       var lift = daniLift() * g.dh * 0.16;
       hx = g.dx; hy = g.foot - g.dh * 0.8 - lift; hr = g.dh * 0.16;
     }
-    emoji('👂', hx - hr * 1.15, hy, hr * 0.6);
+    vpic('ear', '👂', hx - hr * 1.15, hy, hr * 0.7);
     if (md.phase === 'done' && !it.hear) emoji('❓', hx + hr * 0.8, hy - hr * 1.1, hr * 0.6);
-    if (md.heard) emoji('🎵', hx + hr * 0.8, hy - hr * 1.1 - Math.abs(Math.sin(clock * 4)) * 6, hr * 0.6);
+    if (md.heard) vpic('note', '🎵', hx + hr * 0.8, hy - hr * 1.1 - Math.abs(Math.sin(clock * 4)) * 6, hr * 0.75);
   }
 
   /* =====================================================================

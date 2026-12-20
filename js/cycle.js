@@ -209,6 +209,25 @@
   }
 
   // 풍경 — 왼쪽 바다, 가운데 들판과 나무, 오른쪽 산
+  /* 그림 (Codex, sci/cycle/ — 2026-12-20 사용자: 물의 순환도 그림으로). 방울이는 표정마다 한 장(drop-<표정>), 눈송이·작은 친구 셋·해·구름·나무·집·배·물고기·갈매기·
+     냄비 놀이의 가스버너. 땅·바다·강·땅속 물·화살은 길을 계산해 그리는 그림이라 캔버스 그대로이고, 그림을 못 받으면 예전 캔버스 그림으로 그립니다 */
+  var CI = {};
+  ['drop-happy', 'drop-blink', 'drop-hot', 'drop-cold', 'drop-heavy', 'drop-wow', 'drop-dark', 'snow', 'mini1', 'mini2', 'mini3', 'sun',
+   'cloud', 'cloud-dark', 'tree', 'house1', 'house2', 'boat', 'pine', 'flowers', 'fish', 'stove', 'gull'].forEach(function (n) {
+    var im = new Image(); im.src = 'sci/cycle/' + n + '.webp'; CI[n] = im;
+  });
+  CI.ice = new Image(); CI.ice.src = 'sci/float/ice.webp';
+  function ok(n) { var im = CI[n]; return !!(im && im.complete && im.naturalWidth); }
+  // 그림 한 장 — 가운데 (x, y), 너비 w. 그린 높이를 돌려줌
+  function pic(n, x, y, w, flip) {
+    var im = CI[n], h = w * im.naturalHeight / im.naturalWidth;
+    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    return h;
+  }
+  // 밑동 (x, bottom) 에 너비 w
+  function picOn(n, x, bottom, w) { var im = CI[n], h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, x - w / 2, bottom - h, w, h); return h; }
+
   function geo() {
     var seaY = H * 0.66;
     return {
@@ -731,6 +750,11 @@
     ctx.strokeStyle = 'rgba(60,60,80,0.6)'; ctx.lineWidth = 1.8;
     for (var b = 0; b < 2; b++) {
       var bx = ((clock * 30 + b * 50) % (W + 100)) - 50, by = H * 0.1 + b * 14 + Math.sin(clock + b) * 4, fl = Math.sin(clock * 8 + b) * 4;
+      if (ok('gull')) {
+        ctx.save(); ctx.translate(bx, by); ctx.scale(1, 1 - Math.abs(Math.sin(clock * 5 + b)) * 0.35);
+        pic('gull', 0, 0, 24 - b * 4, true); ctx.restore();
+        continue;
+      }
       ctx.beginPath(); ctx.moveTo(bx - 7, by - fl); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by); ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by - fl); ctx.stroke();
     }
   }
@@ -749,10 +773,15 @@
     gl.addColorStop(1, 'rgba(255,220,90,0)');
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, sr * 2.6, 0, TWO_PI); ctx.fill();
     ctx.strokeStyle = '#ffc928'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < (ok('sun') ? 0 : 12); i++) {
       var a = i * TWO_PI / 12 + clock * (hot ? 1.2 : 0.3), r1 = sr * 1.25, r2 = sr * (i % 2 ? 1.55 : 1.8) * (hot ? 1.2 : 1);
       ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2); ctx.stroke();
     }
+    if (ok('sun')) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(clock * (hot ? 6 : 1)) * (hot ? 0.12 : 0.05));
+      pic('sun', 0, 0, sr * 2.9);
+      ctx.restore();
+    } else {
     var body = ctx.createRadialGradient(x - sr * 0.3, y - sr * 0.3, 2, x, y, sr);
     body.addColorStop(0, '#fff3a0'); body.addColorStop(1, '#ffc21a');
     ctx.fillStyle = body; ctx.beginPath(); ctx.arc(x, y, sr, 0, TWO_PI); ctx.fill();
@@ -763,6 +792,7 @@
     ctx.beginPath(); ctx.arc(x, y + sr * 0.12, sr * 0.3, 0.2, Math.PI - 0.2); ctx.stroke();
     ctx.fillStyle = 'rgba(255,120,80,0.35)';
     ctx.beginPath(); ctx.arc(x - sr * 0.55, y + sr * 0.18, sr * 0.14, 0, TWO_PI); ctx.arc(x + sr * 0.55, y + sr * 0.18, sr * 0.14, 0, TWO_PI); ctx.fill();
+    }
     // 데우는 빛줄기
     if (hot && trip.step === 'sea') {
       ctx.strokeStyle = 'rgba(255,190,60,0.55)';
@@ -811,15 +841,21 @@
     }
     // 배
     var bx = g.shoreX * (0.35 + 0.15 * Math.sin(clock * 0.15)), by = g.seaY - 2 + Math.sin(clock * 2) * 2;
+    if (ok('boat')) {
+      ctx.save(); ctx.translate(bx, by + 8); ctx.rotate(Math.sin(clock * 2) * 0.05);
+      picOn('boat', 0, 0, Math.min(56, W * 0.08)); ctx.restore();
+    } else {
     ctx.fillStyle = '#e85d4a';
     ctx.beginPath(); ctx.moveTo(bx - 18, by); ctx.lineTo(bx + 18, by); ctx.lineTo(bx + 12, by + 8); ctx.lineTo(bx - 12, by + 8); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 24); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(bx + 1, by - 23); ctx.lineTo(bx + 15, by - 6); ctx.lineTo(bx + 1, by - 6); ctx.closePath(); ctx.fill();
+    }
     // 뛰어오르는 물고기
     var fp = (clock * 0.25) % 1;
     if (fp < 0.25) {
       var k = fp / 0.25, fx = g.shoreX * 0.62 + k * 40, fy = g.seaY + 4 - Math.sin(k * Math.PI) * 30;
       ctx.save(); ctx.translate(fx, fy); ctx.rotate(-Math.cos(k * Math.PI) * 0.9);
+      if (ok('fish')) { ctx.rotate(0.5); pic('fish', 0, 0, 30); ctx.restore(); return; }
       ctx.fillStyle = '#ff9f43';
       ctx.beginPath(); ctx.ellipse(0, 0, 9, 5, 0, 0, TWO_PI); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-15, -5); ctx.lineTo(-15, 5); ctx.closePath(); ctx.fill();
@@ -861,6 +897,7 @@
     });
     [0.66, 0.7, 0.88, 0.93, 0.74].forEach(function (fx, i) {
       var tx = W * fx, ty = landY(g, tx) + 6, ts = Math.min(W, H) * 0.022;
+      if (ok('pine')) { picOn('pine', tx, ty + 2, ts * 2.4); return; }
       ctx.fillStyle = '#3f7d3a';
       ctx.beginPath(); ctx.moveTo(tx, ty - ts * 2.6); ctx.lineTo(tx + ts, ty); ctx.lineTo(tx - ts, ty); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#6b4a2c'; ctx.fillRect(tx - 1.5, ty, 3, ts * 0.5);
@@ -896,7 +933,12 @@
     for (var x5 = W * 0.42; x5 <= W; x5 += 5) { var y5 = landY(g, x5) + 2; if (x5 === W * 0.42) ctx.moveTo(x5, y5); else ctx.lineTo(x5, y5); }
     ctx.stroke();
     // 꽃 · 풀잎
-    for (var f = 0; f < 12; f++) {
+    if (ok('flowers')) {
+      [0.45, 0.5, 0.57, 0.64].forEach(function (u, i) {
+        var fx = W * u, fy = landY(g, fx) + 4, k = 1 + Math.sin(clock * 2 + i) * 0.03 * (1 + trip.windK * 4);
+        ctx.save(); ctx.translate(fx, fy); ctx.transform(1, 0, (k - 1) * 3, 1, 0, 0); picOn('flowers', 0, 0, Math.min(W, H) * 0.07); ctx.restore();
+      });
+    } else for (var f = 0; f < 12; f++) {
       var fx = W * 0.44 + rndc(f, 8) * W * 0.24, fy = landY(g, fx) - 2, sway = Math.sin(clock * 2 + f) * (1 + trip.windK * 4);
       ctx.strokeStyle = '#4e9a3a'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + sway, fy - 8); ctx.stroke();
@@ -932,6 +974,13 @@
   }
 
   function drawVillage(g) {
+    if (ok('house1') && ok('house2')) {
+      [[0.6, 1, 'house1'], [0.665, 0.85, 'house2']].forEach(function (h) {
+        var x = W * h[0], y = landY(g, x) + 2, s = Math.min(W, H) * 0.035 * h[1];
+        picOn(h[2], x, y, s * 2.8);
+      });
+      return;
+    }
     [[0.6, 1], [0.66, 0.85]].forEach(function (h) {
       var x = W * h[0], y = landY(g, x) - 1, s = Math.min(W, H) * 0.035 * h[1];
       ctx.fillStyle = '#fff6e8'; ctx.fillRect(x - s, y - s * 1.3, s * 2, s * 1.3);
@@ -943,7 +992,7 @@
   }
 
   function drawRainbow(g) {
-    var cols = ['#ff4b4b', '#ff9f2e', '#ffe14b', '#5cd65c', '#4ba8ff', '#5b5bd6', '#a35bd6'];
+    var cols = ['#ff4b4b', '#ff9f2e', '#ffe14b', '#5cd65c', '#4ba8ff', '#5b6fd6'];   // 보라 띠는 뺌(사용자가 자주색을 아주 싫어함)
     var cx = W * 0.6, cy = g.fieldY + 10, r0 = Math.min(W * 0.3, H * 0.45);
     ctx.globalAlpha = trip.rainbow * 0.55;
     ctx.lineWidth = Math.max(4, r0 * 0.035);
@@ -978,6 +1027,8 @@
 
   // 작은 물방울 (친구들 · 구름 속) — 얼굴이 있습니다
   function drawMini(x, y, r, i) {
+    var mn = 'mini' + (i % 3 + 1);
+    if (ok(mn)) { pic(mn, x, y - r * 0.1, r * 2.3); return; }
     ctx.fillStyle = '#6fb6f0';
     dropPath(x, y, r);
     ctx.fill();
@@ -1035,6 +1086,16 @@
     ctx.save();
     ctx.translate(x, base);
     ctx.rotate(sway);
+    if (ok('tree')) {
+      var tim = CI.tree, tww = th * 1.05 * tim.naturalWidth / tim.naturalHeight;
+      ctx.drawImage(tim, -tww / 2, -th * 1.05, tww, th * 1.05);
+      if (trip.inTree) {     // 물관 — 나무 속을 지날 때 파랗게 빛남
+        ctx.strokeStyle = 'rgba(120,200,255,' + (0.6 + 0.3 * Math.sin(clock * 8)) + ')'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -th * 0.5); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
     var tw = Math.max(9, th * 0.1);
     var trunk = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0);
     trunk.addColorStop(0, '#6b4a2c'); trunk.addColorStop(1, '#9a6e44');
@@ -1061,6 +1122,13 @@
     if (k <= 0) return;
     var s = cloudSize() * k;
     var c = Math.round(255 - dark * 95);
+    if (ok('cloud') && ok('cloud-dark')) {
+      var cw = s * 2.9, by = Math.sin(clock * 1.3) * 2;
+      ctx.save(); ctx.translate(x, y + by); var sq = 1 + Math.sin(clock * 2) * 0.02; ctx.scale(sq, 1 / sq);
+      if (dark < 1) pic('cloud', 0, 0, cw);
+      if (dark > 0) { ctx.globalAlpha = Math.min(1, dark); pic('cloud-dark', 0, 0, cw); ctx.globalAlpha = 1; }
+      ctx.restore();
+    } else {
     var puffs = [[-0.9, 0.15, 0.55], [-0.3, -0.2, 0.7], [0.45, -0.05, 0.6], [1.0, 0.2, 0.45], [0, 0.3, 0.6]];
     // 아래 그늘
     ctx.fillStyle = 'rgba(' + (c - 50) + ',' + (c - 45) + ',' + (c - 30) + ',0.9)';
@@ -1071,6 +1139,7 @@
     ctx.beginPath();
     puffs.forEach(function (p) { ctx.arc(x + p[0] * s, y + p[1] * s, p[2] * s * 0.95, 0, TWO_PI); });
     ctx.fill();
+    }
     // 구름 속 아주 작은 물방울 알갱이
     ctx.fillStyle = 'rgba(90,160,230,0.45)';
     for (var i = 0; i < 16; i++) {
@@ -1101,7 +1170,23 @@
     ctx.translate(-x, -(y + r * 0.6));
     if (under) ctx.globalAlpha = 0.9;
     if (trip.mood === 'cold' && form !== 'vapor') ctx.translate(Math.sin(clock * 40) * 1.2, 0);
-    if (form === 'vapor') {
+    var dn = 'drop-' + (((clock % 3.1) < 0.12 && trip.mood !== 'dark' && trip.mood !== 'heavy') ? 'blink' : ({ happy: 'happy', hot: 'hot', cold: 'cold', heavy: 'heavy', wow: 'wow', dark: 'dark' }[trip.mood] || 'happy'));
+    if (form === 'vapor' && ok('drop-happy')) {
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(70,130,200,0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r * 1.15, 0, TWO_PI); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 0.3;
+      pic('drop-wow', x, y - r * 0.15, r * 1.6);
+      ctx.globalAlpha = 1;
+      tag('보이지 않는 수증기', x + r * 1.2 + 6, y + r * 0.8, { align: 'left', size: 11, bold: false });
+    } else if (form === 'snow' && ok('snow')) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(clock * 0.8) * 0.25);
+      pic('snow', 0, 0, r * 3); ctx.restore();
+    } else if (form !== 'vapor' && form !== 'snow' && ok(dn)) {
+      pic(dn, x, y - r * 0.15, r * 2.25);
+    } else if (form === 'vapor') {
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = 'rgba(70,130,200,0.85)';
       ctx.lineWidth = 2;
@@ -1280,8 +1365,13 @@
     ctx.fillStyle = '#f3f8ff';
     ctx.fillRect(0, 0, W, H);
     // 가스레인지·불
-    ctx.fillStyle = '#5a5f70';
-    ctx.fillRect(g.left - 20, g.bottom + 14, g.right - g.left + 40, 14);
+    if (ok('stove')) {
+      var sw = (g.right - g.left) * 0.5, sim = CI.stove;   // 버너 윗면이 냄비 바닥에 닿게
+      ctx.drawImage(sim, (g.left + g.right) / 2 - sw / 2, g.bottom - 2, sw, sw * sim.naturalHeight / sim.naturalWidth);
+    } else {
+      ctx.fillStyle = '#5a5f70';
+      ctx.fillRect(g.left - 20, g.bottom + 14, g.right - g.left + 40, 14);
+    }
     if (pot.fire) {
       for (var i = 0; i < 7; i++) {
         var fx = lerp(g.left + 20, g.right - 20, i / 6), fh = 14 + Math.random() * 8;
@@ -1314,7 +1404,10 @@
     // 뚜껑 + 얼음
     ctx.fillStyle = pot.ice ? '#cfe7ff' : '#dde6f2';
     ctx.fillRect(g.left - 10, g.lid - 8, g.right - g.left + 20, 8);
-    if (pot.ice) for (var c = 0; c < 4; c++) emoji('🧊', lerp(g.left + 20, g.right - 20, c / 3), g.lid - 22, 24);
+    if (pot.ice) for (var c = 0; c < 4; c++) {
+      var icx = lerp(g.left + 20, g.right - 20, c / 3);
+      if (ok('ice')) picOn('ice', icx, g.lid - 6, 30); else emoji('🧊', icx, g.lid - 22, 24);
+    }
     // 맺힌 물방울·떨어지는 방울
     ctx.fillStyle = '#4a9ad8';
     pot.drops.forEach(function (d) { ctx.beginPath(); ctx.arc(d.x, g.lid + d.r, d.r, 0, TWO_PI); ctx.fill(); });
