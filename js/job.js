@@ -612,7 +612,13 @@
     if (J.rIdx >= J.recList.length) return K.finish(K.state.stars, J.recList.length, '음식 ' + J.recList.length + '가지 중에 ' + K.state.stars + '가지를 한 번에 만들었어요!', 'daniland.best.job.chef');
     J.rec = J.recList[J.rIdx]; J.stack = []; J.phase = 'cook'; J.t = 0; J.firstTry = true;
     var opts = J.rec.steps.slice().concat(UI.shuffle(WRONG_FOOD.slice()).slice(0, 2));
-    K.ctrl(UI.shuffle(opts).map(function (t) { return { text: t, big: true, fn: function (b) { addFood(t, b); } }; }));
+    var bs = K.ctrl(UI.shuffle(opts).map(function (t) { return { text: t, big: true, cls: 'food', fn: function (b) { addFood(t, b); } }; }));
+    Array.prototype.forEach.call(bs, function (b) {   // 그림 글자와 낱말을 따로 — 폰에서는 위아래로 놓아 단추를 작게(주방을 덮었음)
+      var t = b.textContent, i = t.indexOf(' '), e = i > 0 && /[^\uAC00-\uD7A3]/.test(t.charAt(0)) ? t.slice(0, i) : '';
+      b.textContent = '';
+      if (e) { var se = document.createElement('span'); se.className = 'fe'; se.textContent = e; b.appendChild(se); }
+      var sw = document.createElement('span'); sw.className = 'fw'; sw.textContent = e ? t.slice(i + 1) : t; b.appendChild(sw);
+    });
     var t = J.rec.name + ' 주세요! 순서 쪽지를 보고 차례대로 눌러요.';
     K.label('🧾 ' + J.rec.e + ' ' + J.rec.name + ' — 차례: ' + J.rec.steps.map(function (s) { return s.split(' ').slice(-1)[0]; }).join(' → '));
     K.speak(t);
@@ -671,6 +677,8 @@
     if (J.phase === 'cook') Dani.bubble(ctx, bx, by, J.rec.name + ' 주세요!', -1, 1, W);
     // 도마 위
     var bc = P(r, BOARD.u, BOARD.v), bw = BOARD.w * r.w, done = J.phase === 'done';
+    var cv = K.el.ctrl;   // 세로 화면(폰)은 재료 단추 두 줄이 도마를 덮어서 음식을 단추 줄 위로 올림
+    if (W < H * 0.9 && cv && cv.offsetHeight) bc.y = Math.min(bc.y, H - cv.offsetHeight - 4 - bw * 0.12);   // put 의 y 는 그림 아래 끝
     var nm = dishImg(J.rec, J.stack.length, done, J.t);
     if (nm) {
       var pop = J.t < 0.25 ? 1 + 0.15 * (1 - J.t / 0.25) : 1, bob = done ? Math.abs(Math.sin(c * 4)) * 8 : 0;

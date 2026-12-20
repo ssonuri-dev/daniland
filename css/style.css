@@ -7333,3 +7333,10 @@ button {
   .bg-money img { width: 28px; height: 28px; }
   .bg-quest { font-size: 19px; }
 }
+
+/* 요리사 재료 단추 (js/job.js nextDish) — 폰에서 일곱 개가 주방을 다 덮어서, 그림 글자 위·낱말 아래로 네 개씩 두 줄 */
+.sci-ctrl .chip.food .fe { margin-right: 6px; }
+@media (max-width: 599px) {
+  .sci-ctrl .chip.big.food { display: inline-flex; align-items: center; width: calc((100% - 18px) / 4); min-width: 0; min-height: 64px; padding: 4px 2px; flex-direction: column; justify-content: center; gap: 2px; font-size: 14px; line-height: 1.15; word-break: keep-all; }
+  .sci-ctrl .chip.food .fe { margin: 0; font-size: 22px; line-height: 1; }
+}
