@@ -493,7 +493,7 @@
   }
   function drawSickSigns(b, c) {
     var id = J.pat.sick.id, s = b.s;
-    if (id === 'fever') {                       // 머리 위로 피어오르는 열 김
+    if (id === 'fever' && D.show !== 'temp') {  // 머리 위로 피어오르는 열 김
       ctx.strokeStyle = 'rgba(255,120,60,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
       for (var i = 0; i < 3; i++) {
         var ph = (c * 0.8 + i / 3) % 1, hx = b.cx + (i - 1) * s * 0.18, hy = b.y - ph * s * 0.25;
@@ -519,7 +519,7 @@
     var stp = J.pat.sick.steps[D.si], s = b.s, k = K.clamp((c - D.showT) / 1.4, 0, 1);
     if (D.show === 'temp') {                    // 체온계 숫자 — 환자 왼쪽(다니 쪽) 옆
       var v = (36 + (stp.temp - 36) * k).toFixed(1), hot = stp.temp >= 37.5 && k >= 1;
-      var bw = Math.max(96, s * 0.42), bh = Math.max(40, s * 0.16), tx = b.x - bw / 2 - s * 0.12, ty = spotXY(b, 'pit').y + s * 0.08;
+      var bw = Math.max(96, s * 0.42), bh = Math.max(40, s * 0.16), tx = b.cx, ty = Math.max(bh / 2 + 6, b.y - bh * 0.2);   // 머리 위 — 옆에 두면 다니에 가림
       ctx.fillStyle = '#fff'; ctx.strokeStyle = hot ? '#ff6b6b' : '#5cb85c'; ctx.lineWidth = 3;
       K.rr(tx - bw / 2, ty - bh / 2, bw, bh, bh * 0.3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = hot ? '#e03131' : '#2b8a3e'; ctx.font = 'bold ' + Math.round(bh * 0.6) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -588,7 +588,6 @@
         ctx.beginPath(); ctx.arc(sp.x, sp.y, b.s * (0.06 + pr * 0.1), 0, K.TWO_PI); ctx.stroke();
         drawGlow(sp.x, sp.y, b.s * 0.1, 'rgba(255,230,80,A)', 0.5);
       }
-      if (J.phase === 'show') drawShow(b, c);
       if (b.happy) {                            // 칭찬 스티커가 다니 손에서 가슴으로
         var hp = Dani.hand(g.dx, g.foot, g.dh, 'r', false, 'doctor'), ch = spotXY(b, 'chest'), sk = K.clamp((c - D.healT) / 0.6, 0, 1), e2 = 1 - Math.pow(1 - sk, 3);
         drawSticker(J.pat.sticker, K.lerp(hp.x, ch.x, e2), K.lerp(hp.y, ch.y, e2) - Math.sin(sk * Math.PI) * 40, b.s * (0.3 - 0.1 * e2));
@@ -596,6 +595,7 @@
       if (J.phase === 'in' && J.t >= 0.8 || J.phase === 'pick' && D.si === 0) Dani.bubble(ctx, b.cx - b.s * 0.3, b.y - 10, J.pat.sick.say, -1, 1, W);
     }
     K.dani(g.dx, g.foot, g.dh, 1, { costume: 'doctor' });
+    if (J.pat && J.phase === 'show') drawShow(patBox(), c);   // 진찰 결과는 다니보다 위에
     if (J.pat && D.tool) drawTool(D.tool, patBox());
   }
 
