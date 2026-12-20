@@ -654,6 +654,45 @@
     if (rec.id === 'gimbap') return done ? (t < 0.9 ? 'gimbap-6' : 'gimbap-7') : 'gimbap-' + Math.min(n, 6);
     return rec.id + '-' + Math.min(n, 5);
   }
+  // 순서 쪽지 — 재료 그림을 차례대로(낱말 그림 art/study, 없는 것은 도마 위 단계 그림), 넣은 것은 체크 · 다음 것은 반짝
+  var STEP_PIC = {
+    '김': 'job/gimbap-1', '🍚 밥': 'art/study/rice', '🥕 당근': 'art/study/carrot', '🥚 달걀': 'art/study/egg', '🥒 오이': 'art/study/cucumber', '🌀 돌돌 말기': 'job/gimbap-6',
+    '🍞 빵': 'art/study/bread', '🥬 상추': 'job/sandwich-2', '🍅 토마토': 'art/study/tomato', '🧀 치즈': 'art/study/cheese', '🍞 빵 덮기': 'job/sandwich-5',
+    '⚪ 반죽': 'job/pizza-1', '🍅 토마토소스': 'job/pizza-2', '🍄 버섯': 'art/study/mushroom', '🔥 오븐에 굽기': 'job/pizza-5'
+  };
+  var PIC = {};
+  function pic(path) { if (!PIC[path]) { var im = new Image(); im.src = path + '.webp'; PIC[path] = im; } return PIC[path]; }
+  Object.keys(STEP_PIC).forEach(function (k) { pic(STEP_PIC[k]); });
+  function drawNote(W, H, c) {
+    var steps = J.rec.steps, n = steps.length, cell = K.clamp((W - 44) / n, 40, 66), gap = cell * 0.12;
+    var nw = n * cell + 24, nh = cell + 22, x = W / 2 - nw / 2, y = 10;
+    ctx.save(); ctx.translate(W / 2, y + nh / 2); ctx.rotate(-0.012); ctx.translate(-W / 2, -(y + nh / 2));
+    ctx.fillStyle = 'rgba(80,50,20,0.18)'; K.rr(x + 3, y + 4, nw, nh, 10); ctx.fill();
+    ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = '#e3d3b8'; ctx.lineWidth = 2; K.rr(x, y, nw, nh, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,200,120,0.75)'; ctx.fillRect(W / 2 - 22, y - 6, 44, 14);   // 붙인 테이프
+    steps.forEach(function (t, i) {
+      var cx = x + 12 + cell * (i + 0.5), cy = y + 11 + cell / 2, sz = cell - gap * 2, im = pic(STEP_PIC[t] || '');
+      var did = i < J.stack.length, now = i === J.stack.length && J.phase === 'cook';
+      if (now) { var pr = (c % 1); ctx.fillStyle = 'rgba(255,214,80,' + (0.35 + 0.25 * Math.sin(c * 6)) + ')'; ctx.beginPath(); ctx.arc(cx, cy, sz * 0.58 + pr * 2, 0, K.TWO_PI); ctx.fill(); }
+      if (ok(im)) {
+        var k = sz / Math.max(im.naturalWidth, im.naturalHeight), b = now ? 1 + 0.06 * Math.sin(c * 6) : 1;
+        if (did) ctx.globalAlpha = 0.45;
+        ctx.drawImage(im, cx - im.naturalWidth * k * b / 2, cy - im.naturalHeight * k * b / 2, im.naturalWidth * k * b, im.naturalHeight * k * b);
+        ctx.globalAlpha = 1;
+      }
+      if (did) {                                   // 넣은 것 — 초록 체크
+        var r = sz * 0.22, kx = cx + sz * 0.28, ky = cy + sz * 0.26;
+        ctx.fillStyle = '#4caf50'; ctx.beginPath(); ctx.arc(kx, ky, r, 0, K.TWO_PI); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, r * 0.3); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(kx - r * 0.45, ky); ctx.lineTo(kx - r * 0.1, ky + r * 0.38); ctx.lineTo(kx + r * 0.5, ky - r * 0.35); ctx.stroke();
+      }
+      if (i < n - 1) {                             // 차례 화살표
+        var ax = x + 12 + cell * (i + 1), ah = Math.max(4, cell * 0.08);
+        ctx.fillStyle = '#c9a77c'; ctx.beginPath(); ctx.moveTo(ax - ah * 0.6, cy - ah); ctx.lineTo(ax + ah * 0.7, cy); ctx.lineTo(ax - ah * 0.6, cy + ah); ctx.closePath(); ctx.fill();
+      }
+    });
+    ctx.restore();
+  }
   function drawChef() {
     var g = geom(), W = g.W, H = g.H, c = K.clock();
     var r = fit('kitchen', W, H, BOARD.u, 0.6, 0.55, 0.55);
@@ -687,6 +726,7 @@
       if (done) for (var h = 0; h < 3; h++) { var ph = (c * 0.6 + h / 3) % 1; K.emoji('✨', bc.x + (h - 1) * bw * 0.25, bc.y - bw * 0.3 - ph * 30, 22); }
     }
     K.dani(g.dx, g.foot, g.dh, 1, { wear: 'chef', hold: { e: '🥄', hand: 'r', size: 160, rot: -0.4 } });
+    drawNote(W, H, c);
   }
 
   /* ===== 👮 경찰관 ===== */
