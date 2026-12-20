@@ -9,7 +9,7 @@
  *
  * 놀이
  *   fire   : 🚒 소방관 — 건물 창문에 난 불을 눌러 물을 뿌려 끕니다(불마다 세 번). 열 개를 끄면 끝 (해냄 🏆)
- *   doctor : 🩺 의사 — 동물 환자의 아픈 곳을 듣고 알맞은 도구를 고릅니다(체온계·청진기·반창고·귀 보는 불빛·주사). 여섯 환자 ⭐
+ *   doctor : 🩺 의사 — 동물 환자 다섯을 먼저 살펴보고(진찰) 고칩니다(치료). 도구를 골라 몸의 알맞은 곳에 끌어다 댐, 다 나으면 칭찬 스티커 ⭐
  *   chef   : 🍳 요리사 — 주문받은 김밥·샌드위치·피자를 차례대로 재료를 얹어 만듭니다. 세 그릇 ⭐ (틀린 재료나 순서면 다시)
  *   police : 👮 경찰관 — 길 잃은 아이를 설명(모자 색·든 것·옷 색)만 듣고 찾아 엄마에게 데려다줍니다. 다섯 번 ⭐
  *   quiz   : 열 문제
@@ -18,16 +18,6 @@
 
 (function () {
   var PATIENTS = ['dog', 'cat', 'rabbit', 'bear', 'panda', 'pig', 'fox', 'koala'];   // 그림 job/<이름>-sick.webp · -happy.webp
-  var SICK = [
-    { id: 'fever', say: '열이 나요. 몸이 뜨거워요.', tool: '🌡️ 체온계', why: '체온계로 열이 얼마나 나는지 재요. 37.5도가 넘으면 열이 나는 거예요.' },
-    { id: 'cough', say: '콜록콜록, 기침이 나요.', tool: '🩺 청진기', why: '청진기로 가슴 속 숨소리를 들어 봐요.' },
-    { id: 'scrape', say: '넘어져서 무릎이 까졌어요.', tool: '🩹 반창고', why: '상처를 깨끗이 닦고 반창고를 붙여요.' },
-    { id: 'ear', say: '귀가 아파요.', tool: '🔦 귀 보는 불빛', why: '작은 불빛으로 귀 속을 비춰 봐요.' },
-    { id: 'shot', say: '예방주사 맞으러 왔어요.', tool: '💉 주사', why: '예방주사를 맞으면 병에 잘 걸리지 않아요. 따끔하지만 금방 괜찮아요.' }
-  ];
-  var TOOLS = ['🌡️ 체온계', '🩺 청진기', '🩹 반창고', '🔦 귀 보는 불빛', '💉 주사'];
-  var TOOL_IMG = { '🌡️ 체온계': 'tool-thermo', '🩺 청진기': 'tool-stetho', '🩹 반창고': 'tool-bandage', '🔦 귀 보는 불빛': 'tool-ear', '💉 주사': 'tool-shot' };
-
   var RECIPES = [
     { id: 'gimbap', name: '김밥', e: '🥢', by: 'kid-boy-none.webp', steps: ['김', '🍚 밥', '🥕 당근', '🥚 달걀', '🥒 오이', '🌀 돌돌 말기'] },
     { id: 'sandwich', name: '샌드위치', e: '🥪', by: 'mom', steps: ['🍞 빵', '🥬 상추', '🍅 토마토', '🧀 치즈', '🍞 빵 덮기'] },
@@ -70,7 +60,8 @@
       { id: 'quiz', name: '퀴즈', art: 'art/english/quiz.webp', icon: '❓', desc: '열 문제를 풀어요', best: 'stars' }
     ],
     quiz: QUIZ, quizBg: ['#eef6ff', '#dbeaff'], quizScene: { wide: 'art/quiz/job-wide.webp', tall: 'art/quiz/job-tall.webp' },
-    start: start, step: step, draw: draw, tap: tap
+    start: start, step: step, draw: draw, tap: tap,
+    down: function (x, y) { return docDown(x, y); }, move: function (x, y) { docMove(x, y); }, up: function (x, y) { docUp(x, y); }
   });
   var ctx = K.ctx;
   Dani.preload('doctor');
@@ -225,14 +216,91 @@
     K.dani(g.dx, g.foot, g.dh, 1, { wear: 'fire', hold: { e: '🧯', hand: 'r', size: 170, rot: -0.3 } });
   }
 
-  /* ===== 🩺 의사 ===== */
-  var PATS = 6;
+  /* ===== 🩺 의사 (2026-12-20 다시 만듦 — 사용자: '너무 단순함 · 청진기·체온계가 환자를 가림') =====
+     환자마다 두 걸음: 먼저 살펴보고(진찰) 그다음 고칩니다(치료). 걸음마다 도구 셋 중 하나를 고르고, 그 도구를 끌어서 몸의 알맞은 곳에 댑니다
+     (그 자리를 톡 눌러도 됨 · 다른 곳에 놓으면 제자리가 반짝). 도구는 그 자리에 작게 머물러 얼굴을 가리지 않습니다.
+     진찰하면 결과가 보입니다 — 체온계 숫자가 올라가고, 청진기로 쿵쿵 심장·쌕쌕 숨소리(WebAudio), 불빛으로 본 귀 속은 돋보기 동그라미.
+     다 나으면 칭찬 스티커를 붙여 주고, 다섯 친구를 다 고치면 나은 친구들이 줄지어 인사합니다.
+     ⭐ 는 두 걸음 모두 도구를 한 번에 고른 환자 수. 도구 그림은 job/tool-*.webp, 스티커는 job/sticker-*.webp */
+  // tip: 그림에서 몸에 닿는 끝(너비·높이 비율) · flip: 좌우 뒤집기 · rot: 기울이기 — 도구 몸통이 얼굴 쪽(위)이 아니라 다니 쪽(왼쪽)으로 눕게
+  var DTOOL = {
+    thermo:    { n: '체온계',        tip: [0.05, 0.95], flip: true, rot: -0.8 },
+    stetho:    { n: '청진기',        tip: [0.75, 0.65], rot: -0.6 },
+    ear:       { n: '귀 보는 불빛',   tip: [0.08, 0.18], flip: true },
+    disinfect: { n: '소독약',        tip: [0.92, 0.08] },
+    patch:     { n: '열 내림 패치',   tip: [0.5, 0.5], size: 0.24 },
+    syrup:     { n: '기침약',        tip: [0.6, 0.88], rot: -0.9, size: 0.26 },
+    eardrop:   { n: '귀약',          tip: [0.07, 0.95], flip: true },
+    bandage:   { n: '반창고',        tip: [0.5, 0.5], size: 0.2 },
+    shot:      { n: '주사',          tip: [0.12, 0.95], flip: true, rot: -0.8 }
+  };
+  var CASES = [
+    { id: 'fever', say: '열이 나요. 몸이 뜨거워요.', steps: [
+      { tool: 'thermo', spot: 'pit', put: '체온계를 겨드랑이에 대요.', show: 'temp', temp: 38.5, found: '38.5도! 37.5도가 넘으면 열이 나는 거예요.' },
+      { tool: 'patch', spot: 'brow', put: '열 내림 패치를 이마에 붙여요.', found: '이마가 시원해졌어요.' }] },
+    { id: 'cough', say: '콜록콜록, 기침이 나요.', steps: [
+      { tool: 'stetho', spot: 'chest', put: '청진기를 가슴에 대요.', show: 'sound', found: '쿵쿵 심장 소리, 쌕쌕 숨소리가 들려요.' },
+      { tool: 'syrup', spot: 'mouth', put: '기침약을 먹여 줘요.', found: '꿀꺽! 이제 기침이 멎을 거예요.' }] },
+    { id: 'ear', say: '귀가 아파요.', steps: [
+      { tool: 'ear', spot: 'ear', put: '불빛으로 귀 속을 비춰요.', show: 'zoom', found: '귀 속이 빨갛게 부었어요.' },
+      { tool: 'eardrop', spot: 'ear', put: '귀약을 똑똑 넣어 줘요.', found: '이제 귀가 덜 아플 거예요.' }] },
+    { id: 'scrape', say: '넘어져서 무릎이 까졌어요.', steps: [
+      { tool: 'disinfect', spot: 'knee', put: '소독약으로 상처를 닦아요.', show: 'clean', found: '깨끗해졌어요. 나쁜 균이 못 들어가요.' },
+      { tool: 'bandage', spot: 'knee', put: '반창고를 붙여요.', found: '상처를 덮었어요.' }] },
+    { id: 'shot', say: '예방주사 맞으러 왔어요.', steps: [
+      { tool: 'thermo', spot: 'pit', put: '체온계를 겨드랑이에 대요.', show: 'temp', temp: 36.5, found: '36.5도, 열이 없어요. 주사를 맞아도 돼요.' },
+      { tool: 'shot', spot: 'arm', put: '주사를 팔에 놓아요.', found: '따끔! 예방주사를 맞으면 병에 잘 안 걸려요.' }] }
+  ];
+  // 환자 그림 위 자리 (그림 너비·높이 비율, 2026-12-20 그림 위에 칸을 그려 잼) — 그림을 바꾸면 다시 재세요. 화면 왼쪽(다니 쪽)의 귀·팔·다리
+  var SPOTS = {
+    dog:    { brow: [0.42, 0.26], mouth: [0.41, 0.52], ear: [0.08, 0.33], chest: [0.42, 0.68], pit: [0.27, 0.68], arm: [0.56, 0.74], knee: [0.22, 0.85] },
+    cat:    { brow: [0.47, 0.28], mouth: [0.47, 0.53], ear: [0.15, 0.14], chest: [0.47, 0.70], pit: [0.30, 0.72], arm: [0.60, 0.75], knee: [0.15, 0.87] },
+    rabbit: { brow: [0.40, 0.33], mouth: [0.37, 0.59], ear: [0.18, 0.10], chest: [0.40, 0.73], pit: [0.25, 0.73], arm: [0.55, 0.76], knee: [0.15, 0.87] },
+    bear:   { brow: [0.40, 0.26], mouth: [0.37, 0.53], ear: [0.08, 0.08], chest: [0.40, 0.70], pit: [0.22, 0.72], arm: [0.60, 0.74], knee: [0.13, 0.85] },
+    panda:  { brow: [0.40, 0.25], mouth: [0.38, 0.55], ear: [0.08, 0.08], chest: [0.40, 0.70], pit: [0.25, 0.72], arm: [0.58, 0.74], knee: [0.15, 0.87] },
+    pig:    { brow: [0.43, 0.25], mouth: [0.42, 0.55], ear: [0.10, 0.14], chest: [0.43, 0.70], pit: [0.28, 0.72], arm: [0.60, 0.74], knee: [0.18, 0.87] },
+    fox:    { brow: [0.38, 0.26], mouth: [0.35, 0.53], ear: [0.10, 0.10], chest: [0.38, 0.70], pit: [0.20, 0.74], arm: [0.52, 0.76], knee: [0.17, 0.87] },
+    koala:  { brow: [0.40, 0.25], mouth: [0.40, 0.55], ear: [0.08, 0.20], chest: [0.40, 0.70], pit: [0.22, 0.72], arm: [0.58, 0.76], knee: [0.18, 0.87] }
+  };
+  var STICKERS = ['sticker-star', 'sticker-heart', 'sticker-smile'];
+  Object.keys(DTOOL).forEach(function (k) { img('tool-' + k); });
+  STICKERS.forEach(img);
+  var PATS = CASES.length;
+
+  // 심장 소리·숨소리 — 짧게 만들어 냄 (소리 파일 없음)
+  var AC = null;
+  function ac() {
+    if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  }
+  function heartbeat(n) {
+    var a = ac(); if (!a) return;
+    for (var i = 0; i < n * 2; i++) {
+      var t = a.currentTime + 0.05 + Math.floor(i / 2) * 0.8 + (i % 2) * 0.24;
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.14);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i % 2 ? 0.5 : 0.8, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.2);
+    }
+  }
+  function wheeze(n) {
+    var a = ac(); if (!a) return;
+    var len = Math.floor(a.sampleRate * 0.9), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (var k = 0; k < n; k++) {
+      var t = a.currentTime + 0.05 + k * 1.1, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = buf; f.type = 'bandpass'; f.frequency.setValueAtTime(1500, t); f.frequency.linearRampToValueAtTime(2100, t + 0.8); f.Q.value = 9;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.35, t + 0.3); g.gain.linearRampToValueAtTime(0.0001, t + 0.85);
+      src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t + 0.9);
+    }
+  }
+
+  var D = { si: 0, tool: null, seq: 0, done: [], miss: 0, hint: 0, show: null, showT: 0, parade: false, healT: 0 };
   function startDoctor() {
     var animals = UI.shuffle(PATIENTS.slice());
-    J.patList = [];
-    for (var i = 0; i < PATS; i++) J.patList.push({ e: animals[i], sick: SICK[i % SICK.length] });
-    J.patList = UI.shuffle(J.patList);
-    J.pIdx = -1;
+    J.patList = UI.shuffle(CASES.slice()).map(function (c, i) { return { e: animals[i], sick: c, sticker: STICKERS[i % STICKERS.length] }; });
+    J.pIdx = -1; D.parade = false;
     K.score('⭐ 0');
     K.say('어디가 아파서 왔어요?', 'jump');
     nextPatient();
@@ -240,58 +308,295 @@
   function nextPatient() {
     J.pIdx += 1;
     K.bar(J.pIdx / PATS);
-    if (J.pIdx >= PATS) return K.finish(K.state.stars, PATS, '친구 ' + PATS + '명 중에 ' + K.state.stars + '명을 한 번에 도와줬어요!', 'daniland.best.job.doctor');
+    D.seq += 1;
+    if (J.pIdx >= PATS) return startParade();
     J.pat = J.patList[J.pIdx]; J.phase = 'in'; J.t = 0; J.firstTry = true;
-    var right = J.pat.sick.tool;
-    var opts = [right].concat(UI.shuffle(TOOLS.filter(function (t) { return t !== right; })).slice(0, 2));
-    K.ctrl(UI.shuffle(opts).map(function (t) { return { text: t, big: true, fn: function (b) { useTool(t === right, b); } }; }));
-    K.label('🩺 ' + J.pat.sick.say + ' — 무엇으로 도와줄까요?');
-    K.speak(J.pat.sick.say + ' 어떤 도구로 도와줄까요?');
+    D.si = 0; D.done = []; D.tool = null; D.show = null;
+    K.speak(J.pat.sick.say, function () { if (J.phase === 'in') askTool(); });
+    K.label(J.pat.sick.say);
+    setTimeout(function () { if (J.phase === 'in' && J.t > 0.8) askTool(); }, 2600);
   }
-  function useTool(ok, btn) {
-    if (J.phase !== 'in') return;
+  // 도구 고르기 — 이 걸음의 도구 + 다른 환자의 도구 둘 (같은 환자의 다른 걸음 도구는 빼서 헷갈리지 않게)
+  function askTool() {
+    if (J.phase !== 'in' && J.phase !== 'next') return;
+    J.phase = 'pick';
+    var stp = J.pat.sick.steps[D.si], mine = J.pat.sick.steps.map(function (s) { return s.tool; });
+    var others = UI.shuffle(Object.keys(DTOOL).filter(function (k) { return mine.indexOf(k) < 0; })).slice(0, 2);
+    var opts = UI.shuffle([stp.tool].concat(others));
+    var bs = K.ctrl(opts.map(function (k) { return { text: DTOOL[k].n, big: true, fn: function (b) { pickTool(k, b); } }; }));
+    Array.prototype.forEach.call(bs, function (b, i) {
+      var im = document.createElement('img');
+      im.src = 'job/tool-' + opts[i] + '.webp'; im.alt = '';
+      im.style.cssText = 'height:34px;width:auto;vertical-align:middle;margin-right:6px';
+      b.insertBefore(im, b.firstChild);
+    });
+    var q = D.si === 0 ? '무엇으로 살펴볼까요?' : '무엇으로 고쳐 줄까요?';
+    K.label(q);
+    K.speak(q);
+  }
+  function pickTool(k, btn) {
+    if (J.phase !== 'pick') return;
     if (window.TTS) TTS.cancel();
-    if (!ok) { J.firstTry = false; btn.disabled = true; if (window.SFX) SFX.wrong(); K.say('이건 아니야', 'shake'); return; }
-    Array.prototype.forEach.call(K.el.ctrl.children, function (b) { b.disabled = true; });
-    btn.classList.add('picked');
-    J.phase = 'heal'; J.t = 0;
+    var stp = J.pat.sick.steps[D.si];
+    if (k !== stp.tool) { J.firstTry = false; btn.disabled = true; if (window.SFX) SFX.wrong(); K.say('이건 아니야', 'shake'); return; }
+    if (window.SFX) SFX.correct();
+    K.ctrl([]);
+    var g = geom(), hp = Dani.hand(g.dx, g.foot, g.dh, 'r', false, 'doctor');
+    D.tool = { k: k, x: hp.x + 30, y: hp.y - 20, hx: hp.x + 30, hy: hp.y - 20, drag: false, fly: null, at: false };
+    D.miss = 0; D.hint = 0;
+    J.phase = 'drag';
+    K.label(stp.put.replace(/\.$/, '') + ' — 끌어서 대 봐요');
+    K.speak(stp.put);
+  }
+  // 환자 그림 칸과 몸 위 자리 (화면 좌표)
+  function patBox() {
+    var g = geom(), r = fit('clinic', g.W, g.H, BED.u, 0.6, 0.66, 0.55), seat = P(r, BED.u, BED.v);
+    var s = Math.min(0.36 * r.h, g.H * 0.5), happy = J.phase === 'heal' || J.phase === 'healed';
+    var inK = J.phase === 'in' ? K.clamp(J.t / 0.8, 0, 1) : 1;
+    var hop = inK < 1 ? Math.abs(Math.sin(J.t * 12)) * s * 0.06 : (happy ? Math.abs(Math.sin(K.clock() * 6)) * s * 0.08 : 0);
+    var im = img(J.pat.e + (happy ? '-happy' : '-sick')), ar = ok(im) ? im.naturalWidth / im.naturalHeight : 0.85;
+    var px = K.lerp(g.W + s * 0.6, seat.x, inK), w = s * ar;
+    return { r: r, seat: seat, s: s, x: px - w / 2, y: seat.y - hop - s, w: w, h: s, cx: px, bottom: seat.y - hop, happy: happy };
+  }
+  function spotXY(b, name) { var u = SPOTS[J.pat.e][name]; return { x: b.x + u[0] * b.w, y: b.y + u[1] * b.h }; }
+  function toolSize(b, k) { return b.s * (DTOOL[k].size || 0.3); }
+  function nearTool(x, y) {
+    var t = D.tool; if (!t) return false;
+    var b = patBox(), sz = toolSize(b, t.k) * 1.3;
+    return Math.abs(x - t.x) < Math.max(44, sz * 0.7) && Math.abs(y - t.y) < Math.max(44, sz * 0.7);
+  }
+  function docDown(x, y) {
+    if (J.job !== 'doctor' || J.phase !== 'drag' || !D.tool || D.tool.fly) return false;
+    var b = patBox(), sp = spotXY(b, J.pat.sick.steps[D.si].spot);
+    if (Math.hypot(x - sp.x, y - sp.y) < Math.max(40, b.s * 0.13)) { flyTo(sp.x, sp.y, true); return false; }   // 그 자리를 톡 — 도구가 날아감
+    if (!nearTool(x, y)) return false;
+    D.tool.drag = true; D.tool.ox = D.tool.x - x; D.tool.oy = D.tool.y - y;
+    if (window.SFX) SFX.tap();
+    return true;
+  }
+  function docMove(x, y) {
+    if (J.job !== 'doctor' || !D.tool || !D.tool.drag) return;
+    D.tool.x = x + D.tool.ox; D.tool.y = y + D.tool.oy;
+  }
+  function docUp(x, y) {
+    if (J.job !== 'doctor' || !D.tool || !D.tool.drag) return;
+    D.tool.drag = false;
+    var b = patBox(), sp = spotXY(b, J.pat.sick.steps[D.si].spot), tip = toolTip(b, D.tool);
+    if (Math.hypot(tip.x - sp.x, tip.y - sp.y) < Math.max(48, b.s * 0.16) || Math.hypot(D.tool.x - sp.x, D.tool.y - sp.y) < Math.max(48, b.s * 0.16)) return flyTo(sp.x, sp.y, true);
+    // 다른 곳 — 벌주지 않고 제자리를 반짝여 알려 줌, 도구는 다니 손으로
+    if (Math.hypot(D.tool.x - D.tool.hx, D.tool.y - D.tool.hy) > 40) {
+      D.miss += 1; D.hint = K.clock();
+      K.say('여기가 아니야', 'shake');
+    }
+    D.tool.fly = { x0: D.tool.x, y0: D.tool.y, x1: D.tool.hx, y1: D.tool.hy, t: 0, land: false };
+  }
+  // 도구 그림에서 몸에 닿는 끝 — 끌 때 손가락은 도구 가운데, 닿는 것은 끝
+  function toolTip(b, t) {
+    var d = DTOOL[t.k], im = img('tool-' + t.k), sz = toolSize(b, t.k) * (t.at ? 1 : 1.3);
+    if (!ok(im)) return { x: t.x, y: t.y };
+    var k = sz / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var o = tipOff(d, w, h);
+    return { x: t.x + o.x, y: t.y + o.y };
+  }
+  // 그림 가운데에서 끝까지 (기울인 것 포함)
+  function tipOff(d, w, h) {
+    var u = d.flip ? 1 - d.tip[0] : d.tip[0], ox = (u - 0.5) * w, oy = (d.tip[1] - 0.5) * h, a = d.rot || 0;
+    return { x: ox * Math.cos(a) - oy * Math.sin(a), y: ox * Math.sin(a) + oy * Math.cos(a) };
+  }
+  function flyTo(x, y, land) {
+    var t = D.tool, b = patBox(), d = DTOOL[t.k], im = img('tool-' + t.k), sz = toolSize(b, t.k);
+    var cx = x, cy = y;
+    if (ok(im)) {                 // 끝이 그 자리에 오도록 그림 가운데를 옮김
+      var k = sz / Math.max(im.naturalWidth, im.naturalHeight), o = tipOff(d, im.naturalWidth * k, im.naturalHeight * k);
+      cx = x - o.x; cy = y - o.y;
+    }
+    t.fly = { x0: t.x, y0: t.y, x1: cx, y1: cy, t: 0, land: land };
+  }
+  function stepDoctor(dt) {
+    var t = D.tool;
+    if (t && t.fly) {
+      t.fly.t = Math.min(1, t.fly.t + dt / 0.35);
+      var e = 1 - Math.pow(1 - t.fly.t, 3);
+      t.x = K.lerp(t.fly.x0, t.fly.x1, e); t.y = K.lerp(t.fly.y0, t.fly.y1, e);
+      if (t.fly.t >= 1) { var land = t.fly.land; t.fly = null; if (land) applyTool(); }
+    }
+  }
+  // 도구가 자리에 닿음 — 진찰이면 결과를 보여 주고, 치료면 그 걸음을 마침
+  function applyTool() {
+    var stp = J.pat.sick.steps[D.si], seq = D.seq;
+    D.tool.at = true; J.phase = 'show'; D.show = stp.show || null; D.showT = K.clock();
+    var wait = 300;
+    if (stp.show === 'sound') { heartbeat(3); setTimeout(function () { if (seq === D.seq) wheeze(2); }, 2500); wait = 1400; }
+    else if (stp.show === 'temp') wait = 1700;
+    else if (stp.show === 'zoom' || stp.show === 'clean') wait = 800;
+    if (window.SFX && !stp.show) SFX.pop();
+    K.label(stp.found);
+    setTimeout(function () {
+      if (seq !== D.seq) return;
+      K.speak(stp.found, function () { if (seq === D.seq) stepDone(); });
+    }, wait);
+  }
+  function stepDone() {
+    if (J.phase !== 'show') return;
+    var stp = J.pat.sick.steps[D.si];
+    D.done.push({ tool: D.tool.k, spot: stp.spot, stay: stp.tool === 'patch' || stp.tool === 'bandage' });
+    D.tool = null; D.show = null;
+    D.si += 1;
+    if (D.si < J.pat.sick.steps.length) { J.phase = 'next'; return askTool(); }
+    heal();
+  }
+  function heal() {
+    J.phase = 'heal'; D.healT = K.clock();
     if (J.firstTry) { K.state.stars += 1; UI.confettiAt(K.el.stage); }
     if (window.SFX) SFX.correct();
     K.score('⭐ ' + K.state.stars);
-    K.say('다 나았어!', 'cheer');
-    K.label('✅ ' + J.pat.sick.why);
-    K.speak(J.pat.sick.why, function () { K.ctrl([{ text: J.pIdx + 1 >= PATS ? '진료 끝 ▶' : '다음 환자 ▶', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); nextPatient(); } }]); });
+    K.say('다 나았어! 칭찬 스티커!', 'cheer');
+    K.label('다 나았어요!');
+    var seq = D.seq;
+    K.speak('다 나았어요! 칭찬 스티커를 붙여 줘요.', function () {
+      if (seq !== D.seq) return;
+      K.ctrl([{ text: J.pIdx + 1 >= PATS ? '진료 끝' : '다음 친구', big: true, go: true, fn: function () { if (window.SFX) SFX.tap(); nextPatient(); } }]);
+    });
   }
+  // 다 고친 뒤 — 나은 친구들이 줄지어 인사
+  function startParade() {
+    J.phase = 'parade'; D.parade = true; J.t = 0; J.pat = null;
+    K.ctrl([]);
+    K.say('모두 다 나았어!', 'cheer');
+    K.label('고마워요, 다니 선생님!');
+    var seq = D.seq;
+    K.speak('고마워요, 다니 선생님!', function () {
+      setTimeout(function () {
+        if (seq !== D.seq) return;
+        K.finish(K.state.stars, PATS, '친구 ' + PATS + '명 중에 ' + K.state.stars + '명을 한 번에 도와줬어요!', 'daniland.best.job.doctor');
+      }, 1500);
+    });
+  }
+
   // 진찰실 그림(job/clinic.webp)의 침대 — 환자가 앉는 자리(가운데 u · 시트 윗면 v)
   var BED = { u: 0.70, v: 0.635 };
+  function drawTool(t, b) {
+    var im = img('tool-' + t.k); if (!ok(im)) return;
+    var sz = toolSize(b, t.k) * (t.at ? 1 : 1.3), k = sz / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    var bob = !t.at && !t.drag && !t.fly ? Math.sin(K.clock() * 4) * 4 : 0;
+    ctx.save(); ctx.translate(t.x, t.y + bob);
+    if (DTOOL[t.k].rot) ctx.rotate(DTOOL[t.k].rot);
+    if (DTOOL[t.k].flip) ctx.scale(-1, 1);
+    if (t.drag) { ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6; }
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  function drawGlow(x, y, r, col, a) {
+    var gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, K.TWO_PI); ctx.fill();
+  }
+  function drawSickSigns(b, c) {
+    var id = J.pat.sick.id, s = b.s;
+    if (id === 'fever') {                       // 머리 위로 피어오르는 열 김
+      ctx.strokeStyle = 'rgba(255,120,60,0.75)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (var i = 0; i < 3; i++) {
+        var ph = (c * 0.8 + i / 3) % 1, hx = b.cx + (i - 1) * s * 0.18, hy = b.y - ph * s * 0.25;
+        ctx.globalAlpha = 1 - ph; ctx.beginPath();
+        for (var q = 0; q <= 10; q++) { var yy = hy - q * 3; ctx[q ? 'lineTo' : 'moveTo'](hx + Math.sin(q * 0.9 + c * 5) * 5, yy); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    } else if (id === 'cough' && J.pat.sick.steps.length > D.done.length) {   // 콜록 — 입에서 나오는 작은 김
+      var m = spotXY(b, 'mouth'), ph2 = (c * 0.9) % 1;
+      ctx.strokeStyle = 'rgba(150,170,190,' + (0.8 * (1 - ph2)) + ')'; ctx.lineWidth = 2.5;
+      for (var j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(m.x - s * (0.08 + ph2 * 0.25), m.y + (j - 1) * s * 0.05, s * (0.03 + ph2 * 0.03), 0, K.TWO_PI); ctx.stroke(); }
+    } else if (id === 'ear' && D.done.length < 2) {
+      var e = spotXY(b, 'ear'); drawGlow(e.x, e.y, s * 0.12, 'rgba(255,60,60,A)', 0.35 + 0.2 * Math.sin(c * 5));
+    }
+    if (id === 'scrape') {                      // 까진 무릎 — 닦으면 연해지고, 반창고면 덮임
+      var kn = spotXY(b, 'knee'), cleaned = D.done.length >= 1 || (D.show === 'clean');
+      ctx.strokeStyle = cleaned ? 'rgba(200,110,90,0.6)' : 'rgba(220,40,40,0.9)'; ctx.lineWidth = Math.max(2, s * 0.012); ctx.lineCap = 'round';
+      for (var k2 = 0; k2 < 3; k2++) { ctx.beginPath(); ctx.moveTo(kn.x - s * 0.04, kn.y - s * 0.03 + k2 * s * 0.025); ctx.lineTo(kn.x + s * 0.04, kn.y - s * 0.045 + k2 * s * 0.025); ctx.stroke(); }
+    }
+  }
+  function drawShow(b, c) {
+    var stp = J.pat.sick.steps[D.si], s = b.s, k = K.clamp((c - D.showT) / 1.4, 0, 1);
+    if (D.show === 'temp') {                    // 체온계 숫자 — 환자 왼쪽(다니 쪽) 옆
+      var v = (36 + (stp.temp - 36) * k).toFixed(1), hot = stp.temp >= 37.5 && k >= 1;
+      var bw = Math.max(96, s * 0.42), bh = Math.max(40, s * 0.16), tx = b.x - bw / 2 - s * 0.12, ty = spotXY(b, 'pit').y + s * 0.08;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = hot ? '#ff6b6b' : '#5cb85c'; ctx.lineWidth = 3;
+      K.rr(tx - bw / 2, ty - bh / 2, bw, bh, bh * 0.3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = hot ? '#e03131' : '#2b8a3e'; ctx.font = 'bold ' + Math.round(bh * 0.6) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(v + '도', tx, ty + 1);
+    } else if (D.show === 'sound') {            // 쿵쿵 · 쌕쌕
+      var ch = spotXY(b, 'chest'), beat = (c - D.showT) % 0.8;
+      if (c - D.showT < 2.4) { var p = beat < 0.1 || (beat > 0.24 && beat < 0.34); drawGlow(ch.x, ch.y, s * (p ? 0.16 : 0.1), 'rgba(255,80,110,A)', 0.5); K.tag('쿵쿵', b.x - s * 0.12, ch.y - s * 0.25, { size: Math.round(Math.max(16, s * 0.08)) }); }
+      else K.tag('쌕쌕', b.x - s * 0.12, ch.y - s * 0.25, { size: Math.round(Math.max(16, s * 0.08)) });
+    } else if (D.show === 'zoom') {             // 돋보기 동그라미 — 귀 속이 빨갛게
+      var e = spotXY(b, 'ear'), R = Math.max(48, s * 0.22), zx = b.x - R * 1.5, zy = b.y + R * 0.9, z = 3 * k + 1, im = img(J.pat.e + '-sick');
+      ctx.strokeStyle = 'rgba(120,100,80,0.6)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(zx, zy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.beginPath(); ctx.arc(zx, zy, R, 0, K.TWO_PI); ctx.fillStyle = '#fff'; ctx.fill(); ctx.clip();
+      if (ok(im)) { var sc = b.w / im.naturalWidth * z; ctx.drawImage(im, zx - (e.x - b.x) / b.w * im.naturalWidth * sc, zy - (e.y - b.y) / b.h * im.naturalHeight * sc, im.naturalWidth * sc, im.naturalHeight * sc); }
+      drawGlow(zx, zy, R * 0.55 * k, 'rgba(230,30,30,A)', 0.6);
+      ctx.restore();
+      ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(zx, zy, R, 0, K.TWO_PI); ctx.stroke();
+    } else if (D.show === 'clean') {
+      var kn = spotXY(b, 'knee'); drawGlow(kn.x, kn.y, s * 0.08, 'rgba(255,255,255,A)', 0.8 * (1 - k));
+    }
+    if (stp.tool === 'eardrop' && J.phase === 'show') {   // 똑똑 — 떨어지는 귀약
+      var ed = spotXY(b, 'ear'), dp = ((c - D.showT) * 1.5) % 1;
+      ctx.fillStyle = 'rgba(120,190,255,0.9)'; ctx.beginPath(); ctx.arc(ed.x, ed.y - s * 0.08 + dp * s * 0.08, Math.max(3, s * 0.015), 0, K.TWO_PI); ctx.fill();
+    }
+  }
+  function drawStayed(b) {                      // 붙인 패치·반창고는 그 자리에 남음
+    D.done.forEach(function (d) {
+      if (!d.stay) return;
+      var sp = spotXY(b, d.spot), im = img('tool-' + d.tool); if (!ok(im)) return;
+      var sz = toolSize(b, d.tool), k = sz / Math.max(im.naturalWidth, im.naturalHeight);
+      ctx.drawImage(im, sp.x - im.naturalWidth * k / 2, sp.y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+    });
+  }
+  function drawSticker(name, x, y, size) {
+    var im = img(name); if (!ok(im)) return;
+    var k = size / Math.max(im.naturalWidth, im.naturalHeight);
+    ctx.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
+  }
+  function drawParade(g, r, c) {
+    var list = J.patList, n = list.length, left = g.W < g.H * 0.9 ? g.W * 0.08 : g.dh * 0.55 + 20, right = g.W - 10;
+    var cw = (right - left) / n, s = Math.min(cw * 1.15, g.H * 0.36), floor = g.W < g.H * 0.9 ? g.H * 0.55 : g.H * 0.86;
+    list.forEach(function (p, i) {
+      var inK = K.clamp((J.t - i * 0.25) / 0.6, 0, 1); if (inK <= 0) return;
+      var im = img(p.e + '-happy'); if (!ok(im)) return;
+      var w = s * im.naturalWidth / im.naturalHeight, x = K.lerp(g.W + w, left + cw * (i + 0.5), inK);
+      var hop = Math.abs(Math.sin(c * 5 + i * 0.9)) * s * 0.07;
+      ctx.drawImage(im, x - w / 2, floor - hop - s, w, s);
+      var ch = SPOTS[p.e].chest;
+      drawSticker(p.sticker, x - w / 2 + ch[0] * w, floor - hop - s + ch[1] * s, s * 0.2);
+    });
+    if (J.t > 0.6 + n * 0.25) Dani.bubble(ctx, left + (right - left) / 2, floor - s - 20, '고마워요, 다니 선생님!', -1, 1, g.W);
+  }
   function drawDoctor() {
     var g = geom(), W = g.W, H = g.H, c = K.clock();
     var r = fit('clinic', W, H, BED.u, 0.6, 0.66, 0.55);
     drawBg(r);
+    if (J.phase === 'parade') { drawParade(g, r, c); K.dani(g.dx, g.foot, g.dh, 1, { costume: 'doctor' }); return; }
     if (J.pat) {
-      var seat = P(r, BED.u, BED.v), happy = J.phase === 'heal';
-      var inK = J.phase === 'in' ? K.clamp(J.t / 0.8, 0, 1) : 1;
-      var s = Math.min(0.36 * r.h, H * 0.5);                       // 앉은 키
-      var px = K.lerp(W + s * 0.6, seat.x, inK);
-      var hop = inK < 1 ? Math.abs(Math.sin(J.t * 12)) * s * 0.06 : (happy ? Math.abs(Math.sin(c * 6)) * s * 0.08 : 0);
-      var im = img(J.pat.e + (happy ? '-happy' : '-sick'));
-      if (ok(im)) put(J.pat.e + (happy ? '-happy' : '-sick'), px, seat.y - hop, s * im.naturalWidth / im.naturalHeight);
-      var py = seat.y - s * 0.55, sid = J.pat.sick.id;
-      if (!happy) {
-        if (sid === 'fever') K.emoji('🥵', px + s * 0.5, py - s * 0.35, s * 0.25);
-        if (sid === 'cough') K.emoji('💨', px - s * 0.55, py + Math.sin(c * 8) * 4, s * 0.25);
-        if (sid === 'scrape') K.emoji('🩸', px + s * 0.12, seat.y - s * 0.12, s * 0.16);
-        if (sid === 'ear') K.emoji('👂', px + s * 0.5, py - s * 0.2, s * 0.22);
-        if (sid === 'shot') K.emoji('📋', px + s * 0.5, py - s * 0.1, s * 0.22);
-        if (J.phase === 'in' && inK >= 1) Dani.bubble(ctx, px - s * 0.3, seat.y - s * 1.05, J.pat.sick.say, -1, 1, W);
-      } else {
-        var tk = K.clamp(J.t / 0.6, 0, 1), hp = Dani.hand(g.dx, g.foot, g.dh, 'r', false, 'doctor');
-        var tn = TOOL_IMG[J.pat.sick.tool], ti = img(tn), th = s * 0.4;
-        if (ok(ti)) put(tn, K.lerp(hp.x, px - s * 0.15, tk), K.lerp(hp.y, py, tk) + th / 2, th * ti.naturalWidth / ti.naturalHeight);
-        if (tk >= 1) for (var h = 0; h < 3; h++) { var ph = (c * 0.7 + h / 3) % 1; K.emoji('💖', px + (h - 1) * s * 0.35, seat.y - s * 1.05 - ph * 40, 18 + ph * 8); }
+      var b = patBox(), name = J.pat.e + (b.happy ? '-happy' : '-sick');
+      put(name, b.cx, b.bottom, b.w);
+      if (!b.happy) drawSickSigns(b, c);
+      drawStayed(b);
+      if (D.hint && c - D.hint < 3 && J.phase === 'drag') {   // 놓친 뒤 — 제자리가 반짝
+        var sp = spotXY(b, J.pat.sick.steps[D.si].spot), pr = (c - D.hint) % 0.8 / 0.8;
+        ctx.strokeStyle = 'rgba(255,200,40,' + (1 - pr) + ')'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, b.s * (0.06 + pr * 0.1), 0, K.TWO_PI); ctx.stroke();
+        drawGlow(sp.x, sp.y, b.s * 0.1, 'rgba(255,230,80,A)', 0.5);
       }
+      if (J.phase === 'show') drawShow(b, c);
+      if (b.happy) {                            // 칭찬 스티커가 다니 손에서 가슴으로
+        var hp = Dani.hand(g.dx, g.foot, g.dh, 'r', false, 'doctor'), ch = spotXY(b, 'chest'), sk = K.clamp((c - D.healT) / 0.6, 0, 1), e2 = 1 - Math.pow(1 - sk, 3);
+        drawSticker(J.pat.sticker, K.lerp(hp.x, ch.x, e2), K.lerp(hp.y, ch.y, e2) - Math.sin(sk * Math.PI) * 40, b.s * (0.3 - 0.1 * e2));
+      }
+      if (J.phase === 'in' && J.t >= 0.8 || J.phase === 'pick' && D.si === 0) Dani.bubble(ctx, b.cx - b.s * 0.3, b.y - 10, J.pat.sick.say, -1, 1, W);
     }
     K.dani(g.dx, g.foot, g.dh, 1, { costume: 'doctor' });
+    if (J.pat && D.tool) drawTool(D.tool, patBox());
   }
 
   /* ===== 🍳 요리사 ===== */
@@ -464,6 +769,7 @@
   function step(dt) {
     J.t += dt;
     if (J.job === 'fire') stepFire(dt);
+    else if (J.job === 'doctor') stepDoctor(dt);
   }
   function tap(x, y) {
     if (J.job === 'fire') tapFire(x, y);
