@@ -256,16 +256,32 @@
     if (hair) el.scene.appendChild(propBox('hair', hair));
 
     DATA.accessories.forEach(function (a) {
-      if (state.acc[a.id]) el.scene.appendChild(propBox('acc', a));
+      if (state.acc[a.id]) el.scene.appendChild(propBox('acc', a, costume));
     });
   }
 
+  // 손에 드는 소품(hand: 'l'|'r')은 그 옷 그림의 손 자리에 쥐는 곳(grip)을 맞춥니다 — 옷마다 팔 모양이 달라서
+  // (평상복은 팔을 내리고, 마녀는 조금 들고…). 손 자리는 옷 그림(600×1000) 픽셀이고, 옷에 hands 가 없으면 HANDS.
+  var HANDS = [[135, 600], [465, 600]];
+  var ACTOR_W = 66;   // render() 의 --w 와 같아야 합니다
+  function handPoint(costume, side) {
+    var hp = (costume && costume.hands || HANDS)[side === 'l' ? 0 : 1];
+    var top = 98 - ACTOR_W * 5 / 3 / 1.5;   // 무대(2:3) 높이에 대한 옷 그림 위 끝(%) — bottom 2%
+    return { x: 50 - ACTOR_W / 2 + hp[0] / 600 * ACTOR_W, y: top + hp[1] / 1000 * ACTOR_W * 5 / 3 / 1.5 };
+  }
+
   // 머리·소품처럼 무대 위 한 자리(x·y·size)에 얹는 그림
-  function propBox(kind, item) {
+  function propBox(kind, item, costume) {
     var prop = artBox(kind, item.id, item.name);
-    prop.style.setProperty('--w', item.size || 16);
-    prop.style.left = item.x + '%';
-    prop.style.top = item.y + '%';
+    var size = item.size || 16, x = item.x, y = item.y;
+    if (item.hand) {
+      var h = handPoint(costume, item.hand), g = item.grip || [0.5, 0.5];
+      x = h.x - (g[0] - 0.5) * size;
+      y = h.y - (g[1] - 0.5) * size / 1.5;   // 소품은 정사각형 — 세로 % 는 무대 높이(너비의 1.5배) 기준
+    }
+    prop.style.setProperty('--w', size);
+    prop.style.left = x + '%';
+    prop.style.top = y + '%';
     return prop;
   }
 
