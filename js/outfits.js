@@ -32,6 +32,8 @@
  *                손에 드는 것은 x·y 대신 hand('l'|'r') 와 grip([u, v] — 소품 그림에서 손에 쥐는 곳의 비율)을 적습니다.
  *                그러면 dress.js 가 옷마다의 손 자리(costumes 의 hands — 옷 그림 600×1000 픽셀 [[왼손], [오른손]],
  *                없으면 [[135, 600], [465, 600]])에 맞춰 놓습니다. 팔 모양이 다른 옷을 더하면 hands 를 재어 적으세요.
+ *                같은 손 소품은 하나만 — 하나를 고르면 그 손의 다른 소품은 내려놓습니다(dress.js).
+ *                머리에 얹는 것은 head: true — 모자 든 옷(noHair)을 입은 동안은 모자와 겹쳐서 안 보이고 고르는 칸도 흐려집니다.
  * ========================================================================= */
 
 window.OUTFITS = {
@@ -101,8 +103,8 @@ window.OUTFITS = {
   ],
 
   accessories: [
-    { id: 'crown',    name: '왕관',    x:  50.0, y:  32.7, size:  22.0 },
-    { id: 'bow',      name: '리본',    x:  61.3, y:  35.8, size:  10.7 },
+    { id: 'crown',    name: '왕관', head: true,    x:  50.0, y:  32.7, size:  22.0 },
+    { id: 'bow',      name: '리본', head: true,    x:  61.3, y:  35.8, size:  10.7 },
     { id: 'glasses',  name: '선글라스',  x:  50.0, y:  47.4, size:  24.5 },
     { id: 'necklace', name: '목걸이',   x:  50.0, y:  58.9, size:  14.5 },
     { id: 'bag',      name: '가방',    hand: 'l', grip: [0.5, 0.06], size:  15.4 },
@@ -110,17 +112,17 @@ window.OUTFITS = {
     { id: 'flower',   name: '꽃다발',   hand: 'l', grip: [0.5, 0.8], size:  17.4 },
     { id: 'balloon',  name: '풍선',    hand: 'r', grip: [0.48, 0.98], size:  24.5 },
     // 아이돌 시트의 머리 장식 — 머리띠·리본은 정수리(y 33.8), 모자는 조금 내려 머리에 씌움(y 36.4)
-    { id: 'pinkidol',    name: '하트 리본 머리띠', x:  50.0, y:  34.5, size:  27.0 },
-    { id: 'sailor',      name: '베레모',       x:  50.0, y:  34.7, size:  34.0 },
-    { id: 'lavender',    name: '보라 리본',     x:  50.0, y:  36.9, size:  31.0 },
-    { id: 'rock',        name: '검정 모자',     x:  50.0, y:  34.6, size:  34.0 },
-    { id: 'yellowidol',  name: '노랑 리본',     x:  50.0, y:  34.3, size:  27.0 },
-    { id: 'mint',        name: '꽃 머리띠',     x:  50.0, y:  36.5, size:  30.0 },
-    { id: 'pinkblack',   name: '분홍 리본',     x:  50.0, y:  36.9, size:  31.0 },
-    { id: 'angel',       name: '날개 머리핀',    x:  50.0, y:  35.1, size:  24.0 },
-    { id: 'violet',      name: '장미 머리띠',    x:  50.0, y:  36.4, size:  31.0 },
-    { id: 'rainbowidol', name: '무지개 리본',    x:  50.0, y:  34.1, size:  27.0 },
-    { id: 'navyidol',    name: '제복 모자',     x:  50.0, y:  34.6, size:  34.0 },
-    { id: 'pinkplaid',   name: '검정 리본',     x:  50.0, y:  34.5, size:  27.0 }
+    { id: 'pinkidol',    name: '하트 리본 머리띠', head: true, x:  50.0, y:  34.5, size:  27.0 },
+    { id: 'sailor',      name: '베레모', head: true,       x:  50.0, y:  34.7, size:  34.0 },
+    { id: 'lavender',    name: '보라 리본', head: true,     x:  50.0, y:  36.9, size:  31.0 },
+    { id: 'rock',        name: '검정 모자', head: true,     x:  50.0, y:  34.6, size:  34.0 },
+    { id: 'yellowidol',  name: '노랑 리본', head: true,     x:  50.0, y:  34.3, size:  27.0 },
+    { id: 'mint',        name: '꽃 머리띠', head: true,     x:  50.0, y:  36.5, size:  30.0 },
+    { id: 'pinkblack',   name: '분홍 리본', head: true,     x:  50.0, y:  36.9, size:  31.0 },
+    { id: 'angel',       name: '날개 머리핀', head: true,    x:  50.0, y:  35.1, size:  24.0 },
+    { id: 'violet',      name: '장미 머리띠', head: true,    x:  50.0, y:  36.4, size:  31.0 },
+    { id: 'rainbowidol', name: '무지개 리본', head: true,    x:  50.0, y:  34.1, size:  27.0 },
+    { id: 'navyidol',    name: '제복 모자', head: true,     x:  50.0, y:  34.6, size:  34.0 },
+    { id: 'pinkplaid',   name: '검정 리본', head: true,     x:  50.0, y:  34.5, size:  27.0 }
   ]
 };

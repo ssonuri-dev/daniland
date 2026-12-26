@@ -77,14 +77,24 @@
 
   // 소품 두어 개를 무작위로 걸쳐 줍니다 ('오늘의 코디' 를 재밌게 만드는 용도)
   function randomAccessories() {
-    var pool = DATA.accessories.slice();
+    var costume = findById(DATA.costumes, state.costumeId);
+    var pool = DATA.accessories.filter(function (a) { return !hidden(a, costume); });   // 모자 옷이면 머리 소품은 빼고
     var n = Math.min(2, pool.length);
     for (var i = 0; i < n; i++) {
       var idx = Math.floor(Math.random() * pool.length);
-      state.acc[pool[idx].id] = true;
+      putOn(pool[idx]);
       pool.splice(idx, 1);
     }
   }
+
+  // 소품을 걸칩니다 — 손에 드는 것은 그 손에 하나만(둘이면 겹쳐 보여서), 먼저 든 것은 내려놓습니다
+  function putOn(item) {
+    if (item.hand) DATA.accessories.forEach(function (a) { if (a.hand === item.hand) delete state.acc[a.id]; });
+    state.acc[item.id] = true;
+  }
+
+  // 모자 든 옷(noHair)을 입는 동안은 머리에 얹는 소품(head)이 모자와 겹쳐서 안 보이게 합니다
+  function hidden(item, costume) { return !!(item.head && costume && costume.noHair); }
 
   /* ---------- 그림 (배경 · 옷 · 소품 공용) ---------- */
 
@@ -256,7 +266,7 @@
     if (hair) el.scene.appendChild(propBox('hair', hair));
 
     DATA.accessories.forEach(function (a) {
-      if (state.acc[a.id]) el.scene.appendChild(propBox('acc', a, costume));
+      if (state.acc[a.id] && !hidden(a, costume)) el.scene.appendChild(propBox('acc', a, costume));
     });
   }
 
@@ -304,17 +314,20 @@
     // 머리는 '기본'(옷 그림의 짧은 머리)도 고를 수 있게 맨 앞에 한 칸
     if (tab === 'hair') el.choices.appendChild(choiceBtn(null, '기본', state.hairId === null, function () { state.hairId = null; }));
 
+    var wearing = findById(DATA.costumes, state.costumeId);
     list.forEach(function (item) {
       var on = multi ? !!state.acc[item.id]
              : tab === 'scene' ? state.sceneId === item.id
              : tab === 'hair' ? state.hairId === item.id
              : state.costumeId === item.id;
-      el.choices.appendChild(choiceBtn(thumbEl(kind, item.id), item.name, on, function () {
-        if (multi) state.acc[item.id] = !state.acc[item.id];
+      var btn = choiceBtn(thumbEl(kind, item.id), item.name, on, function () {
+        if (multi) { if (state.acc[item.id]) delete state.acc[item.id]; else putOn(item); }
         else if (tab === 'scene') state.sceneId = item.id;
         else if (tab === 'hair') state.hairId = item.id;
         else state.costumeId = item.id;
-      }));
+      });
+      if (multi && hidden(item, wearing)) btn.disabled = true;   // 모자와 겹치는 머리 소품 — 흐리게, 눌리지 않게
+      el.choices.appendChild(btn);
     });
   }
 

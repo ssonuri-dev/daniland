@@ -7340,3 +7340,6 @@ button {
   .sci-ctrl .chip.big.food { display: inline-flex; align-items: center; width: calc((100% - 18px) / 4); min-width: 0; min-height: 64px; padding: 4px 2px; flex-direction: column; justify-content: center; gap: 2px; font-size: 14px; line-height: 1.15; word-break: keep-all; }
   .sci-ctrl .chip.food .fe { margin: 0; font-size: 22px; line-height: 1; }
 }
+
+/* 코디 놀이 — 모자 든 옷을 입은 동안 머리 소품 칸은 흐리게 (dress.js 의 hidden) */
+.dress-choice:disabled { opacity: 0.35; cursor: default; }
