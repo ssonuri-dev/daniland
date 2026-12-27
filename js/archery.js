@@ -17,6 +17,9 @@
  * 기록은 낚시와 같이 '몇 단계까지 갔는가' (daniland.best.archery.level) 이고, 시작 화면에서
  * 그 단계까지 중에 시작할 단계를 고릅니다. ⭐ 는 한 판에서 맞힌 사과 수입니다 (황금 사과는 셋).
  *
+ * 2026-12-27 그림을 모두 새로(사용자: 어려움은 딱 맞는데 화살 쏘는 자세가 아님) — 옆으로 서서 시위를 당기고 놓는 다니 여섯 장,
+ * 단계마다 과수원 → 가을 숲 → 눈 언덕 → 밤의 요정 숲. 그림은 Codex(archery/), 자리는 SPR·TARGET 에 그림에서 잰 px 로 있습니다. 규칙·빠르기는 그대로.
+ *
  * 좌표는 전부 화면 비율입니다 (가로는 놀이판 너비의 0~1, 세로는 높이의 0~1). 그릴 때만 px 로 바꿉니다.
  * ========================================================================= */
 
@@ -42,17 +45,18 @@
   var GOLD_LIFE = 6;        // 황금 사과가 머무는 시간 (초)
   var RESPAWN = 0.7;        // 맞힌 사과 자리에 새 사과가 내려오기까지 (초)
 
-  // 다니 그림 (코디 놀이의 평상복 다니) — 활을 쥔 손 자리와 발끝 (그림 크기 배수)
-  var DANI_H = 0.42;        // 그림 높이 (놀이판 높이 배수)
-  var HAND_X = 0.76, HAND_Y = 0.64, FEET_Y = 0.975;
+  // 다니 그림 여섯 장(archery/ready·half·full·loose·hit·miss, 435×500) — 모두 같은 자리에 맞춰 잘랐습니다. 그림을 바꾸면 다시 재기
+  var SPR = { w: 435, h: 500, foot: 484, body: 460, arrowY: 201, tip: 427, arrow: 215 };   // 발바닥 y · 머리~발 · 화살 높이 · 다 당겼을 때 화살촉 x · 화살 길이
+  var DANI_H = 0.42;        // 다니 키 (놀이판 높이 배수)
+  var STAND = 0.03;         // 풀밭 안쪽으로 얼마나 들어와 서나 (높이 배수)
+  var BOW_Y = 0.64;         // 화살이 날아가는 높이 — fit() 이 다니 크기에 맞춰 다시 잽니다
 
-  // 화살이 날아가는 높이 — 다니가 풀밭에 서 있을 때 손 높이 (다니 크기를 바꾸면 저절로 따라옵니다)
-  var BOW_Y = GROUND_Y + 0.005 - (FEET_Y - HAND_Y) * DANI_H;
+  var THEMES = [            // 단계마다 돌아가는 곳
+    { id: 'orchard' }, { id: 'autumn' }, { id: 'snow' }, { id: 'night' }
+  ];
 
   var BEST_KEY = 'daniland.best.archery.level';
   var START_KEY = 'daniland.archeryStart';
-
-  var EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", serif';
 
   var el = {
     field: document.getElementById('field'),
@@ -81,30 +85,28 @@
 
   var ctx = el.canvas.getContext('2d');
 
-  var dani = new Image();
-  dani.src = 'dress/costume-dani.png';
-  /* 그림 (2026-12-20 사용자: 놀이 속 이모지·캔버스 그림을 그림으로) — 이모지 자리에 낱말 그림(art/study)·놀이 그림(art/game, Codex)을 그립니다.
-     [그림 경로, 그림이 오른쪽을 보나]. 그림을 못 받으면 이모지 그대로 */
-  var PIC_OF = {
-    '🍎': ['art/study/apple.webp', false], '🍏': ['art/game/apple-gold.webp', false],
-    '☀️': ['art/study/sunny.webp', false], '☁️': ['sci/cycle/cloud.webp', false], '🌿': ['art/game/branch.webp', false]
-  };
-  var PICS = {};
-  Object.keys(PIC_OF).forEach(function (k) { var im = new Image(); im.src = PIC_OF[k][0]; PICS[k] = im; });
-  function picOk(k) { var im = PICS[k]; return !!(im && im.complete && im.naturalWidth); }
-  // 이모지 ch 를 (x, y) 가운데에 크기 size 로 — 그림이 있으면 그림(긴 쪽이 size), faceRight: 그 방향을 보게(이모지처럼 왼쪽이 기본)
-  function drawPic(ch, x, y, size, faceRight) {
-    if (!picOk(ch)) {
-      if (faceRight) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.font = emojiFontPx(size); ctx.fillText(ch, 0, 0); ctx.restore(); }
-      else { ctx.font = emojiFontPx(size); ctx.fillText(ch, x, y); }
-      return;
+  var BG_GROUND = { orchard: 0.855, autumn: 0.855, snow: 0.868, night: 0.858 };
+  var TARGET = { cx: 0.444, cy: 0.140 };   // 과녁 한가운데 (그림 크기 배수)
+  var ARTS = {};
+  function art(n) {
+    if (!ARTS[n]) {
+      var im = new Image();
+      im.onload = function () { if (!state.running) draw(); };
+      im.src = 'archery/' + n + '.webp';
+      ARTS[n] = im;
     }
-    var im = PICS[ch], k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
-    var flip = faceRight == null ? false : (!!faceRight !== !!PIC_OF[ch][1]);
-    if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
-    else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    return ARTS[n];
   }
-  function emojiFontPx(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
+  function ready(im) { return !!(im && im.complete && im.naturalWidth); }
+  function put(im, x, y, w, alpha) {   // 가운데가 (x, y), 폭 w (px)
+    if (!ready(im)) return;
+    var h = w * im.naturalHeight / im.naturalWidth;
+    ctx.globalAlpha = alpha === undefined ? 1 : Math.max(0, alpha);
+    ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
+    ctx.globalAlpha = 1;
+  }
+  function theme() { return THEMES[((state.showLevel || state.level) - 1) % THEMES.length].id; }
+  var star = new Image(); star.src = 'art/study/star.webp';
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,
@@ -124,7 +126,10 @@
     stuck: [],        // 짚단에 꽂힌 화살 { y, tilt }
     bits: [],         // 사과 조각 { x, y, vx, vy, r, color, t }
     pops: [],         // 떠오르는 ⭐ { text, x, y, t }
-    clouds: [],
+    mood: '', moodT: 0,   // 맞히면 'hit', 빗나가면 'miss' 자세를 잠깐
+    loose: 0,         // 막 놓은 자세로 있는 시간
+    landed: false,    // 이 화살이 사과를 맞혔나
+    showLevel: 0,     // 다음 단계 안내가 뜬 동안은 지금 풍경 그대로
     outT: -1          // 화살을 다 쓰고 끝나기까지 남은 시간 (-1 이면 아님)
   };
 
@@ -132,8 +137,10 @@
   var lastT = 0;
   var bannerTimer = null;
 
+  ['ready', 'half', 'full', 'loose', 'hit', 'miss', 'arrow', 'target', 'apple', 'apple-oh', 'gold'].forEach(function (n) { art(n); });
+  THEMES.forEach(function (t) { art('bg-' + t.id); art('branch-' + t.id); });
+
   buildStartRow();
-  buildScenery();
   fit();
 
   el.startBtn.addEventListener('click', function () {
@@ -203,24 +210,15 @@
     });
   }
 
-  function buildScenery() {
-    state.clouds = [];
-    for (var i = 0; i < 3; i++) {
-      state.clouds.push({ x: Math.random(), y: 0.13 + i * 0.07, size: 0.08 + Math.random() * 0.04, speed: 0.008 + Math.random() * 0.008 });
-    }
-  }
-
   /* ---------- 자리 ---------- */
 
-  // 다니 그림의 크기와 자리 (px) — 손이 활 높이, 그림 왼쪽 빈 곳은 판 밖으로 조금 잘립니다
+  // 다니 그림의 크기와 자리 (px) — k 는 그림 1px 이 화면 몇 px 인지. 좁은 폰에서는 폭에 맞춰 작아집니다
   function daniBox() {
-    var h = DANI_H * state.H;
-    var w = h * 0.6;                       // 그림이 600×1000
-    var handX = w * (HAND_X - 0.14);
-    return { x: handX - w * HAND_X, y: BOW_Y * state.H - h * HAND_Y, w: w, h: h, handX: handX };
+    var k = Math.min(state.H * DANI_H / SPR.body, state.W * 0.46 / SPR.w);
+    return { k: k, x: state.W * 0.01 - 40 * k, y: (GROUND_Y + STAND) * state.H - SPR.foot * k };
   }
 
-  function bowX() { return state.W ? daniBox().handX / state.W : 0.2; }
+  function bowX() { if (!state.W) return 0.4; var b = daniBox(); return (b.x + SPR.tip * b.k) / state.W; }
 
   // 사과가 매달릴 수 있는 가로 범위 — 활에서 멀찍이 떨어진 곳부터 짚단 앞까지.
   // 폰처럼 좁은 판에서도 사과 셋이 들어갈 폭(0.3)은 남깁니다.
@@ -267,6 +265,7 @@
     state.outT = -1;
     state.goldT = n >= 2 ? rand(GOLD_EVERY[0], GOLD_EVERY[1]) : -1;
     state.running = true;
+    state.mood = ''; state.moodT = 0; state.loose = 0; state.showLevel = 0;
 
     state.apples = [];
     var count = levelCount(n);
@@ -331,10 +330,8 @@
     state.time += dt;
     state.draw = Math.min(1, state.draw + dt * 4);
 
-    state.clouds.forEach(function (c) {
-      c.x += c.speed * dt;
-      if (c.x > 1.15) c.x = -0.15;
-    });
+    if (state.loose > 0) state.loose -= dt;
+    if (state.moodT > 0) state.moodT -= dt;
 
     // 사과 — 범위 끝에서 되돌아옵니다. 황금 사과는 때가 되면 위로 올라가 사라집니다.
     for (var i = state.apples.length - 1; i >= 0; i--) {
@@ -428,20 +425,21 @@
   function hitApple(a) {
     burstBits(a);
     state.hit += 1;
+    state.landed = true; state.mood = 'hit'; state.moodT = 0.7;
     state.levelHit += 1;
 
     if (a.gold) {
       state.score += 3;
       state.arrows += 2;
       state.goldT = rand(GOLD_EVERY[0], GOLD_EVERY[1]);
-      state.pops.push({ text: '⭐+3', x: a.x, y: a.y, t: 0 });
-      state.pops.push({ text: '🏹+2', x: a.x, y: a.y + 0.08, t: -0.2 });
+      state.pops.push({ star: true, text: '+3', x: a.x, y: a.y, t: 0 });
+      state.pops.push({ arrow: true, text: '+2', x: a.x, y: a.y + 0.08, t: -0.2 });
       if (window.SFX) SFX.correct();
       updateQuiver();
     } else {
       state.score += 1;
       state.pending.push({ t: RESPAWN, x: a.x });
-      state.pops.push({ text: '⭐', x: a.x, y: a.y, t: 0 });
+      state.pops.push({ star: true, text: '', x: a.x, y: a.y, t: 0 });
       if (window.SFX) SFX.pop();
     }
     updateScore();
@@ -469,8 +467,9 @@
   }
 
   function stickArrow() {
-    state.stuck.push({ y: BOW_Y + (Math.random() - 0.5) * 0.01, tilt: (Math.random() - 0.5) * 0.08 });
-    if (state.stuck.length > 14) state.stuck.shift();
+    if (!state.landed) { state.mood = 'miss'; state.moodT = 0.7; }
+    state.stuck.push({ y: BOW_Y + (Math.random() - 0.5) * 0.02, tilt: (Math.random() - 0.5) * 0.08 });
+    if (state.stuck.length > 6) state.stuck.shift();
     state.arrow = null;
     if (window.SFX) SFX.thud();
     updateShootBtn();
@@ -480,7 +479,7 @@
     if (!state.running || state.arrow || state.arrows <= 0 || state.draw < 0.6) return;
     state.arrows -= 1;
     state.arrow = { x: bowX() + 0.02 };
-    state.draw = 0;
+    state.draw = 0; state.landed = false; state.loose = 0.3; state.moodT = 0;
     if (window.SFX) SFX.twang();
     updateQuiver();
   }
@@ -488,7 +487,7 @@
   function levelUp() {
     state.running = false;
     cancelAnimationFrame(frame);
-    draw();
+    state.showLevel = state.level; state.mood = 'hit'; state.moodT = 1; state.loose = 0;
 
     el.bar.style.width = '100%';
     state.level += 1;
@@ -496,7 +495,15 @@
 
     if (window.SFX) SFX.finish();
     confettiAtField();
-    showBanner('🎉 ' + state.level + '단계!');
+    showBanner(state.level + '단계!');
+    var from = performance.now();
+    (function party(t) {            // 다음 단계로 가기 전에 폴짝폴짝
+      if (state.running) return;
+      state.time += 1 / 60; state.arrow = null;
+      state.hop = Math.abs(Math.sin((t - from) / 1000 * 5));
+      draw();
+      if (t - from < 1350) requestAnimationFrame(party); else state.hop = 0;
+    })(from);
 
     bannerTimer = setTimeout(function () {
       hideBanner();
@@ -518,8 +525,8 @@
 
     buildStartRow();  // 기록이 올랐으면 고를 수 있는 시작 단계도 늘어납니다
 
-    el.endStars.textContent = '🍎 ' + state.level + '단계';
-    el.endTitle.textContent = isBest ? '새 최고 기록! 🏆' : PRAISE[UI.randInt(0, PRAISE.length - 1)];
+    el.endStars.textContent = state.level + '단계';
+    el.endTitle.textContent = isBest ? '새 최고 기록!' : PRAISE[UI.randInt(0, PRAISE.length - 1)];
     el.endText.textContent = '화살을 다 썼어요. '
       + (state.startLevel > 1 ? state.startLevel + '단계에서 시작해서 ' : '')
       + state.level + '단계까지 갔어요. 사과 ' + state.hit + '개를 맞혔어요!';
@@ -531,7 +538,7 @@
     var dot = document.createElement('div');
     dot.style.position = 'fixed';
     dot.style.left = (r.left + r.width * 0.6) + 'px';
-    dot.style.top = (r.top + r.height * 0.4) + 'px';
+    dot.style.top = (r.top + r.height * 0.6) + 'px';
     dot.style.width = '0';
     dot.style.height = '0';
     document.body.appendChild(dot);
@@ -543,7 +550,7 @@
 
   // 화살통 — 남은 화살 수 (날아가는 중에는 단추를 살짝 흐리게)
   function updateQuiver() {
-    el.quiver.textContent = '🏹 ' + state.arrows;
+    el.quiver.innerHTML = '<img src="archery/quiver.webp" alt="화살">' + state.arrows;
     el.quiver.classList.toggle('low', state.arrows <= 2);
     updateShootBtn();
   }
@@ -564,55 +571,41 @@
 
   /* ---------- 그리기 ---------- */
 
-  function emojiFont(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
+  // 배경은 판을 덮게 깔되 땅의 윗줄(BG_GROUND)이 늘 GROUND_Y 에 오게 합니다
+  function drawBack() {
+    var W = state.W, H = state.H, t = theme(), im = art('bg-' + t), g = BG_GROUND[t];
+    ctx.fillStyle = t === 'night' ? '#12306e' : '#8fd3ff';
+    ctx.fillRect(0, 0, W, H);
+    if (!ready(im)) return;
+    var r = im.naturalWidth / im.naturalHeight;
+    var h = Math.max(H * GROUND_Y / g, H * (1 - GROUND_Y) / (1 - g), W / r), w = h * r;
+    ctx.drawImage(im, (W - w) / 2, H * GROUND_Y - h * g, w, h);
+  }
 
   function draw() {
     var W = state.W, H = state.H;
     if (!W || !H) return;
-
-    // 하늘 · 해 · 구름
-    var sky = ctx.createLinearGradient(0, 0, 0, H * GROUND_Y);
-    sky.addColorStop(0, '#8fd3ff');
-    sky.addColorStop(1, '#e6f7ff');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    drawPic('☀️', W * 0.1, H * 0.16, Math.min(W, H) * 0.13);
-    state.clouds.forEach(function (c) { drawPic('☁️', c.x * W, c.y * H, Math.min(W, H) * c.size * (picOk('☁️') ? 1.8 : 1.3)); });
-
-    // 풀밭
-    ctx.fillStyle = '#9ad86b';
-    ctx.fillRect(0, GROUND_Y * H, W, H * (1 - GROUND_Y));
-    ctx.fillStyle = '#7cc450';
-    ctx.fillRect(0, GROUND_Y * H, W, H * 0.012);
-
+    drawBack();
     drawBranch();
-    drawWall();
+    drawTarget();
 
     // 화살 길 — 옅은 점선 (어디로 날아가는지 알려 줍니다)
-    var bx = bowX() * W, by = BOW_Y * H;
+    var by = BOW_Y * H;
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 10]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.setLineDash([2, 12]);
     ctx.beginPath();
-    ctx.moveTo(bx + arrowLen() * 0.4, by);
-    ctx.lineTo(WALL_X * W, by);
+    ctx.moveTo(bowX() * W + 14, by);
+    ctx.lineTo(WALL_X * W - 8, by);
     ctx.stroke();
     ctx.restore();
 
-    // 사과와 줄
+    // 꽂힌 화살 (촉은 짚 속에 묻힘)
+    state.stuck.forEach(function (s) { drawArrow(WALL_X * W + arrowLen() * 0.24, s.y * H, s.tilt, true); });
+
     state.apples.forEach(drawApple);
-
-    // 꽂힌 화살
-    state.stuck.forEach(function (s) {
-      drawArrow(WALL_X * W + arrowLen() * 0.18, s.y * H, s.tilt);
-    });
-
     drawArcher();
-
     if (state.arrow) drawArrow(state.arrow.x * W, by, 0);
 
     // 사과 조각
@@ -625,192 +618,93 @@
     });
     ctx.globalAlpha = 1;
 
-    // 떠오르는 ⭐
+    // 떠오르는 별 · 덤 화살
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
     state.pops.forEach(function (p) {
       if (p.t < 0) return;
+      var s = Math.min(W, H) * 0.085, x = p.x * W, y = p.y * H - p.t * H * 0.1;
+      put(p.star ? star : art('arrow'), x, y, s * (p.star ? 1 : 1.3), 1 - p.t);
+      if (!p.text) return;
       ctx.globalAlpha = Math.max(0, 1 - p.t);
-      ctx.font = 'bold ' + Math.round(Math.min(W, H) * 0.07) + 'px ' + EMOJI_FONT;
-      ctx.fillStyle = '#ff6f91';
-      ctx.fillText(p.text, p.x * W, p.y * H - p.t * H * 0.1);
-    });
-    ctx.globalAlpha = 1;
-  }
-
-  function drawBranch() {
-    var W = state.W, H = state.H;
-    var y = BRANCH_Y * H;
-    if (picOk('🌿')) {              // 나뭇가지 그림을 가로로 길게 — 사과 줄은 이 높이에 매달립니다
-      var x0 = appleRange().lo * W - W * 0.14, x1 = W * 1.04, bh = Math.max(26, H * 0.09);
-      ctx.drawImage(PICS['🌿'], x0, y - bh * 0.55, x1 - x0, bh);
-      return;
-    }
-    ctx.strokeStyle = '#8a5a34';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(8, H * 0.022);
-    ctx.beginPath();
-    ctx.moveTo(appleRange().lo * W - W * 0.12, y - H * 0.02);
-    ctx.quadraticCurveTo(W * 0.7, y + H * 0.015, W * 1.02, y - H * 0.01);
-    ctx.stroke();
-
-    ctx.font = emojiFont(Math.min(W, H) * 0.07);
-    for (var i = 0; i < 7; i++) {
-      var lx = appleRange().lo - 0.1 + i * 0.1;
-      ctx.fillText(i % 2 ? '🍃' : '🌿', lx * W, y + (i % 2 ? -1 : 1) * H * 0.02);
-    }
-  }
-
-  // 오른쪽 짚단 — 화살이 꽂히는 곳 (활 높이 둘레에 과녁 무늬)
-  function drawWall() {
-    var W = state.W, H = state.H;
-    var x = WALL_X * W;
-    var top = H * 0.28, bottom = GROUND_Y * H;
-    ctx.fillStyle = '#e9c46a';
-    ctx.fillRect(x, top, W - x, bottom - top);
-    ctx.strokeStyle = 'rgba(160, 110, 30, 0.45)';
-    ctx.lineWidth = 2;
-    for (var y = top + 12; y < bottom; y += 16) {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(W, y + 4);
-      ctx.stroke();
-    }
-    var cy = BOW_Y * H, rr = (W - x) * 0.9;
-    ['#ffffff', '#ff6f91', '#ffffff'].forEach(function (c, i) {
-      ctx.fillStyle = c;
-      ctx.beginPath();
-      ctx.arc(W, cy, rr * (1 - i * 0.3), Math.PI / 2, Math.PI * 1.5);
-      ctx.fill();
-    });
-  }
-
-  function drawApple(a) {
-    var W = state.W, H = state.H;
-    var r = appleR(a);
-    var x = a.x * W + Math.sin(state.time * 2 + a.sway) * r * 0.08;
-    var y = a.y * H;
-
-    // 줄
-    ctx.strokeStyle = 'rgba(90, 60, 30, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(a.x * W, BRANCH_Y * H);
-    ctx.lineTo(x, y - r * 0.85);
-    ctx.stroke();
-
-    if (picOk(a.gold ? '🍏' : '🍎')) {
-      drawPic(a.gold ? '🍏' : '🍎', x, y + r * 0.05, r * 2.15);
-      if (a.gold) {
-        ctx.font = emojiFont(r * 0.8);
-        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.time * 8);
-        sparkle(x + r * 0.95, y - r * 0.6, r * 0.3); sparkle(x - r * 0.95, y + r * 0.5, r * 0.22);
-        ctx.globalAlpha = 1;
-      }
-    } else if (a.gold) {
-      // 황금 사과 — 그림 글자로는 없어서 직접 그립니다
-      var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-      g.addColorStop(0, '#fff7c2');
-      g.addColorStop(0.5, '#ffd23f');
-      g.addColorStop(1, '#d99a00');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x - r * 0.28, y, r * 0.72, 0, Math.PI * 2);
-      ctx.arc(x + r * 0.28, y, r * 0.72, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#6b8e23';
-      ctx.beginPath();
-      ctx.ellipse(x + r * 0.28, y - r * 0.8, r * 0.28, r * 0.12, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = emojiFont(r * 0.8);
-      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.time * 8);
-      ctx.fillText('✨', x + r * 0.9, y - r * 0.6);
-      ctx.fillText('✨', x - r * 0.9, y + r * 0.5);
+      ctx.font = Math.round(s * 0.8) + 'px Jua, "Nanum Gothic", sans-serif';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round';
+      ctx.strokeText(p.text, x + s * 0.7, y); ctx.fillStyle = '#ff6f91'; ctx.fillText(p.text, x + s * 0.7, y);
       ctx.globalAlpha = 1;
-    } else {
-      ctx.font = emojiFont(r * 2);
-      ctx.fillText('🍎', x, y + r * 0.08);
-    }
+    });
   }
 
-  // 반짝 — 네모 별
-  function sparkle(x, y, r) {
-    ctx.fillStyle = '#fff6b0';
-    ctx.beginPath();
-    ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
-    ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
-    ctx.fill();
-  }
-
-  function arrowLen() { return Math.max(46, Math.min(90, state.W * 0.1)); }
-
-  // 화살 — (x, y) 가 화살촉 끝
-  function drawArrow(x, y, tilt) {
-    var len = arrowLen();
+  // 나뭇가지 — 오른쪽 밖에서 뻗어 나옵니다. 사과 줄은 이 높이에 매달립니다
+  function drawBranch() {
+    var W = state.W, H = state.H, im = art('branch-' + theme());
+    if (!ready(im)) return;
+    var x0 = (appleRange().lo - 0.12) * W, w = W * 1.06 - x0, h = Math.min(H * 0.2, w * im.naturalHeight / im.naturalWidth);
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tilt);
-    ctx.strokeStyle = '#8a5a34';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-len, 0);
-    ctx.lineTo(-8, 0);
-    ctx.stroke();
-    ctx.fillStyle = '#6b6b78';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-11, -5);
-    ctx.lineTo(-11, 5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#ff6f91';
-    ctx.beginPath();
-    ctx.moveTo(-len + 12, 0);
-    ctx.lineTo(-len - 2, -6);
-    ctx.lineTo(-len + 4, 0);
-    ctx.lineTo(-len - 2, 6);
-    ctx.closePath();
-    ctx.fill();
+    ctx.translate(x0 + w, BRANCH_Y * H - h * 0.6);
+    ctx.scale(-1, 1);
+    ctx.drawImage(im, 0, 0, w, h);
     ctx.restore();
   }
 
+  // 과녁 — 가운데(cx, cy)가 화살 높이에, 다리가 풀밭에 오게
+  function drawTarget() {
+    var im = art('target');
+    if (!ready(im)) return;
+    var W = state.W, H = state.H, top = BOW_Y * H, h = ((GROUND_Y + STAND) * H - top) / (1 - TARGET.cy), w = h * im.naturalWidth / im.naturalHeight;
+    ctx.fillStyle = 'rgba(20, 30, 40, 0.18)';
+    ctx.beginPath(); ctx.ellipse(WALL_X * W + w * 0.1, (GROUND_Y + STAND) * H - 2, w * 0.5, w * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(im, WALL_X * W - w * TARGET.cx, top - h * TARGET.cy, w, h);
+  }
+
+  function drawApple(a) {
+    var W = state.W, H = state.H, r = appleR(a);
+    var x = a.x * W + Math.sin(state.time * 2 + a.sway) * r * 0.08, y = a.y * H;
+
+    ctx.strokeStyle = theme() === 'night' ? 'rgba(255, 236, 190, 0.85)' : 'rgba(120, 82, 44, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(a.x * W, BRANCH_Y * H);
+    ctx.lineTo(x, y - r * 1.3);
+    ctx.stroke();
+
+    // 화살이 날아오면 깜짝 놀란 얼굴
+    var near = state.arrow && state.arrow.x < a.x && Math.abs(a.y - BOW_Y) * H < r * 2.2;
+    var im = art(a.gold ? 'gold' : near ? 'apple-oh' : 'apple');
+    // 몸통이 맞는 동그라미(r)에 오게 — 잎과 날개는 그 밖
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(state.time * 2.4 + a.sway) * 0.07);
+    put(im, 0, -r * 0.3, r * (a.gold ? 3.6 : 2.15));
+    ctx.restore();
+  }
+
+  function arrowLen() { return daniBox().k * SPR.arrow; }
+
+  // 화살 — (x, y) 가 화살촉 끝. stuck 이면 촉이 짚에 묻혀 안 보입니다
+  function drawArrow(x, y, tilt, stuck) {
+    var im = art('arrow');
+    if (!ready(im)) return;
+    var len = arrowLen(), h = len * im.naturalHeight / im.naturalWidth, cut = stuck ? 0.8 : 1;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.drawImage(im, 0, 0, im.naturalWidth * cut, im.naturalHeight, -len, -h / 2, len * cut, h);
+    ctx.restore();
+  }
+
+  // 다니 — 시위에 걸기 → 당기기 → 다 당김 → 놓음, 맞히면 폴짝, 빗나가면 아이쿠
   function drawArcher() {
-    var H = state.H;
-    var box = daniBox();
-
-    if (dani.complete && dani.naturalWidth) {
-      ctx.drawImage(dani, box.x, box.y, box.w, box.h);
-    } else {
-      ctx.font = emojiFont(box.h * 0.5);
-      ctx.fillText('🧒', box.x + box.w * 0.5, box.y + box.h * 0.55);
-    }
-
-    // 활 — 손에서 오른쪽으로 휜 나무, 시위는 당겨질수록 뒤로
-    var hx = box.handX, hy = BOW_Y * H;
-    var R = H * 0.09;
-    var cx = hx - R * 0.55;
-    var ang = 1.0;
-    var ex = cx + R * Math.cos(ang), ey = R * Math.sin(ang);
-    var ready = !state.arrow && state.arrows > 0;
-    var pull = ready ? state.draw : 0;
-    var nx = ex - R * 0.55 * pull;
-
-    ctx.strokeStyle = 'rgba(60, 60, 70, 0.8)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(ex, hy - ey);
-    ctx.lineTo(nx, hy);
-    ctx.lineTo(ex, hy + ey);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#a0522d';
-    ctx.lineWidth = Math.max(5, H * 0.012);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(cx, hy, R, -ang, ang);
-    ctx.stroke();
-
-    // 시위에 걸린 화살
-    if (ready) drawArrow(nx + arrowLen(), hy, 0);
+    var b = daniBox(), n, hop = 0;
+    if (state.loose > 0) n = 'loose';
+    else if (state.moodT > 0 && state.mood) { n = state.mood; if (n === 'hit') hop = (state.showLevel ? state.hop || 0 : Math.sin(Math.min(1, state.moodT / 0.7) * Math.PI)) * 34 * b.k; }
+    else if (state.arrow || state.arrows <= 0) n = 'loose';
+    else n = state.draw < 0.35 ? 'ready' : state.draw < 0.75 ? 'half' : 'full';
+    var im = art(n);
+    if (!ready(im)) im = art('ready');
+    if (!ready(im)) return;
+    ctx.fillStyle = 'rgba(20, 30, 40, 0.18)';
+    ctx.beginPath(); ctx.ellipse(b.x + 225 * b.k, (GROUND_Y + STAND) * state.H - 2, 130 * b.k, 15 * b.k, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(im, b.x, b.y - hop, SPR.w * b.k, SPR.h * b.k);
   }
 
   /* ---------- 화면에 맞추기 ---------- */
@@ -834,6 +728,8 @@
 
     state.W = W;
     state.H = H;
+    var box = daniBox();
+    BOW_Y = (box.y + SPR.arrowY * box.k) / H;
 
     var dpr = window.devicePixelRatio || 1;
     el.canvas.width = Math.round(W * dpr);
@@ -847,7 +743,6 @@
 
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
-  dani.addEventListener('load', draw);
 
   /* ---------- 손가락 · 단추 · 키보드 ----------
    * 타이밍 놀이라 click 이 아니라 누르는 순간(pointerdown)에 쏩니다. */

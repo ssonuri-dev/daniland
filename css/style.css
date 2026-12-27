@@ -3079,7 +3079,7 @@ button {
   user-select: none;
   -webkit-user-select: none;
 }
-body:has(.dodge-page) .banner { top: 27%; }   /* 다니 머리를 안 가리게 하늘에 */
+body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /* 다니 머리를 안 가리게 하늘에 */
 .dodge-btn svg { width: 40px; height: 40px; pointer-events: none; }
 .dodge-btn.down { color: #fff; background: #ff8fab; border-color: #ff8fab; transform: translateY(3px); box-shadow: 0 1px 0 #ffd9e2; }
 
@@ -3144,7 +3144,7 @@ body:has(.dodge-page) .banner { top: 27%; }   /* 다니 머리를 안 가리게 
 
 /* ---------- 활쏘기 (archery.html) ----------
  * 낚시와 같은 얼개 — 하늘·사과·다니·활을 캔버스에 그리고(js/archery.js 의 draw()),
- * 아래 🏹 쏘기 단추만큼 빼고 fit() 이 높이를 정합니다. 화살이 가로로 날아가므로 낚시보다 판이 넓습니다. */
+ * 아래 쏘기 단추만큼 빼고 fit() 이 높이를 정합니다. 화살이 가로로 날아가므로 낚시보다 판이 넓습니다. */
 
 .archery-page { padding-bottom: 14px; }
 
@@ -3196,6 +3196,8 @@ body:has(.dodge-page) .banner { top: 27%; }   /* 다니 머리를 안 가리게 
 }
 
 /* 화살이 날아가는 동안은 눌러도 아무 일이 없어 살짝 흐리게 */
+.archery-btn img { width: 44px; height: 44px; margin-right: 10px; object-fit: contain; vertical-align: middle; }
+.quiver img { width: 28px; height: 28px; margin-right: 6px; object-fit: contain; vertical-align: -6px; }
 .archery-btn.busy { opacity: 0.6; }
 
 .archery-btn:active { transform: translateY(3px); }
