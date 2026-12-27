@@ -413,7 +413,8 @@
       g.mold = { x: W * 0.04, y: cy + below * 0.04, w: W * 0.92, h: below * (rows > 1 ? 0.56 : 0.4) };
       var ty = g.mold.y + g.mold.h + below * 0.02;
       g.tray = { x: W * 0.34, y: ty, w: W * 0.64, h: H - ty - 6 };
-      g.dh = Math.min(H * 0.34, (H - cy) * 0.62); g.dx = W * 0.17; g.dfoot = H + g.dh * 0.04;
+      g.dh = Math.min(H * 0.34, (H - cy) * 0.62, (H - g.mold.y - g.mold.h) * 1.02);   // 틀이 두 줄이면 다니를 작게 — 머리가 아래 줄 틀을 가리지 않게(2026-12-27 사용자)
+       g.dx = W * 0.17; g.dfoot = H + g.dh * 0.04;
       g.spots = [W * 0.2, W * 0.5, W * 0.8];
       g.gh = Math.min(cy * 1.5, W * 0.5);
     } else {

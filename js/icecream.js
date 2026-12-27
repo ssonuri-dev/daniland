@@ -420,9 +420,11 @@
 
   /* ---------- 아이스크림 그리기 ---------- */
 
-  // 덩이 폭을 1 로 본 크기 — 콘 위에 덩이의 물결 끝이 걸치고, 덩이끼리는 겹침
+  // 덩이 폭을 1 로 본 크기 — 콘은 덩이의 물결 끝이 앞 테두리를 덮게 푹 얹고, 컵은 덩이를 안에 담은 뒤 컵 앞쪽을 그 위에 다시 그림
+  // (2026-12-27 사용자: 컵·콘과 아이스크림이 떨어져 보임 — SIT 을 줄이면 안쪽 구멍이 보이며 다시 떠 보입니다)
   var LIFT = 0.6;
-  var BASE_W = { 'b-cone': 0.84, 'b-choco': 0.93, 'b-cup': 1.14 }, SIT = { 'b-cone': 0.2, 'b-choco': 0.22, 'b-cup': 0.27 };
+  var BASE_W = { 'b-cone': 0.84, 'b-choco': 0.93, 'b-cup': 1.2 }, SIT = { 'b-cone': 0.35, 'b-choco': 0.33, 'b-cup': 0.48 };
+  var MOUTH = { x: 0.502, y: 0.192, rx: 0.434, ry: 0.161 };   // 컵 그림에서 안쪽 구멍 타원 (그림 폭·높이 비율)
   var TOP_W = { 't-cherry': 0.34, 't-bear': 0.4, 't-star': 0.44, 't-berry': 0.42, 't-cream': 0.62, 't-wafer': 0.44, 't-syrup': 0.93, 't-sprinkle': 0.74 };
   var SITS = ['t-cherry', 't-star', 't-bear', 't-berry'];
   function sizeOf(id, w) { var im = art(id); return { im: im, w: w, h: ready(im) ? w * im.naturalHeight / im.naturalWidth : w }; }
@@ -448,6 +450,17 @@
       c.drawImage(s.im, -s.w / 2, -s.h / 2, s.w, s.h); c.restore();
       return s;
     }
+    // 컵 앞쪽(구멍의 아래 곡선보다 아래)만 다시 — 덩이가 컵 안에 들어간 것처럼
+    function cupFront() {
+      var s = sizeOf('b-cup', BASE_W['b-cup'] * sw), l = x - s.w / 2, t = baseY - s.h;
+      if (!ready(s.im)) return;
+      c.save(); c.beginPath();
+      c.moveTo(l - 2, t + s.h * MOUTH.y);
+      c.lineTo(l + s.w * (MOUTH.x - MOUTH.rx), t + s.h * MOUTH.y);
+      c.ellipse(l + s.w * MOUTH.x, t + s.h * MOUTH.y, s.w * MOUTH.rx, s.h * MOUTH.ry, 0, Math.PI, 0, true);
+      c.lineTo(l + s.w + 2, t + s.h * MOUTH.y); c.lineTo(l + s.w + 2, baseY + 2); c.lineTo(l - 2, baseY + 2); c.closePath(); c.clip();
+      c.drawImage(s.im, l, t, s.w, s.h); c.restore();
+    }
     if (!m.base) return;
     var rim = baseY - set(m.base, BASE_W[m.base], x, baseY, 'base').h;
     var bottom = rim + SIT[m.base] * sw, n = m.scoops.length, topY = 0;
@@ -455,6 +468,7 @@
       var by = bottom - i * LIFT * sw;
       if (i === n - 1 && on(m, 't-wafer')) set('t-wafer', TOP_W['t-wafer'], x + sw * 0.34, by - sw * 0.52, 't-wafer', 0.05);
       topY = by - set(m.scoops[i], 1, x, by, 's' + i).h;
+      if (i === 0 && m.base === 'b-cup') cupFront();
     }
     if (!n) return;
     if (on(m, 't-syrup')) set('t-syrup', TOP_W['t-syrup'], x, topY - sw * 0.02 + sizeOf('t-syrup', TOP_W['t-syrup'] * sw).h, 't-syrup');
