@@ -639,7 +639,8 @@
   function drawBranch() {
     var W = state.W, H = state.H, im = art('branch-' + theme());
     if (!ready(im)) return;
-    var x0 = (appleRange().lo - 0.12) * W, w = W * 1.06 - x0, h = Math.min(H * 0.2, w * im.naturalHeight / im.naturalWidth);
+    // 그림 비율 그대로 — 넓은 판에서 납작하게 늘이지 않고, 남는 위쪽은 판 밖으로 나가게 둡니다
+    var x0 = (appleRange().lo - 0.07) * W, w = W * 1.05 - x0, h = w * im.naturalHeight / im.naturalWidth;
     ctx.save();
     ctx.translate(x0 + w, BRANCH_Y * H - h * 0.6);
     ctx.scale(-1, 1);
