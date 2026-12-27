@@ -380,10 +380,11 @@
   function fit() {
     var top = el.stage.getBoundingClientRect().top + (window.scrollY || 0);
     var screenH = document.documentElement.clientHeight || window.innerHeight;
-    var toolsH = el.tools.offsetHeight + 10;
+    var side = !!(window.Landscape && Landscape.on());   // 눕힌 폰 — 단추가 옆에 섬
+    var toolsH = side ? 0 : el.tools.offsetHeight + 10;
     var wrap = document.querySelector('.wrap');
     var pad = wrap ? parseFloat(getComputedStyle(wrap).paddingBottom) || 0 : 0;
-    var h = Math.max(260, screenH - top - toolsH - pad - 4);
+    var h = Math.max(side ? 180 : 260, screenH - top - toolsH - pad - 4);
     var w = el.stage.clientWidth;
     el.stage.style.height = Math.round(h) + 'px';
     var dpr = Math.min(2, window.devicePixelRatio || 1);

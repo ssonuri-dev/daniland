@@ -117,6 +117,7 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `Kit` | `js/playkit.js` | 사회 화면 넷이 같이 쓰는 틀 — 캔버스 맞추기·단추 줄·읽어 주기(holdMs·wait)·시작/결과 화면·퀴즈·다니 반응(`K.say(t,'jump'\|'cheer'\|'shake')`). 화면 js 는 `Kit.create({ acts, start, step, draw, tap … })` 에 놀이만 적습니다 |
 | `Hand` | `js/hand.js` | 앞 카메라 영상에서 손이 어디 있나 찾기 (라이브러리 없음 — 아래 '카메라') |
 | `VoicePicker` | `js/voicepicker.js` | 목소리·속도 고르는 패널 (게임 화면 공용) |
+| `Landscape` | `js/landscape.js` | 폰에서 시작을 누르면 가로 전체화면(폭탄·장애물·붕어빵·아이스크림만 — 태블릿은 그대로). 화면 js 뒤에 읽고, 눕힌 폰 배치는 css '눕힌 폰' |
 
 `js/gate.js` 는 이 표에 없습니다 — 전역을 만들지 않고 `<body>` 맨 위에서 혼자 도는
 비밀번호 가림막이라 로드 순서와 상관없습니다. **새 HTML 페이지를 만들면 `<body>` 첫 줄에 이것부터

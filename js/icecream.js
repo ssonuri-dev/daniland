@@ -372,12 +372,13 @@
   /* ---------- 자리 ---------- */
 
   function fit() {
-    el.tools.style.height = toolsHeight() + 'px';
+    var side = !!(window.Landscape && Landscape.on());   // 눕힌 폰 — 단추가 옆에 섬
+    el.tools.style.height = side ? '' : toolsHeight() + 'px';
     var top = el.stage.getBoundingClientRect().top + (window.scrollY || 0);
     var screenH = document.documentElement.clientHeight || window.innerHeight;
-    var under = el.tools.offsetHeight + 8 + (el.tabs.hidden ? 0 : el.tabs.offsetHeight + 8);
+    var under = side ? 0 : el.tools.offsetHeight + 8 + (el.tabs.hidden ? 0 : el.tabs.offsetHeight + 8);
     var wrap = document.querySelector('.wrap'), pad = wrap ? parseFloat(getComputedStyle(wrap).paddingBottom) || 0 : 0;
-    var h = Math.round(Math.max(250, screenH - top - under - pad - 4)), w = el.stage.clientWidth;
+    var h = Math.round(Math.max(side ? 180 : 250, screenH - top - under - pad - 4)), w = el.stage.clientWidth;
     el.stage.style.height = h + 'px';
     w = el.stage.clientWidth;   // 높이를 줄여 세로 스크롤 막대가 사라지면 폭이 달라짐
     var dpr = Math.min(2, window.devicePixelRatio || 1);

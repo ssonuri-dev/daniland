@@ -356,7 +356,7 @@
   function fit() {
     var top = el.stage.getBoundingClientRect().top + (window.scrollY || 0), wrap = document.querySelector('.wrap');
     var pad = wrap ? parseFloat(getComputedStyle(wrap).paddingBottom) || 0 : 0;
-    var h = Math.round(Math.max(260, (document.documentElement.clientHeight || window.innerHeight) - top - pad - 4));
+    var h = Math.round(Math.max(180, (document.documentElement.clientHeight || window.innerHeight) - top - pad - 4));
     el.stage.style.height = h + 'px';
     var w = el.stage.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), was = state.W;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
