@@ -1,8 +1,8 @@
 /* =========================================================================
  * 다니랜드 - 장애물 피하기
  *
- * 길이 위에서 아래로 흘러오고, 다니는 화면 아래쪽에 서서 좌우로만 움직입니다.
- * 내려오는 장애물(🪨 🌵 🐌 …)을 피해 깃발 🏁 까지 가면 다음 단계, 단계가 올라갈수록
+ * 길이 멀리서 다가오고, 다니는 화면 아래쪽에서 달리며 좌우로만 움직입니다.
+ * 다가오는 장애물을 피해 깃발 🏁 까지 가면 다음 단계, 단계가 올라갈수록
  * 길이 더 빨리 흐르고 장애물이 더 촘촘해집니다. 간식(🦴 🍎 …)을 먹으면 ⭐ 하나.
  *
  * 하트 ❤️ 세 개로 시작해 부딪힐 때마다 하나씩 사라지고(잠깐 깜빡이는 동안은 안 다칩니다),
@@ -24,16 +24,26 @@
  * 좌표는 전부 화면 비율입니다 (가로는 길 너비의 0~1, 세로·거리는 놀이판 높이 배수).
  * 화면이 돌아가도 놀이가 깨지지 않게 그릴 때만 px 로 바꿉니다.
  *
- * 다니 그림은 한 장뿐이라 달리는 모습은 drawDani() 가 흉내 냅니다 — 길 빠르기에 맞춰 통통 뛰고
- * (STRIDE), 착지할 때 납작해졌다 뛰어오를 때 길어지며, 발밑에 먼지(state.dust)가 남고,
- * 오른쪽으로 갈 때는 그림을 뒤집어 그쪽을 보게 합니다 (원본은 왼쪽을 보고 있습니다).
+ * 2026-12-27 다니 등 뒤에서 보는 입체 길로 바꿈(사용자: 너무 못생겼음) — 규칙과 자리 셈은 그대로이고 그리는 법만 다릅니다('그리기' 머리 주석).
+ * 그림은 Codex(dodge/): 땅 ground-*, 먼 풍경 back-*, 장애물 obs-<테마><0~3>, 길가 side-<테마><1·2>, 등 뒤에서 본 다니 run0~3·left·right·jump·fall.
  * ========================================================================= */
 
 (function () {
   var LIVES = 3;
   var LANES = 5;
 
-  var OBSTACLES = ['🪨', '🌵', '🐌', '🚧', '🪵', '🐢', '🍄'];
+  // 단계마다 돌아가는 곳 — far: 아득히 먼 땅, haze: 지평선 안개, dust: 발밑 먼지 색
+  var THEMES = [
+    { id: 'forest', sky: '#8fd0f5', far: '#a5d068', haze: 'rgba(222, 240, 190, 0.7)', dust: '214, 188, 140' },
+    { id: 'snow',   sky: '#a9d8f2', far: '#e6f3fe', haze: 'rgba(236, 247, 255, 0.8)', dust: '255, 255, 255' },
+    { id: 'desert', sky: '#ffcf8a', far: '#f6cc70', haze: 'rgba(255, 222, 170, 0.85)', dust: '230, 180, 110' },
+    { id: 'ghost',  sky: '#14283a', far: '#1d4650', haze: 'rgba(44, 104, 108, 0.7)', dust: '120, 150, 150' }
+  ];
+  var LOOKS = 4;                                   // 테마마다 장애물 가짓수
+  var SCALE = { run0: 1, run1: 0.919, run2: 1.002, run3: 0.919, left: 0.983, right: 0.983, jump: 0.828, fall: 0.788 };   // 자른 그림 높이 ÷ run0 높이
+  var TALL = 0.72;   // 다니 키 (길 반폭 배수) — 더 키우면 바로 앞 장애물이 다니 뒤에 가려 못 피합니다
+  var NUDGE = { run0: -0.015, run2: 0.023, left: 0.038, right: -0.038 };   // 머리가 늘 같은 자리에 오게 옆으로 (키 배수) — 그림을 바꾸면 다시 재기
+  var LIFT = { run1: 0.03, run3: 0.03 };                                   // 두 발이 뜬 그림은 조금 위로
   var TREATS = ['🦴', '🍖', '🍎', '🍓', '🧁', '🍪'];
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!', '달리기 박사!'];
 
@@ -46,11 +56,8 @@
   var DANI_W = 0.2;         // 다니 너비 (길 너비 배수)
   var DANI_Y = 0.85;        // 다니가 서 있는 높이 (놀이판 높이 배수)
   var DANI_SPEED = 1.7;     // 좌우 빠르기 (길 너비/초)
-  var OBS_SIZE = 0.17;      // 장애물 글자 크기 (길 너비 배수)
-  var GRASS = 0.06;         // 양옆 풀밭 너비 (놀이판 너비 배수)
   var SAFE_TIME = 1.3;      // 부딪힌 뒤 안 다치는 시간(초)
   var STRIDE = 0.09;        // 한 걸음에 흐르는 거리 (놀이판 높이 배수) — 작을수록 종종걸음
-  var HOP = 0.06;           // 뛰어오르는 높이 (다니 키 배수)
   var FIRST_ROW = -0.4;     // 첫 줄이 놓이는 자리 (화면 위 살짝 바깥)
 
   var METER_PER_H = 10;     // 놀이판 높이 하나 = 10m (숫자가 너무 크지도 작지도 않게)
@@ -94,16 +101,17 @@
 
   var ctx = el.canvas.getContext('2d');
 
-  // 달리는 다니 — 옆으로 걷는 다니 그림(오른쪽을 봄). 2026-12-08 강아지(dani.png)에서 바뀜.
-  // 크기는 '키' 로 정합니다(길 너비 × DANI_W × DANI_TALL) — 그림이 세로로 길어 너비로 정하면 너무 커집니다.
-  var dani = new Image();
-  dani.src = 'dress/dani-walk.png';
+  // 입체 길 — 카메라 거리 · 보이는 끝 · 땅 그림 한 장이 덮는 길이 (모두 놀이판 높이 배수). 아래 '그리기' 참고
+  var CAM = 0.42, FAR = 3.4, TEX_LEN = 1.5;
+  var baked = {};           // 테마마다 넓혀 둔 땅 그림
+  var ARTS = {};
+  function art(n) { if (!ARTS[n]) { var im = new Image(); im.onload = function () { if (!state.running) draw(); }; im.src = 'dodge/' + n + '.webp'; ARTS[n] = im; } return ARTS[n]; }
+  function ready(im) { return !!(im && im.complete && im.naturalWidth); }
+
   /* 그림 (2026-12-20 사용자: 놀이 속 이모지·캔버스 그림을 그림으로) — 이모지 자리에 낱말 그림(art/study)·놀이 그림(art/game, Codex)을 그립니다.
      [그림 경로, 그림이 오른쪽을 보나]. 그림을 못 받으면 이모지 그대로 */
   var PIC_OF = {
-    '🪨': ['art/study/stone.webp', false], '🌵': ['art/game/cactus.webp', false], '🐌': ['art/study/snail.webp', false],
-    '🚧': ['art/game/barrier.webp', false], '🪵': ['sci/float/log.webp', false], '🐢': ['art/study/turtle.webp', false],
-    '🍄': ['art/study/mushroom.webp', false], '🦴': ['art/game/bone.webp', false], '🍖': ['art/game/meat.webp', false],
+    '🦴': ['art/game/bone.webp', false], '🍖': ['art/game/meat.webp', false],
     '🍎': ['art/study/apple.webp', false], '🍓': ['art/study/strawberry.webp', false], '🧁': ['art/game/cupcake.webp', false],
     '🍪': ['art/study/cookie.webp', false], '⭐': ['art/study/star.webp', false], '🏁': ['art/game/flag.webp', false]
   };
@@ -123,8 +131,8 @@
     else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
   }
   function emojiFontPx(px) { return Math.round(px) + 'px ' + EMOJI_FONT; }
-  var DANI_TALL = 1.5;
-  function daniSize(roadW) { var h = roadW * DANI_W * DANI_TALL; return { w: h * (dani.naturalWidth / (dani.naturalHeight || 1) || 0.55), h: h }; }
+  THEMES.forEach(function (t) { ['ground-', 'back-'].forEach(function (k) { setTimeout(function () { art(k + t.id); }, 0); }); });
+  ['run0', 'run1', 'run2', 'run3', 'left', 'right', 'jump', 'fall'].forEach(function (k) { setTimeout(function () { art(k); }, 0); });
 
   var state = {
     startLevel: parseInt(UI.loadValue(START_KEY), 10) || 1,
@@ -143,6 +151,7 @@
     targetX: null,    // 손가락이 가리키는 자리 (없으면 null)
     hold: 0,          // 단추·키로 미는 방향 -1 / 0 / 1
     safe: 0,          // 부딪힌 뒤 남은 안전 시간(초)
+    shake: 0, cheer: 0, fade: 0, clock: 0,   // 부딪힌 흔들림 · 깃발 만세 · 곳이 바뀔 때 하얗게 · 흐른 시간
     lean: 0,          // 움직이는 방향으로 살짝 기울기 (-1~1)
     face: -1,         // 보는 쪽 (-1 왼쪽 = 원본, 1 오른쪽 = 뒤집어 그림)
     steps: 0,         // 지금까지 걸은 걸음 수 (소수 — 한 걸음 안의 어디쯤인지)
@@ -253,6 +262,8 @@
 
   function startLevel(n) {
     buildStage(n);
+    if (state.showLevel) state.fade = 1;
+    state.showLevel = 0; state.cheer = 0; state.shake = 0;
     state.dist = 0;
     state.x = 0.5;
     state.targetX = null;
@@ -291,7 +302,7 @@
       var count = maxObs === 1 ? 1 : UI.randInt(1, maxObs);
       var pick = UI.shuffle(lanes.filter(function (x) { return x !== safe; })).slice(0, count);
       pick.forEach(function (lane) {
-        objs.push({ kind: 'obs', emoji: OBSTACLES[UI.randInt(0, OBSTACLES.length - 1)], lane: lane, wy: wy, done: false });
+        objs.push({ kind: 'obs', look: UI.randInt(0, LOOKS - 1), lane: lane, wy: wy, done: false });
       });
 
       // 줄과 줄 사이에 가끔 간식 — 안전한 줄에 두어 먹으러 가다 다치지 않게
@@ -321,8 +332,6 @@
   }
 
   function update(dt) {
-    var W = state.W, H = state.H;
-
     // 길이 흐릅니다
     state.dist += levelSpeed(state.level) * dt;
     if (state.safe > 0) state.safe -= dt;
@@ -352,31 +361,25 @@
       if (state.dust[d2].t > 0.5) state.dust.splice(d2, 1);
     }
 
-    // 부딪혔나 · 먹었나
-    var roadW = W * (1 - GRASS * 2);
-    var dx = W * GRASS + state.x * roadW;
-    var dy = DANI_Y * H;
-    var ds = daniSize(roadW), dw = ds.w, dh = ds.h;
-    var size = roadW * OBS_SIZE;
+    state.clock += dt;
+    if (state.shake > 0) state.shake -= dt * 2.2;
+    if (state.fade > 0) state.fade -= dt * 1.6;
 
+    // 부딪혔나 · 먹었나 — 앞뒤는 놀이판 높이 배수, 옆은 길 너비 배수. 간식은 후하게, 장애물은 살짝 스쳐도 봐줍니다
+    var v = view();
     for (var i = 0; i < state.objects.length; i++) {
       var o = state.objects[i];
       if (o.done) continue;
-      var sy = (o.wy + state.dist) * H;
-      if (sy < dy - H * 0.3) continue;             // 아직 멀리 위에
-      if (sy > H + size) { o.done = true; continue; } // 지나갔음
-      var ox = laneX(o.lane);
-      var pad = o.kind === 'treat' ? 0.5 : 0.32;  // 간식은 후하게, 장애물은 살짝 스쳐도 봐줍니다
-      var hit = Math.abs(ox - dx) < size * pad + dw * 0.3 &&
-                Math.abs(sy - dy) < size * pad + dh * 0.3;
-      if (!hit) continue;
-
-      if (o.kind === 'treat') {
+      var a = DANI_Y - (o.wy + state.dist);
+      if (a < -0.3) { o.done = true; continue; }
+      var treat = o.kind === 'treat', side = Math.abs((o.lane + 0.5) / LANES - state.x);
+      if (Math.abs(a) > (treat ? 0.08 : 0.05) || side > (treat ? 0.14 : 0.105)) continue;
+      if (treat) {
         o.done = true;
         state.treats += 1;
         updateScore();
         if (window.SFX) SFX.pop();
-        state.pops.push({ x: ox, y: sy, t: 0 });
+        state.pops.push({ x: px3(v, (o.lane + 0.5) / LANES, 1), y: v.gy - v.half * 0.5, t: 0 });
       } else if (state.safe <= 0) {
         o.done = true;
         hurt();
@@ -415,6 +418,7 @@
   function hurt() {
     state.lives -= 1;
     state.safe = SAFE_TIME;
+    state.shake = 1;
     updateLives();
     if (window.SFX) SFX.wrong();
     if (state.lives <= 0) gameOver();
@@ -429,6 +433,13 @@
     UI.saveBest(BEST_KEY, state.level, state.level);
 
     if (window.SFX) SFX.finish();
+    var from = performance.now(), nowLevel = state.level;
+    state.showLevel = nowLevel - 1;   // 만세하는 동안은 지금 있는 곳 그대로
+    (function party(tm) {        // 깃발 앞에서 만세
+      if (state.running) return;
+      state.cheer = 0.01 + (tm - from) / 1000; draw();
+      if (tm - from < 1350) requestAnimationFrame(party);
+    })(from);
     confettiAtDani();
     showBanner('🏁 ' + state.level + '단계!');
 
@@ -507,8 +518,8 @@
     var r = el.canvas.getBoundingClientRect();
     var dot = document.createElement('div');
     dot.style.position = 'fixed';
-    dot.style.left = (r.left + daniX()) + 'px';
-    dot.style.top = (r.top + DANI_Y * state.H) + 'px';
+    dot.style.left = (r.left + px3(view(), state.x, 1)) + 'px';
+    dot.style.top = (r.top + view().gy - view().half * 0.6) + 'px';
     dot.style.width = '0';
     dot.style.height = '0';
     document.body.appendChild(dot);
@@ -523,7 +534,7 @@
 
     for (var i = 0; i < LIVES; i++) {
       var heart = document.createElement('span');
-      heart.textContent = '❤️';
+      heart.innerHTML = '<img src="art/ui/heart.webp" alt="" style="width:30px;height:30px;vertical-align:middle">';
       if (i >= state.lives) heart.className = 'gone';
       el.lives.appendChild(heart);
     }
@@ -543,131 +554,182 @@
     el.banner.textContent = '';
   }
 
-  /* ---------- 그리기 ---------- */
+  /* ---------- 그리기 (2026-12-27 입체 길 — 사용자: 너무 못생겼음, 대폭 개선) ----------
+   * 다니 등 뒤에서 본 길. 앞으로의 거리 a(다니 0, 멀수록 +)를 k = CAM / (CAM + a) 로 줄여 찍습니다 — k 가 곧 크기.
+   * 땅은 위에서 본 땅 그림(dodge/ground-*)을 화면 한 줄씩 제 폭으로 늘여 그려서 발밑으로 흘러오고,
+   * 먼 풍경(dodge/back-*)은 지평선에 붙어 있습니다. 단계마다 숲 → 눈 나라 → 사막 → 유령 마을로 바뀝니다. */
 
-  function laneX(lane) {
-    var roadW = state.W * (1 - GRASS * 2);
-    return state.W * GRASS + (lane + 0.5) * roadW / LANES;
+  function view() {
+    var W = state.W, H = state.H, hy = H * 0.3, gy = H * 0.89, half = Math.min(W * 0.46, H * 0.52);
+    return { W: W, H: H, hy: hy, gy: gy, half: half, cx: W / 2 - (state.x - 0.5) * half * 0.5 };
+  }
+  function kOf(a) { return CAM / (CAM + a); }
+  function px3(v, fx, k) { return v.cx + (fx - 0.5) * 2 * v.half * k; }        // 길 위 가로 자리(0~1, 밖도 됨)
+  function py3(v, k) { return v.hy + (v.gy - v.hy) * k; }
+  function theme() { return THEMES[((state.showLevel || state.level) - 1) % THEMES.length]; }
+
+  // 땅 그림을 양옆으로 넓히고(풀밭을 거울처럼 이어 붙임) 위아래로도 거울처럼 이어 — 테마마다 한 번만
+  function ground(t) {
+    if (baked[t.id]) return baked[t.id];
+    var im = art('ground-' + t.id);
+    if (!ready(im)) return null;
+    var w = im.naturalWidth, h = im.naturalHeight, s = Math.round(w * 0.115), n = 20;   // 길 가장자리가 섞이지 않게 풀밭만
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = w + s * n * 2; c.height = h * 2;
+    g.drawImage(im, s * n, 0);
+    for (var i = 0; i < n; i++) {
+      var flip = i % 2 === 0;
+      [[s * (n - 1 - i), 0], [s * n + w + s * i, w - s]].forEach(function (p) {
+        g.save(); g.translate(p[0] + (flip ? s : 0), 0); if (flip) g.scale(-1, 1);
+        g.drawImage(im, p[1], 0, s, h, 0, 0, s + 0.6, h); g.restore();
+      });
+    }
+    g.save(); g.translate(0, h * 2); g.scale(1, -1); g.drawImage(c, 0, 0, c.width, h, 0, 0, c.width, h); g.restore();
+    baked[t.id] = { c: c, path: w * 0.7 };
+    return baked[t.id];
   }
 
-  function daniX() {
-    return state.W * GRASS + state.x * state.W * (1 - GRASS * 2);
+  function sprite(im, x, y, w, alpha, flip) {   // 바닥 가운데가 (x, y), 폭 w
+    if (!ready(im)) return 0;
+    var h = w * im.naturalHeight / im.naturalWidth;
+    ctx.save();
+    if (alpha !== undefined && alpha < 1) ctx.globalAlpha = Math.max(0, alpha);
+    ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+    return h;
+  }
+  function shadow(x, y, w) {
+    ctx.fillStyle = 'rgba(20, 24, 40, 0.24)';
+    ctx.beginPath(); ctx.ellipse(x, y, w / 2, w * 0.13, 0, 0, Math.PI * 2); ctx.fill();
   }
 
   function draw() {
-    var W = state.W, H = state.H;
-    if (!W || !H) return;
-    var grass = W * GRASS;
-    var roadW = W - grass * 2;
+    if (!state.W || !state.H) return;
+    var v = view(), W = v.W, H = v.H, t = theme(), i;
+    ctx.save();
+    if (state.shake > 0) ctx.translate(Math.sin(state.shake * 60) * 6 * state.shake, 0);
+    ctx.fillStyle = t.sky; ctx.fillRect(-10, 0, W + 20, H);
 
-    // 풀밭과 길
-    ctx.fillStyle = '#a9dc7c';
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#f5e6c4';
-    ctx.fillRect(grass, 0, roadW, H);
-    ctx.fillStyle = '#e2cfa3';
-    ctx.fillRect(grass, 0, 4, H);
-    ctx.fillRect(W - grass - 4, 0, 4, H);
-
-    // 가운데 점선 — 길이 흐르는 만큼 같이 내려옵니다
-    var dash = H * 0.12;
-    var off = (state.dist * H) % (dash * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.lineWidth = Math.max(4, roadW * 0.02);
-    ctx.setLineDash([dash, dash]);
-    ctx.lineDashOffset = -off;
-    ctx.beginPath();
-    ctx.moveTo(W / 2, -dash * 2);
-    ctx.lineTo(W / 2, H + dash * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 깃발 (결승선)
-    var fy = (state.finish + state.dist) * H;
-    if (state.running || state.objects.length) drawFinish(fy, grass, roadW);
-
-    // 장애물과 간식
-    var size = roadW * OBS_SIZE;
-    ctx.font = Math.round(size) + 'px ' + EMOJI_FONT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (var i = 0; i < state.objects.length; i++) {
-      var o = state.objects[i];
-      if (o.done) continue;
-      var sy = (o.wy + state.dist) * H;
-      if (sy < -size || sy > H + size) continue;
-      drawPic(o.emoji, laneX(o.lane), sy, size);
+    var back = art('back-' + t.id);
+    if (ready(back)) {
+      var bw = Math.max(W * 1.25, (v.hy + 6) * back.naturalWidth / back.naturalHeight), bh = bw * back.naturalHeight / back.naturalWidth;
+      ctx.drawImage(back, (W - bw) / 2 - (state.x - 0.5) * W * 0.12, v.hy + 3 - bh, bw, bh);
     }
 
-    drawDani(roadW);
-
-    // 먹은 간식 자리에서 ⭐ 가 떠오릅니다
-    for (var p = 0; p < state.pops.length; p++) {
-      var pop = state.pops[p];
-      ctx.globalAlpha = 1 - pop.t / 0.8;
-      drawPic('⭐', pop.x, pop.y - pop.t * H * 0.15, size * 0.8);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function drawFinish(fy, grass, roadW) {
-    var H = state.H;
-    var h = H * 0.05;
-    if (fy + h < 0 || fy - h > H) return;
-
-    // 체크무늬 띠
-    var sq = h / 2;
-    for (var row = 0; row < 2; row++) {
-      for (var cx = grass, k = 0; cx < grass + roadW; cx += sq, k++) {
-        ctx.fillStyle = (k + row) % 2 ? '#40323a' : '#ffffff';
-        ctx.fillRect(cx, fy - h / 2 + row * sq, Math.min(sq, grass + roadW - cx), sq);
+    ctx.fillStyle = t.far; ctx.fillRect(-10, v.hy, W + 20, H - v.hy);
+    // 땅 — 두 줄씩. 멀리 갈수록 촘촘해짐
+    var g = ground(t);
+    if (g) {
+      var TH = g.c.height, perPx = v.half * 2 / g.path;
+      for (var y = Math.floor(v.hy); y < H; y += 2) {
+        var k = (y + 1 - v.hy) / (v.gy - v.hy);
+        if (k < CAM / (CAM + 14)) continue;
+        var a = CAM / k - CAM, a2 = CAM / Math.max(0.01, (y + 3 - v.hy) / (v.gy - v.hy)) - CAM;
+        var tv = (((state.runDist + state.dist + a) / TEX_LEN) % 1 + 1) % 1, sh = Math.max(1, Math.min(60, (a - a2) / TEX_LEN * TH));
+        var sy = TH * (1 - tv); if (sy + sh > TH) sy = TH - sh;
+        var dw = g.c.width * perPx * k;
+        ctx.drawImage(g.c, 0, sy, g.c.width, sh, v.cx - dw / 2, y, dw, 2.6);
       }
     }
+    // 지평선 가까이는 뿌옇게
+    var hz = ctx.createLinearGradient(0, v.hy - 4, 0, v.hy + (v.gy - v.hy) * 0.42);
+    hz.addColorStop(0, t.haze); hz.addColorStop(1, t.haze.replace(/[\d.]+\)$/, '0)'));
+    ctx.fillStyle = hz; ctx.fillRect(-10, v.hy - 4, W + 20, (v.gy - v.hy) * 0.42 + 4);
 
-    ctx.font = Math.round(h * 1.6) + 'px ' + EMOJI_FONT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    drawPic('🏁', grass / 2, fy - h * 0.4, h * 1.8);
-    drawPic('🏁', state.W - grass / 2, fy - h * 0.4, h * 1.8);
+    // 먼 것부터 차례로 — 길가 나무 · 깃발 · 장애물 · 간식 · 다니
+    var list = [], SP = 0.34, now = state.runDist + state.dist, first = Math.ceil((now - 0.3) / SP);
+    for (i = first; i * SP - now < FAR; i++) list.push({ a: i * SP - now, side: i });
+    for (i = 0; i < state.objects.length; i++) {
+      var o = state.objects[i], oa = DANI_Y - (o.wy + state.dist);
+      if (!o.done && oa < FAR && oa > -0.24) list.push({ a: oa, o: o });
+    }
+    var fa = DANI_Y - (state.finish + state.dist);
+    if (state.objects.length && fa < FAR && fa > -0.24) { drawBand(v, fa); list.push({ a: Math.max(0.001, fa), fin: fa }); }
+    list.push({ a: 0, dani: true });
+    list.sort(function (p, q) { return q.a - p.a; });
+    list.forEach(function (d) {
+      var k = kOf(d.a), fade = Math.min(1, (FAR - d.a) / 0.7), y = py3(v, k);
+      if (d.dani) return drawDani(v);
+      if (d.fin !== undefined) return drawFlags(v, d.fin);
+      if (d.side !== undefined) {   // 길가 — 번호로 정해지는 자리라 늘 같은 곳에
+        var r = Math.abs(Math.sin(d.side * 127.1) * 43758.5) % 1, left = d.side % 2 === 0, big = r < 0.62;
+        var x = px3(v, left ? -0.2 - r * 0.55 : 1.2 + r * 0.55, k), w = v.half * (big ? 1.05 : 0.5) * k;
+        shadow(x, y, w * 0.6); sprite(art('side-' + t.id + (big ? 1 : 2)), x, y, w, fade, left);
+        return;
+      }
+      var ox = px3(v, (d.o.lane + 0.5) / LANES, k), lane = v.half * 2 / LANES * k;
+      if (d.o.kind === 'treat') {
+        shadow(ox, y, lane * 0.5);
+        ctx.save(); ctx.globalAlpha = fade;
+        var gl = ctx.createRadialGradient(ox, y - lane * 0.55, 1, ox, y - lane * 0.55, lane * 0.62);
+        gl.addColorStop(0, 'rgba(255, 246, 170, 0.9)'); gl.addColorStop(1, 'rgba(255, 246, 170, 0)');
+        ctx.fillStyle = gl; ctx.fillRect(ox - lane, y - lane * 1.4, lane * 2, lane * 1.6);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        drawPic(d.o.emoji, ox, y - lane * (0.55 + Math.sin(state.clock * 4 + d.o.lane) * 0.06), lane * 0.72);
+        ctx.restore();
+      } else {
+        shadow(ox, y, lane * 0.95);
+        sprite(art('obs-' + t.id + d.o.look), ox, y + lane * 0.04, lane * 1.08, fade);
+      }
+    });
+
+    for (i = 0; i < state.pops.length; i++) {
+      var pop = state.pops[i];
+      ctx.globalAlpha = 1 - pop.t / 0.8;
+      drawPic('⭐', pop.x, pop.y - pop.t * H * 0.18, v.half * 0.32);
+    }
+    ctx.globalAlpha = 1;
+    if (state.fade > 0) { ctx.fillStyle = 'rgba(255, 255, 255,' + Math.min(1, state.fade).toFixed(2) + ')'; ctx.fillRect(-10, 0, W + 20, H); }
+    ctx.restore();
+  }
+
+  // 결승선 띠는 땅바닥이라 무엇보다 먼저, 깃발은 차례에 맞춰
+  function drawBand(v, a) {
+    var N = 10, D = 0.09, r, c;
+    for (r = 0; r < 2; r++) {
+      var k0 = kOf(Math.max(-0.3, a + r * D)), k1 = kOf(Math.max(-0.3, a + (r + 1) * D));
+      for (c = 0; c < N; c++) {
+        ctx.fillStyle = (r + c) % 2 ? '#3a3340' : '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(px3(v, c / N, k0), py3(v, k0)); ctx.lineTo(px3(v, (c + 1) / N, k0), py3(v, k0));
+        ctx.lineTo(px3(v, (c + 1) / N, k1), py3(v, k1)); ctx.lineTo(px3(v, c / N, k1), py3(v, k1)); ctx.fill();
+      }
+    }
+  }
+  function drawFlags(v, a) {
+    var k = kOf(a), y = py3(v, k), s = v.half * 0.75 * k;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    drawPic('🏁', px3(v, -0.06, k), y - s * 0.45, s);
+    drawPic('🏁', px3(v, 1.06, k), y - s * 0.45, s);
   }
 
   function puffDust() {
-    var ds = daniSize(state.W * (1 - GRASS * 2)), w = ds.w, h = ds.h;
-    state.dust.push({
-      x: daniX() - state.face * w * 0.25 + (Math.random() - 0.5) * w * 0.2,
-      y: DANI_Y * state.H + h * 0.42,
-      t: 0,
-      r: w * (0.06 + Math.random() * 0.05)
-    });
+    state.dust.push({ x: (Math.random() - 0.5) * 0.12 + state.x, a: 0, t: 0, r: 0.05 + Math.random() * 0.04 });
   }
 
-  function drawDani(roadW) {
-    if (!dani.complete || !dani.naturalWidth) return;
-    var ds = daniSize(roadW), w = ds.w, h = ds.h;
-    var x = daniX(), y = DANI_Y * state.H;
-
-    // 발밑 먼지 — 커지면서 옅어집니다
-    for (var i = 0; i < state.dust.length; i++) {
-      var d = state.dust[i], k = d.t / 0.5;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y - k * h * 0.08, d.r * (1 + k * 1.2), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(200, 176, 130, ' + (0.35 * (1 - k)).toFixed(2) + ')';
-      ctx.fill();
+  // 등 뒤에서 본 다니 — 달리기 네 장을 걸음에 맞춰 넘김. 부딪히면 엉덩방아, 깃발에선 만세
+  function drawDani(v) {
+    var x = px3(v, state.x, 1), y = v.gy, i;
+    for (i = 0; i < state.dust.length; i++) {
+      var d = state.dust[i], q = d.t / 0.5;
+      ctx.beginPath(); ctx.arc(px3(v, d.x, 1), y + q * v.half * 0.12, v.half * d.r * (1 + q * 1.4), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + theme().dust + ',' + (0.55 * (1 - q)).toFixed(2) + ')'; ctx.fill();
     }
-
-    // 한 걸음마다 한 번 뛰어오릅니다. 뛰어오를 때 길쭉, 내려앉을 때 납작.
-    var phase = state.running ? (state.steps % 1) * Math.PI * 2 : 0;
-    var hop = Math.max(0, Math.sin(phase));
-    var squash = state.running ? 0.94 + hop * 0.12 : 1;   // 땅에서 0.94(납작) → 꼭대기에서 1.06(길쭉)
-
+    var fr = 'run' + (Math.floor(state.steps * 2) % 4), hop = 0;
+    if (state.cheer > 0) { fr = 'jump'; hop = Math.abs(Math.sin(state.cheer * 5)) * v.half * 0.16; }
+    else if (state.safe > SAFE_TIME - 0.55) fr = 'fall';
+    else if (state.running) { hop = Math.abs(Math.sin(state.steps * Math.PI)) * v.half * 0.02; if (state.lean < -0.55) fr = 'left'; else if (state.lean > 0.55) fr = 'right'; }
+    var im = art(fr);
+    if (!ready(im)) im = art('run0');
+    if (!ready(im)) return;
+    shadow(x, y, v.half * 0.32);
+    // 그림마다 폭이 달라서 키로 맞춤 (SCALE 은 자른 그림의 칸 높이에 대한 비율)
+    var h = v.half * TALL * (SCALE[fr] || 1), w = h * im.naturalWidth / im.naturalHeight;
     ctx.save();
-    // 부딪힌 뒤에는 깜빡입니다
-    if (state.safe > 0 && Math.floor(state.safe * 10) % 2 === 0) ctx.globalAlpha = 0.35;
-    ctx.translate(x, y + h * 0.45 - hop * h * HOP);
-    ctx.rotate(state.lean * 0.15);
-    ctx.scale(state.face === 1 ? 1 : -1, 1);   // 그림이 오른쪽을 봄
-    ctx.scale(1 / squash, squash);
-    ctx.drawImage(dani, -w / 2, -h * 0.95, w, h);
+    if (state.safe > 0 && fr !== 'fall' && Math.floor(state.safe * 10) % 2 === 0) ctx.globalAlpha = 0.4;
+    ctx.translate(x, y - hop); ctx.rotate(state.lean * 0.06);
+    var tall = v.half * TALL;
+    ctx.drawImage(im, -w / 2 + (NUDGE[fr] || 0) * tall, -h - (LIFT[fr] || 0) * tall, w, h);
     ctx.restore();
   }
 
@@ -685,9 +747,10 @@
     var wrapEl = document.querySelector('.wrap');
     var ctrl = document.querySelector('.dodge-controls');
     var bottomPad = wrapEl ? px(getComputedStyle(wrapEl).paddingBottom) : 0;
-    var ctrlH = ctrl ? ctrl.offsetHeight + px(getComputedStyle(ctrl).marginTop) : 0;
+    var side = !!(window.Landscape && Landscape.on());   // 눕힌 폰 — 좌우 단추가 그림 위 양쪽 구석에 뜸
+    var ctrlH = ctrl && !side ? ctrl.offsetHeight + px(getComputedStyle(ctrl).marginTop) : 0;
 
-    var H = Math.max(300, Math.floor(screenH - top - ctrlH - bottomPad - 6));
+    var H = Math.max(side ? 180 : 300, Math.floor(screenH - top - ctrlH - bottomPad - 6));
     el.field.style.height = H + 'px';
     var W = el.field.clientWidth;
 
@@ -706,15 +769,13 @@
 
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
-  dani.addEventListener('load', draw);
 
   /* ---------- 손가락 · 단추 · 키보드 ---------- */
 
   // 길에 손가락을 대면 다니가 그 가로 자리로 달려갑니다 (떼면 멈춥니다)
   function pointToX(clientX) {
     var r = el.canvas.getBoundingClientRect();
-    var roadW = state.W * (1 - GRASS * 2);
-    var x = (clientX - r.left - state.W * GRASS) / roadW;
+    var v = view(), x = 0.5 + (clientX - r.left - v.W / 2) / (v.half * 2) * 1.3;   // 화면이 다니를 따라 움직여서 조금 넉넉히
     return Math.max(0, Math.min(1, x));
   }
 

@@ -3042,13 +3042,13 @@ button {
 /* ---------- 장애물 피하기 (dodge.html) ----------
  * 길·장애물·다니를 전부 캔버스에 그립니다 (js/dodge.js 의 draw()).
  * 놀이판 높이는 fit() 이 ◀ ▶ 단추 자리를 빼고 화면에 맞춰 정합니다.
- * 너비는 520px 까지만 — 넓은 화면에서 길이 너무 넓어지면 장애물 사이가 휑해집니다. */
+ * 입체 길이라 넓어도 됩니다 — 길 폭은 js 의 view() 가 정합니다. */
 
 .dodge-page { padding-bottom: 14px; }
 
 .dodge-field {
   position: relative;
-  max-width: 520px;
+  max-width: 900px;
   margin: 0 auto;
   overflow: hidden;
   border-radius: 24px;
@@ -3069,24 +3069,19 @@ button {
 
 /* 손가락으로 누르고 있는 단추라 64px 보다 넉넉하게 */
 .dodge-btn {
-  flex: 1;
+  flex: 1; display: flex; align-items: center; justify-content: center;
   height: 72px;
-  font-size: 34px;
-  color: var(--ink);
-  background: var(--card);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
+  color: #ff8fab;
+  background: #fff; border: 3px solid #ffd9e2;
+  border-radius: 24px;
+  box-shadow: 0 4px 0 #ffd9e2;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
-
-.dodge-btn.down {
-  color: #ffffff;
-  background: var(--pink);
-  transform: translateY(3px);
-  box-shadow: 0 3px 0 rgba(64, 50, 58, 0.10);
-}
+body:has(.dodge-page) .banner { top: 27%; }   /* 다니 머리를 안 가리게 하늘에 */
+.dodge-btn svg { width: 40px; height: 40px; pointer-events: none; }
+.dodge-btn.down { color: #fff; background: #ff8fab; border-color: #ff8fab; transform: translateY(3px); box-shadow: 0 1px 0 #ffd9e2; }
 
 /* ---------- 낚시 (fish.html) ----------
  * 장애물 피하기와 같은 얼개 — 하늘·바다·배·물고기를 캔버스에 그리고(js/fish.js 의 draw()),
