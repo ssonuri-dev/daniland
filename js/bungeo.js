@@ -33,7 +33,7 @@
   var SLOT_COST = { 4: 2000, 5: 3000, 6: 4000 };   // 틀을 그 칸 수로 늘리는 값
 
   // 익는 시간(초) — 다섯 살이 느긋하게 해도 되게 넉넉히. 노릇한 뒤 BURN 초가 지나면 탐
-  var COOK = 6, BURN = 8;
+  var COOK = 6, BURN = 20;   // 2026-12-27 다은이가 아직 손이 느려서 타는 시간·손님 기다림을 두 배 넘게 늘림
 
   // 손님 그림(people/) — 머리끝·발끝·좌우 끝은 그림 크기에 대한 비율(투명 테두리를 뺀 자리)
   var GUESTS = [
@@ -222,7 +222,7 @@
     var fromLeft = Math.random() < 0.5;
     state.guests.push({
       g: who, spot: spot, order: order, got: { red: 0, cream: 0, choco: 0 },
-      x: fromLeft ? -g.W * 0.2 : g.W * 1.2, wait: Math.max(45, 75 - day * 3), waited: 0,
+      x: fromLeft ? -g.W * 0.2 : g.W * 1.2, wait: Math.max(120, 180 - day * 3), waited: 0,
       leaving: false, happy: false, enterAt: state.t, bagAt: -9, shakeAt: -9
     });
     state.spawned++;

@@ -101,9 +101,9 @@
 
   /* ---------- 그림 (배경 · 옷 · 소품 공용) ---------- */
 
-  // kind: 'bg' | 'costume' | 'hair' | 'acc'  — 배경만 jpg, 나머지는 투명 png
+  // kind: 'bg' | 'costume' | 'hair' | 'acc'  — 배경은 jpg, 머리는 webp, 나머지는 투명 png
   function artPath(kind, id) {
-    return 'dress/' + kind + '-' + id + (kind === 'bg' ? '.jpg' : '.png');
+    return 'dress/' + kind + '-' + id + (kind === 'bg' ? '.jpg' : kind === 'hair' ? '.webp' : '.png');
   }
 
   // 무대에 놓을 그림 한 칸 — 파일이 없으면 이름이 든 빈 칸을 대신 보여 줍니다.
@@ -258,7 +258,7 @@
     for (i = 0, half = sum / 2; i < 510 && half > hist[i]; i++) half -= hist[i];
     return Math.max(1, i) / 510;
   }
-  // 머리 그림의 리본·머리끈·꽃·잎(선명하거나 밝은 색) 둘레 3칸은 물들이지 않습니다 — 그 테두리까지 머리색이 되지 않게
+  // 머리 그림의 리본·머리끈·꽃·잎(선명하거나 밝은 색) 둘레 6칸은 물들이지 않습니다 — 그 테두리까지 머리색이 되지 않게
   function spareDeco(d, weight, w, h) {
     var x, y, i, j, k, r, g, b, mx, mn, deco = new Uint8Array(w * h), n;
     for (i = 0; i < deco.length; i++) {
@@ -267,12 +267,12 @@
       mx = Math.max(r, g, b); mn = Math.min(r, g, b);
       if (mx > 225 || (g > r && mx > 90 && mx - mn > 25)) deco[i] = 1;
     }
-    for (y = 3; y < h - 3; y++) for (x = 3; x < w - 3; x++) {
+    for (y = 6; y < h - 6; y++) for (x = 6; x < w - 6; x++) {
       i = y * w + x;
       if (!deco[i]) continue;
       for (n = 0, j = -2; j <= 2; j++) for (k = -2; k <= 2; k++) n += deco[i + j * w + k];
       if (n < 20) continue;                                    // 낱점(윤기·틈새)은 장식이 아님
-      for (j = -3; j <= 3; j++) for (k = -3; k <= 3; k++) if (j * j + k * k <= 14) weight[i + j * w + k] = 0;
+      for (j = -6; j <= 6; j++) for (k = -6; k <= 6; k++) if (j * j + k * k <= 40) weight[i + j * w + k] = 0;
     }
   }
   // 두툼한 머리카락(가로세로 5칸이 모두 찬 곳)에서 9칸 안에 있는 것만 남깁니다

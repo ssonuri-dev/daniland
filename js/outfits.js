@@ -14,7 +14,7 @@
  * 그림 파일 자리 (모두 dress/ 폴더)
  *   배경 : dress/bg-<scenes 의 id>.jpg        — 세로 2:3. 다니가 가운데 서니 아래쪽 40% 는 빈 바닥. 투명이 필요 없어 jpg 가 훨씬 작습니다.
  *   옷   : dress/costume-<costumes 의 id>.png — 투명 배경, 세로로 긴 비율(3:5) 권장, 발이 아래쪽에 오게
- *   머리 : dress/hair-<hairs 의 id>.png       — 투명 배경, 정사각형(1:1) 권장. 머리카락만(얼굴 없이)
+ *   머리 : dress/hair-<hairs 의 id>.webp      — 투명 배경, 정사각형 1000px 쯤. 머리카락만(얼굴 없이)
  *   소품 : dress/acc-<accessories 의 id>.png  — 투명 배경, 정사각형(1:1) 권장
  *
  *  scenes      : 배경 목록 — 하나를 고릅니다 { id, name }
@@ -55,7 +55,8 @@ window.OUTFITS = {
     { id: 'witch',    name: '마녀 집' },
     { id: 'hospital', name: '병원' },
     { id: 'fair',     name: '놀이공원' },
-    { id: 'room',     name: '내 방' }
+    { id: 'room',     name: '내 방' },
+    { id: 'hacker',   name: '해커방' }       // 다은이 부탁
   ],
 
   costumes: [
@@ -74,6 +75,7 @@ window.OUTFITS = {
     { id: 'dot',       name: '물방울 드레스', shoe: 'pinkflat' },
     { id: 'snow',      name: '백설공주', shoe: 'redjane' },
     { id: 'snowflake', name: '눈꽃 드레스', shoe: 'glass' },
+    { id: 'elsa',      name: '엘사 드레스', shoe: 'glass', foot: 935 },   // 다은이 부탁 — 얼음 보석·고드름 치마
     { id: 'ladybug',   name: '무당벌레', shoe: 'redjane' },
     { id: 'green',     name: '초록 드레스', shoe: 'pinkflat' },
     { id: 'rainbow',   name: '무지개 드레스', shoe: 'pinkflat' },
