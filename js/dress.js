@@ -4,7 +4,7 @@
  * js/outfits.js 의 배경·옷·소품을 무대 위에 겹쳐서 보여 줍니다.
  * 점수 없는 자유 놀이라 정답도, 최고 기록도 없습니다 — 그림 그리기(draw.html)와 같은 성격입니다.
  *
- * 옷·배경·머리는 하나만 고르고(같은 자리를 바꿔 끼움), 소품은 여러 개를 동시에 걸칠 수 있습니다.
+ * 옷·배경·머리·신발은 하나만 고르고(같은 자리를 바꿔 끼움), 소품은 여러 개를 동시에 걸칠 수 있습니다.
  * 머리는 안 골라도 됩니다 — 옷 그림의 다니가 원래 짧은 머리라 그게 '기본' 입니다.
  *
  * ★ 이모지 대체 그림을 쓰지 않습니다 — 전부 dress/ 폴더의 그림 파일로만 그립니다 (outfits.js 머리 주석의
@@ -14,7 +14,7 @@
 
 (function () {
   var DATA = window.OUTFITS || {};
-  ['scenes', 'costumes', 'hairs', 'hairColors', 'accessories'].forEach(function (k) { if (!DATA[k]) DATA[k] = []; });
+  ['scenes', 'costumes', 'hairs', 'hairColors', 'shoes', 'accessories'].forEach(function (k) { if (!DATA[k]) DATA[k] = []; });
 
   var el = {
     scene: document.getElementById('scene'),
@@ -32,6 +32,7 @@
     costumeId: (DATA.costumes[0] || {}).id,
     hairId: null,   // null 이면 옷 그림의 짧은 머리 그대로
     hairColor: (DATA.hairColors[0] || {}).id,   // 첫 번째(갈색)는 그림 그대로
+    shoeId: null,   // null 이면 그 옷에 어울리는 신발(costumes 의 shoe)
     acc: {}         // 소품 id → true
   };
 
@@ -44,6 +45,7 @@
     state.costumeId = pickRandom(DATA.costumes).id;
     state.hairId = Math.random() < 0.25 || !DATA.hairs.length ? null : pickRandom(DATA.hairs).id;
     state.hairColor = (Math.random() < 0.4 || !DATA.hairColors.length ? DATA.hairColors[0] || {} : pickRandom(DATA.hairColors)).id;
+    state.shoeId = Math.random() < 0.5 || !DATA.shoes.length ? null : pickRandom(DATA.shoes).id;
     state.acc = {};
     randomAccessories();
     render();
@@ -57,6 +59,7 @@
     state.costumeId = (DATA.costumes[0] || {}).id;
     state.hairId = null;
     state.hairColor = (DATA.hairColors[0] || {}).id;
+    state.shoeId = null;
     state.acc = {};
     render();
     renderChoices();
@@ -229,6 +232,17 @@
     return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
   }
 
+  /* ---------- 신발 ----------
+   * 신발 그림(dress/shoe-<id>.png, 360×360)은 다리째 그린 것이고 신발 바닥이 y=350 입니다. 옷 그림에는 다리가 없어서
+   * 옷 '뒤' 에 깔면 다리 위쪽은 치마에 가려집니다. 바닥을 옷의 foot(옷 그림 600×1000 의 y)에 맞춥니다.
+   * 발이 없거나 신발이 옷과 한 벌인 것(noShoes)은 신발을 안 깝니다. */
+  var SHOE_W = 274, SHOE_X = 298, SHOE_UP = 129;   // 옷 그림 픽셀로 잰 신발 그림의 폭 · 가운데 x · 바닥에서 가운데까지
+  function shoeOf(costume) {
+    if (!costume || costume.noShoes) return null;
+    return findById(DATA.shoes, state.shoeId) || findById(DATA.shoes, costume.shoe) || DATA.shoes[0] || null;
+  }
+  function shoeY(costume) { return (costume.foot || 915) - SHOE_UP; }
+
   // 고르는 칸에 쓰는 작은 미리보기 — 무대 그림과 같은 파일을 작게 보여 줍니다
   function thumbEl(kind, id) {
     var box = document.createElement('div');
@@ -241,6 +255,17 @@
       box.classList.add('missing');
     });
     img.src = artPath(kind, id);
+    // 옷 그림에는 다리가 없어서 그 옷의 신발을 뒤에 깝니다. 신발 칸은 발 쪽을 크게 (css)
+    var c = kind === 'costume' ? findById(DATA.costumes, id) : null;
+    var shoe = c && !c.noShoes ? findById(DATA.shoes, c.shoe) || DATA.shoes[0] : null;
+    if (shoe) {
+      var s = document.createElement('img');
+      s.className = 'dress-thumb-shoe'; s.alt = ''; s.draggable = false;
+      s.src = artPath('shoe', shoe.id);
+      s.style.top = shoeY(c) / 10 + '%';
+      box.appendChild(s);
+    }
+    if (kind === 'shoe') box.classList.add('shoe');
     box.appendChild(img);
     return box;
   }
@@ -253,6 +278,15 @@
     var costume = findById(DATA.costumes, state.costumeId);
 
     if (scene) el.scene.appendChild(artBox('bg', scene.id, scene.name));
+
+    var shoe = shoeOf(costume);
+    if (shoe) {
+      var pt = stagePoint(SHOE_X, shoeY(costume));
+      var feet = propBox('shoe', { id: shoe.id, name: shoe.name, x: pt.x, y: pt.y, size: SHOE_W / 600 * ACTOR_W });
+      // 긴바지(cuff — 바지 끝 y)는 두 가랑이 사이로 맨다리가 비쳐서, 바지 끝보다 위쪽 다리는 잘라 냅니다
+      if (costume.cuff) feet.style.clipPath = 'inset(' + ((costume.cuff - shoeY(costume)) / SHOE_W + 0.5) * 100 + '% 0 0 0)';
+      el.scene.appendChild(feet);
+    }
 
     if (costume) {
       var actor = artBox('costume', costume.id, costume.name);
@@ -276,8 +310,12 @@
   var ACTOR_W = 66;   // render() 의 --w 와 같아야 합니다
   function handPoint(costume, side) {
     var hp = (costume && costume.hands || HANDS)[side === 'l' ? 0 : 1];
+    return stagePoint(hp[0], hp[1]);
+  }
+  // 옷 그림(600×1000)의 한 점 → 무대의 %
+  function stagePoint(px, py) {
     var top = 98 - ACTOR_W * 5 / 3 / 1.5;   // 무대(2:3) 높이에 대한 옷 그림 위 끝(%) — bottom 2%
-    return { x: 50 - ACTOR_W / 2 + hp[0] / 600 * ACTOR_W, y: top + hp[1] / 1000 * ACTOR_W * 5 / 3 / 1.5 };
+    return { x: 50 - ACTOR_W / 2 + px / 600 * ACTOR_W, y: top + py / 1000 * ACTOR_W * 5 / 3 / 1.5 };
   }
 
   // 머리·소품처럼 무대 위 한 자리(x·y·size)에 얹는 그림
@@ -301,8 +339,8 @@
     el.choices.innerHTML = '';
     var tab = state.tab;
     renderColors(tab === 'hair');
-    var kind = { scene: 'bg', costume: 'costume', hair: 'hair', accessory: 'acc' }[tab];
-    var list = { scene: DATA.scenes, costume: DATA.costumes, hair: DATA.hairs, accessory: DATA.accessories }[tab];
+    var kind = { scene: 'bg', costume: 'costume', hair: 'hair', shoe: 'shoe', accessory: 'acc' }[tab];
+    var list = { scene: DATA.scenes, costume: DATA.costumes, hair: DATA.hairs, shoe: DATA.shoes, accessory: DATA.accessories }[tab];
     var multi = tab === 'accessory';
 
     // 모자 든 옷을 입고 있으면 머리 모양은 못 고릅니다 (모자에 가려서) — 색 단추 줄만 남깁니다
@@ -315,17 +353,21 @@
     if (tab === 'hair') el.choices.appendChild(choiceBtn(null, '기본', state.hairId === null, function () { state.hairId = null; }));
 
     var wearing = findById(DATA.costumes, state.costumeId);
+    var worn = shoeOf(wearing);
     list.forEach(function (item) {
       var on = multi ? !!state.acc[item.id]
              : tab === 'scene' ? state.sceneId === item.id
              : tab === 'hair' ? state.hairId === item.id
+             : tab === 'shoe' ? !!worn && worn.id === item.id
              : state.costumeId === item.id;
       var btn = choiceBtn(thumbEl(kind, item.id), item.name, on, function () {
         if (multi) { if (state.acc[item.id]) delete state.acc[item.id]; else putOn(item); }
         else if (tab === 'scene') state.sceneId = item.id;
         else if (tab === 'hair') state.hairId = item.id;
+        else if (tab === 'shoe') state.shoeId = item.id;
         else state.costumeId = item.id;
       });
+      if (tab === 'shoe' && !worn) btn.disabled = true;          // 신발이 없는 옷(noShoes)
       if (multi && hidden(item, wearing)) btn.disabled = true;   // 모자와 겹치는 머리 소품 — 흐리게, 눌리지 않게
       el.choices.appendChild(btn);
     });

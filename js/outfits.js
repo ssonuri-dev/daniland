@@ -27,6 +27,9 @@
  *                화면에서 바로 물들입니다(canvas). { id, name, swatch, h, s, lo, hi }
  *                swatch 는 고르는 단추 색, h(0~360)·s(0~1) 는 물들일 색, lo·hi 는 밝기 범위(0~1, 원래 머리의
  *                어두운 곳→lo, 밝은 곳→hi). 첫 번째(갈색)는 그림 그대로라 h·s 가 없습니다.
+ *  shoes       : 신발 목록 — 하나를 고릅니다 { id, name }. 그림(dress/shoe-<id>.png)은 다리째 그린 360×360, 신발 바닥이 y=350.
+ *                옷 그림에는 다리가 없고 신발 그림이 옷 뒤에 깔립니다. 옷에 shoe(처음 신발) · foot(바닥 y, 없으면 915)를 적고,
+ *                발이 없거나 신발이 옷과 한 벌이면 noShoes: true, 긴바지면 cuff(바지 끝 y) (인어·히어로·우주복).
  *  accessories : 소품 목록 — 여러 개를 동시에 걸칠 수 있습니다 { id, name, x, y, size }
  *                x·y 는 무대 기준 위치(%), size 는 무대 너비 대비 크기(%). 그림이 오면 자리를 다시 맞춥니다.
  *                손에 드는 것은 x·y 대신 hand('l'|'r') 와 grip([u, v] — 소품 그림에서 손에 쥐는 곳의 비율)을 적습니다.
@@ -47,39 +50,38 @@ window.OUTFITS = {
   ],
 
   costumes: [
-    { id: 'princess', name: '공주' },
-    { id: 'mermaid',  name: '인어공주' },
-    { id: 'fairy',    name: '요정' },
-    { id: 'hero',     name: '슈퍼히어로' },
-    { id: 'astro',    name: '우주비행사' },
-    { id: 'doctor',   name: '의사' },
-    { id: 'witch',    name: '마녀', noHair: true, hands: [[130, 556], [466, 556]] },   // 모자를 쓴 옷 — 머리 그림이 모자를 덮어서 머리 모양을 못 고릅니다
-    { id: 'dancer',   name: '무용수', hands: [[145, 595], [448, 595]] },
-    { id: 'basic',    name: '평상복', hands: [[154, 645], [450, 644]] },
-    // 드레스 — 옷만 그린 시트(3×4)를 잘라 맨어깨 다니(인어공주 그림의 머리·팔 + 공주 그림의 구두) 위에 얹은 것
-    { id: 'blue',      name: '하늘색 드레스' },
-    { id: 'yellow',    name: '노란 드레스' },
-    { id: 'dot',       name: '물방울 드레스' },
-    { id: 'snow',      name: '백설공주' },
-    { id: 'snowflake', name: '눈꽃 드레스', hands: [[182, 600], [418, 600]] },
-    { id: 'ladybug',   name: '무당벌레' },
-    { id: 'green',     name: '초록 드레스' },
-    { id: 'rainbow',   name: '무지개 드레스' },
-    { id: 'navy',      name: '남색 드레스' },
-    // 아이돌 옷 — 윗옷·치마·부츠 시트를 잘라 다리 있는 다니(평상복 그림의 다리) 위에 얹은 것.
-    // 시트에 같이 그려진 머리 장식은 옷에 붙이지 않고 소품(accessories 의 idol 묶음)으로 뺐습니다.
-    { id: 'pinkidol',    name: '분홍 아이돌' },
-    { id: 'sailor',      name: '세일러 아이돌' },
-    { id: 'lavender',    name: '보라 아이돌' },
-    { id: 'rock',        name: '빨강 체크 아이돌' },
-    { id: 'yellowidol',  name: '노랑 아이돌' },
-    { id: 'mint',        name: '민트 아이돌' },
-    { id: 'pinkblack',   name: '핑크 블랙 아이돌' },
-    { id: 'angel',       name: '천사 아이돌' },
-    { id: 'violet',      name: '자주 아이돌' },
-    { id: 'rainbowidol', name: '무지개 아이돌' },
-    { id: 'navyidol',    name: '제복 아이돌' },
-    { id: 'pinkplaid',   name: '분홍 체크 아이돌' }
+    { id: 'princess', name: '공주', shoe: 'pinkflat' },
+    { id: 'mermaid',  name: '인어공주', noShoes: true },
+    { id: 'fairy',    name: '요정', shoe: 'ballet', foot: 905 },
+    { id: 'hero',     name: '슈퍼히어로', noShoes: true },
+    { id: 'astro',    name: '우주비행사', noShoes: true },
+    { id: 'doctor',   name: '의사', shoe: 'sneakers', foot: 920, cuff: 838 },
+    { id: 'witch',    name: '마녀', shoe: 'stripe', foot: 865, noHair: true, hands: [[130, 556], [466, 556]] },   // 모자를 쓴 옷 — 머리 그림이 모자를 덮어서 머리 모양을 못 고릅니다
+    { id: 'dancer',   name: '무용수', shoe: 'ballet', foot: 858, hands: [[145, 595], [448, 595]] },
+    { id: 'basic',    name: '평상복', shoe: 'sneakers', foot: 950, hands: [[154, 645], [450, 644]] },
+    // 드레스·아이돌 옷 — 2026-12-27 다니가 입은 모습을 통째로 새로 그림(Codex). 다리는 없습니다(신발 그림이 다리째 뒤에 깔림)
+    { id: 'blue',      name: '하늘색 드레스', shoe: 'glass' },
+    { id: 'yellow',    name: '노란 드레스', shoe: 'redjane' },
+    { id: 'dot',       name: '물방울 드레스', shoe: 'pinkflat' },
+    { id: 'snow',      name: '백설공주', shoe: 'redjane' },
+    { id: 'snowflake', name: '눈꽃 드레스', shoe: 'glass' },
+    { id: 'ladybug',   name: '무당벌레', shoe: 'redjane' },
+    { id: 'green',     name: '초록 드레스', shoe: 'pinkflat' },
+    { id: 'rainbow',   name: '무지개 드레스', shoe: 'pinkflat' },
+    { id: 'navy',      name: '남색 드레스', shoe: 'glass' },
+    // 아이돌 옷 — 머리 장식은 옷에 붙이지 않고 소품(accessories 의 idol 묶음)으로 뺐습니다.
+    { id: 'pinkidol',    name: '분홍 아이돌', shoe: 'ballet' },
+    { id: 'sailor',      name: '세일러 아이돌', shoe: 'idolboots' },
+    { id: 'lavender',    name: '보라 아이돌', shoe: 'idolboots' },
+    { id: 'rock',        name: '빨강 체크 아이돌', shoe: 'laceboots' },
+    { id: 'yellowidol',  name: '노랑 아이돌', shoe: 'idolboots' },
+    { id: 'mint',        name: '민트 아이돌', shoe: 'idolboots' },
+    { id: 'pinkblack',   name: '핑크 블랙 아이돌', shoe: 'laceboots' },
+    { id: 'angel',       name: '천사 아이돌', shoe: 'idolboots' },
+    { id: 'violet',      name: '자주 아이돌', shoe: 'laceboots' },
+    { id: 'rainbowidol', name: '무지개 아이돌', shoe: 'idolboots' },
+    { id: 'navyidol',    name: '제복 아이돌', shoe: 'idolboots' },
+    { id: 'pinkplaid',   name: '분홍 체크 아이돌', shoe: 'laceboots' }
   ],
 
   hairs: [
@@ -100,6 +102,21 @@ window.OUTFITS = {
     { id: 'sky',    name: '하늘', swatch: '#6fc3f0', h: 200, s: 0.80, lo: 0.50, hi: 0.82 },
     { id: 'purple', name: '보라', swatch: '#a97be0', h: 272, s: 0.65, lo: 0.42, hi: 0.74 },
     { id: 'mint',   name: '민트', swatch: '#6fd8b8', h: 160, s: 0.60, lo: 0.50, hi: 0.82 }
+  ],
+
+  shoes: [
+    { id: 'pinkflat',  name: '분홍 구두' },
+    { id: 'redjane',   name: '빨간 구두' },
+    { id: 'glass',     name: '유리 구두' },
+    { id: 'sneakers',  name: '운동화' },
+    { id: 'rain',      name: '장화' },
+    { id: 'winter',    name: '부츠' },
+    { id: 'ballet',    name: '발레 신발' },
+    { id: 'stripe',    name: '줄무늬 양말' },
+    { id: 'idolboots', name: '별 부츠' },
+    { id: 'laceboots', name: '까만 부츠' },
+    { id: 'sandals',   name: '샌들' },
+    { id: 'bunny',     name: '토끼 신발' }
   ],
 
   accessories: [

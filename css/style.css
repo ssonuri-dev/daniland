@@ -7343,3 +7343,15 @@ button {
 
 /* 코디 놀이 — 모자 든 옷을 입은 동안 머리 소품 칸은 흐리게 (dress.js 의 hidden) */
 .dress-choice:disabled { opacity: 0.35; cursor: default; }
+
+/* 코디 놀이 신발 — 옷 칸에는 그 옷의 신발을 뒤에 깔고, 신발 칸은 발 쪽을 크게 (자리는 dress.js 의 SHOE_*) */
+.dress-thumb { position: relative; }
+.dress-thumb img { position: relative; }
+.dress-thumb .dress-thumb-shoe { position: absolute; left: 49.8%; width: 27.4%; height: 27.4%; transform: translate(-50%, -50%); }
+.dress-thumb.shoe img { transform: scale(1.75); transform-origin: 50% 98%; }
+/* 탭이 다섯이라 폰에서도 한 줄에 들어가게 */
+@media (max-width: 599px) {
+  .dress-tabs { flex-wrap: nowrap; gap: 5px; }
+  .dress-tabs .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: 4px; padding-right: 4px; font-size: 14px; white-space: nowrap; }
+  .dress-tabs .chip .chip-icon { width: 18px; height: 18px; margin-right: 3px; }
+}
