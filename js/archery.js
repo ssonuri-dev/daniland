@@ -213,8 +213,9 @@
   /* ---------- 자리 ---------- */
 
   // 다니 그림의 크기와 자리 (px) — k 는 그림 1px 이 화면 몇 px 인지. 좁은 폰에서는 폭에 맞춰 작아집니다
+  function lying() { return !!(window.Landscape && Landscape.on()); }   // 눕힌 폰 — 판이 낮아서 다니와 사과를 조금 크게, 쏘기 단추는 풀밭 위에
   function daniBox() {
-    var k = Math.min(state.H * DANI_H / SPR.body, state.W * 0.46 / SPR.w);
+    var k = Math.min(state.H * (lying() ? 0.55 : DANI_H) / SPR.body, state.W * 0.46 / SPR.w);
     return { k: k, x: state.W * 0.01 - 40 * k, y: (GROUND_Y + STAND) * state.H - SPR.foot * k };
   }
 
@@ -229,7 +230,7 @@
   }
 
   function appleR(a) {
-    return Math.min(state.W * APPLE_R, state.H * APPLE_RH) * a.size;
+    return Math.min(state.W * APPLE_R, state.H * APPLE_RH * (lying() ? 1.3 : 1)) * a.size;
   }
 
   // 사과를 몇 개 매달 때 n 번째 자리 (고르게 나누고 조금 흔듭니다)
@@ -720,9 +721,10 @@
     var wrapEl = document.querySelector('.wrap');
     var ctrl = document.querySelector('.archery-controls');
     var bottomPad = wrapEl ? px(getComputedStyle(wrapEl).paddingBottom) : 0;
-    var ctrlH = ctrl ? ctrl.offsetHeight + px(getComputedStyle(ctrl).marginTop) : 0;
+    var side = lying();
+    var ctrlH = ctrl && !side ? ctrl.offsetHeight + px(getComputedStyle(ctrl).marginTop) : 0;
 
-    var H = Math.max(300, Math.floor(screenH - top - ctrlH - bottomPad - 6));
+    var H = Math.max(side ? 180 : 300, Math.floor(screenH - top - ctrlH - bottomPad - 6));
     el.field.style.height = H + 'px';
     var W = el.field.clientWidth;
 
