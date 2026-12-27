@@ -123,7 +123,7 @@
       box.appendChild(m);
     });
     var color = (kind === 'costume' || kind === 'hair') ? hairColorOf(state.hairColor) : null;
-    if (color && color.h !== undefined) {
+    if (color && (color.tones || color.h !== undefined)) {
       // 물들인 그림은 dataURL 로 기억해 두었다가 다시 씁니다 — 같은 옷·같은 색이면 두 번 계산하지 않게
       var key = kind + '/' + id + '/' + color.id;
       if (tintCache[key]) img.src = tintCache[key];
@@ -147,12 +147,13 @@
 
   /* ---------- 머리색 물들이기 ----------
    * 머리색마다 그림 파일을 따로 두면 옷 30벌 × 색 7가지가 되어 너무 많아서, 그림의 갈색 머리카락 픽셀을 찾아
-   * 화면에서 바로 물들입니다. 색조(hue)·채도만 바꾸고 밝기(명암)는 원래 그림에서 가져오므로 머리결이 남습니다.
-   *  - 머리카락 = 어둡고(v<0.62) 갈색 계열(hue 340~55°)이며 채도가 있는 픽셀. 가장자리는 부드럽게 섞습니다(weight).
+   * 화면에서 바로 물들입니다. 명암은 원래 그림에서 가져오므로 머릿결이 남습니다 (검정은 색조·채도, 나머지는 색 다섯 — 아래 toneAt).
+   *  - 머리카락 = 어둡고(v<0.7) 갈색 계열(hue 340~55°)이며 채도가 있는 픽셀. 가장자리는 부드럽게 섞습니다(weight).
    *  - 눈·눈썹도 짙은 갈색이라 같이 잡히는데, 머리카락 덩어리보다 훨씬 작아서 '큰 덩어리만' 남기는 것으로 거릅니다
    *    (costume 그림만 — 머리 그림은 머리카락뿐이라 그대로).
    *  - file:// 로 열면 canvas 가 그림을 못 읽습니다(SecurityError) — 그때는 null 을 돌려주고 원래 색으로 보입니다.
    */
+  var HAIR_END = 0.36;   // 옷 그림에서 짧은 머리가 끝나는 높이(비율)
   function tintHair(src, color, guardFace) {
     var w = src.naturalWidth, h = src.naturalHeight;
     if (!w || !h) return null;
@@ -166,20 +167,27 @@
     var weight = new Float32Array(n);
     var i, x, y, r, g, b, mx, mn, v, s, hue, dw, sw;
 
-    for (i = 0; i < n; i++) {
+    var last = guardFace ? Math.round(h * HAIR_END) * w : n;   // 옷 그림은 머리 높이까지만 — 어두운 옷(로커·무당벌레)이 같이 물들지 않게
+    for (i = 0; i < last; i++) {
       if (d[i * 4 + 3] < 8) continue;
       r = d[i * 4]; g = d[i * 4 + 1]; b = d[i * 4 + 2];
       mx = Math.max(r, g, b); mn = Math.min(r, g, b);
+      v = mx / 255;
+      if (v < 0.36) { weight[i] = 1; continue; }       // 윤곽선 — 거의 검정이라 색조를 못 믿음(빼면 점선처럼 남음)
       if (mx === mn) continue;
-      v = mx / 255; s = (mx - mn) / mx;
+      s = (mx - mn) / mx;
       hue = mx === r ? ((g - b) / (mx - mn)) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4;
       hue = (hue * 60 + 360) % 360;
       if (hue > 55 && hue < 340) continue;             // 갈색 계열만 (붉은 갈색~노란 갈색)
-      dw = (0.62 - v) / 0.17; sw = (s - 0.12) / 0.15;  // 어두울수록·채도 있을수록 머리카락
+      dw = (0.7 - v) / 0.17;  sw = (s - 0.12) / 0.15;  // 어두울수록·채도 있을수록 머리카락
+      if (!guardFace && hue < 28 && s < 0.45) dw = (0.88 - v) / 0.1;   // 머리 그림에는 살이 없어서 밝은 윤기까지 물들입니다(리본·머리끈은 색조로 빠짐)
       if (dw <= 0 || sw <= 0) continue;
       weight[i] = Math.min(1, dw) * Math.min(1, sw);
     }
 
+    if (!guardFace) spareDeco(d, weight, w, h);
+    // 옷 그림: 얼굴·팔 윤곽선은 머리카락에 이어져 있어도 가늘어서, 두툼한 곳(둘레 5칸이 다 머리카락)에서 먼 것은 버립니다
+    if (guardFace) keepThick(weight, w, h);
     // 옷 그림: 머리카락 덩어리(수만 픽셀)만 남기고 눈·눈썹·윤곽선 같은 작은 덩어리는 버립니다
     if (guardFace) {
       var seen = new Uint8Array(n), stack = [], comp, k, p, q, limit = n * 0.01;
@@ -208,20 +216,83 @@
     }
 
     var lo = color.lo, hi = color.hi, t, l, rgb, wt;
+    var tones = color.tones && color.tones.map(hexToRgb), mid = tones ? middleLight(d, weight) : 0;
     for (i = 0; i < n; i++) {
       wt = weight[i];
       if (wt <= 0) continue;
       r = d[i * 4]; g = d[i * 4 + 1]; b = d[i * 4 + 2];
       mx = Math.max(r, g, b); mn = Math.min(r, g, b);
       l = (mx + mn) / 510;                              // 원래 밝기(0~1) — 갈색 머리는 대략 0.08~0.42
-      t = Math.max(0, Math.min(1, (l - 0.08) / 0.34));
-      rgb = hslToRgb(color.h, color.s, lo + (hi - lo) * t);
+      if (tones) rgb = toneAt(tones, l / mid);
+      else {
+        t = Math.max(0, Math.min(1, (l - 0.08) / 0.34));
+        rgb = hslToRgb(color.h, color.s, lo + (hi - lo) * t);
+      }
       d[i * 4]     = Math.round(r + (rgb[0] - r) * wt);
       d[i * 4 + 1] = Math.round(g + (rgb[1] - g) * wt);
       d[i * 4 + 2] = Math.round(b + (rgb[2] - b) * wt);
     }
     ctx.putImageData(data, 0, 0);
     return cv.toDataURL('image/png');
+  }
+
+  /* 밝은 머리색은 색 다섯(tones)으로 물들입니다 — 윤곽선 · 머릿결 · 그늘 · 바탕 · 윤기.
+   * 원래 머리는 밝기가 거의 한 가지(가운데값의 0.9~1.1배에 몰림)라, 색조 하나로 물들이면 형광색으로 납작해지고
+   * 결과 윤곽선이 사라졌습니다(2026-12-27 사용자: 이상함). 그림마다 밝기가 조금 달라 가운데값(mid)으로 나눠서 견줍니다. */
+  var TONE_AT = [0.42, 0.74, 0.93, 1.02, 1.3];
+  function toneAt(tones, p) {
+    var k = 0, f, a, b;
+    if (p > 1.65) p = 1.02;      // 이만큼 밝은 점은 윤기가 아니라 틈새의 흰 자국 — 바탕색으로
+    while (k < 3 && p > TONE_AT[k + 1]) k++;
+    f = Math.max(0, Math.min(1, (p - TONE_AT[k]) / (TONE_AT[k + 1] - TONE_AT[k])));
+    a = tones[k]; b = tones[k + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  function middleLight(d, weight) {
+    var hist = new Uint32Array(511), sum = 0, i, r, g, b, half;
+    for (i = 0; i < weight.length; i++) {
+      if (weight[i] < 0.5) continue;
+      r = d[i * 4]; g = d[i * 4 + 1]; b = d[i * 4 + 2];
+      hist[Math.max(r, g, b) + Math.min(r, g, b)]++; sum++;
+    }
+    for (i = 0, half = sum / 2; i < 510 && half > hist[i]; i++) half -= hist[i];
+    return Math.max(1, i) / 510;
+  }
+  // 머리 그림의 리본·머리끈·꽃·잎(선명하거나 밝은 색) 둘레 3칸은 물들이지 않습니다 — 그 테두리까지 머리색이 되지 않게
+  function spareDeco(d, weight, w, h) {
+    var x, y, i, j, k, r, g, b, mx, mn, deco = new Uint8Array(w * h), n;
+    for (i = 0; i < deco.length; i++) {
+      if (d[i * 4 + 3] < 200) continue;
+      r = d[i * 4]; g = d[i * 4 + 1]; b = d[i * 4 + 2];
+      mx = Math.max(r, g, b); mn = Math.min(r, g, b);
+      if (mx > 225 || (g > r && mx > 90 && mx - mn > 25)) deco[i] = 1;
+    }
+    for (y = 3; y < h - 3; y++) for (x = 3; x < w - 3; x++) {
+      i = y * w + x;
+      if (!deco[i]) continue;
+      for (n = 0, j = -2; j <= 2; j++) for (k = -2; k <= 2; k++) n += deco[i + j * w + k];
+      if (n < 20) continue;                                    // 낱점(윤기·틈새)은 장식이 아님
+      for (j = -3; j <= 3; j++) for (k = -3; k <= 3; k++) if (j * j + k * k <= 14) weight[i + j * w + k] = 0;
+    }
+  }
+  // 두툼한 머리카락(가로세로 5칸이 모두 찬 곳)에서 9칸 안에 있는 것만 남깁니다
+  function keepThick(weight, w, h) {
+    var core = new Uint8Array(w * h), near = new Uint8Array(w * h), x, y, i, j, k, ok;
+    for (y = 2; y < h - 2; y++) for (x = 2; x < w - 2; x++) {
+      i = y * w + x; ok = weight[i] >= 0.5;
+      for (j = -2; ok && j <= 2; j++) for (k = -2; k <= 2; k++) if (weight[i + j * w + k] < 0.5) { ok = false; break; }
+      if (ok) core[i] = 1;
+    }
+    for (y = 9; y < h - 9; y++) for (x = 9; x < w - 9; x++) {
+      i = y * w + x;
+      if (!core[i]) continue;
+      for (j = -9; j <= 9; j++) for (k = -9; k <= 9; k++) near[i + j * w + k] = 1;
+    }
+    for (i = 0; i < near.length; i++) if (!near[i]) weight[i] = 0;
+  }
+  function hexToRgb(s) {
+    var v = parseInt(s.slice(1), 16);
+    return [v >> 16, (v >> 8) & 255, v & 255];
   }
 
   function hslToRgb(h, s, l) {

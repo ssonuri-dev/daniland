@@ -12,7 +12,7 @@
  *   이름 글자가 든 빈 칸으로 보입니다 (dress.js 의 artBox() 가 그립니다). 그림을 넣으면 자동으로 바뀝니다.
  *
  * 그림 파일 자리 (모두 dress/ 폴더)
- *   배경 : dress/bg-<scenes 의 id>.jpg        — 정사각형(1:1) 권장. 투명이 필요 없어 jpg 가 훨씬 작습니다.
+ *   배경 : dress/bg-<scenes 의 id>.jpg        — 세로 2:3. 다니가 가운데 서니 아래쪽 40% 는 빈 바닥. 투명이 필요 없어 jpg 가 훨씬 작습니다.
  *   옷   : dress/costume-<costumes 의 id>.png — 투명 배경, 세로로 긴 비율(3:5) 권장, 발이 아래쪽에 오게
  *   머리 : dress/hair-<hairs 의 id>.png       — 투명 배경, 정사각형(1:1) 권장. 머리카락만(얼굴 없이)
  *   소품 : dress/acc-<accessories 의 id>.png  — 투명 배경, 정사각형(1:1) 권장
@@ -24,9 +24,10 @@
  *                같은 짧은 머리여야 머리·소품이 제자리에 얹힙니다.
  *  hairs       : 머리 목록 — 하나를 고르거나 안 고릅니다 { id, name, x, y, size }
  *  hairColors  : 머리색 목록 — 그림 파일이 따로 없습니다. dress.js 가 옷·머리 그림의 갈색 머리카락 픽셀을 찾아
- *                화면에서 바로 물들입니다(canvas). { id, name, swatch, h, s, lo, hi }
+ *                화면에서 바로 물들입니다(canvas). { id, name, swatch, h, s, lo, hi } 또는 { …, tones }
  *                swatch 는 고르는 단추 색, h(0~360)·s(0~1) 는 물들일 색, lo·hi 는 밝기 범위(0~1, 원래 머리의
  *                어두운 곳→lo, 밝은 곳→hi). 첫 번째(갈색)는 그림 그대로라 h·s 가 없습니다.
+ *                밝은 색은 h·s 대신 tones — 어두운 쪽부터 색 다섯 [윤곽선, 머릿결, 그늘, 바탕, 윤기]. swatch 는 바탕색과 같게.
  *  shoes       : 신발 목록 — 하나를 고릅니다 { id, name }. 그림(dress/shoe-<id>.png)은 다리째 그린 360×360, 신발 바닥이 y=350.
  *                옷 그림에는 다리가 없고 신발 그림이 옷 뒤에 깔립니다. 옷에 shoe(처음 신발) · foot(바닥 y, 없으면 915)를 적고,
  *                발이 없거나 신발이 옷과 한 벌이면 noShoes: true, 긴바지면 cuff(바지 끝 y) (인어·히어로·우주복).
@@ -46,7 +47,15 @@ window.OUTFITS = {
     { id: 'park',    name: '공원' },
     { id: 'stage',   name: '무대' },
     { id: 'space',   name: '우주' },
-    { id: 'rainbow', name: '구름' }
+    { id: 'rainbow', name: '구름' },
+    { id: 'flower',   name: '꽃밭' },      // 여기부터 2026-12-27 (꽃밭은 다은이 부탁)
+    { id: 'snow',     name: '눈 나라' },
+    { id: 'forest',   name: '요정 숲' },
+    { id: 'undersea', name: '바닷속' },
+    { id: 'witch',    name: '마녀 집' },
+    { id: 'hospital', name: '병원' },
+    { id: 'fair',     name: '놀이공원' },
+    { id: 'room',     name: '내 방' }
   ],
 
   costumes: [
@@ -90,18 +99,23 @@ window.OUTFITS = {
     { id: 'twin',     name: '양갈래',   x:  50.1, y:  49.0, size:  51.1 },
     { id: 'pony',     name: '포니테일',  x:  54.0, y:  42.8, size:  42.1 },
     { id: 'braid',    name: '땋은 머리', x:  50.1, y:  49.2, size:  52.8 },
-    { id: 'bun',      name: '똥머리',   x:  49.9, y:  39.5, size:  43.1 }
+    { id: 'bun',      name: '똥머리',   x:  49.9, y:  39.5, size:  43.1 },      // 아래 셋은 2026-12-27 다은이 부탁
+    { id: 'onebraid', name: '하나로 땋은 머리', x: 52.8, y: 46.0, size: 48.7 },
+    { id: 'halfup', name: '반묶음', x: 49.6, y: 49.6, size: 59.3 },
+    { id: 'fairy', name: '요정 머리', x: 49.7, y: 51.6, size: 61.0 }
   ],
 
   hairColors: [
     { id: 'brown',  name: '갈색', swatch: '#6b4226' },                                   // 그림 그대로
     { id: 'black',  name: '검정', swatch: '#2b2328', h: 330, s: 0.08, lo: 0.06, hi: 0.30 },
-    { id: 'blonde', name: '금발', swatch: '#f4cf5c', h:  44, s: 0.85, lo: 0.52, hi: 0.86 },
-    { id: 'red',    name: '빨강', swatch: '#d9432e', h:   8, s: 0.80, lo: 0.30, hi: 0.58 },
-    { id: 'pink',   name: '분홍', swatch: '#ff8fc6', h: 335, s: 0.85, lo: 0.55, hi: 0.84 },
-    { id: 'sky',    name: '하늘', swatch: '#6fc3f0', h: 200, s: 0.80, lo: 0.50, hi: 0.82 },
-    { id: 'purple', name: '보라', swatch: '#a97be0', h: 272, s: 0.65, lo: 0.42, hi: 0.74 },
-    { id: 'mint',   name: '민트', swatch: '#6fd8b8', h: 160, s: 0.60, lo: 0.50, hi: 0.82 }
+    { id: 'blonde', name: '금발', swatch: '#f5d996', tones: ['#8f6230', '#cf9d52', '#e9c47a', '#f5d996', '#fff3cd'] },
+    { id: 'red',    name: '빨강', swatch: '#cf6a50', tones: ['#5e1f18', '#963a2a', '#bd5540', '#cf6a50', '#f0a585'] },
+    { id: 'pink',   name: '분홍', swatch: '#f6bccb', tones: ['#a0506a', '#d9849d', '#eda6b8', '#f6bccb', '#ffe6ec'] },
+    { id: 'sky',    name: '하늘', swatch: '#b9dcf0', tones: ['#46708f', '#7fafd0', '#a3cde6', '#b9dcf0', '#e9f7fd'] },
+    { id: 'purple', name: '보라', swatch: '#c8bfe5', tones: ['#5d5288', '#9488bf', '#b5aad8', '#c8bfe5', '#eeeafa'] },
+    { id: 'mint',   name: '민트', swatch: '#b8e4d5', tones: ['#447d6f', '#7fbba8', '#a3d6c5', '#b8e4d5', '#e8f8f1'] },
+    { id: 'silver', name: '은발', swatch: '#d5dae1', tones: ['#5f6672', '#9aa2ae', '#bfc6cf', '#d5dae1', '#f8fafc'] },   // 은발·하양은 다은이 부탁
+    { id: 'white',  name: '하양', swatch: '#ffffff', tones: ['#868c98', '#c6ccd6', '#eceff4', '#ffffff', '#ffffff'] }
   ],
 
   shoes: [
