@@ -220,7 +220,7 @@
     var fromLeft = Math.random() < 0.5;
     state.guests.push({
       g: who, spot: spot, order: order, got: { red: 0, cream: 0, choco: 0 },
-      x: fromLeft ? -g.W * 0.2 : g.W * 1.2, wait: Math.max(120, 180 - day * 3), waited: 0,
+      x: fromLeft ? -g.W * 0.2 : g.W * 1.2, wait: Math.max(120, 180 - (day - 1) * 2), waited: 0,
       leaving: false, happy: false, enterAt: state.t, bagAt: -9, shakeAt: -9
     });
     state.spawned++;
