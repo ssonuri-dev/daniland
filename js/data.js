@@ -1947,6 +1947,17 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '폭탄 던지기',
+    icon: '💣',
+    meta: '당겨서 던져요',
+    art: 'art/play/bomb.webp',
+    href: 'bomb.html',
+    bestKey: 'daniland.best.bomb.level',
+    bestUnit: '단계'
+  },
+
+  {
+    subject: '놀이',
     title: '활쏘기',
     icon: '🏹',
     meta: '오르락내리락 사과를 화살로 맞혀요',
