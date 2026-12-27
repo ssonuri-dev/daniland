@@ -7355,3 +7355,29 @@ button {
   .dress-tabs .chip { flex: 1 1 0; min-width: 0; justify-content: center; padding-left: 4px; padding-right: 4px; font-size: 14px; white-space: nowrap; }
   .dress-tabs .chip .chip-icon { width: 18px; height: 18px; margin-right: 3px; }
 }
+
+/* 아이스크림 가게 (js/icecream.js) — 고르는 단추. 칸 높이는 js 가 정해 두어 콘·맛·토핑으로 바뀌어도 그림 칸이 안 움직임 */
+.ic-tools { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; max-width: 900px; margin: 8px auto 0; }
+.ic-tool {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  width: calc((100% - 56px) / 8); max-width: 100px; height: 88px; padding: 3px;
+  background: #fff; border: 3px solid #e8e3da; border-radius: 18px;
+  font-family: "Jua", sans-serif; font-size: 16px; color: #5a4636; line-height: 1.1;
+}
+.ic-tool img { width: 54px; height: 54px; object-fit: contain; pointer-events: none; }
+.ic-tool span { white-space: nowrap; }
+.ic-tool:active { transform: scale(0.95); }
+.ic-tool.on { border-color: #ff8fab; background: #fff0f4; }
+.ic-tool.next { animation: bg-hint 1.2s ease-in-out infinite; }
+.ic-tabs { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.ic-tabs[hidden] { display: none; }
+.ic-tabs button { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid #e8e3da; border-radius: 50%; padding: 0; }
+.ic-tabs button.on { border-color: #ff8fab; background: #fff0f4; }
+.ic-tabs button.gap { margin-left: 14px; }
+.ic-tabs img { width: 42px; height: 42px; object-fit: contain; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ic-tool.next { animation: none; box-shadow: 0 0 0 3px #ffd84d; } }
+@media (max-width: 600px) {
+  .ic-tools { gap: 6px; }
+  .ic-tool { width: calc((100% - 18px) / 4); max-width: none; height: 78px; font-size: 14px; border-radius: 14px; }
+  .ic-tool img { width: 48px; height: 48px; }
+}

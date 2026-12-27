@@ -1926,6 +1926,16 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '아이스크림 가게',
+    icon: '🍦',
+    meta: '손님이 말한 대로 쌓아요',
+    art: 'art/play/icecream.webp',
+    href: 'icecream.html',
+    bestKey: 'daniland.best.icecream'   // 하루에 안 틀리고 만든 손님 수 /6 — 돈·산 맛과 토핑은 daniland.icecream
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',

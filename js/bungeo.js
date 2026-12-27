@@ -37,12 +37,10 @@
 
   // 손님 그림(people/) — 머리끝·발끝·좌우 끝은 그림 크기에 대한 비율(투명 테두리를 뺀 자리)
   var GUESTS = [
-    { src: 'people/kid-girl-none.webp', box: [0.214, 0.084, 0.778, 0.967], kid: true },
-    { src: 'people/kid-boy-none.webp',  box: [0.217, 0.082, 0.780, 0.960], kid: true },
-    { src: 'people/kid-kid-none.webp',  box: [0.222, 0.070, 0.772, 0.956], kid: true },
-    { src: 'people/kid-girl-yellow.webp', box: [0.214, 0.072, 0.779, 0.967], kid: true },
-    { src: 'people/kid-boy-red.webp',   box: [0.218, 0.068, 0.778, 0.960], kid: true },
-    { src: 'people/kid-kid-blue.webp',  box: [0.222, 0.072, 0.772, 0.956], kid: true },
+    { src: 'people/happy-boy.webp',  box: [0, 0, 1, 1], kid: true },
+    { src: 'people/happy-girl.webp', box: [0, 0, 1, 1], kid: true },
+    { src: 'people/happy-cap.webp',  box: [0, 0, 1, 1], kid: true },
+    { src: 'people/happy-band.webp', box: [0, 0, 1, 1], kid: true },
     { src: 'people/grandma-wave.png',   box: [0.158, 0.059, 0.842, 0.957] },
     { src: 'people/grandpa.webp',       box: [0.197, 0.054, 0.785, 0.970] },
     { src: 'people/mom.png',            box: [0.277, 0.059, 0.723, 0.957] }
