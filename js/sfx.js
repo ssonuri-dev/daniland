@@ -111,6 +111,11 @@
       tone(1319, 0.20, 0.30, 'triangle', 0.16); // 높은 미
     },
 
+    // 구름 점프 — 구름을 밟고 통 튀는 소리 (high: 용수철 구름)
+    boing: function (high) {
+      sweep(high ? 260 : 300, high ? 980 : 560, 0, high ? 0.32 : 0.16, 'sine', 0.13);
+    },
+
     // 낚시 — 바늘이 물에 들어갈 때 (첨벙)
     splash: function () {
       burst(0.14, 0.14);

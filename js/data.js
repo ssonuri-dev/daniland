@@ -2045,6 +2045,17 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '구름 점프',
+    icon: '☁️',
+    meta: '구름을 밟고 높이높이 올라가요',
+    art: 'art/play/cloud.webp',
+    href: 'cloud.html',
+    bestKey: 'daniland.best.cloud',   // 제일 높이 간 m (순위표 1등)
+    bestUnit: 'm'
+  },
+
+  {
+    subject: '놀이',
     title: '수수께끼',
     icon: '🤔',
     meta: '수수께끼·넌센스 퀴즈를 풀어요',

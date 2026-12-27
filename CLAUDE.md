@@ -182,6 +182,7 @@ index.html            과목 카드            home.js
       ├ maze.html                           maze.js     (미로를 매번 생성, 캔버스에 그림)
       ├ sudoku.html                         sudoku.js   (스도쿠 4×4·6×6·9×9 — 판을 매번 생성, 답이 하나인 판만)
       ├ dodge.html                          dodge.js    (장애물 피하기 — 다니 등 뒤에서 보는 입체 길(2026-12-27), 단계마다 숲·눈 나라·사막·유령 마을, 하트. 그림은 dodge/)
+      ├ cloud.html                          cloud.js    (구름 점프 — 저절로 통통 뛰는 다니를 좌우로만 움직여 끝없이 올라감, 하트 셋·높이 순위, 풍경 여섯. 그림은 cloud/, 칸·단추 모양은 dodge-* 를 같이 씀)
       ├ book.html                           book.js     (영어 그림책 — js/books.js 의 책을 book.jpg 위에, 읽기·만들기)
       ├ country.html?country=sweden         country.js  (나라 한 곳 깊이 — 이야기 카드 18장(이탈리아 24장)·퀴즈. 데이터는 js/countries/<id>.js: 스웨덴·그리스·독일·프랑스·노르웨이·스페인·덴마크·일본·미국·멕시코·이탈리아. 옛 주소 sweden.html 은 2026-09-29 지움)
       ├ europe.html                         europe.js   (유럽 — 나라 모양 svg 지도(europe-map.js) 위 국기 핀 18개, 놀이 4종)
@@ -785,6 +786,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.dodge.level` | 장애물 피하기에서 도달한 최고 단계 — 시작 단계 고르기에만 씁니다 (풍선 터뜨리기와 같은 얼개) |
 | `daniland.best.dodge.m` | 장애물 피하기에서 제일 멀리 간 거리 — stars 가 m 입니다 (카드의 ⭐ 는 이것을 `bestUnit: 'm'` 으로 읽습니다) |
 | `daniland.rank.dodge` | 장애물 피하기 순위표 — `[{ m, level, treats }, …]` 먼 순서로 다섯 개 (시작·결과 화면) |
+| `daniland.best.cloud` `daniland.rank.cloud` | 구름 점프 제일 높이 간 m (카드의 ⭐, `bestUnit: 'm'`) · 순위표 `[{ m, stars }, …]` 다섯 개 |
 | `daniland.best.maze.<n>` | 미로 찾기 판 크기별(7·9·11 — 5 는 2026-12-09 뺌) 한 번에 찾은 적 있음 (1/1) |
 | `daniland.best.maze` | 한 번에 찾은 것 중 제일 큰 판 — stars 가 칸 수(7~11)입니다 (카드의 ⭐ 는 이것을 `bestUnit: '칸 미로'` 로 읽습니다) |
 | `daniland.best.sudoku.<n>.<level>` | 스도쿠 판 크기(4·6·9)·어려움(1~3)별 최고 별 (3 만점) |
