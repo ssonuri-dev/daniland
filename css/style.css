@@ -7415,3 +7415,38 @@ button {
   .play-lesson .overlay { overflow-y: auto; }
   body:has(.dodge-page) #startOverlay .hint, body:has(.dodge-page) #startOverlay .rank-list { display: none; }
 }
+
+/* ---------- 낱말 배우기 (play.html, js/game.js 의 startLearn) ----------
+ * 카드 한 장이 화면을 채움. 높이는 화면에 맞춰 줄고(스크롤 없이), 양옆 화살표로 넘김. */
+.learning #cards, .learning #stage { display: none; }
+.learning #score { visibility: hidden; }   /* 배우기는 점수가 없음 */
+.learn { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px auto 14px; }
+.learn-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: min(520px, calc(100vw - 190px)); height: min(640px, calc(100dvh - 230px)); min-height: 240px; padding: 18px;
+  background: #fff; border: 3px solid #e8e3da; border-radius: 32px; box-shadow: 0 6px 0 #efe9df;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.learn-art { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 120px; line-height: 1; }
+.learn-art[hidden] { display: none; }
+.learn-art.study-art:not(.study-count) img { width: 100%; height: 100%; max-width: 340px; max-height: 100%; object-fit: contain; }
+.learn-art .study-swatch { width: auto; height: 78%; }
+.learn-en { font-family: "Jua", sans-serif; font-size: clamp(38px, 8vw, 68px); line-height: 1.15; color: #4a3b32; }
+.learn-en.long { font-size: clamp(27px, 5.6vw, 50px); }
+.learn-ko { font-family: "Jua", sans-serif; font-size: clamp(24px, 4.6vw, 38px); line-height: 1.2; color: #e8708f; }
+.learn-card.no-art .learn-en { font-size: clamp(44px, 9vw, 84px); }
+.learn-speak { position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; opacity: 0.85; }
+.learn-nav { flex: none; width: 68px; height: 92px; display: flex; align-items: center; justify-content: center; background: #fff; border: 3px solid #ffd9e2; border-radius: 24px; box-shadow: 0 4px 0 #ffd9e2; color: #ff8fab; padding: 0; }
+.learn-nav:active { transform: translateY(3px); box-shadow: 0 1px 0 #ffd9e2; }
+.learn-nav svg { width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.learn-card.from-right { animation: learn-r 0.28s ease-out; }
+.learn-card.from-left { animation: learn-l 0.28s ease-out; }
+@keyframes learn-r { from { transform: translateX(60px); opacity: 0; } }
+@keyframes learn-l { from { transform: translateX(-60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .learn-card { animation: none !important; } }
+@media (max-width: 600px) {
+  .learn { gap: 6px; margin-inline: -6px; }
+  .learn-nav { width: 50px; height: 76px; border-radius: 18px; }
+  .learn-nav svg { width: 28px; height: 28px; }
+  .learn-card { width: calc(100vw - 150px); height: min(460px, calc(100dvh - 250px)); padding: 12px; border-radius: 24px; }
+}

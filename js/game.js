@@ -3,7 +3,8 @@
  *
  * 주소 예) play.html?lesson=en-fruits&mode=listen
  *
- * 놀이 방식 5가지 (모두 같은 수업 데이터를 씁니다)
+ * 놀이 방식 (모두 같은 수업 데이터를 씁니다)
+ *   learn  : 낱말 배우기     - 문제 전에 배우는 카드. 그림·영어·우리말 뜻을 한 장씩 넘겨 봄 (영어 단어 공부만, 점수 없음 — 2026-12-27 사용자)
  *   listen : 듣고 찾기       - 소리를 듣고 맞는 그림을 누릅니다
  *   word   : 글자 찾기       - 그림을 보고 맞는 글자를 누릅니다
  *   memory : 짝 맞추기       - 같은 그림 두 장을 찾습니다
@@ -19,24 +20,22 @@
 
   var MODES = [
     {
+      id: 'learn', name: '낱말 배우기', icon: '🃏',
+      art: 'art/english/mode-memory.webp',
+      levelLabel: '',
+      levels: []
+    },
+    {
       id: 'listen', name: '듣고 찾기', icon: '👂',
       art: 'art/english/mode-listen.webp',
-      levelLabel: '몇 개 중에서 고를까요?',
-      levels: [
-        { value: 2, text: UI.levelName(1) + '<br>2개' },
-        { value: 4, text: UI.levelName(2) + '<br>4개' },
-        { value: 6, text: UI.levelName(3) + '<br>6개' }
-      ]
+      levelLabel: '',
+      levels: []
     },
     {
       id: 'word', name: '글자 찾기', icon: '🔤',
       art: 'art/english/mode-word.webp',
-      levelLabel: '몇 개 중에서 고를까요?',
-      levels: [
-        { value: 2, text: UI.levelName(1) + '<br>2개' },
-        { value: 3, text: UI.levelName(2) + '<br>3개' },
-        { value: 4, text: UI.levelName(3) + '<br>4개' }
-      ]
+      levelLabel: '',
+      levels: []
     },
     {
       id: 'memory', name: '짝 맞추기', icon: '🃏',
@@ -53,12 +52,8 @@
     {
       id: 'sound', name: '듣고 단어 찾기', icon: '🔊',
       art: 'art/english/mode-sound.webp',
-      levelLabel: '몇 개 중에서 고를까요?',
-      levels: [
-        { value: 2, text: UI.levelName(1) + '<br>2개' },
-        { value: 3, text: UI.levelName(2) + '<br>3개' },
-        { value: 4, text: UI.levelName(3) + '<br>4개' }
-      ]
+      levelLabel: '',
+      levels: []
     },
     {
       id: 'order', name: '순서 맞추기', icon: '📅',
@@ -108,12 +103,13 @@
     endHome: document.getElementById('endHome')
   };
 
+  var learnBox = null, learnRead = 0;   // 낱말 배우기 카드 칸 · 읽기 차례(넘기면 앞 읽기가 끊기게)
   var lesson = findLesson(getParam('lesson'));
   var canSpeak = !!(window.TTS && TTS.supported);
 
   var state = {
     mode: 'listen',
-    level: { listen: 4, word: 3, memory: 5, sound: 3, order: 5 },
+    level: { memory: 5, order: 5 },
     showLabel: loadFlag('daniland.showLabel'),
 
     // 듣고 찾기 / 글자 찾기
@@ -173,7 +169,7 @@
     el.backBtn.replaceChildren(backIcon);
   }
 
-  state.mode = pickMode(getParam('mode') || loadValue('daniland.mode') || 'listen');
+  state.mode = pickMode(getParam('mode') || loadValue('daniland.mode') || (isEnglishLesson ? 'learn' : 'listen'));
 
   if (!canSpeak) {
     el.voiceBtn.hidden = true;
@@ -229,6 +225,7 @@
   // PC에서는 1~8 숫자키로도 고를 수 있어요.
   document.addEventListener('keydown', function (e) {
     if (!el.startOverlay.hidden || !el.endOverlay.hidden || VoicePicker.isOpen()) return;
+    if (learnBox) { if (e.key === 'ArrowRight') turnCard(1); if (e.key === 'ArrowLeft') turnCard(-1); return; }
     var n = parseInt(e.key, 10);
     if (!n || n < 1 || n > 8) return;
     var card = el.cards.children[n - 1];
@@ -257,6 +254,8 @@
         (lesson.items || []).filter(function (it) { return writeRe.test(it.word || ''); }).length >= 3) {
       want.push('write');
     }
+
+    if (isEnglishLesson && (lesson.items || []).length) want.push('learn');   // 맨 앞에 (MODES 차례)
 
     var out = MODES.filter(function (m) { return want.indexOf(m.id) >= 0; });
     return out.length ? out : MODES.slice(0, 3);
@@ -301,18 +300,13 @@
     });
   }
 
-  // 한글 낱말 공부의 듣고 찾기·글자 찾기는 단계 없이 늘 보기 넷 (2026-12-09 사용자)
-  function fixedFour() {
-    return lesson.subject === '한글' && (state.mode === 'listen' || state.mode === 'word');
-  }
-
   function buildLevelRow() {
     var def = modeDef(state.mode);
     el.levelHint.textContent = def.levelLabel;
     el.levelRow.innerHTML = '';
 
-    // 낱말 쓰기처럼 단계가 없는 놀이는 단계 줄을 감춥니다. 한글 듣고 찾기·글자 찾기도 늘 넷 중 하나라 감춤.
-    var noLevels = !def.levels.length || fixedFour();
+    // 낱말 쓰기처럼 단계가 없는 놀이는 단계 줄을 감춥니다. 듣고 찾기·글자 찾기도 늘 넷 중 하나라 감춤.
+    var noLevels = !def.levels.length;
     el.levelRow.hidden = el.levelHint.hidden = noLevels;
     if (noLevels) return;
 
@@ -342,6 +336,8 @@
     el.cards.style.justifyContent = '';
     el.cards.style.gap = '';
     el.cards.style.removeProperty('--card');
+    if (learnBox) { learnBox.remove(); learnBox = null; }
+    document.body.classList.remove('learning');
     state.locked = false;
   }
 
@@ -353,9 +349,98 @@
     // 글자 찾기와 짝 맞추기는 그림 옆에 글자가 늘 보이므로 토글이 필요 없습니다.
     el.labelToggle.hidden = (state.mode !== 'listen');
 
-    if (state.mode === 'memory') startMemory();
+    if (state.mode === 'learn') startLearn();
+    else if (state.mode === 'memory') startMemory();
     else if (state.mode === 'order') startOrder();
     else startQuiz();
+  }
+
+  /* =======================================================================
+   * 낱말 배우기 — 카드 한 장에 그림 · 영어 · 우리말 뜻. 영어 → 뜻 → 영어 차례로 읽어 주고,
+   * 카드를 누르면 다시 듣기, 양옆 화살표나 손가락으로 밀어서 넘깁니다. 저절로 넘어가지 않습니다(아이 빠르기대로).
+   * ===================================================================== */
+
+  function startLearn() {
+    state.queue = (lesson.items || []).slice();
+    state.round = 0;
+    document.body.classList.add('learning');
+    learnBox = document.createElement('div');
+    learnBox.className = 'learn';
+    learnBox.innerHTML =
+      '<button class="learn-nav" data-go="-1" aria-label="앞 낱말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<button class="learn-card" data-speak aria-label="다시 듣기"><span class="learn-art"></span><span class="learn-en"></span><span class="learn-ko"></span>' +
+      '<img class="learn-speak" src="art/ui/chip-speak.webp" alt=""></button>' +
+      '<button class="learn-nav" data-go="1" aria-label="다음 낱말"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
+    el.cards.parentNode.insertBefore(learnBox, el.cards);
+
+    var card = learnBox.querySelector('.learn-card'), x0 = null, swiped = false;
+    Array.prototype.forEach.call(learnBox.querySelectorAll('.learn-nav'), function (b) {
+      b.addEventListener('click', function () { if (window.SFX) SFX.tap(); turnCard(Number(b.dataset.go)); });
+    });
+    card.addEventListener('click', function () { if (!swiped) readCard(); swiped = false; });
+    card.addEventListener('pointerdown', function (e) { x0 = e.clientX; swiped = false; });
+    card.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var d = e.clientX - x0; x0 = null;
+      if (Math.abs(d) > 45) { swiped = true; turnCard(d < 0 ? 1 : -1); }
+    });
+    showCard(0);
+  }
+
+  function turnCard(d) {
+    var n = state.round + d;
+    if (n < 0) return;
+    if (n >= state.queue.length) return finishLearn();
+    state.round = n;
+    showCard(d);
+  }
+
+  function showCard(d) {
+    var item = state.queue[state.round], card = learnBox.querySelector('.learn-card');
+    var art = learnBox.querySelector('.learn-art'), noArt = !(item.emoji || item.src) && lesson.id !== 'en-colors';
+    art.className = 'learn-art'; art.hidden = noArt;
+    if (!noArt) StudyArt.render(art, item, lesson.id);
+    card.classList.toggle('no-art', noArt);
+    var en = learnBox.querySelector('.learn-en');
+    en.textContent = item.word;
+    en.classList.toggle('long', item.word.length > 11);
+    learnBox.querySelector('.learn-ko').textContent = item.ko || '';
+    learnBox.querySelector('[data-go="-1"]').style.visibility = state.round ? '' : 'hidden';
+    card.classList.remove('from-left', 'from-right');
+    void card.offsetWidth;
+    if (d) card.classList.add(d > 0 ? 'from-right' : 'from-left');
+    updateBar(state.round + 1, state.queue.length);
+    el.questLabel.textContent = (state.round + 1) + ' / ' + state.queue.length;
+    clearTimeout(state.repeatTimer);
+    state.repeatTimer = setTimeout(readCard, 300);
+  }
+
+  // 영어 → 우리말 뜻 → 영어. 넘기면 앞 카드의 읽기는 거기서 끊김
+  function readCard() {
+    if (!learnBox || !canSpeak) return;
+    clearTimeout(state.repeatTimer);
+    var item = state.queue[state.round], at = learnRead = learnRead + 1;
+    function live() { return learnBox && at === learnRead && state.queue[state.round] === item; }
+    var lang = lesson.lang || 'en-US';
+    TTS.speak(item.word, lang, { wait: false, onend: function () {
+      if (!live() || !item.ko) return;
+      TTS.speak(item.ko, 'ko-KR', { wait: false, onend: function () {
+        if (!live()) return;
+        state.repeatTimer = setTimeout(function () { if (live()) TTS.speak(item.word, lang, { wait: false }); }, 250);
+      } });
+    } });
+  }
+
+  // 다 봄 — 점수·별 없이 칭찬만
+  function finishLearn() {
+    learnRead++;
+    clearTimeout(state.repeatTimer);
+    if (window.TTS) TTS.cancel();
+    el.endStars.textContent = '';
+    el.endTitle.textContent = PRAISE[UI.randInt(0, 3)];
+    el.endText.textContent = '';
+    el.endOverlay.hidden = false;
+    if (window.SFX) SFX.finish();
   }
 
   /* =======================================================================
@@ -456,7 +541,7 @@
   // 정답 1개 + 나머지 보기들
   function buildChoices(target) {
     var others = (lesson.items || []).filter(function (it) { return it !== target; });
-    var count = fixedFour() ? 4 : (state.level[state.mode] || 4);
+    var count = 4;   // 단계 없이 늘 넷 중 하나 (한글 2026-12-09, 모든 수업 2026-12-27 사용자)
     var picked = shuffle(others).slice(0, Math.max(0, count - 1));
     return shuffle([target].concat(picked));
   }
