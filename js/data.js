@@ -147,7 +147,10 @@ window.LESSONS = [
       { emoji: '🐺', word: 'wolf',     ko: '늑대' },
       { emoji: '🐨', word: 'koala',    ko: '코알라' },
       { emoji: '🐼', word: 'panda',    ko: '판다' },
-      { emoji: '🦘', word: 'kangaroo', ko: '캥거루' }
+      { emoji: '🦘', word: 'kangaroo', ko: '캥거루' },
+      { emoji: '🐥', word: 'chick', src: 'art/study/chick.webp', ko: '병아리' },
+      { emoji: '🕊️', word: 'seagull', src: 'art/study/seagull.webp', ko: '갈매기' },
+      { emoji: '🐸', word: 'tadpole', src: 'art/study/tadpole.webp', ko: '올챙이' }
     ]
   },
 
@@ -213,7 +216,9 @@ window.LESSONS = [
       { emoji: '🚓',   word: 'police station', ko: '경찰서' },
       { emoji: '🚒',   word: 'fire station',   ko: '소방서' },
       { emoji: '🏞️',   word: 'park',           ko: '공원' },
-      { emoji: '🏥',   word: 'hospital',       ko: '병원' }
+      { emoji: '🏥',   word: 'hospital',       ko: '병원' },
+      { emoji: '🚒', word: 'fire truck', src: 'art/study/fire-truck.webp', ko: '소방차' },
+      { emoji: '🚓', word: 'police car', src: 'art/study/police-car.webp', ko: '경찰차' }
     ]
   },
 
@@ -286,7 +291,8 @@ window.LESSONS = [
       { emoji: '🏍️', word: 'motorcycle', ko: '오토바이' },
       { emoji: '🚚', word: 'truck',      ko: '트럭' },
       { emoji: '🛴', word: 'scooter',    ko: '킥보드' },
-      { emoji: '🚀', word: 'rocket',     ko: '로켓' }
+      { emoji: '🚀', word: 'rocket',     ko: '로켓' },
+      { emoji: '🚜', word: 'tractor', src: 'art/study/tractor.webp', ko: '트랙터' }
     ]
   },
 
@@ -338,7 +344,10 @@ window.LESSONS = [
       { emoji: '🍦', word: 'ice cream', src: 'art/study/ice-cream.webp', ko: '아이스크림' },
       { emoji: '🍬', word: 'candy',     src: 'art/study/candy.webp', ko: '사탕' },
       { emoji: '🧃', word: 'juice',     src: 'art/study/juice.webp', ko: '주스' },
-      { emoji: '💧', word: 'water',     src: 'art/study/water.webp', ko: '물' }
+      { emoji: '💧', word: 'water',     src: 'art/study/water.webp', ko: '물' },
+      { emoji: '🍩', word: 'donut', src: 'art/study/donut.webp', ko: '도넛' },
+      { emoji: '🧁', word: 'cupcake', src: 'art/study/cupcake.webp', ko: '컵케이크' },
+      { emoji: '🥪', word: 'sandwich', src: 'art/study/sandwich.webp', ko: '샌드위치' }
     ]
   },
 
@@ -382,7 +391,8 @@ window.LESSONS = [
       { emoji: '👓', word: 'glasses',  src: 'art/study/glasses.webp', ko: '안경' },
       { emoji: '🎒', word: 'bag',      src: 'art/study/bag.webp', ko: '가방' },
       { emoji: '☂️', word: 'umbrella', src: 'art/study/umbrella.webp', ko: '우산' },
-      { emoji: '💍', word: 'ring',     src: 'art/study/ring.webp', ko: '반지' }
+      { emoji: '💍', word: 'ring',     src: 'art/study/ring.webp', ko: '반지' },
+      { emoji: '⛑️', word: 'helmet', src: 'art/study/helmet.webp', ko: '헬멧' }
     ]
   },
 
@@ -407,7 +417,9 @@ window.LESSONS = [
       { emoji: '🪞', word: 'mirror',     src: 'art/study/mirror.webp', ko: '거울' },
       { emoji: '🧼', word: 'soap',       src: 'art/study/soap.webp', ko: '비누' },
       { emoji: '🪥', word: 'toothbrush', src: 'art/study/toothbrush.webp', ko: '칫솔' },
-      { emoji: '🛁', word: 'bathtub',    src: 'art/study/bathtub.webp', ko: '욕조' }
+      { emoji: '🛁', word: 'bathtub',    src: 'art/study/bathtub.webp', ko: '욕조' },
+      { emoji: '🪑', word: 'table', src: 'art/study/table.webp', ko: '탁자' },
+      { emoji: '🧖', word: 'towel', src: 'art/study/towel.webp', ko: '수건' }
     ]
   },
 
@@ -532,7 +544,10 @@ window.LESSONS = [
       { emoji: '🦐', word: 'shrimp',    src: 'art/study/shrimp.webp', ko: '새우' },
       { emoji: '🐴', word: 'seahorse',  src: 'art/study/seahorse.webp', ko: '해마' },
       { emoji: '🦑', word: 'squid',     src: 'art/study/squid.webp', ko: '오징어' },
-      { emoji: '🐚', word: 'clam',      src: 'art/study/clam.webp', ko: '조개' }
+      { emoji: '🐚', word: 'clam',      src: 'art/study/clam.webp', ko: '조개' },
+      { emoji: '🌿', word: 'seaweed', src: 'art/study/seaweed.webp', ko: '해초' },
+      { emoji: '🐡', word: 'pufferfish', src: 'art/study/pufferfish.webp', ko: '복어' },
+      { emoji: '🐠', word: 'clownfish', src: 'art/study/clownfish.webp', ko: '흰동가리' }
     ]
   },
 
@@ -555,6 +570,148 @@ window.LESSONS = [
       { emoji: '✨', word: 'firefly',     src: 'art/study/firefly.webp', ko: '반딧불이' },
       { emoji: '🦟', word: 'mosquito',    src: 'art/study/mosquito.webp', ko: '모기' },
       { emoji: '🪱', word: 'worm',        src: 'art/study/worm.webp', ko: '지렁이' }
+    ]
+  },
+
+  {
+    id: 'en-nature',
+    art: 'art/english/nature.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '자연',
+    icon: '🌳',
+    lang: 'en-US',
+    items: [
+      { emoji: '☀️', word: 'sun', src: 'art/study/sun.webp', ko: '해' },
+      { emoji: '🌙', word: 'moon', src: 'art/study/moon.webp', ko: '달' },
+      { emoji: '⭐', word: 'star', src: 'art/study/star.webp', ko: '별' },
+      { emoji: '☁️', word: 'cloud', src: 'art/study/cloud.webp', ko: '구름' },
+      { emoji: '❄️', word: 'snowflake', src: 'art/study/snowflake.webp', ko: '눈송이' },
+      { emoji: '🌍', word: 'earth', src: 'art/study/earth.webp', ko: '지구' },
+      { emoji: '⛰️', word: 'mountain', src: 'art/study/mountain.webp', ko: '산' },
+      { emoji: '🌊', word: 'sea', src: 'art/study/sea.webp', ko: '바다' },
+      { emoji: '🌳', word: 'tree', src: 'art/study/tree.webp', ko: '나무' },
+      { emoji: '🌸', word: 'flower', src: 'art/study/flower.webp', ko: '꽃' },
+      { emoji: '🌿', word: 'grass', src: 'art/study/grass.webp', ko: '풀' },
+      { emoji: '🌵', word: 'cactus', src: 'art/study/cactus.webp', ko: '선인장' },
+      { emoji: '🪨', word: 'rock', src: 'art/study/stone.webp', ko: '바위' },
+      { emoji: '🔥', word: 'fire', src: 'art/study/fire.webp', ko: '불' }
+    ]
+  },
+
+  {
+    id: 'en-magic',
+    art: 'art/english/magic.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '공주와 마법',
+    icon: '👸',
+    lang: 'en-US',
+    items: [
+      { emoji: '👸', word: 'princess', src: 'art/study/princess.webp', ko: '공주' },
+      { emoji: '👑', word: 'queen', src: 'art/study/queen.webp', ko: '여왕' },
+      { emoji: '🧜', word: 'mermaid', src: 'art/study/mermaid.webp', ko: '인어' },
+      { emoji: '🧚', word: 'fairy', src: 'art/study/fairy.webp', ko: '요정' },
+      { emoji: '🧙', word: 'witch', src: 'art/study/witch.webp', ko: '마녀' },
+      { emoji: '🦸', word: 'superhero', src: 'art/study/superhero.webp', ko: '슈퍼히어로' },
+      { emoji: '👩‍🚀', word: 'astronaut', src: 'art/study/astronaut.webp', ko: '우주비행사' },
+      { emoji: '🐉', word: 'dragon', src: 'art/study/dragon.webp', ko: '용' },
+      { emoji: '👻', word: 'ghost', src: 'art/study/ghost.webp', ko: '유령' },
+      { emoji: '👾', word: 'monster', src: 'art/study/monster.webp', ko: '괴물' },
+      { emoji: '👑', word: 'crown', src: 'art/study/crown.webp', ko: '왕관' },
+      { emoji: '🪄', word: 'magic wand', src: 'art/study/magic-wand.webp', ko: '요술봉' }
+    ]
+  },
+
+  {
+    id: 'en-toys',
+    art: 'art/english/toys.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '장난감',
+    icon: '🧸',
+    lang: 'en-US',
+    items: [
+      { emoji: '🎈', word: 'balloon', src: 'art/study/balloon.webp', ko: '풍선' },
+      { emoji: '🪁', word: 'kite', src: 'art/study/kite.webp', ko: '연' },
+      { emoji: '🪀', word: 'yo-yo', src: 'art/study/yoyo.webp', ko: '요요' },
+      { emoji: '🧸', word: 'teddy bear', src: 'art/study/teddy-bear.webp', ko: '곰 인형' },
+      { emoji: '🥁', word: 'drum', src: 'art/study/drum.webp', ko: '북' },
+      { emoji: '🎶', word: 'xylophone', src: 'art/study/xylophone.webp', ko: '실로폰' },
+      { emoji: '🔮', word: 'marble', src: 'art/study/marble.webp', ko: '구슬' },
+      { emoji: '🛟', word: 'swim ring', src: 'art/study/swim-ring.webp', ko: '튜브' },
+      { emoji: '🐷', word: 'piggy bank', src: 'art/study/piggy-bank.webp', ko: '저금통' }
+    ]
+  },
+
+  {
+    id: 'en-things',
+    art: 'art/english/things.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '생활 도구',
+    icon: '🔑',
+    lang: 'en-US',
+    items: [
+      { emoji: '🔑', word: 'key', src: 'art/study/key.webp', ko: '열쇠' },
+      { emoji: '🪙', word: 'coin', src: 'art/study/coin.webp', ko: '동전' },
+      { emoji: '🥄', word: 'spoon', src: 'art/study/spoon.webp', ko: '숟가락' },
+      { emoji: '🥢', word: 'chopsticks', src: 'art/study/chopsticks.webp', ko: '젓가락' },
+      { emoji: '🍾', word: 'bottle', src: 'art/study/bottle.webp', ko: '병' },
+      { emoji: '🧺', word: 'basket', src: 'art/study/basket.webp', ko: '바구니' },
+      { emoji: '🔋', word: 'battery', src: 'art/study/battery.webp', ko: '건전지' },
+      { emoji: '💡', word: 'light bulb', src: 'art/study/light-bulb.webp', ko: '전구' },
+      { emoji: '🔦', word: 'flashlight', src: 'art/study/flashlight.webp', ko: '손전등' },
+      { emoji: '🧲', word: 'magnet', src: 'art/study/magnet.webp', ko: '자석' },
+      { emoji: '🧭', word: 'compass', src: 'art/study/compass.webp', ko: '나침반' },
+      { emoji: '🔩', word: 'nail', src: 'art/study/nail.webp', ko: '못' },
+      { emoji: '🧽', word: 'sponge', src: 'art/study/sponge.webp', ko: '스펀지' },
+      { emoji: '⏰', word: 'alarm clock', src: 'art/study/alarm-clock.webp', ko: '자명종' },
+      { emoji: '✉️', word: 'letter', src: 'art/study/letter.webp', ko: '편지' },
+      { emoji: '📅', word: 'calendar', src: 'art/study/calendar.webp', ko: '달력' }
+    ]
+  },
+
+  {
+    id: 'en-christmas',
+    art: 'art/english/christmas.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '크리스마스',
+    icon: '🎄',
+    lang: 'en-US',
+    items: [
+      { emoji: '🎄', word: 'Christmas tree', src: 'art/study/christmas-tree.webp', ko: '크리스마스트리' },
+      { emoji: '⛄', word: 'snowman', src: 'art/study/snowman.webp', ko: '눈사람' },
+      { emoji: '🦌', word: 'reindeer', src: 'art/study/reindeer.webp', ko: '순록' },
+      { emoji: '🍭', word: 'candy cane', src: 'art/study/candy-cane.webp', ko: '지팡이 사탕' },
+      { emoji: '🎁', word: 'present', src: 'art/study/present.webp', ko: '선물' },
+      { emoji: '🧦', word: 'stocking', src: 'art/study/stocking.webp', ko: '크리스마스 양말' },
+      { emoji: '🔔', word: 'bell', src: 'art/study/bell.webp', ko: '종' },
+      { emoji: '🧤', word: 'mitten', src: 'art/study/mitten.webp', ko: '벙어리장갑' },
+      { emoji: '🎀', word: 'bow', src: 'art/study/bow.webp', ko: '리본' },
+      { emoji: '🌲', word: 'pine cone', src: 'art/study/pine-cone.webp', ko: '솔방울' },
+      { emoji: '🏠', word: 'gingerbread house', src: 'art/study/gingerbread-house.webp', ko: '과자 집' },
+      { emoji: '🧊', word: 'igloo', src: 'art/study/igloo.webp', ko: '이글루' }
+    ]
+  },
+
+  {
+    id: 'en-hospital',
+    art: 'art/english/hospital.webp',
+    subject: '영어',
+    group: '단어 공부',
+    title: '병원',
+    icon: '🩺',
+    lang: 'en-US',
+    items: [
+      { emoji: '💊', word: 'medicine', src: 'art/study/medicine.webp', ko: '약' },
+      { emoji: '🩹', word: 'bandage', src: 'art/study/bandage.webp', ko: '반창고' },
+      { emoji: '🌡️', word: 'thermometer', src: 'art/study/thermometer.webp', ko: '체온계' },
+      { emoji: '🩺', word: 'stethoscope', src: 'art/study/stethoscope.webp', ko: '청진기' },
+      { emoji: '💉', word: 'shot', src: 'art/study/shot.webp', ko: '주사' },
+      { emoji: '🦷', word: 'tooth', src: 'art/study/tooth.webp', ko: '이' },
+      { emoji: '🚑', word: 'ambulance', src: 'art/study/ambulance.webp', ko: '구급차' }
     ]
   },
 
