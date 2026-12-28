@@ -10,13 +10,13 @@
  *   Purse.study(이름) — 공부 한 판을 끝까지 했을 때 용돈 (js/ui.js 가 결과 화면이 열리면 부름). 준 돈을 돌려줌
  *       사용자: 돈 때문에 공부하는 건 반대, '유인 정도' — 그래서 점수와 상관없이 똑같이 STUDY 원, 같은 공부는 하루 한 번, 하루 STUDY_MAX 번까지.
  *       별 개수대로 주거나 문제마다 주지 마세요.
- *   Purse.open() — 지갑 펼치기(지폐·동전 그림) · Purse.chip(단추) — 누르면 지갑이 펼쳐지는 단추로 (홈·가게·마을)
- * 값의 기준: 가게 하루가 2,500~3,500원쯤, 집 한 채 4,000원 — 마을 만들기가 조금 어려워야 한다고 사용자가 정함(2026-12-28, 하나 500원 → 200원).
+ *   Purse.open() — 지갑 펼치기(지폐·동전 그림) · Purse.chip(단추) — 누르면 지갑이 펼쳐지는 단추로 (가게·마을 — 홈에는 돈을 안 보이고 마을 그림만)
+ * 값의 기준: 공부 다섯 번(2,500원) + 가게 하루(1,500원쯤, 하나 100원) = 집 한 채 4,000원. 공부로 버는 것이 놀이보다 조금 더 많아야 하고 마을 만들기는 조금 어려워야 한다고 사용자가 정함(2026-12-28).
  * 예전엔 가게마다 돈이 따로였습니다(daniland.bungeo · daniland.icecream 의 money) — 처음 한 번 더해서 옮깁니다.
  * ========================================================================= */
 
 (function () {
-  var KEY = 'daniland.purse', MAX = 99999900, STUDY = 300, STUDY_MAX = 10, STUDY_KEY = 'daniland.allowance';
+  var KEY = 'daniland.purse', MAX = 99999900, STUDY = 500, STUDY_MAX = 5, STUDY_KEY = 'daniland.allowance';
 
   function num(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(MAX, v) : 0; }
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }

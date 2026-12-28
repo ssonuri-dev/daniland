@@ -7195,8 +7195,9 @@ a.town-link { text-decoration: none; }
 .vil-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; width: 220px; height: 64px; border-radius: 18px; background: #ff8fab; box-shadow: 0 4px 0 #ee7391; color: #fff; font-size: 22px; text-decoration: none; }
 .vil-go img { width: 40px; height: 40px; object-fit: contain; }
 .home-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-#homeWallet { width: 52px; padding: 0; justify-content: center; } /* 홈에서는 돈 액수를 안 보임 — 지갑 그림만(2026-12-28 사용자), 누르면 펼쳐져 보임 */
-#homeWallet img { width: 34px; height: 34px; }
+/* 홈의 다니 마을 입구 — 지갑·돈은 홈에 안 보이고 마을 안에서만 (2026-12-28 사용자) */
+.home-village { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-bottom: 10px; border: 2px solid #ffd9e2; border-radius: 50%; background: #fff; }
+.home-village img { width: 46px; height: 46px; object-fit: contain; }
 .study-pay { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 14px; padding: 6px 18px 6px 12px; width: fit-content; border-radius: 999px; background: #fff; border: 2px solid #ffd9e2; font-family: "Jua", sans-serif; font-size: 21px; color: #5a4636; animation: pop 0.5s ease 0.8s both; }
 .overlay .study-pay img { width: 38px; height: 38px; margin: 0; object-fit: contain; animation: none; border-radius: 0; box-shadow: none; }
 .vil-cash i.bill1000:not(:nth-last-child(2)) b { visibility: hidden; }

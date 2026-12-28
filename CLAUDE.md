@@ -124,7 +124,7 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `Hand` | `js/hand.js` | 앞 카메라 영상에서 손이 어디 있나 찾기 (라이브러리 없음 — 아래 '카메라') |
 | `VoicePicker` | `js/voicepicker.js` | 목소리·속도 고르는 패널 (게임 화면 공용) |
 | `Journey` | `js/journey.js` | 여행 장면 틀 — 장소·탈것·달리는 풍경·걷는 다니 (할머니 섬 여행·탈것 타기). 걷는 다니 그림 `journey/dani-*.webp` 는 마을 지도도 씀 |
-| `Purse` | `js/purse.js` | 다니의 지갑과 은행 — 가게 놀이의 돈이 모두 여기 모이고 다니 마을에서 씀. 새 가게(카페 등)는 `Purse.bind(shopData)` 로 잇고 하루가 끝나면 `Purse.dayDone()`(이자) |
+| `Purse` | `js/purse.js` | 다니의 지갑과 은행 — 가게 놀이의 돈이 모두 여기 모이고 다니 마을에서 씀. 새 가게(카페 등)는 `Purse.bind(shopData)` 로 잇고 하루가 끝나면 `Purse.dayDone()`(이자). 중심은 돈이 아니라 마을 키우기라 홈에는 지갑 대신 마을 그림(`.home-village`)만 둠 (2026-12-28 사용자) |
 | `Landscape` | `js/landscape.js` | 폰에서 시작을 누르면 가로 전체화면(폭탄·장애물·붕어빵·아이스크림·활쏘기만 — 태블릿은 그대로). 화면 js 뒤에 읽고, 눕힌 폰 배치는 css '눕힌 폰' |
 
 `js/gate.js` 는 이 표에 없습니다 — 전역을 만들지 않고 `<body>` 맨 위에서 혼자 도는

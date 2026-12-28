@@ -15,35 +15,35 @@
 (function () {
   var SAVE_KEY = 'daniland.icecream';
   var BEST_KEY = 'daniland.best.icecream';
-  var PRICE = 200, PER_DAY = 6, FREE_MAX = 5, HINT_AFTER = 8;
+  var PRICE = 100, PER_DAY = 6, FREE_MAX = 5, HINT_AFTER = 8;
   var COUNTER_V = { wide: 0.555, tall: 0.4565 };
 
   // buy: 처음엔 없고 이 값에 삼
   var BASES = [
     { id: 'b-cone', name: '콘' },
     { id: 'b-cup', name: '컵' },
-    { id: 'b-choco', name: '초코 콘', buy: 1200 }
+    { id: 'b-choco', name: '초코 콘', buy: 600 }
   ];
   var SCOOPS = [
     { id: 's-berry', name: '딸기' },
     { id: 's-choco', name: '초코' },
     { id: 's-vanilla', name: '바닐라' },
-    { id: 's-mint', name: '민트', buy: 800 },
-    { id: 's-mango', name: '망고', buy: 1000 },
-    { id: 's-soda', name: '소다', buy: 1200 },
-    { id: 's-cookie', name: '쿠키', buy: 1400 },
-    { id: 's-rainbow', name: '무지개', buy: 2000 }
+    { id: 's-mint', name: '민트', buy: 400 },
+    { id: 's-mango', name: '망고', buy: 500 },
+    { id: 's-soda', name: '소다', buy: 600 },
+    { id: 's-cookie', name: '쿠키', buy: 700 },
+    { id: 's-rainbow', name: '무지개', buy: 1000 }
   ];
   // coat: 덩이를 덮는 것 · 나머지는 위에 얹는 것
   var TOPS = [
     { id: 't-cherry', name: '체리' },
     { id: 't-sprinkle', name: '사탕 가루', coat: true },
-    { id: 't-syrup', name: '초코 시럽', coat: true, buy: 800 },
-    { id: 't-wafer', name: '막대 과자', buy: 1000 },
-    { id: 't-cream', name: '생크림', buy: 1200 },
-    { id: 't-star', name: '별 과자', buy: 1200 },
-    { id: 't-bear', name: '곰 젤리', buy: 1400 },
-    { id: 't-berry', name: '통딸기', buy: 1400 }
+    { id: 't-syrup', name: '초코 시럽', coat: true, buy: 400 },
+    { id: 't-wafer', name: '막대 과자', buy: 500 },
+    { id: 't-cream', name: '생크림', buy: 600 },
+    { id: 't-star', name: '별 과자', buy: 600 },
+    { id: 't-bear', name: '곰 젤리', buy: 700 },
+    { id: 't-berry', name: '통딸기', buy: 700 }
   ];
   var GROUPS = { base: BASES, scoop: SCOOPS, top: TOPS };
   var ITEM = {};
