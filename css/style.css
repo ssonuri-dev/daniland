@@ -7192,6 +7192,29 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
 #takeRow button { background: #7cc49a; box-shadow: 0 3px 0 #63ab81; }
 .vil-row button:disabled { opacity: 0.4; }
 a.town-link { text-decoration: none; }
+.vil-row button.soft { background: #fff0f4; color: #5a4636; box-shadow: 0 3px 0 #ffd9e2; }
+.vil-row button.go { flex: none; width: 240px; margin: 0 auto; font-size: 23px; }
+/* 목표 저금통 — 흐린 그림 위에 색 그림을 아래부터 */
+.vil-fill { position: relative; display: inline-block; }
+.vil-fill img { display: block; }
+.vil-fill .off { filter: grayscale(1); opacity: 0.32; }
+.vil-fill .full { position: absolute; left: 0; top: 0; transition: clip-path 0.9s ease, -webkit-clip-path 0.9s ease; }
+.vil-dream { display: flex; align-items: flex-end; justify-content: center; gap: 10px; min-height: 170px; margin: 4px 60px 6px; }
+.vil-dream .vil-fill img { max-height: 170px; max-width: 210px; }
+.vil-dream .vil-hop { height: 130px; width: auto; animation: vil-hop 0.7s ease-in-out infinite alternate; }
+@media (max-width: 600px) { .vil-dream.done { margin: 4px 0 6px 58px; } .vil-dream.done .vil-fill img { max-width: 150px; max-height: 140px; } .vil-dream.done .vil-hop { height: 104px; } }
+@keyframes vil-hop { from { transform: translateY(0); } to { transform: translateY(-22px); } }
+.vil-card-big .vil-ask { margin: 10px 56px 18px; }
+.vil-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vil-goals button { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 3px solid #e8e3da; border-radius: 18px; background: #fff; font-family: "Jua", sans-serif; font-size: 18px; line-height: 1.2; color: #5a4636; cursor: pointer; }
+.vil-goals button.on { border-color: #ff8fab; background: #fff0f4; }
+.vil-goals img { width: 100%; height: 76px; object-fit: contain; }
+.vil-goals small { font-size: 15px; color: #b0653f; }
+.vil-goal { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; padding: 6px; border: 2px solid #ffd9e2; border-radius: 20px; background: #fff; cursor: pointer; }
+.vil-goal[hidden] { display: none; }
+.vil-goal img { max-width: 60px; max-height: 60px; }
+.vil-goal.done { border-color: #ff8fab; animation: bg-hint 1.2s ease-in-out infinite; }
+@media (max-height: 500px) { .vil-dream { min-height: 90px; } .vil-dream .vil-fill img { max-height: 90px; } .vil-dream .vil-hop { height: 76px; } .vil-row button { height: 52px; } .vil-goals { grid-template-columns: repeat(5, minmax(0, 1fr)); } .vil-goals img { height: 48px; } .vil-goal { width: 60px; height: 60px; } .vil-goal img { max-width: 46px; max-height: 46px; } }
 .vil-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; width: 220px; height: 64px; border-radius: 18px; background: #ff8fab; box-shadow: 0 4px 0 #ee7391; color: #fff; font-size: 22px; text-decoration: none; }
 .vil-go img { width: 40px; height: 40px; object-fit: contain; }
 .home-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
