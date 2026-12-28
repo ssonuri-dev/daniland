@@ -3,7 +3,7 @@
  *
  * 가게(붕어빵 · 아이스크림)에서 번 돈으로 마을을 짓습니다. 돈은 지갑 하나(js/purse.js)에 모이고 은행에 맡길 수도 있습니다. 사용자와 정한 것:
  *   · 짓는 것도 놀이 — 집은 세 번 뚝딱, 아파트는 크레인으로 한 층씩(LANDED 범위로 살짝 삐뚤게 쌓일 뿐 무너지지 않음, 15층까지).
- *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 지은 것은 옮기고, 치우면 낸 돈을 그대로 돌려줌 — 잃는 일이 없음.
+ *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 값은 '가게 하루(6,000원쯤)면 집 한 채' 에 맞춤 — 돈 벌기가 일이 되지 않게 올리지 마세요.
  *   · 은행 — 맡기고 찾기, 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
  *
@@ -17,7 +17,7 @@
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
   var WW = 1536, WH = 1024, COLS = 16, COL = WW / COLS;
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
-  var FLOOR_COST = 1000, FLOOR_MAX = 15, LANDED = 14;
+  var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, LANDED = 14;
 
   // w: 칸 수 · px: 그림 폭 · home: 이사 오는 집 · go: 가게 (치울 수 없음)
   var KIND = {
@@ -198,15 +198,17 @@
     if (o.k === 'bank') card('village/piggy.webp', '들어가기', '', openBank, 'on');
     if (o.k === 'apt' && o.f.length + 1 < FLOOR_MAX) card(pic('apt'), '한 층 더', won(FLOOR_COST), function () { addFloor(o); }, 'on' + (Purse.get() < FLOOR_COST ? ' poor' : ''));
     card('village/move.webp', '옮기기', '', function () { startPlace(o.k, o); });
-    if (!K.fixed) card('village/box.webp', '치우기', won(o.paid), function () { remove(o); });
+    if (!K.fixed) card('village/box.webp', '치우기', '+' + won(refund(o)), function () { remove(o); });
     card('art/ui/btn-back.webp', '그만두기', '', function () { idle(); });
     quest(K.name + (o.k === 'apt' ? ' ' + (o.f.length + 1) + '층' : ''));
     look(cx(o), o.k === 'apt' ? ROWS[0] - heightOf(o) + state.H / scale() * 0.4 : ROWS[o.r] - 60);
   }
+  function refund(o) { return Math.round(o.paid * BACK / 100) * 100; }
   function remove(o) {
+    var back = refund(o);
     town.items.splice(town.items.indexOf(o), 1);
-    Purse.add(o.paid); save(); syncPeople();
-    puff(cx(o), ROWS[o.r] - 30, 5); fly(cx(o), ROWS[o.r] - 60, o.paid);
+    Purse.add(back); save(); syncPeople();
+    puff(cx(o), ROWS[o.r] - 30, 5); fly(cx(o), ROWS[o.r] - 60, back);
     idle();
   }
 
