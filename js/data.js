@@ -2095,6 +2095,17 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '다니 마을',
+    icon: '🏘️',
+    meta: '가게에서 번 돈으로 집과 아파트를 지어요',
+    art: 'art/play/village.webp',
+    href: 'village.html',
+    bestKey: 'daniland.best.village',   // 사는 이웃 수 — 지은 것은 daniland.village, 돈은 daniland.purse
+    bestUnit: '명'
+  },
+
+  {
+    subject: '놀이',
     title: '붕어빵 가게',
     icon: '🐟',
     meta: '붕어빵을 구워서 팔아요',

@@ -8,7 +8,7 @@
  *   · 손님은 한 번에 셋까지, 주문은 말풍선에 그림(속이 보이는 붕어빵) × 개수. 손님을 누르면 쟁반에서 맞는 것을 건넴(모자라면 있는 만큼).
  *     다 받으면 동전(하나 500원), 오래 기다리면 아쉬워하며 감. 기다리는 시간은 넉넉하게.
  *   · 손님 여덟 명이 하루. 결과 화면은 오늘 번 돈 + 별(웃으며 간 손님 수) + 가게 꾸리기(틀 늘리기·초코 사기).
- *   · 돈·틀 칸 수·초코·날은 기기에 남습니다(daniland.bungeo). 날이 갈수록 손님이 조금 빨리 오고 주문이 조금 커짐.
+ *   · 틀 칸 수·초코·날은 기기에 남습니다(daniland.bungeo). 돈은 2026-12-28 부터 모든 가게가 같이 쓰는 지갑(js/purse.js)에 모여 다니 마을에서 씁니다. 날이 갈수록 손님이 조금 빨리 오고 주문이 조금 커짐.
  *   · 계산 문제는 없음(돈 벌기만 — 사용자가 고름).
  *
  * 그림은 Codex(2026-12-18, bungeo/): 포장마차 bg-wide·tall(아래는 빈 나무 판), 틀 한 칸의 단계 그림 m-*.webp(같은 자리),
@@ -81,11 +81,10 @@
 
   var shopData = load();
   function load() {
-    var d = { money: 0, slots: 3, choco: false, day: 1 };
+    var d = Purse.bind({ slots: 3, choco: false, day: 1 });   // money 는 지갑(js/purse.js)
     try {
       var v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (v) {
-        if (isFinite(v.money) && v.money >= 0) d.money = Math.floor(v.money);
         if (v.slots >= 3 && v.slots <= 6) d.slots = Math.floor(v.slots);
         d.choco = !!v.choco;
         if (v.day >= 1) d.day = Math.floor(v.day);
@@ -337,7 +336,7 @@
     if (!state.playing) return;
     state.playing = false;
     UI.saveBest(BEST_KEY, state.happy, PER_DAY);
-    shopData.day++; save();
+    shopData.day++; save(); Purse.dayDone();
     el.endTitle.textContent = '오늘 번 돈 ' + won(state.earned);
     el.endStars.textContent = UI.starLine(state.happy, PER_DAY);
     buildBuy();

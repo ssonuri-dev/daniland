@@ -7144,6 +7144,57 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
 .order-new[hidden] { display: none; }
 .order-new img { width: 96px; height: 96px; object-fit: contain; }
 
+/* ---------- 다니 마을 (village.html) ---------- */
+.vil-page { max-width: 1400px; padding-bottom: 10px; }
+.vil-page .topbar { flex-wrap: nowrap; gap: 8px; padding-bottom: 6px; }
+.vil-quest { flex: 1; min-width: 0; text-align: center; font-family: "Jua", sans-serif; font-size: 24px; color: #5a4636; }
+.vil-night img { width: 34px; height: 34px; object-fit: contain; }
+.vil-wallet { flex: none; display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 16px 0 10px; border: 2px solid #ffd9e2; border-radius: 999px; background: #fff; font-family: "Jua", sans-serif; font-size: 21px; color: #5a4636; cursor: pointer; }
+.vil-wallet img { width: 38px; height: 38px; object-fit: contain; }
+.vil-page .bg-stage { max-width: none; }
+.vil-bar { display: flex; gap: 8px; height: 118px; margin-top: 8px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.vil-bar::-webkit-scrollbar { display: none; }
+.vil-bar.few { justify-content: center; }
+.vil-bar.few .vil-card { flex: 0 1 auto; min-width: 0; }
+.vil-card { flex: none; width: 108px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 5px; border: 3px solid #e8e3da; border-radius: 18px; background: #fff; font-family: "Jua", sans-serif; font-size: 16px; line-height: 1.15; color: #5a4636; cursor: pointer; }
+.vil-card img { width: 100%; height: 56px; object-fit: contain; pointer-events: none; }
+.vil-card small { font-size: 14px; color: #b0653f; }
+.vil-card:active { transform: scale(0.96); }
+.vil-card.on { border-color: #ff8fab; background: #fff0f4; }
+.vil-card.big { width: 170px; font-size: 22px; animation: bg-hint 1.2s ease-in-out infinite; }
+.vil-card.poor { opacity: 0.5; }
+.vil-panel { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(60, 50, 40, 0.35); }
+.vil-panel[hidden] { display: none; }
+.vil-card-big { position: relative; width: min(480px, 100%); max-height: 100%; overflow-y: auto; padding: 20px 18px 22px; border-radius: 28px; background: #fffefa; border: 3px solid #ffd9e2; box-shadow: var(--shadow); text-align: center; font-family: "Jua", sans-serif; color: #5a4636; animation: pop 0.3s ease; }
+.vil-card-big h3 { margin: 4px 0; font-size: 26px; font-weight: 400; }
+.vil-card-big p { margin: 2px 0 10px; font-size: 18px; }
+.vil-close { position: absolute; left: 14px; top: 14px; width: 52px; height: 52px; border: 0; border-radius: 16px; background: #fceee3; cursor: pointer; }
+.vil-close img { width: 28px; height: 28px; object-fit: contain; }
+.vil-big { width: 130px; height: 110px; object-fit: contain; }
+.vil-sum { font-size: 34px; margin-bottom: 10px; }
+.vil-cash { display: flex; align-items: center; justify-content: center; min-height: 62px; }
+.vil-cash i { position: relative; display: block; font-style: normal; }
+.vil-cash i + i { margin-left: -74px; }
+.vil-cash i img { display: block; height: 52px; }
+.vil-cash i.coin500 + i, .vil-cash i.coin100 + i { margin-left: 3px; }
+.vil-cash i.coin500 img { height: 50px; }
+.vil-cash i.coin100 img { height: 42px; }
+.vil-cash i b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 400; font-size: 16px; }
+.vil-cash em { font-style: normal; font-size: 22px; margin-left: 12px; white-space: nowrap; }
+.vil-two { display: flex; gap: 10px; margin-bottom: 12px; }
+.vil-two > div { flex: 1; padding: 10px 4px; border-radius: 18px; background: #fff; border: 2px solid #e8e3da; }
+.vil-two small { display: block; font-size: 16px; }
+.vil-two b { font-weight: 400; font-size: 24px; }
+.vil-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.vil-row span { flex: none; width: 66px; font-size: 19px; text-align: left; }
+.vil-row button { flex: 1; height: 64px; border: 0; border-radius: 16px; background: #ff8fab; color: #fff; font-family: "Jua", sans-serif; font-size: 19px; box-shadow: 0 3px 0 #ee7391; cursor: pointer; }
+#takeRow button { background: #7cc49a; box-shadow: 0 3px 0 #63ab81; }
+.vil-row button:disabled { opacity: 0.4; }
+a.town-link { text-decoration: none; }
+.vil-cash i.bill1000:not(:nth-last-child(2)) b { visibility: hidden; }
+@media (max-width: 600px) { .vil-cash i.bill1000 img { height: 42px; } .vil-cash i.bill1000 + i.bill1000 { margin-left: -66px; } .vil-quest { font-size: 16px; } .vil-wallet { font-size: 17px; padding: 0 10px 0 6px; } .vil-wallet img { width: 32px; height: 32px; } .vil-card { width: 96px; } .vil-row button { font-size: 17px; } .vil-row span { width: 54px; } }
+@media (max-height: 500px) { .vil-page { padding-top: 4px; padding-bottom: 4px; } .vil-page .topbar { min-height: 0; padding: 0 0 4px; } .vil-bar { height: 80px; margin-top: 4px; } .vil-card { height: 76px; font-size: 14px; } .vil-card img { height: 34px; } .vil-card small { font-size: 12px; } }
+
 /* ---------- 눕힌 폰 (js/landscape.js — 폭탄·장애물·붕어빵·아이스크림·활쏘기) ----------
  * 높이가 360px 쯤이라 위 줄은 얇게, 안내 글은 위 줄 가운데에 겹치고, 고르는 단추는 오른쪽에 세웁니다. */
 .turn-phone { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 90; padding: 10px 18px; border-radius: 999px; background: #fff; border: 2px solid #ffd9e2; box-shadow: var(--shadow); font-family: "Jua", sans-serif; font-size: 18px; color: #5a4636; white-space: nowrap; pointer-events: none; }

@@ -85,11 +85,10 @@
 
   var shopData = load();
   function load() {
-    var d = { money: 0, day: 1, own: [] };
+    var d = Purse.bind({ day: 1, own: [] });   // money 는 지갑(js/purse.js)
     try {
       var v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (v) {
-        if (isFinite(v.money) && v.money >= 0) d.money = Math.floor(v.money);
         if (v.day >= 1) d.day = Math.floor(v.day);
         if (Array.isArray(v.own)) d.own = v.own.filter(function (id) { return ITEM[id] && ITEM[id].buy; });
       }
@@ -333,7 +332,7 @@
     if (!state.playing) return;
     state.playing = false;
     UI.saveBest(BEST_KEY, state.stars, PER_DAY);
-    shopData.day++; save();
+    shopData.day++; save(); Purse.dayDone();
     el.endTitle.textContent = '오늘 번 돈 ' + won(state.earned);
     el.endStars.textContent = UI.starLine(state.stars, PER_DAY);
     buildBuy();
