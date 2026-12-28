@@ -19,19 +19,19 @@
 (function () {
   // h: 다니 키에 대한 높이 · r: 가로÷세로 · hole: 창 [x, y, 폭, 높이] · on: 걸터앉은 그림의 높이
   var VEH = {
-    bus:        { kind: 'road', h: 1.35, r: 1.453, hole: [0.304, 0.147, 0.35, 0.404] },
-    car:        { kind: 'road', h: 1.05, r: 1.466, hole: [0.178, 0.159, 0.381, 0.322] },
-    taxi:       { kind: 'road', h: 1.15, r: 1.382, hole: [0.183, 0.252, 0.425, 0.284] },
-    truck:      { kind: 'road', h: 1.35, r: 1.474, hole: [0.672, 0.235, 0.213, 0.272] },
-    bike:       { kind: 'road', h: 0.8, r: 1.385, on: 1.28, onR: 0.93 },
-    motorcycle: { kind: 'road', h: 0.8, r: 1.536, on: 1.26, onR: 0.982 },
-    scooter:    { kind: 'road', h: 0.84, r: 1.049, on: 1.16, onR: 0.798 },
-    train:      { kind: 'rail', h: 1.38, r: 1.59, hole: [0.087, 0.387, 0.213, 0.328] },
-    subway:     { kind: 'rail', h: 1.35, r: 1.505 },
-    boat:       { kind: 'sea', h: 1.75, r: 0.973 },
-    ship:       { kind: 'sea', h: 1.95, r: 1.477, hole: [0.312, 0.289, 0.249, 0.372] },
-    plane:      { kind: 'sky', h: 1.5, r: 1.545, hole: [0.613, 0.254, 0.223, 0.349] },
-    helicopter: { kind: 'sky', h: 1.55, r: 1.496, hole: [0.607, 0.306, 0.275, 0.414] }
+    bus:        { kind: 'road', h: 1.35, r: 1.459, hole: [0.295, 0.142, 0.363, 0.416] },
+    car:        { kind: 'road', h: 1.05, r: 1.479, hole: [0.179, 0.154, 0.386, 0.336] },
+    taxi:       { kind: 'road', h: 1.15, r: 1.405, hole: [0.174, 0.238, 0.432, 0.302] },
+    truck:      { kind: 'road', h: 1.35, r: 1.458, hole: [0.667, 0.214, 0.223, 0.298] },
+    bike:       { kind: 'road', h: 0.8, r: 1.386, on: 1.28, onR: 0.929 },
+    motorcycle: { kind: 'road', h: 0.8, r: 1.509, on: 1.26, onR: 0.975 },
+    scooter:    { kind: 'road', h: 0.84, r: 1.068, on: 1.16, onR: 0.815 },
+    train:      { kind: 'rail', h: 1.38, r: 1.589, hole: [0.077, 0.377, 0.232, 0.354] },
+    subway:     { kind: 'rail', h: 1.35, r: 1.519 },
+    boat:       { kind: 'sea', h: 1.75, r: 0.995 },
+    ship:       { kind: 'sea', h: 1.95, r: 1.475, hole: [0.304, 0.29, 0.26, 0.386] },
+    plane:      { kind: 'sky', h: 1.5, r: 1.558, hole: [0.609, 0.251, 0.237, 0.372] },
+    helicopter: { kind: 'sky', h: 1.55, r: 1.501, hole: [0.599, 0.303, 0.281, 0.43] }
   };
   // 지붕 위에 설 자리 [x, y] (탈것 그림 비율)
   var ROOF = { bus: [0.46, 0.03], train: [0.17, 0.17], subway: [0.45, 0.03], ship: [0.72, 0.21], plane: [0.44, 0.27] };

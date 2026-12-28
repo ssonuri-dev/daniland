@@ -243,7 +243,7 @@
       var rows = wide >= 600 ? 1 : 3;
       h = Math.max(h, rows * 72 + (rows - 1) * gap);
     }
-    return h + 14;   // .trip-cards 의 margin-top
+    return h + 20;   // .trip-cards 의 margin-top + 여유
   }
 
   function px(v) {
