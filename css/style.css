@@ -7211,6 +7211,8 @@ a.town-link { text-decoration: none; }
   .order-page .trip-say { font-size: 18px; }
   .order-page .trip-hint { font-size: 12px; margin: 0; }
   .order-page .topbar .score { margin-left: auto; }
+  .order-page .trip-quest .speak-btn.small:not(#_):not(#_) { width: 38px; height: 38px; min-width: 38px; min-height: 38px; padding: 0; }
+  .order-page .trip-quest .speak-btn.small:not(#_):not(#_) img { width: 22px; height: 22px; }
   .bg-page .bg-tools { grid-column: 2; grid-template-columns: 1fr; width: 92px; margin: 0; gap: 6px; }
   .bg-page .bg-tool { flex-direction: column; gap: 0; height: 66px; font-size: 14px; padding: 2px; }
   .bg-page .bg-tool img { width: 38px; height: 38px; }
