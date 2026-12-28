@@ -7135,6 +7135,15 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
   .ic-tool img { width: 48px; height: 48px; }
 }
 
+/* 아이스크림 주문 (order.html — 영어 문장·놀이). 가게·단추 모양은 아이스크림 가게 것을 그대로 씀 */
+.order-page .trip-quest { min-height: 58px; margin-bottom: 6px; }
+.order-page .trip-say { font-family: "Jua", sans-serif; font-weight: 400; font-size: 26px; }
+.order-page .ic-tool.order-no { background: #e8f4ec; border-color: #c6e0cf; padding: 0 16px; width: auto; max-width: none; flex: none; font-size: 18px; }
+@media (max-width: 599px) { .order-page .trip-quest { min-height: 74px; } .order-page .trip-say { font-size: 21px; } }
+.order-new { display: flex; flex-direction: column; align-items: center; font-family: "Jua", sans-serif; font-size: 26px; color: #5a4636; margin: 2px 0 12px; animation: pop 0.5s ease; }
+.order-new[hidden] { display: none; }
+.order-new img { width: 96px; height: 96px; object-fit: contain; }
+
 /* ---------- 눕힌 폰 (js/landscape.js — 폭탄·장애물·붕어빵·아이스크림·활쏘기) ----------
  * 높이가 360px 쯤이라 위 줄은 얇게, 안내 글은 위 줄 가운데에 겹치고, 고르는 단추는 오른쪽에 세웁니다. */
 .turn-phone { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 90; padding: 10px 18px; border-radius: 999px; background: #fff; border: 2px solid #ffd9e2; box-shadow: var(--shadow); font-family: "Jua", sans-serif; font-size: 18px; color: #5a4636; white-space: nowrap; pointer-events: none; }
@@ -7147,6 +7156,10 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
   .bg-page .bg-money, .bg-page #redoBtn { margin-left: auto; }
   .bg-page .bg-quest { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); margin: 0; min-height: 0; padding: 0; font-size: 18px; white-space: nowrap; }
   .bg-page .bg-stage { grid-column: 1; width: 100%; margin: 0; }
+  .order-page .trip-quest { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); min-height: 40px; margin: 0; white-space: nowrap; }
+  .order-page .trip-say { font-size: 18px; }
+  .order-page .trip-hint { font-size: 12px; margin: 0; }
+  .order-page .topbar .score { margin-left: auto; }
   .bg-page .bg-tools { grid-column: 2; grid-template-columns: 1fr; width: 92px; margin: 0; gap: 6px; }
   .bg-page .bg-tool { flex-direction: column; gap: 0; height: 66px; font-size: 14px; padding: 2px; }
   .bg-page .bg-tool img { width: 38px; height: 38px; }

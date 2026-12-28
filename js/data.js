@@ -1233,6 +1233,17 @@ window.PAGES = [
     bestKey: 'daniland.best.ride'
   },
 
+  {
+    subject: '영어',
+    group: '문장·놀이',
+    title: '아이스크림 주문',
+    icon: '🍦',
+    meta: '영어로 주문을 듣고 만들어요',
+    href: 'order.html',
+    art: 'art/english/menu-order.webp',
+    bestKey: 'daniland.best.order'
+  },
+
   // 낱말은 위 '단어 공부' 수업들에서 그대로 읽어 옵니다 (js/wordquiz.js) — 수업에 낱말을 더하면 퀴즈도 늡니다.
   {
     subject: '영어',
