@@ -3,6 +3,10 @@
  *
  * 화면을 당겼다 놓으면 다니가 폭탄을 던져 성을 무너뜨리고, 마녀·용·털북숭이·유령을 쫓아냅니다. 사용자와 정한 것:
  *   · 날아갈 길이 점선으로 보임 — 당기는 동안 끝까지 다 보여 줍니다(다섯 살이 겨냥할 수 있게).
+ *   · 다은이가 감을 못 잡아서(2026-12-28) 당기기는 그대로 두고(사용자가 고름) 도움을 더함: 다니가 커다란 새총을 당김(뒤로 당기면 앞으로 나가는 까닭이
+ *     보이게) · 짧게 당겨도 끝까지 당겨짐 · 어느 쪽으로 끌어도 성 쪽으로만 날아감 · 빗나갈 겨냥은 가까운 맞는 길로 끌어 줌(assist) ·
+ *     바로 앞에 던진 길이 흐리게 남음 · 한참 안 던지면 손 그림이 다시 나옴. 점선은 떠다니는 대장이 그때 어디 있을지까지 셈하므로 보이는 대로 맞습니다.
+ *   · 다니 포즈 여섯(bomb/dani-*.webp — ready·pull·full·go·hooray·oops, 칸 512)은 손에 든 폭탄 자리를 POSE 에 적어 둠(그림에서 잼).
  *   · 시간 제한 없음, 폭탄은 몇 개든 던질 수 있음(지는 일이 없음). 적게 쓰면 별이 많을 뿐 — 두 개까지 별 셋, 네 개까지 둘.
  *   · '성 말고 마녀나 몬스터도 공격하고 싶대'(다은이) — 단계마다 성과 대장(BOSS)이 번갈아 나옴. 대장은 세 번 맞으면 뱅글뱅글 돌며 달아남.
  *   · 다은이가 '아주 무서우면 좋겠다' 고 해서 처음의 귀여운 그림을 모두 무서운 그림으로 바꿈(같은 날) — 핏빛 달 아래 저주받은 성, 대장이
@@ -18,7 +22,7 @@
 (function () {
   var BEST_KEY = 'daniland.best.bomb.level';
   var NEXT_KEY = 'daniland.bombNext';     // 다음에 할 단계 (0 부터)
-  var U = 0.7, G = 10, VMAX = 13.5, BLAST = 2.0;
+  var U = 0.7, G = 10, VMAX = 13.5, BLAST = 2.0, STEP = 1 / 120;
 
   var LEVELS = [
     { rows: ['W.W', '===', '.m.'] },
@@ -46,6 +50,16 @@
     F: { im: 'flag', m: 1.4 }, R: { im: 'roof', m: 0.8, w: 1.3, h: 0.95 }, '=': { im: 'plank', m: 1, w: 3 }, '#': { im: 'beam', m: 2.2, w: 3 }
   };
 
+  // 다니 그림(512 칸, 발바닥 486) — f: 땅에 맞출 발의 x · hx, hy: 두 손 사이 폭탄 자리 · at: 발을 놓을 곳(다니 자리에서)
+  var POSE = {
+    ready:  { f: 178, hx: 380, hy: 214, at: -0.25 },
+    pull:   { f: 178, hx: 268, hy: 220, at: -0.25 },
+    full:   { f: 140, hx: 226, hy: 280, at: -0.3 },
+    go:     { f: 291, at: 0.15 },
+    hooray: { f: 230, at: 0 },
+    oops:   { f: 215, at: 0 }
+  }, PX = 204;                               // 그림 204px = 1칸 (키 2.25)
+
   var canvas = document.getElementById('canvas');
   var ctx = canvas.getContext('2d');
   function $(id) { return document.getElementById(id); }
@@ -59,9 +73,9 @@
   ['bomb', 'boom', 'smoke', 'star', 'jelly0', 'jelly1', 'jelly2', 'jelly0-o', 'jelly1-o', 'jelly2-o'].forEach(art);
   Object.keys(KIND).forEach(function (k) { art(KIND[k].im); });
   Object.keys(BOSS).forEach(function (k) { art(k); art(k + '-o'); });
-  ['bg-wide', 'bg-tall'].forEach(art);
+  ['bg-wide', 'bg-tall', 'sling'].forEach(art);
+  Object.keys(POSE).forEach(function (k) { art('dani-' + k); });
   img('art/play/hand.webp');
-  if (window.Dani) Dani.preload('dani');
 
   function getNum(k) { try { var v = parseInt(localStorage.getItem(k), 10); return isFinite(v) ? v : 0; } catch (e) { return 0; } }
   function setNum(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* 무시 */ } }
@@ -71,7 +85,7 @@
     aim: null,          // { x0, y0, x, y } 누른 곳 → 지금 (화면 px)
     bomb: null, readyAt: 0, used: 0, thrown: false,
     fx: [], bits: [], pops: 0, clearAt: 0, stars: 0,
-    t: 0, hopAt: -9, throwAt: -9, shakeAt: -9, say: '', sayAt: -9, W: 0, H: 0, dpr: 1
+    t: 0, hopAt: -9, throwAt: -9, oopsAt: -9, idleAt: 0, trail: [], shakeAt: -9, say: '', sayAt: -9, W: 0, H: 0, dpr: 1
   };
 
   /* ---------- 단계 쌓기 ---------- */
@@ -87,6 +101,7 @@
     state.level = n;
     state.bodies = []; state.bosses = []; state.contacts = {}; state.frozen = true;
     state.bomb = null; state.aim = null; state.used = 0; state.fx = []; state.bits = []; state.clearAt = 0; state.pops = 0;
+    state.trail = []; state.idleAt = state.t; state.hopAt = state.oopsAt = -9;
     var L = LEVELS[n], cols = 0, jelly = n;
     L.rows.forEach(function (r) { cols = Math.max(cols, r.length); });
     var left = castleX() - cols * U / 2;
@@ -215,35 +230,70 @@
 
   /* ---------- 던지기·터지기 ---------- */
 
-  function hand() { return { x: view().dx + 0.5, y: -1.2 }; }
+  function hand() { return { x: view().dx + 0.8, y: -1.42 }; }   // 새총 갈래 사이 — 여기서 날아감
   function aimV() {
     var a = state.aim;
     if (!a) return null;
-    var full = Math.min(state.W * 0.42, state.H * 0.42), dx = a.x0 - a.x, dy = a.y0 - a.y, len = Math.sqrt(dx * dx + dy * dy);
-    if (len < 14) return null;
-    var k = Math.min(1, len / full), v = VMAX * (0.35 + 0.65 * k);
-    return { x: dx / len * v, y: dy / len * v, k: k };
+    if (a.key === a.x + ',' + a.y + ',' + state.t) return a.v;
+    a.key = a.x + ',' + a.y + ',' + state.t;
+    // 어느 쪽으로 끌어도 앞으로 · 위로
+    var full = Math.min(state.W * 0.24, state.H * 0.3), dx = Math.abs(a.x0 - a.x), dy = Math.abs(a.y0 - a.y), len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 14) return (a.v = null);
+    var k = Math.min(1, len / full);
+    a.v = assist(Math.max(0.05, Math.min(1.25, Math.atan2(dy, dx))), 0.5 + 0.5 * k);
+    a.v.k = k;
+    return a.v;
+  }
+  // 날아가 보기 — 끝난 자리와 good(2 대장·졸개에 닿음 · 1 성에 닿음 · 0 빗나감)
+  function fly(ang, p) {
+    var h = hand(), x = h.x, y = h.y, vx = Math.cos(ang) * VMAX * p, vy = -Math.sin(ang) * VMAX * p, end = view().vw + 1, near = h.x + 1.2, good = 0;
+    for (var i = 1; i < 400; i++) {
+      vy += G * STEP; x += vx * STEP; y += vy * STEP;
+      if (x > end) break;
+      if (y > -0.22 || x > near && touches(x, y, 0.22, i * STEP)) {
+        var T = i * STEP, ey = Math.min(y, -0.15);
+        if (state.bodies.some(function (b) { return boxHit(b, x, y, 0.3); })) good = 1;
+        if (state.bodies.some(function (b) { return b.jelly !== undefined && Math.abs(b.x - x) < 1.4 && (b.x - x) * (b.x - x) + (b.y - ey) * (b.y - ey) < 1.9; }) ||
+          state.bosses.some(function (b) { if (b.out) return false; var q = bossAt(b, T), R = BOSS[b.id].r + 0.7; return (x - q.x) * (x - q.x) + (ey - q.y) * (ey - q.y) < R * R; })) good = 2;
+        break;
+      }
+    }
+    return { x: Math.cos(ang) * VMAX * p, y: -Math.sin(ang) * VMAX * p, good: good };
+  }
+  var NEAR = [];   // 가까운 것부터 — 아이는 늘 힘껏 당겨 성을 넘기므로 세기는 줄이는 쪽으로 더 넓게
+  for (var ia = -4; ia <= 4; ia++) for (var ip = -9; ip <= 4; ip++) if (ia || ip) NEAR.push([ia * 0.07, ip * 0.045, ia * ia + ip * ip]);
+  NEAR.sort(function (a, b) { return a[2] - b[2]; });
+  function assist(ang, p) {
+    var raw = fly(ang, p), i, f;
+    if (raw.good) return raw;
+    for (i = 0; i < NEAR.length; i++) {
+      if (ang + NEAR[i][0] < 0.03 || ang + NEAR[i][0] > 1.3 || p + NEAR[i][1] > 1.05) continue;
+      f = fly(ang + NEAR[i][0], p + NEAR[i][1]);
+      if (f.good) return f;
+    }
+    return raw;
   }
   function boxHit(b, x, y, r) {   // 동그라미와 기울어진 네모
     var c = Math.cos(b.a), s = Math.sin(b.a), dx = x - b.x, dy = y - b.y, lx = c * dx + s * dy, ly = -s * dx + c * dy;
     var qx = Math.max(0, Math.abs(lx) - b.hw), qy = Math.max(0, Math.abs(ly) - b.hh);
     return qx * qx + qy * qy < r * r;
   }
-  function touches(x, y, r) {
+  function touches(x, y, r, ahead) {
     if (y > -r) return true;
     return state.bodies.some(function (b) { return boxHit(b, x, y, r); }) ||
-      state.bosses.some(function (b) { if (b.out) return false; var R = BOSS[b.id].r + r * 0.6; return (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y) < R * R; });
+      state.bosses.some(function (b) { if (b.out) return false; var R = BOSS[b.id].r + r * 0.6, q = ahead ? bossAt(b, ahead) : b; return (x - q.x) * (x - q.x) + (y - q.y) * (y - q.y) < R * R; });
   }
   function throwBomb() {
     var v = aimV(), h = hand();
     state.aim = null;
     if (!v || state.bomb || state.t < state.readyAt || state.clearAt) return;
     state.bomb = { x: h.x, y: h.y, vx: v.x, vy: v.y, a: 0 };
-    state.used++; state.thrown = true; state.throwAt = state.t;
+    state.used++; state.thrown = true; state.throwAt = state.t; state.trail = []; state.hopAt = state.oopsAt = -9;
     if (window.SFX) SFX.twang();
   }
   function explode(x, y) {
-    state.bomb = null; state.frozen = false; state.readyAt = state.t + 0.45; state.shakeAt = state.t;
+    state.bomb = null; state.frozen = false; state.readyAt = state.t + 0.45; state.shakeAt = state.t; state.idleAt = state.t;
+    var any = false;
     state.fx.push({ x: x, y: y, t: state.t, boom: true });
     for (var i = 0; i < 6; i++) { var a = i / 6 * 6.283; state.fx.push({ x: x + Math.cos(a) * 0.5, y: y + Math.sin(a) * 0.4, vx: Math.cos(a) * 0.9, vy: Math.sin(a) * 0.5 - 0.7, z: 0.35 + Math.random() * 0.4, t: state.t + 0.2 + Math.random() * 0.12 }); }
     if (window.SFX) { SFX.smash(3); SFX.rumble(); }
@@ -251,6 +301,7 @@
       var dx = b.x - x, dy = b.y - y, d = Math.sqrt(dx * dx + dy * dy) || 0.01;
       var near = boxHit(b, x, y, 0.95);
       if (d > BLAST && !near) return;
+      any = true;
       if (b.jelly !== undefined && d < 1.5) { b.dead = true; return; }
       // 나무·얼음은 바로, 돌·벽돌은 두 번째에 부서짐 — 단단한 것 뒤에 숨은 젤리 때문에 막히지 않게
       if (near && b.kind) { b.hurt = (b.hurt || 0) + 1; if (b.kind === 'I' || b.kind === 'W' || b.kind === '=' || b.hurt > 1 || d < 0.85) { b.dead = true; return; } }
@@ -260,9 +311,10 @@
     state.bosses.forEach(function (b) {
       var R = BOSS[b.id].r + 0.85;
       if (b.out || (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y) > R * R) return;
-      b.hp--; b.hitAt = state.t;
+      any = true; b.hp--; b.hitAt = state.t;
       if (b.hp <= 0) { b.out = state.t; if (window.SFX) SFX.correct(); stars(b.x, b.y, 6); cheer(); }
     });
+    if (any) cheer(); else state.oopsAt = state.t;
     sweep();
   }
   // 터진 것 치우기 — 블록은 조각으로, 젤리는 방울로
@@ -287,20 +339,24 @@
   function stars(x, y, n) { for (var i = 0; i < n; i++) state.bits.push({ x: x, y: y, vx: (Math.random() - 0.5) * 5, vy: -3 - Math.random() * 3, a: 0, w: (Math.random() - 0.5) * 8, star: true, r: 0.2, t: state.t }); }
   function cheer() { state.hopAt = state.t; }
 
+  // 조금 뒤(ahead 초)에 있을 자리 — 맞아서 어질어질한 동안은 멈춰 있음
+  function bossAt(b, ahead) {
+    var p = (b.p || b.seed) + Math.max(0, ahead - Math.max(0, 1.2 - (state.t - b.hitAt)));
+    if (BOSS[b.id].y) return { x: b.x0 + Math.sin(p * 0.5) * 0.7, y: b.y0 + Math.sin(p * 0.9) * 0.75 };   // 천천히 떠다님
+    return { x: b.x0 + Math.sin(p * 0.6) * 0.4, y: b.y0 - Math.abs(Math.sin(p * 2.2)) * 0.12 };
+  }
   function moveBosses(dt) {
     state.bosses.forEach(function (b) {
-      var d = BOSS[b.id], t = state.t + b.seed;
       if (b.out) { b.x += 5.5 * dt; b.y -= 5 * dt; b.spin = (b.spin || 0) + 13 * dt; return; }
       var dizzy = state.t - b.hitAt < 1.2;
       if (!dizzy) b.p = (b.p || b.seed) + dt;
-      if (d.y) { b.x = b.x0 + Math.sin(b.p * 0.5) * 0.7; b.y = b.y0 + Math.sin(b.p * 0.9) * 0.75; }   // 천천히 떠다님
-      else { b.x = b.x0 + Math.sin(b.p * 0.6) * 0.4; b.y = b.y0 - Math.abs(Math.sin(b.p * 2.2)) * 0.12; }
+      var q = bossAt(b, 0); b.x = q.x; b.y = q.y;
     });
   }
 
   /* ---------- 진행 ---------- */
 
-  var acc = 0, STEP = 1 / 120;
+  var acc = 0;
   function step(dt) {
     acc += dt;
     while (acc >= STEP) {
@@ -309,8 +365,9 @@
       var b = state.bomb;
       if (b) {
         b.vy += G * STEP; b.x += b.vx * STEP; b.y += b.vy * STEP; b.a += STEP * 6;
+        if ((b.n = (b.n || 0) + 1) % 7 === 1) state.trail.push([b.x, b.y]);
         if (touches(b.x, b.y, 0.22)) explode(b.x, Math.min(b.y, -0.15));
-        else if (b.x > 30 || b.x < -12) { state.bomb = null; state.readyAt = state.t; }
+        else if (b.x > 30 || b.x < -12) { state.bomb = null; state.readyAt = state.t; state.oopsAt = state.idleAt = state.t; }
       }
     }
     moveBosses(dt);
@@ -437,22 +494,48 @@
       if (!b.out) for (var i = 0; i < 3; i++) pic('bomb', b.x + (i - 1) * 0.42, b.y - d.h / 2 - 0.28, 0.36, 0, 0, i < b.hp ? 1 : 0.2);   // 남은 횟수
     }
 
-    // 다니
-    var dh = 2.25 * s, dx = X(v.dx), h = hand(), av = aimV();
-    if (window.Dani) {
-      Dani.draw(ctx, dx - (av ? av.k * 0.12 * s : 0), v.gy + dh * 0.02, dh, { jump: Dani.hop(state.t - state.hopAt, dh * 0.14, 0.5) + Dani.hop(state.t - state.throwAt, dh * 0.05, 0.25) });
+    // 바로 앞에 던진 길 — 흐리게
+    if (!state.bomb && !state.clearAt) state.trail.forEach(function (p) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(2, 0.045 * s), 0, 7); ctx.fill(); });
+
+    // 새총 · 다니 · 폭탄
+    var h = hand(), av = aimV(), since = state.t - state.throwAt, load = !state.bomb && state.t >= state.readyAt && !state.clearAt;
+    var hop = state.t - state.hopAt, pose = 'ready';
+    if (state.bomb) pose = 'go';
+    else if (av) pose = av.k < 0.5 ? 'pull' : 'full';
+    else if (state.clearAt || hop < 0.95) pose = 'hooray';
+    else if (state.t - state.oopsAt < 1.1) pose = 'oops';
+    var ps = POSE[pose], di = art('dani-' + pose), fx = v.dx + ps.at, fy = 0, u = s / PX, sq = 1;
+    if (av) fx += -0.32 * av.k + (av.k > 0.9 ? Math.sin(state.t * 45) * 0.012 : 0);          // 뒤로 끌려가고, 힘껏이면 부들부들
+    else if (pose === 'ready' || pose === 'oops') sq = 1 + Math.sin(state.t * 2.6) * 0.012;   // 숨쉬기
+    else if (pose === 'hooray') fy = -Math.abs(Math.sin(Math.min(state.clearAt ? 99 : 0.95, state.clearAt ? state.t - state.clearAt : hop) * 6.6)) * 0.42;
+    else if (pose === 'go') { fx += 0.12 * Dani.hop(since, 1, 0.3); fy = -0.1 * Dani.hop(since, 1, 0.3); }
+    var bx = h.x, by = h.y;
+    if (av) { bx = fx + (ps.hx - ps.f) / PX; by = (ps.hy - 486) / PX; }
+    else if (!load) { var wob = Math.exp(-since * 5) * Math.cos(since * 38) * 0.45; bx += wob; by -= wob * 0.3; }   // 놓은 뒤 고무줄이 출렁
+    var SH = 1.95, sg = art('sling'), sw = ready(sg) ? SH * sg.naturalWidth / sg.naturalHeight : 1, tipY = -SH + 0.24;
+    pic('sling', h.x + 0.1, -SH / 2 + 0.06, sw, SH);
+    function band(tx) {
+      ctx.lineCap = 'round';
+      [['#5a1420', 0.13], ['#e2455a', 0.08]].forEach(function (c) { ctx.strokeStyle = c[0]; ctx.lineWidth = c[1] * s; ctx.beginPath(); ctx.moveTo(X(tx), Y(tipY)); ctx.lineTo(X(bx - 0.12), Y(by)); ctx.stroke(); });
     }
+    band(h.x + 0.1 + sw * 0.36);
+    if (ready(di)) {
+      glow('rgba(170, 215, 235, 0.6)', 4);
+      ctx.save(); ctx.translate(X(fx), Y(fy + 0.03)); ctx.scale(1, sq); ctx.drawImage(di, -ps.f * u, -486 * u, 512 * u, 512 * u); ctx.restore();
+      glow('rgba(0,0,0,0)', 0);
+    }
+    if (load) pic('bomb', bx, by, 0.58, 0, av ? 0 : Math.sin(state.t * 4) * 0.08);
+    band(h.x + 0.1 - sw * 0.36);
     // 날아갈 길
     if (av && !state.bomb) {
       var x = h.x, y = h.y, vx = av.x, vy = av.y, n = 0;
       for (var q = 0; q < 400; q++) {
         vy += G / 120; x += vx / 120; y += vy / 120;
-        if (touches(x, y, 0.22) || x > v.vw + 1) break;
+        if (touches(x, y, 0.22, (q + 1) / 120) || x > v.vw + 1) break;
         if (q % 7 === 0) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ff8fab'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(x), Y(y), Math.max(3, 0.075 * s - n * 0.02), 0, 7); ctx.fill(); ctx.stroke(); n++; }
       }
-      pic('boom', x, Math.min(y, -0.1), 0.7, 0, 0, 0.55);
+      pic('boom', x, Math.min(y, -0.1), av.good ? 1.05 + 0.12 * Math.sin(state.t * 9) : 0.6, 0, 0, av.good ? 0.85 : 0.45);
     }
-    if (!state.bomb && state.t >= state.readyAt && !state.clearAt) pic('bomb', h.x - (av ? av.x / VMAX * 0.18 : 0), h.y - (av ? av.y / VMAX * 0.18 : 0), 0.58, 0, av ? 0 : Math.sin(state.t * 4) * 0.08);
     if (state.bomb) pic('bomb', state.bomb.x, state.bomb.y, 0.62, 0, state.bomb.a);
 
     state.bits.forEach(function (p) {
@@ -491,10 +574,10 @@
       if (!ready(st)) continue;
       ctx.save(); ctx.globalAlpha = i < state.stars ? 1 : 0.28; ctx.drawImage(st, W / 2 + (i - 1) * Math.min(W * 0.22, H * 0.22) - sz / 2, H * 0.3 - sz / 2 - (i === 1 ? sz * 0.15 : 0), sz, sz); ctx.restore();
     }
-    // 처음 — 손 그림이 당기는 법을 보여 줌
-    if (state.playing && !state.thrown && !state.aim) {
+    // 처음 · 한참 안 던질 때 — 손 그림이 당기는 법을 보여 줌
+    if (state.playing && !state.aim && !state.bomb && !state.clearAt && (!state.thrown || state.t - state.idleAt > 7)) {
       var hp = img('art/play/hand.webp'), c = (state.t % 2.2) / 2.2, m = Math.min(1, c / 0.6), hs = Math.max(56, s * 0.95);
-      if (ready(hp)) { ctx.save(); ctx.globalAlpha = c > 0.8 ? (1 - c) * 5 : 1; ctx.drawImage(hp, X(h.x) + W * 0.12 - m * W * 0.16, Y(h.y) + m * H * 0.1, hs, hs * hp.naturalHeight / hp.naturalWidth); ctx.restore(); }
+      if (ready(hp)) { ctx.save(); ctx.globalAlpha = c > 0.8 ? (1 - c) * 5 : 1; ctx.drawImage(hp, X(h.x) - hs * 0.35 - m * Math.min(X(h.x) * 0.75, W * 0.16), Y(h.y) + m * H * 0.08, hs, hs * hp.naturalHeight / hp.naturalWidth); ctx.restore(); }
     }
   }
 
@@ -505,6 +588,7 @@
     unlock();
     if (!state.playing || state.clearAt || state.bomb) return;
     var p = at(e);
+    state.idleAt = state.t;
     state.aim = { x0: p.x, y0: p.y, x: p.x, y: p.y, id: e.pointerId };
     if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
   });
