@@ -234,7 +234,7 @@ index.html            과목 카드            home.js
       ├ archery.html                        archery.js  (활쏘기 — 위아래로 오르내리는 사과를 가로로 쏘는 타이밍 놀이, 단계·화살통. 낚시와 같은 얼개. 2026-12-27 그림을 새로: 옆으로 서서 시위를 당기는 다니 여섯 장, 단계마다 과수원·가을 숲·눈 언덕·밤 숲 — archery/)
       ├ lotto.html                          lotto.js    (다니 로또 — 1~45 에서 여섯 개, 추첨기를 캔버스에 그리고 공을 직접 튕김. 진짜 규칙·상금 없음)
       ├ tree.html                           tree.js     (트리 꾸미기 — 거실 캔버스에 장식을 끌어 달기·불 켜기, 다니 폴짝. 자유 놀이)
-      ├ village.html                        village.js  (다니 마을 — 가게에서 번 돈으로 집·아파트(크레인으로 한 층씩) 짓기, 이웃·밤·은행·지갑. 설계는 village.js 머리 주석, 그림은 village/)
+      ├ village.html                        village.js  (다니 마을 — 가게에서 번 돈으로 집·아파트(한 층씩 올리기) 짓기, 이웃·밤·은행·지갑. 설계는 village.js 머리 주석, 그림은 village/)
       ├ bungeo.html                         bungeo.js   (붕어빵 가게 — 포장마차 캔버스, 도구 고르고 틀 칸 누르기: 반죽→속→덮기→뒤집기→꺼내기, 손님 여덟 명이 하루, 번 돈으로 틀·초코)
       ├ icecream.html                       icecream.js (아이스크림 가게 — 손님 받기(그림 주문대로 콘→맛→토핑, 시간 제한 없음, 번 돈으로 새 맛·토핑)·마음대로 만들기(높이 쌓고 다니가 냠냠))
       ├ order.html                          order.js    (영어 '문장·놀이' 아이스크림 주문 — 아이스크림 가게 그림(그리기는 icecream-art.js 공용)으로 영어 주문 듣고 만들기·다니가 주문하기. 설계는 order.js 머리 주석)
@@ -786,6 +786,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.archery.level` | 활쏘기에서 도달한 최고 단계 (카드의 ⭐ 는 이것을 `bestUnit: '단계'` 로 읽습니다 — 낚시와 같은 얼개) |
 | `daniland.phonics.heard` | 글자 소리에서 들어 본 글자 목록 (단추 아래 작은 초록 점) |
 | `daniland.purse` | 지갑과 은행 `{ money, bank, interest }` — 처음 한 번 옛 가게 돈 둘을 더해 옮김 |
+| `daniland.allowance` | 오늘 용돈 받은 공부 `{ day, done: [이름] }` (`Purse.study` — 결과 화면이 열리면 ui.js 맨 끝이 부름) |
 | `daniland.village` | 다니 마을 `{ items: [{ k, r, c, f, paid }], gift, night }` (자세한 것은 village.js) |
 | `daniland.best.village` | 다니 마을에 사는 이웃 수 (카드는 `bestUnit: '명'`) |
 | `daniland.bungeo` | 붕어빵 가게 `{ slots(3~6), choco, day }` — 틀 칸 수·초코를 샀나·몇째 날 (돈은 지갑) |

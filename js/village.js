@@ -2,14 +2,14 @@
  * 다니랜드 - 다니 마을 (놀이, 2026-12-28 다은이 부탁: 높은 아파트와 집을 짓고 마을 만들기)
  *
  * 가게(붕어빵 · 아이스크림)에서 번 돈으로 마을을 짓습니다. 돈은 지갑 하나(js/purse.js)에 모이고 은행에 맡길 수도 있습니다. 사용자와 정한 것:
- *   · 짓는 것도 놀이 — 집은 세 번 뚝딱, 아파트는 크레인으로 한 층씩(LANDED 범위로 살짝 삐뚤게 쌓일 뿐 무너지지 않음, 15층까지).
+ *   · 짓는 것도 놀이 — 집은 뚝딱뚝딱, 아파트는 '한 층 더' 를 누르면 반듯하게 위로 쑥 올라감(15층까지). 처음엔 크레인으로 내려놓게 했는데 다은이가 '일자로 올라갔으면' 해서 바꿈(2026-12-28) — 되살리지 마세요.
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
- *   · 처음 온 날 선물 10,000원. 값은 '가게 하루(6,000원쯤)면 집 한 채' 에 맞춤 — 돈 벌기가 일이 되지 않게 올리지 마세요.
+ *   · 처음 온 날 선물 10,000원. 가게 하루(3,000원쯤)와 공부 용돈을 모아 하루 이틀이면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
  *   · 은행 — 맡기고 찾기, 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
  *
  * 마을 땅은 배경 그림(village/bg.webp 1536×1024) 그대로의 좌표입니다. 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 16칸(COL).
  *   맨 뒷줄은 아파트만 — 높이 올려도 다른 집을 가리지 않게. 하늘이 모자라면 그림 맨 위 하늘색에서 이어지는 색을 위로 칠합니다.
- * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬, 삐뚤], …], paid 낸 돈 }], gift, night }
+ * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬], …], paid 낸 돈 }], gift, night }
  * 그림은 Codex(village/). *-lit.webp 는 유리창만 노랗게 뽑은 것(밤).
  * ========================================================================= */
 
@@ -17,7 +17,7 @@
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
   var WW = 1536, WH = 1024, COLS = 16, COL = WW / COLS;
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
-  var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, LANDED = 14;
+  var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
 
   // w: 칸 수 · px: 그림 폭 · home: 이사 오는 집 · go: 가게 (치울 수 없음)
   var KIND = {
@@ -65,7 +65,7 @@
   function img(src) { if (!IMG[src]) { var im = new Image(); im.src = src; IMG[src] = im; } return IMG[src]; }
   function ready(im) { return im && im.complete && im.naturalWidth; }
   function art(n) { return img('village/' + n + '.webp'); }
-  ['bg', 'apt0', 'apt1', 'apt2', 'apt3', 'roof', 'hook', 'hammer'].concat(Object.keys(KIND).filter(function (k) { return k !== 'apt'; })).forEach(art);
+  ['bg', 'apt0', 'apt1', 'apt2', 'apt3', 'roof', 'hammer'].concat(Object.keys(KIND).filter(function (k) { return k !== 'apt'; })).forEach(art);
   LIT.forEach(function (n) { art(n + '-lit'); });
   PEOPLE.forEach(function (p) { img(p.src); });
   ['stand', 'walk1', 'walk2', 'wave', 'jump'].forEach(function (n) { img('journey/dani-' + n + '.webp'); });
@@ -90,8 +90,8 @@
   function homes() { return town.items.reduce(function (n, o) { return n + (o.k === 'apt' ? 1 + o.f.length : KIND[o.k].home ? 1 : 0); }, 0); }
 
   var state = {
-    playing: false, mode: 'idle',      // idle · place(놓을 곳 고르기) · build(뚝딱) · crane · pick(지은 것 고름)
-    kind: null, item: null, spots: [], hits: 0, hitAt: -9, crane: null,
+    playing: false, mode: 'idle',      // idle · place(놓을 곳 고르기) · build(뚝딱) · pick(지은 것 고름)
+    kind: null, item: null, spots: [], hits: 0, hitAt: -9, rise: null,   // rise: { o, t } 올라가는 층
     people: [], coins: [], fx: [], bub: null,
     dani: { x: 700, y: PATHS[0], tx: 700, ty: PATHS[0], left: false, hopAt: -9 },
     cam: { x: WW / 2, y: WH / 2, tx: null, ty: null }, t: 0, W: 0, H: 0, dpr: 1, night: town.night ? 1 : 0
@@ -157,7 +157,7 @@
 
   var shopScroll = 0;
   function idle(q) {
-    state.mode = 'idle'; state.item = null; state.kind = null; state.spots = []; state.crane = null;
+    state.mode = 'idle'; state.item = null; state.kind = null; state.spots = [];
     el.bar.innerHTML = ''; el.bar.className = 'vil-bar';
     var money = Purse.get();
     SHOP.forEach(function (k) { card(pic(k), KIND[k].name, won(KIND[k].cost), function () { want(k); }, money < KIND[k].cost ? 'poor' : ''); });
@@ -253,33 +253,22 @@
   }
 
   function addFloor(o) {
+    if (state.rise) return;
     if (!Purse.spend(FLOOR_COST)) return poor();
-    o.paid += FLOOR_COST; showMoney();
-    // 돈을 낸 순간 저장 — 매단 채로 나가도 층이 사라지지 않게 먼저 넣어 두고, 떨어뜨리는 것은 그림만
-    var f = [1 + (o.f.length % 3), 0];
-    o.f.push(f); save();
-    state.mode = 'crane'; state.item = o;
-    state.crane = { f: f, t: state.t, x: 0, y: 0, drop: null, below: o.f.length > 1 ? o.f[o.f.length - 2][1] : 0 };
-    el.bar.innerHTML = ''; el.bar.className = 'vil-bar few';
-    card('village/hook.webp', '내려놓기', '', dropFloor, 'on big');
-    quest('눌러서 내려놓아요');
-    look(cx(o), ROWS[0] - aptH(o) + state.H / scale() * 0.18);
+    o.paid += FLOOR_COST;
+    o.f.push([1 + (o.f.length % 3)]); save();
+    state.rise = { o: o, t: state.t };
+    state.dani.hopAt = state.t;
+    puff(cx(o), ROWS[0], 5);
+    if (window.SFX) SFX.boing(true);
+    pick(o); showMoney();
   }
-  function dropFloor() {
-    var c = state.crane;
-    if (state.mode !== 'crane' || !c || c.drop || state.t - c.t < 0.5) return;
-    c.drop = { t: state.t, x: c.x, to: Math.max(-LANDED, Math.min(LANDED, c.x * 0.3)) };
-    if (window.SFX) SFX.creak();
-  }
-  function landed() {
-    var c = state.crane, o = state.item, neat = Math.abs(c.drop.to - c.below) < 6;
-    c.f[1] = Math.round(c.drop.to); save();
-    state.crane = null; state.dani.hopAt = state.t;
-    puff(cx(o), ROWS[0] - aptH(o) + 70, 6);
-    if (window.SFX) { SFX.thud(); if (neat) SFX.correct(); else SFX.boing(); }
-    if (neat) burst(cx(o), ROWS[0] - aptH(o));
-    moveIn(neat ? '딱 맞았어요!' : '');
-    pick(o);
+  function risen() {
+    var o = state.rise.o;
+    state.rise = null;
+    burst(cx(o), ROWS[0] - aptH(o));
+    if (window.SFX) SFX.correct();
+    moveIn();
   }
 
   /* ---------- 이웃 ---------- */
@@ -314,20 +303,6 @@
   function showMoney() { el.money.textContent = won(Purse.get()); }
   function openPanel(html) { el.panelIn.innerHTML = html; el.panel.hidden = false; if (window.SFX) SFX.bubble(); }
   function closePanel() { el.panel.hidden = true; if (state.mode === 'pick') idle(); else showMoney(); }
-  // 돈을 지폐·동전 그림으로 — 1,000원짜리는 다섯 장까지만 겹쳐 그리고 몇 장인지 적음
-  function cash(n) {
-    var kinds = [[1000, 'bill1000'], [500, 'coin500'], [100, 'coin100']], h = '';
-    kinds.forEach(function (k) {
-      var c = Math.floor(n / k[0]), s = '';
-      n -= c * k[0];
-      for (var i = 0; i < Math.min(5, c); i++) s += '<i class="' + k[1] + '"><img src="shop/' + k[1] + '.webp" alt=""><b>' + won(k[0]).replace('원', '') + '</b></i>';
-      if (c) h += '<div class="vil-cash">' + s + '<em>' + won(c).replace('원', '') + (k[0] === 1000 ? '장' : '개') + '</em></div>';
-    });
-    return h || '<div class="vil-cash"><em>텅 비었어요</em></div>';
-  }
-  function openWallet() {
-    openPanel('<img class="vil-big" src="village/wallet-open.webp" alt=""><h3>다니 지갑</h3><div class="vil-sum">' + won(Purse.get()) + '</div>' + cash(Purse.get()));
-  }
   function openBank() {
     var i = Purse.interest();
     if (i && window.SFX) SFX.finish();
@@ -370,8 +345,7 @@
     });
     state.fx = state.fx.filter(function (f) { f.x += f.vx * dt; f.y += f.vy * dt; if (f.star) f.vy += 220 * dt; return state.t - f.t < (f.star ? 1.1 : 0.7); });
     state.coins = state.coins.filter(function (f) { if (state.t - f.t > 0.8) { if (window.SFX) SFX.ping(); showMoney(); return false; } return true; });
-    var cr = state.crane;
-    if (cr && cr.drop && state.t - cr.drop.t > 0.38) landed();
+    if (state.rise && state.t - state.rise.t > RISE) risen();
     state.night += ((town.night ? 1 : 0) - state.night) * Math.min(1, dt * 3);
   }
 
@@ -407,7 +381,6 @@
       var im = img(pic(state.kind)), w = KIND[state.kind].px * 0.62, x = (p.c + KIND[state.kind].w / 2) * COL;
       if (ready(im)) { ctx.save(); ctx.globalAlpha = 0.5; var h = Math.min(w * im.naturalHeight / im.naturalWidth, 105); w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, x - w / 2, ROWS[p.r] - 12 - h, w, h); ctx.restore(); }
     });
-    drawCrane();
     drawFx();
     drawBubble();
 
@@ -466,25 +439,20 @@
     var hm = art('hammer'), a = Math.max(0, 1 - (state.t - state.hitAt) / 0.22);
     if (ready(hm)) { ctx.save(); ctx.translate(x + w * 0.42, y - h * k - 10); ctx.rotate(0.35 - a * 1.1); ctx.drawImage(hm, -10, -70, 70 * hm.naturalWidth / hm.naturalHeight, 70); ctx.restore(); }
   }
+  // 새 층은 맨 아래(1층 위)에서 밀고 올라와 위층과 지붕이 통째로 쑥 올라감 — 늘 일자
   function drawApt(o, x, y) {
-    var w = KIND.apt.px, top = y, hide = state.crane && state.item === o, n = o.f.length - (hide ? 1 : 0), h, off = 0;
+    var w = KIND.apt.px, n = o.f.length, k = 1;
+    if (state.rise && state.rise.o === o) { k = Math.min(1, (state.t - state.rise.t) / RISE); k = 1 - Math.pow(1 - k, 3); }
     building(o, function () {
-      h = w * ratio('apt0'); top = y - h; sprite('apt0', x - w / 2, top, w, h + 1);
-      for (var i = 0; i < n; i++) { h = w * ratio('apt' + o.f[i][0]); top -= h; off = o.f[i][1]; sprite('apt' + o.f[i][0], x - w / 2 + off, top, w, h + 1); }
-      if (!hide) { h = w * ratio('roof'); sprite('roof', x - w / 2 + off, top - h + 2, w, h); }
+      var g = w * ratio('apt0'), top = y - g, i, h;
+      h = n ? w * ratio('apt' + o.f[n - 1][0]) : 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - w, y - g - 4000, w * 2, 4000); ctx.clip();   // 1층 지붕선 아래로는 안 보이게
+      top += h * (1 - k);
+      for (i = n - 1; i >= 0; i--) { h = w * ratio('apt' + o.f[i][0]); top -= h; sprite('apt' + o.f[i][0], x - w / 2, top, w, h + 1); }
+      h = w * ratio('roof'); sprite('roof', x - w / 2, top - h + 2, w, h);
+      ctx.restore();
+      sprite('apt0', x - w / 2, y - g, w, g + 1);
     }, x, y, w, w * (ratio('apt0') + ratio('roof')));
-  }
-  function drawCrane() {
-    var c = state.crane, o = state.item;
-    if (!c || !o) return;
-    var w = KIND.apt.px, n = 'apt' + c.f[0], h = w * ratio(n), x = cx(o), base = ROWS[0] - aptH(o), up = base - 95, hk = art('hook'), hw = 62, hh = hw * ratio('hook'), bx, by;
-    if (!c.drop) { c.x = Math.sin((state.t - c.t) * 1.7) * 105; bx = c.x; by = up; }
-    else { var k = Math.min(1, (state.t - c.drop.t) / 0.38); bx = c.drop.x + (c.drop.to - c.drop.x) * Math.min(1, k * 1.6); by = up + (base - up) * k * k; }
-    // 어디에 떨어질지 — 연한 그림자
-    if (!c.drop) { ctx.fillStyle = 'rgba(255, 240, 150, 0.45)'; ctx.fillRect(x + bx - w / 2, base + h - 6, w, 8); }
-    ctx.strokeStyle = '#8b8f98'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + c.x, up - 900); ctx.lineTo(x + c.x, up - hh + 8); ctx.stroke();
-    if (ready(hk)) ctx.drawImage(hk, x + c.x - hw / 2, up - hh + 4, hw, hh);
-    sprite(n, x + bx - w / 2, by, w, h);
   }
   function drawPerson(p) {
     var im = img(p.p.src), b = p.p.box, hop = Math.max(0, Dani.hop(state.t - p.hopAt, 26, 0.5)), h = MAN * p.p.h, full = h / (b[3] - b[1]), w = ready(im) ? full * im.naturalWidth / im.naturalHeight : 0;
@@ -549,14 +517,13 @@
     var p = at(e), dx = p.x - press.x, dy = p.y - press.y;
     if (!press.drag && dx * dx + dy * dy < 196) return;
     press.drag = true;
-    if (state.mode === 'crane' || state.mode === 'build') return;
+    if (state.mode === 'build') return;
     state.cam.tx = state.cam.ty = null; state.cam.x = press.cx - dx / scale(); state.cam.y = press.cy - dy / scale(); clampCam();
   });
   canvas.addEventListener('pointerup', function (e) {
     if (!press || press.id !== e.pointerId) return;
     var p = at(e), drag = press.drag;
     press = null;
-    if (state.mode === 'crane') return dropFloor();
     if (state.mode === 'build') return hammer();
     if (!drag && state.mode !== 'wait') tap(toWorld(p.x, p.y));
   });
@@ -597,7 +564,7 @@
   }
   function back() { window.location.href = Catalog.backHref('village.html'); }
   [el.back, $('startHome')].forEach(function (b) { if (b) b.addEventListener('click', back); });
-  el.wallet.addEventListener('click', function () { unlock(); openWallet(); });
+  el.wallet.addEventListener('click', function () { unlock(); Purse.open(); });
   $('panelClose').addEventListener('click', function () { if (window.SFX) SFX.tap(); closePanel(); });
   el.panel.addEventListener('click', function (e) { if (e.target === el.panel) closePanel(); });
   function nightIcon() { el.night.innerHTML = '<img src="village/' + (town.night ? 'sun' : 'moon') + '.webp" alt="">'; el.night.setAttribute('aria-label', town.night ? '낮' : '밤'); }

@@ -9,41 +9,41 @@
  *   · 마음대로 만들기 — 모든 맛·토핑을 다 쓰고 다섯 덩이까지 쌓음. 다니나 아이스크림을 누르면 위에서부터 냠냠.
  *
  * 그림은 Codex(icecream/): 배경 bg-wide·tall(아래는 빈 대리석 판), 콘·컵 b-*, 한 덩이 s-*(모두 같은 크기), 토핑 t-*.
- * 판의 뒤 끝 높이(COUNTER_V)는 배경 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요. 손님은 사람 그림(people/), 동전은 shop/coin500.webp.
+ * 판의 뒤 끝 높이(COUNTER_V)는 배경 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요. 손님은 사람 그림(people/), 동전은 shop/coin100.webp.
  * ========================================================================= */
 
 (function () {
   var SAVE_KEY = 'daniland.icecream';
   var BEST_KEY = 'daniland.best.icecream';
-  var PRICE = 500, PER_DAY = 6, FREE_MAX = 5, HINT_AFTER = 8;
+  var PRICE = 200, PER_DAY = 6, FREE_MAX = 5, HINT_AFTER = 8;
   var COUNTER_V = { wide: 0.555, tall: 0.4565 };
 
   // buy: 처음엔 없고 이 값에 삼
   var BASES = [
     { id: 'b-cone', name: '콘' },
     { id: 'b-cup', name: '컵' },
-    { id: 'b-choco', name: '초코 콘', buy: 3000 }
+    { id: 'b-choco', name: '초코 콘', buy: 1200 }
   ];
   var SCOOPS = [
     { id: 's-berry', name: '딸기' },
     { id: 's-choco', name: '초코' },
     { id: 's-vanilla', name: '바닐라' },
-    { id: 's-mint', name: '민트', buy: 2000 },
-    { id: 's-mango', name: '망고', buy: 2500 },
-    { id: 's-soda', name: '소다', buy: 3000 },
-    { id: 's-cookie', name: '쿠키', buy: 3500 },
-    { id: 's-rainbow', name: '무지개', buy: 5000 }
+    { id: 's-mint', name: '민트', buy: 800 },
+    { id: 's-mango', name: '망고', buy: 1000 },
+    { id: 's-soda', name: '소다', buy: 1200 },
+    { id: 's-cookie', name: '쿠키', buy: 1400 },
+    { id: 's-rainbow', name: '무지개', buy: 2000 }
   ];
   // coat: 덩이를 덮는 것 · 나머지는 위에 얹는 것
   var TOPS = [
     { id: 't-cherry', name: '체리' },
     { id: 't-sprinkle', name: '사탕 가루', coat: true },
-    { id: 't-syrup', name: '초코 시럽', coat: true, buy: 2000 },
-    { id: 't-wafer', name: '막대 과자', buy: 2500 },
-    { id: 't-cream', name: '생크림', buy: 3000 },
-    { id: 't-star', name: '별 과자', buy: 3000 },
-    { id: 't-bear', name: '곰 젤리', buy: 3500 },
-    { id: 't-berry', name: '통딸기', buy: 3500 }
+    { id: 't-syrup', name: '초코 시럽', coat: true, buy: 800 },
+    { id: 't-wafer', name: '막대 과자', buy: 1000 },
+    { id: 't-cream', name: '생크림', buy: 1200 },
+    { id: 't-star', name: '별 과자', buy: 1200 },
+    { id: 't-bear', name: '곰 젤리', buy: 1400 },
+    { id: 't-berry', name: '통딸기', buy: 1400 }
   ];
   var GROUPS = { base: BASES, scoop: SCOOPS, top: TOPS };
   var ITEM = {};
@@ -78,7 +78,7 @@
   var art = IceArt.art;
   ['bg-wide', 'bg-tall', 'stand'].concat(Object.keys(ITEM)).forEach(art);
   GUESTS.forEach(function (g) { img(g.src); });
-  img('shop/coin500.webp');
+  img('shop/coin100.webp');
   if (window.Dani) Dani.preload('dani', 'chef');
 
   /* ---------- 저장 ---------- */
@@ -351,7 +351,7 @@
     if (!items.length) return;
     var have = document.createElement('div');
     have.className = 'bg-have';
-    have.innerHTML = '<img src="shop/coin500.webp" alt="">' + won(shopData.money);
+    have.innerHTML = '<img src="village/wallet.webp" alt="">' + won(shopData.money);
     el.buyRow.appendChild(have);
     items.forEach(function (o) {
       var b = document.createElement('button');
@@ -462,7 +462,7 @@
       if (state.say) Dani.bubble(ctx, g.dx + g.dh * 0.1, g.dfoot - g.dh * 1.02, state.say, 1, state.t - state.sayAt, g.W);
     }
 
-    var coin = img('shop/coin500.webp');
+    var coin = img('shop/coin100.webp');
     state.coins.forEach(function (c) {
       var k = (state.t - c.t) / 0.8;
       if (k < 0 || !ready(coin)) return;
@@ -557,5 +557,6 @@
   showMoney();
   setGroup('base');
   fit();
+  document.getElementById('money').addEventListener('click', Purse.open);
   requestAnimationFrame(frame);
 })();

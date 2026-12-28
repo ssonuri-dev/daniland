@@ -6,31 +6,31 @@
  *     덮으면 저절로 익고, 노릇해지면 칸을 눌러 뒤집고, 또 노릇해지면 눌러 꺼냄(쟁반으로). 오래 두면 탐 — 눌러서 버림(벌 없음).
  *     잘못된 도구로 누르면 막지 않고 안내 줄과 필요한 도구 단추로 알려 주기만 합니다.
  *   · 손님은 한 번에 셋까지, 주문은 말풍선에 그림(속이 보이는 붕어빵) × 개수. 손님을 누르면 쟁반에서 맞는 것을 건넴(모자라면 있는 만큼).
- *     다 받으면 동전(하나 500원), 오래 기다리면 아쉬워하며 감. 기다리는 시간은 넉넉하게.
+ *     다 받으면 동전(하나 200원), 오래 기다리면 아쉬워하며 감. 기다리는 시간은 넉넉하게.
  *   · 손님 여덟 명이 하루. 결과 화면은 오늘 번 돈 + 별(웃으며 간 손님 수) + 가게 꾸리기(틀 늘리기·초코 사기).
  *   · 틀 칸 수·초코·날은 기기에 남습니다(daniland.bungeo). 돈은 2026-12-28 부터 모든 가게가 같이 쓰는 지갑(js/purse.js)에 모여 다니 마을에서 씁니다. 날이 갈수록 손님이 조금 빨리 오고 주문이 조금 커짐.
  *   · 계산 문제는 없음(돈 벌기만 — 사용자가 고름).
  *
  * 그림은 Codex(2026-12-18, bungeo/): 포장마차 bg-wide·tall(아래는 빈 나무 판), 틀 한 칸의 단계 그림 m-*.webp(같은 자리),
  * 그릇·반죽 주전자·속이 보이는 붕어빵 bite-*·쟁반 rack·봉투 bag. 손님은 이미 있는 사람 그림(people/)을 다시 씀.
- * 판의 뒤 끝 높이(COUNTER_V)는 배경 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요. 동전은 시장 보기의 shop/coin500.webp.
+ * 판의 뒤 끝 높이(COUNTER_V)는 배경 그림에서 잰 비율이라 그림을 바꾸면 다시 재세요. 동전은 시장 보기의 shop/coin100.webp.
  * ========================================================================= */
 
 (function () {
   var SAVE_KEY = 'daniland.bungeo';
   var BEST_KEY = 'daniland.best.bungeo';
-  var PRICE = 500;
+  var PRICE = 200;
   var PER_DAY = 8;
   var COUNTER_V = { wide: 0.56, tall: 0.40 };   // 배경 그림에서 나무 판 뒤 끝의 높이 (그림 높이 비율)
 
   var FILLS = [
     { id: 'red',   name: '팥' },
     { id: 'cream', name: '슈크림' },
-    { id: 'choco', name: '초코', buy: 2000 }
+    { id: 'choco', name: '초코', buy: 800 }
   ];
   var FILL = {};
   FILLS.forEach(function (f) { FILL[f.id] = f; });
-  var SLOT_COST = { 4: 2000, 5: 3000, 6: 4000 };   // 틀을 그 칸 수로 늘리는 값
+  var SLOT_COST = { 4: 800, 5: 1200, 6: 1600 };   // 틀을 그 칸 수로 늘리는 값
 
   // 익는 시간(초) — 다섯 살이 느긋하게 해도 되게 넉넉히. 노릇한 뒤 BURN 초가 지나면 탐
   var COOK = 6, BURN = 20;   // 2026-12-27 다은이가 아직 손이 느려서 타는 시간·손님 기다림을 두 배 넘게 늘림
@@ -74,7 +74,7 @@
   ['bg-wide', 'bg-tall', 'mold', 'm-batter', 'm-red', 'm-cream', 'm-choco', 'm-cover', 'm-gold', 'm-burnt',
     'kettle', 'bowl-red', 'bowl-cream', 'bowl-choco', 'bite-red', 'bite-cream', 'bite-choco', 'rack', 'bag'].forEach(art);
   GUESTS.forEach(function (g) { img(g.src); });
-  img('shop/coin500.webp');
+  img('shop/coin100.webp');
   if (window.Dani) Dani.preload('dani', 'chef');
 
   /* ---------- 저장 ---------- */
@@ -353,7 +353,7 @@
     el.buyRow.hidden = false;
     var have = document.createElement('div');
     have.className = 'bg-have';
-    have.innerHTML = '<img src="shop/coin500.webp" alt="">' + won(shopData.money);
+    have.innerHTML = '<img src="village/wallet.webp" alt="">' + won(shopData.money);
     el.buyRow.appendChild(have);
     items.forEach(function (it) {
       var b = document.createElement('button');
@@ -477,7 +477,7 @@
     }
 
     // 날아가는 동전 — 손님에게서 위 돈 칸으로
-    var coin = img('shop/coin500.webp');
+    var coin = img('shop/coin100.webp');
     state.coins.forEach(function (c) {
       var k = (state.t - c.t) / 0.8;
       if (k < 0 || !ready(coin)) return;
@@ -705,5 +705,6 @@
 
   newDay();
   fit();
+  document.getElementById('money').addEventListener('click', Purse.open);
   requestAnimationFrame(frame);
 })();

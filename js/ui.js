@@ -470,3 +470,40 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* ---------------------------------------------------------------------------
+ * 공부 용돈 (2026-12-28 사용자) — 놀이 과목이 아닌 화면에서 결과 화면(#endOverlay)이 열리면 지갑(js/purse.js)에 용돈을 조금 넣고
+ * 결과 화면에 한 줄로 알립니다. 점수와 상관없이 같은 돈, 같은 공부는 하루 한 번 (규칙은 Purse.study). 놀이 중에는 돈 이야기를 하지 않습니다.
+ * 화면마다 따로 부르지 마세요 — #endOverlay 와 PAGES(또는 LESSONS) 카드가 있으면 저절로 됩니다.
+ * ------------------------------------------------------------------------- */
+(function () {
+  function subject() {
+    var file = location.pathname.split('/').pop(), id = /[?&]lesson=([^&]+)/.exec(location.search), found = '';
+    if (id) (window.LESSONS || []).forEach(function (l) { if (l.id === decodeURIComponent(id[1])) found = l.subject; });
+    if (!found) (window.PAGES || []).forEach(function (p) { if (!found && (p.href || '').split('?')[0] === file) found = p.subject; });
+    return found;
+  }
+  function init() {
+    var end = document.getElementById('endOverlay'), s = end && subject();
+    if (!end || !s || s === '놀이') return;
+    if (!window.Purse) { var j = document.createElement('script'); j.src = 'js/purse.js'; document.body.appendChild(j); }
+    var was = end.hidden;
+    new MutationObserver(function () {
+      if (end.hidden === was) return;
+      was = end.hidden;
+      var old = end.querySelector('.study-pay');
+      if (old) old.remove();
+      if (was || !window.Purse) return;
+      var on = document.querySelector('#startOverlay .mode-btn.on .mn');
+      var won = Purse.study(location.pathname.split('/').pop() + location.search + (on ? '#' + on.textContent : ''));
+      if (!won) return;
+      var d = document.createElement('div');
+      d.className = 'study-pay';
+      d.innerHTML = '<img src="village/wallet.webp" alt=""><span>용돈 ' + Purse.won(won) + '</span>';
+      end.insertBefore(d, end.querySelector('.big-btn'));
+      setTimeout(function () { if (window.SFX && SFX.ping) SFX.ping(); }, 900);
+    }).observe(end, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
