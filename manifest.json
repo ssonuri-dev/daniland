@@ -1,0 +1,16 @@
+{
+  "id": "./index.html",
+  "name": "다니랜드",
+  "short_name": "다니랜드",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFEFA",
+  "theme_color": "#ff8fab",
+  "icons": [
+    { "src": "art/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "art/app/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
