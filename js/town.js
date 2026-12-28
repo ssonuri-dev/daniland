@@ -2,7 +2,7 @@
  * 다니랜드 - 마을 지도 (영어: 마을 시설 이름)
  *
  * 그림 한 장(town.jpg) 위에 건물마다 보이지 않는 단추를 얹어 놓았습니다.
- * 건물을 누르면 다니가 길을 따라 그 앞까지 걸어갑니다.
+ * 건물을 누르면 다니가 길을 따라 그 앞까지 걸어갑니다 (온몸으로 걷는 그림 journey/dani-*.webp, 왼쪽으로 갈 땐 뒤집음 — 2026-12-28 사용자).
  *
  * 놀이 3가지 (시작 화면에서 고릅니다)
  *   look   : 마을 구경하기 - 아무 건물이나 누르면 이름을 읽어 줍니다 (점수 없음)
@@ -38,6 +38,7 @@
     map: document.getElementById('map'),
     spots: document.getElementById('spots'),
     dani: document.getElementById('dani'),
+    daniImg: document.getElementById('daniImg'),
     bar: document.getElementById('bar'),
     score: document.getElementById('score'),
     banner: document.getElementById('banner'),
@@ -280,6 +281,20 @@
     return best;
   }
 
+  // 걷는 그림 두 장을 번갈아 — 서 있을 땐 stand
+  var FEET = ['walk1', 'walk2', 'stand', 'wave'], feetTimer = null;
+  FEET.forEach(function (n) { var im = new Image(); im.src = 'journey/dani-' + n + '.webp'; });
+  function pose(n) { el.daniImg.src = 'journey/dani-' + n + '.webp'; }
+  function feet(on) {
+    var i = 0;
+    clearInterval(feetTimer);
+    el.dani.classList.toggle('walking', on);
+    if (!on) return pose('stand');
+    pose('walk1');
+    feetTimer = setInterval(function () { pose(FEET[++i % 2]); }, 170);
+  }
+  var PACE = 26;   // 1% 걷는 데 걸리는 ms
+
   // 걸어가고, 다 걸으면 done 을 부릅니다.
   function walkTo(place, done) {
     // 이미 그 앞에 서 있으면 걸을 것이 없습니다 (같은 곳을 다시 누른 경우)
@@ -291,12 +306,12 @@
     var pts = route(state.at, place);
     var i = 0;
 
-    el.dani.classList.add('walking');
+    feet(true);
     step(state.pos.x, state.pos.y);
 
     function step(fromX, fromY) {
       if (i >= pts.length) {
-        el.dani.classList.remove('walking');
+        feet(false);
         state.at = place;
         if (done) done();
         return;
@@ -305,8 +320,9 @@
       var p = pts[i++];
       var dx = p.x - fromX;
       var dy = p.y - fromY;
-      var dur = Math.max(150, Math.round(Math.sqrt(dx * dx + dy * dy) * 9));
+      var dur = Math.max(150, Math.round(Math.sqrt(dx * dx + dy * dy) * PACE));
 
+      if (Math.abs(dx) > 1) el.dani.classList.toggle('left', dx < 0);
       el.dani.style.transitionDuration = dur + 'ms';
       placeDani(p.x, p.y);
       setTimeout(function () { step(p.x, p.y); }, dur);
@@ -325,7 +341,7 @@
     pts.forEach(function (p) {
       var dx = p.x - x;
       var dy = p.y - y;
-      total += Math.max(150, Math.round(Math.sqrt(dx * dx + dy * dy) * 9));
+      total += Math.max(150, Math.round(Math.sqrt(dx * dx + dy * dy) * PACE));
       x = p.x;
       y = p.y;
     });

@@ -8,9 +8,9 @@
  * 내릴 때는 짝이 정해져 있습니다 — on ↔ off, in ↔ out of.
  *   get off the bus / get out of the car
  *
- * 길가 풍경(css 로 그림) 위에서 탈것이 오른쪽에서 와서 다니 옆에 서면, 아이가 on 인지 in 인지
- * 고릅니다. 맞히면 다니가 진짜로 그렇게 탑니다 — on 이면 위에 올라타고, in 이면 안에 들어가
- * 머리만 내밉니다 — 그리고 탈것이 왼쪽으로 떠납니다. 전치사의 뜻이 그림으로 보이는 것이 핵심입니다.
+ * 탈것이 다니는 곳(집 앞 찻길·기차역·부두·섬 — 장면은 할머니 섬 여행과 같이 쓰는 js/journey.js)에 왼쪽에서 와서 다니 옆에 서면, 아이가 on 인지 in 인지
+ * 고릅니다. 맞히면 다니가 진짜로 그렇게 탑니다 — on 이면 지붕 위나 안장에 올라타고, in 이면 안에 들어가
+ * 창밖으로 얼굴이 보입니다 — 그리고 탈것이 떠납니다. 전치사의 뜻이 그림으로 보이는 것이 핵심입니다.
  *
  * 놀이 3가지 (시작 화면에서 고릅니다)
  *   prep : 타기        - "Get ___ the bus." 를 보고 on / in 두 장 중 고릅니다 (8문제)
@@ -24,8 +24,6 @@
 
 (function () {
   var LANG = 'en-US';
-  var STAND = 30;       // 다니가 서서 기다리는 자리 (풍경 가로의 %)
-  var STOP = 62;        // 탈것이 와서 서는 자리
   var PER_PREP = 4;     // 한 판에 on · in 탈것을 몇 대씩 뽑는지 (타고 내리기는 절반)
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!', '와, 다 맞혔어요!'];
 
@@ -35,18 +33,18 @@
    * 수업에서 다른 탈것을 더 배우면 한 줄 더하면 됩니다.
    * ---------------------------------------------------------------------- */
   var RIDES = [
-    { emoji: '🚌', word: 'bus',        ko: '버스',     prep: 'on' },
-    { emoji: '🚂', word: 'train',      ko: '기차',     prep: 'on' },
-    { emoji: '✈️', word: 'plane',      ko: '비행기',   prep: 'on' },
-    { emoji: '🚢', word: 'ship',       ko: '배',       prep: 'on' },
-    { emoji: '🚇', word: 'subway',     ko: '지하철',   prep: 'on' },
-    { emoji: '🚲', word: 'bike',       ko: '자전거',   prep: 'on' },
-    { emoji: '🏍️', word: 'motorcycle', ko: '오토바이', prep: 'on' },
-    { emoji: '🛴', word: 'scooter',    ko: '킥보드',   prep: 'on' },
-    { emoji: '🚗', word: 'car',        ko: '자동차',   prep: 'in' },
-    { emoji: '🚕', word: 'taxi',       ko: '택시',     prep: 'in' },
-    { emoji: '🚚', word: 'truck',      ko: '트럭',     prep: 'in' },
-    { emoji: '🚁', word: 'helicopter', ko: '헬리콥터', prep: 'in' }
+    { word: 'bus',        ko: '버스',     prep: 'on' },
+    { word: 'train',      ko: '기차',     prep: 'on' },
+    { word: 'plane',      ko: '비행기',   prep: 'on' },
+    { word: 'ship',       ko: '배',       prep: 'on' },
+    { word: 'subway',     ko: '지하철',   prep: 'on' },
+    { word: 'bike',       ko: '자전거',   prep: 'on' },
+    { word: 'motorcycle', ko: '오토바이', prep: 'on' },
+    { word: 'scooter',    ko: '킥보드',   prep: 'on' },
+    { word: 'car',        ko: '자동차',   prep: 'in' },
+    { word: 'taxi',       ko: '택시',     prep: 'in' },
+    { word: 'truck',      ko: '트럭',     prep: 'in' },
+    { word: 'helicopter', ko: '헬리콥터', prep: 'in' }
   ];
 
   /* -------------------------------------------------------------------------
@@ -69,10 +67,7 @@
   var ACT_KEY = 'daniland.rideAct';          // 마지막에 고른 놀이
 
   var el = {
-    scene: document.getElementById('scene'),
-    trees: document.getElementById('trees'),
-    car: document.getElementById('car'),
-    dani: document.getElementById('dani'),
+    map: document.getElementById('scene'),
     cards: document.getElementById('cards'),
     bar: document.getElementById('bar'),
     score: document.getElementById('score'),
@@ -105,25 +100,23 @@
     stars: 0,
     prompt: '',
     firstTry: true,
-    locked: false,
-    aboard: null                       // 다니가 타고 있으면 그 전치사('on' / 'in')
+    locked: false
   };
 
   if (!findAct(state.act)) state.act = 'prep';
 
   if (!window.TTS || !TTS.supported) el.voiceBtn.hidden = true;
 
+  var J = Journey.create(el.map);   // 장면 (js/journey.js)
+
   buildModeRow();
-  buildTrees();
-  placeDani(STAND, 0);
-  placeCar(118, 0);
-  fitScene();
+  fitMap();
 
   el.startBtn.addEventListener('click', function () {
     if (window.TTS) TTS.unlock();
     if (window.SFX) SFX.unlock();
     el.startOverlay.hidden = true;
-    fitScene();
+    fitMap();
     startGame();
   });
 
@@ -211,24 +204,19 @@
     if (a) el.modeDesc.textContent = a.desc;
   }
 
-  /* ---------- 풍경 크기 맞추기 ----------
-   * 풍경 높이는 화면에서 문장·카드·도구 줄을 뺀 나머지입니다 (스크롤이 생기면 안 됩니다).
-   * 탈것 이모지·다니 크기는 풍경의 글자 크기(em)를 따라가므로 여기서 같이 정합니다. */
-  function fitScene() {
+  /* ---------- 장면 크기 맞추기 ----------
+   * 장면 높이는 화면에서 문장·카드·도구 줄을 뺀 나머지입니다 (스크롤이 생기면 안 됩니다). */
+  function fitMap() {
     var wrapEl = document.querySelector('.wrap');
     var toolsEl = document.querySelector('.tools');
     var screenH = document.documentElement.clientHeight || window.innerHeight;
-
-    var top = el.scene.getBoundingClientRect().top;
+    var top = el.map.getBoundingClientRect().top;
     var bottomPad = wrapEl ? px(getComputedStyle(wrapEl).paddingBottom) : 0;
     var toolsH = toolsEl ? toolsEl.offsetHeight + px(getComputedStyle(toolsEl).marginTop) : 0;
-
+    var w = el.map.clientWidth;
     var availH = screenH - top - cardsReserve() - toolsH - bottomPad - 6;
-    var h = Math.round(Math.max(170, Math.min(360, availH)));
-    el.scene.style.height = h + 'px';
 
-    var w = el.scene.clientWidth;
-    el.scene.style.fontSize = Math.round(Math.min(h * 0.38, w * 0.15)) + 'px';
+    J.resize(Math.round(Math.max(170, Math.min(w * 0.95, availH))));
   }
 
   // 보기 카드가 차지할 세로 길이를 미리 뺍니다 — 문제마다 카드 모양이 달라도
@@ -246,83 +234,10 @@
     return isNaN(n) ? 0 : n;
   }
 
-  window.addEventListener('resize', fitScene);
-  window.addEventListener('orientationchange', function () { setTimeout(fitScene, 200); });
+  window.addEventListener('resize', fitMap);
+  window.addEventListener('orientationchange', function () { setTimeout(fitMap, 200); });
 
-  // 길가 나무·집 — 두 벌을 이어 붙여 두고 달릴 때 왼쪽으로 흘려보냅니다 (.moving)
-  function buildTrees() {
-    var row = '🌳🏠🌲🌳🏫🌳🌲🏪🌳🌲';
-    el.trees.innerHTML = '<span>' + row + '</span><span>' + row + '</span>';
-  }
-
-  /* ---------- 다니 · 탈것 움직이기 ---------- */
-
-  function placeDani(x, dur) {
-    el.dani.style.transitionDuration = (dur || 0) + 'ms';
-    el.dani.style.left = x + '%';
-  }
-
-  function placeCar(x, dur) {
-    el.car.style.transitionDuration = (dur || 0) + 'ms';
-    el.car.style.left = x + '%';
-  }
-
-  // 탈것이 오른쪽 밖에서 와서 다니 옆에 섭니다.
-  function arrive(ride, done) {
-    el.car.textContent = ride.emoji;
-    placeCar(118, 0);
-    void el.car.offsetWidth;   // 자리를 먼저 옮기고 나서 움직이게 합니다
-    placeCar(STOP, 1000);
-    setTimeout(done, 1100);
-  }
-
-  // 다니가 탑니다 — on 이면 위에 올라타고, in 이면 안에 들어가 머리만 내밉니다.
-  function board(prep, done) {
-    state.aboard = prep;
-    el.dani.classList.add('hop');
-    placeDani(STOP, 350);
-    setTimeout(function () {
-      el.dani.classList.remove('hop');
-      el.dani.classList.add('aboard-' + prep);
-      done();
-    }, 380);
-  }
-
-  // 다니가 내려서 기다리던 자리로 갑니다.
-  function alight(done) {
-    state.aboard = null;
-    el.dani.classList.remove('aboard-on', 'aboard-in');
-    el.dani.classList.add('hop');
-    placeDani(STAND, 350);
-    setTimeout(function () {
-      el.dani.classList.remove('hop');
-      done();
-    }, 380);
-  }
-
-  // 달립니다 — 길가가 흘러갑니다. away 면 탈것이 왼쪽으로 사라지고, 아니면 제자리에서 달립니다.
-  function drive(away, done) {
-    var dur = away ? 1200 : 1500;
-    el.scene.classList.add('moving');
-    if (away) {
-      placeCar(-30, dur);
-      if (state.aboard) placeDani(-30, dur);
-    }
-    setTimeout(function () {
-      el.scene.classList.remove('moving');
-      done();
-    }, dur + 100);
-  }
-
-  // 탈것과 함께 사라진 다니를 기다리던 자리에 다시 세웁니다.
-  function resetDani() {
-    state.aboard = null;
-    el.dani.classList.remove('aboard-on', 'aboard-in');
-    placeDani(STAND, 0);
-    el.dani.classList.remove('pop');
-    void el.dani.offsetWidth;
-    el.dani.classList.add('pop');
-  }
+  function spot(ride) { return Journey.AT[Journey.VEH[ride.word].kind]; }   // 그 탈것을 타는 곳
 
   /* ---------- 한 판 짜기 ----------
    * on 탈것과 in 탈것을 같은 수만큼 뽑아 섞습니다. 타고 내리기는 탈것마다 문제가 둘이라 절반만 뽑습니다. */
@@ -362,10 +277,7 @@
     updateScore();
     el.bar.style.width = '0%';
 
-    resetDani();
-    placeCar(118, 0);
-
-    setTimeout(nextStep, 300);
+    J.place(spot(state.steps[0].ride), { x: -0.15 }, function () { J.walk(Journey.STAND, nextStep); });
   }
 
   function nextStep() {
@@ -404,6 +316,7 @@
   // 틀렸을 때 — 카드를 흐리게 남기고 까닭을 보여 준 뒤 다시 들려줍니다.
   function missed(card, why) {
     state.firstTry = false;
+    J.shake();
     if (window.SFX) SFX.wrong();
     card.classList.add('wrong');
     if (why) el.hint.textContent = why;
@@ -423,7 +336,7 @@
     el.say.textContent = 'Here comes the ' + s.ride.word + '!';
     el.hint.textContent = s.ride.ko + '가 와요';
     speak('Here comes the ' + s.ride.word + '!');
-    arrive(s.ride, function () {
+    J.arrive(s.ride.word, function () {
       if (state.act === 'say') askSay(s.ride);
       else askPrep(s.ride);
     });
@@ -450,7 +363,7 @@
     if (state.locked || card.classList.contains('dim')) return;
 
     if (p.id !== ride.prep) {
-      missed(card, ride.emoji + ' ' + findPrep(ride.prep).why);
+      missed(card, findPrep(ride.prep).why);
       return;
     }
 
@@ -490,11 +403,11 @@
     if (state.locked || card.classList.contains('dim')) return;
 
     if (o.ride !== ride) {
-      missed(card, '온 건 ' + ride.emoji + ' ' + ride.word + ' 예요');
+      missed(card, '온 건 ' + ride.word + ' 예요');
       return;
     }
     if (o.prep.id !== ride.prep) {
-      missed(card, ride.emoji + ' ' + findPrep(ride.prep).why);
+      missed(card, findPrep(ride.prep).why);
       return;
     }
 
@@ -510,18 +423,25 @@
     state.prompt = line;
     speak(line);
 
-    setTimeout(function () {
-      board(p.id, function () {
-        var next = state.steps[0];
-        setTimeout(function () {
-          if (next && next.type === 'alight') {
-            drive(false, nextStep);
-          } else {
-            drive(true, function () { resetDani(); setTimeout(nextStep, 300); });
-          }
-        }, 700);
+    J.board(p.id, function () {
+      var next = state.steps[0], back = next.type !== 'end' && next.ride;
+      J.leave(function () {
+        if (next.type === 'alight') {   // 한 바퀴 돌고 와서 내림
+          J.travel(Journey.VEH[ride.word].kind, 2.4, function () {
+            J.place(spot(ride), { x: -9, veh: ride.word, aboard: p.id }, nextStep);
+          });
+        } else if (!back) nextStep();
+        else comeBack(back);
       });
-    }, 700);
+    });
+  }
+
+  // 다음 탈것이 오는 곳으로 걸어 들어옴
+  function comeBack(ride) {
+    function walkIn() { J.s.x = -0.15; J.walk(Journey.STAND, nextStep); }
+    J.clearVeh();
+    if (J.s.place === spot(ride) && !J.s.go) walkIn();
+    else J.place(spot(ride), { x: -0.15 }, walkIn);
   }
 
   /* 🔁 내리기 — off / out of 두 장 */
@@ -549,7 +469,7 @@
 
     if (p.id !== ride.prep) {
       var right = findPrep(ride.prep);
-      missed(card, ride.emoji + ' ' + right.get + ' 으로 탔으니 ' + right.leave + ' 로 내려요');
+      missed(card, right.get + ' 으로 탔으니 ' + right.leave + ' 로 내려요');
       return;
     }
 
@@ -561,13 +481,15 @@
     state.prompt = line;
     speak(line);
 
-    setTimeout(function () {
-      alight(function () {
-        setTimeout(function () {
-          drive(true, function () { setTimeout(nextStep, 300); });
-        }, 500);
+    J.alight(function () {
+      J.jump();
+      J.leave(function () {
+        J.clearVeh();
+        var next = state.steps[0];
+        if (next.type === 'end' || spot(next.ride) === spot(ride)) J.wait(0.3, nextStep);
+        else comeBack(next.ride);
       });
-    }, 700);
+    });
   }
 
   function finish() {

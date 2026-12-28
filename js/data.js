@@ -1206,7 +1206,7 @@ window.PAGES = [
     title: '마을 지도',
     icon: '🗺️',
     meta: '마을 시설 이름을 익혀요',
-    art: 'art/town.webp',
+    art: 'art/english/menu-town.webp',
     href: 'town.html',
     bestKey: 'daniland.best.town'
   },
@@ -1217,7 +1217,7 @@ window.PAGES = [
     title: '할머니 섬 여행',
     icon: '🏝️',
     meta: '탈것을 골라 할머니 섬에 가요',
-    art: 'art/trip.webp',
+    art: 'art/english/menu-trip.webp',
     href: 'trip.html',
     bestKey: 'daniland.best.trip'
   },
@@ -1229,7 +1229,7 @@ window.PAGES = [
     icon: '🚏',
     meta: 'get on 일까 get in 일까',
     href: 'ride.html',
-    art: 'art/english/ride.webp',
+    art: 'art/english/menu-ride.webp',
     bestKey: 'daniland.best.ride'
   },
 
@@ -1241,7 +1241,7 @@ window.PAGES = [
     icon: '🧠',
     meta: '배운 낱말이 섞여 나와요',
     href: 'wordquiz.html',
-    art: 'art/english/quiz.webp',
+    art: 'art/english/menu-wordquiz.webp',
     bestKey: 'daniland.best.wordquiz'
   },
 
@@ -1253,7 +1253,7 @@ window.PAGES = [
     icon: '🎤',
     meta: '듣고 따라 말하면 낱말마다 맞았나 봐요',
     href: 'speak.html',
-    art: 'art/english/speaking.webp',
+    art: 'art/english/menu-speak.webp',
     bestKey: 'daniland.best.speak'
   },
 

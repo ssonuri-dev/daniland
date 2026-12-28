@@ -1,9 +1,9 @@
 /* =========================================================================
  * 다니랜드 - 할머니 섬 여행 (영어: Grandma's Island)
  *
- * 풍경 그림 한 장(trip.jpg) 위를 다니가 집 → 버스 정류장 → 기차역 → 부두 → 할머니 섬,
- * 그리고 하늘로 집까지 여행합니다. 구간마다 땅(길·철길·바다·하늘)이 다르니
+ * 다니가 집 앞 → 기차역 → 부두 → 할머니 섬, 그리고 하늘로 집까지 여행합니다. 장소마다 앞에 놓인 땅(찻길·철길·바다)이 다르니
  * 어떤 탈것을 타야 하는지는 그림을 보면 알 수 있습니다 — 찍는 놀이가 아닙니다.
+ * 고르면 그 탈것이 들어와 다니가 폴짝 타고, 달리는 풍경을 지나 다음 장소에 내려 걸어 들어옵니다 (장면은 js/journey.js, 2026-12-28 새로 만듦).
  *
  * 놀이 2가지 (시작 화면에서 고릅니다)
  *   ride : 탈것 여행   - "How do you get there?" 를 듣고 그 구간에 맞는 탈것을 고릅니다 (4문제)
@@ -15,16 +15,11 @@
  *   How do you get there? / We go by ___.
  *   Are you thirsty? / Yes, I am. / Have a drink.   (sleepy → Get some sleep, hungry → Have some food)
  *
- * 좌표는 모두 그림 기준 백분율(%)입니다. 그림을 바꾸면 STOPS · LEGS 의 path 와
- * GRANDMA, 그리고 MAP_RATIO(가로÷세로)를 다시 재야 합니다.
  * ========================================================================= */
 
 (function () {
   var LANG = 'en-US';
-  var MAP_RATIO = 1951 / 806;   // trip.jpg 의 가로÷세로. 그림을 바꾸면 이 값도 바꿔야 합니다.
   var MAX_CARDS = 720;          // 보기 카드 줄의 최대 너비 (css 의 .trip-cards max-width 와 같은 값)
-  var ZOOM = 1.5;               // 창보다 그림을 이만큼 크게 그리고, camera() 가 다니를 따라 움직입니다
-  var MIN_VIEW_H = 280;         // 폰에서 창이 이보다 납작해지면 창을 이 높이로 세웁니다 (그림이 옆으로 더 넘칩니다)
   var PRAISE = ['참 잘했어요!', '멋져요!', '최고예요!', '대단해요!', '와, 다 맞혔어요!'];
 
   /* -------------------------------------------------------------------------
@@ -33,63 +28,48 @@
    * 땅을 보고 고르게 됩니다. 같은 땅의 탈것은 한 문제에 하나만 나옵니다.
    * ---------------------------------------------------------------------- */
   var VEHICLES = [
-    { emoji: '🚌', word: 'bus',        ko: '버스',     kind: 'road' },
-    { emoji: '🚗', word: 'car',        ko: '자동차',   kind: 'road' },
-    { emoji: '🚕', word: 'taxi',       ko: '택시',     kind: 'road' },
-    { emoji: '🚲', word: 'bike',       ko: '자전거',   kind: 'road' },
-    { emoji: '🚂', word: 'train',      ko: '기차',     kind: 'rail' },
-    { emoji: '⛵', word: 'boat',       ko: '보트',     kind: 'sea'  },
-    { emoji: '🚢', word: 'ship',       ko: '배',       kind: 'sea'  },
-    { emoji: '✈️', word: 'plane',      ko: '비행기',   kind: 'sky'  },
-    { emoji: '🚁', word: 'helicopter', ko: '헬리콥터', kind: 'sky'  }
+    { word: 'bus',        ko: '버스',     kind: 'road' },
+    { word: 'car',        ko: '자동차',   kind: 'road' },
+    { word: 'taxi',       ko: '택시',     kind: 'road' },
+    { word: 'bike',       ko: '자전거',   kind: 'road' },
+    { word: 'train',      ko: '기차',     kind: 'rail' },
+    { word: 'boat',       ko: '보트',     kind: 'sea'  },
+    { word: 'ship',       ko: '배',       kind: 'sea'  },
+    { word: 'plane',      ko: '비행기',   kind: 'sky'  },
+    { word: 'helicopter', ko: '헬리콥터', kind: 'sky'  }
   ];
 
   var KINDS = ['road', 'rail', 'sea', 'sky'];
 
-  /* -------------------------------------------------------------------------
-   * 다니가 서는 자리들 (그림 기준 %)
-   * ---------------------------------------------------------------------- */
+  // 도착하는 곳의 이름 — "Let's go to ___." 에 씁니다
   var STOPS = {
-    home:    { x: 9,    y: 85, word: 'home' },
-    busStop: { x: 21.5, y: 80, word: 'the bus stop' },
-    rail:    { x: 42.5, y: 93 },                          // 길이 끝나고 철길이 시작되는 곳
-    station: { x: 49.5, y: 83, word: 'the train station' },
-    pier:    { x: 61,   y: 84, word: 'the pier' },
-    island:  { x: 83.5, y: 71.5, word: "Grandma's island" }   // 집을 가리지 않게 섬 왼쪽 모래밭에 섭니다
+    home:    'home',
+    station: 'the train station',
+    pier:    'the pier',
+    island:  "Grandma's island"
   };
-
-  // 할머니가 서 계신 곳 (섬의 집 앞)
-  var GRANDMA = { x: 92.5, y: 67.5 };
 
   /* -------------------------------------------------------------------------
    * 여행 구간 — 순서대로 갑니다.
-   *   kind : 이 구간의 땅 (정답 탈것의 kind)
-   *   to   : 도착하는 곳 (STOPS 의 이름) — "Let's go to ___." 에 씁니다
-   *   path : 지나가는 자리들. 마지막이 도착 자리입니다.
-   *   walk : 탈것에서 내려 걸어가는 자리들 (없어도 됩니다)
+   *   kind : 이 구간의 땅 (정답 탈것의 kind)   to : 도착하는 곳
    *   say  : 도착지 대신 들려줄 말 (집으로 갈 때)
    * ---------------------------------------------------------------------- */
   var LEGS = [
-    { kind: 'road', to: 'station',
-      path: [[24, 86], [28, 91], [34, 94], [42.5, 93]] },
-    { kind: 'rail', to: 'pier',
-      path: [[45, 89], [47.5, 86], [49.5, 83]],
-      walk: [[55, 84], [61, 84]] },
-    { kind: 'sea',  to: 'island',
-      path: [[66, 82], [72, 79], [79, 75], [83.5, 71.5]] },
-    { kind: 'sky',  to: 'home', say: 'Time to go home!',
-      path: [[76, 45], [60, 32], [30, 32], [12, 55], [9, 85]] }
+    { kind: 'road', to: 'station' },
+    { kind: 'rail', to: 'pier' },
+    { kind: 'sea',  to: 'island' },
+    { kind: 'sky',  to: 'home', say: 'Time to go home!' }
   ];
 
   /* -------------------------------------------------------------------------
    * 다니 돌보기 — 여행 중 다니가 이렇게 됩니다.
-   *   face : 다니 머리 위 말풍선에 뜨는 얼굴
+   *   face·item : 카드 그림 (art/study)   pose·done : 다니의 모습 (js/journey.js)
    *   ask  : 아이가 골라서 물어보는 말        fix : 아이가 골라서 해 주는 말
    * ---------------------------------------------------------------------- */
   var NEEDS = [
-    { id: 'thirsty', face: '🥵', ask: 'Are you thirsty?', askKo: '목말라?',  fix: 'Have a drink.',    fixKo: '마셔요',    item: '🥤' },
-    { id: 'sleepy',  face: '😴', ask: 'Are you sleepy?',  askKo: '졸려?',    fix: 'Get some sleep.',  fixKo: '자요',      item: '🛏️' },
-    { id: 'hungry',  face: '🤤', ask: 'Are you hungry?',  askKo: '배고파?',  fix: 'Have some food.',  fixKo: '먹어요',    item: '🍚' }
+    { id: 'thirsty', face: 'thirsty', ask: 'Are you thirsty?', askKo: '목말라?',  fix: 'Have a drink.',    fixKo: '마셔요',    item: 'juice', done: 'drink' },
+    { id: 'sleepy',  face: 'sleepy',  ask: 'Are you sleepy?',  askKo: '졸려?',    fix: 'Get some sleep.',  fixKo: '자요',      item: 'bed',   done: 'sleep' },
+    { id: 'hungry',  face: 'hungry',  ask: 'Are you hungry?',  askKo: '배고파?',  fix: 'Have some food.',  fixKo: '먹어요',    item: 'rice',  done: 'eat' }
   ];
 
   var ACTS = [
@@ -102,12 +82,6 @@
 
   var el = {
     map: document.getElementById('map'),
-    scene: document.getElementById('scene'),
-    dani: document.getElementById('dani'),
-    daniImg: document.getElementById('daniImg'),
-    bubble: document.getElementById('bubble'),
-    ride: document.getElementById('ride'),
-    grandma: document.getElementById('grandma'),
     cards: document.getElementById('cards'),
     bar: document.getElementById('bar'),
     score: document.getElementById('score'),
@@ -141,20 +115,16 @@
     stars: 0,
     prompt: '',
     firstTry: true,
-    locked: false,
-    pos: { x: STOPS.home.x, y: STOPS.home.y }
+    locked: false
   };
 
   if (!findAct(state.act)) state.act = 'ride';
 
-  var view = { w: 0, h: 0, sceneW: 0, sceneH: 0 };   // 창과 그림의 크기 (fitMap 이 정하고 camera 가 씁니다)
+  var J = Journey.create(el.map);   // 장면 (js/journey.js)
 
   if (!window.TTS || !TTS.supported) el.voiceBtn.hidden = true;
 
   buildModeRow();
-  placeDani(STOPS.home.x, STOPS.home.y);
-  el.grandma.style.left = GRANDMA.x + '%';
-  el.grandma.style.top = GRANDMA.y + '%';
   fitMap();
 
   el.startBtn.addEventListener('click', function () {
@@ -244,58 +214,19 @@
     if (a) el.modeDesc.textContent = a.desc;
   }
 
-  /* ---------- 창 크기 맞추기 ----------
-   * 창(.trip-map)은 그림 비율(2.4:1)로 가로에 맞추고, 태블릿 가로처럼 낮은 화면에서는
-   * 아래 보기 카드 자리를 뺀 세로에 맞춥니다. (스크롤이 생기면 안 됩니다)
-   * 폰(390px)에서는 그 비율대로면 148px 짜리 띠가 되어, 창을 MIN_VIEW_H 높이로 세웁니다.
-   * 그림(.trip-scene)은 창보다 ZOOM 배 크게 그리고 camera() 가 다니를 따라 가로·세로로 움직입니다 —
-   * 땅에 있을 때는 하늘이 잘려 나가고, 비행기를 타면 카메라가 위로 올라갑니다. */
+  /* ---------- 장면 크기 맞추기 ----------
+   * 장면 높이는 화면에서 문장·카드·도구 줄을 뺀 나머지입니다 (스크롤이 생기면 안 됩니다). */
   function fitMap() {
     var wrapEl = document.querySelector('.wrap');
     var toolsEl = document.querySelector('.tools');
     var screenH = document.documentElement.clientHeight || window.innerHeight;
-
-    var box = el.map.parentNode;
-    var boxStyle = getComputedStyle(box);
-    var availW = box.clientWidth - px(boxStyle.paddingLeft) - px(boxStyle.paddingRight);
-
     var top = el.map.getBoundingClientRect().top;
     var bottomPad = wrapEl ? px(getComputedStyle(wrapEl).paddingBottom) : 0;
     var toolsH = toolsEl ? toolsEl.offsetHeight + px(getComputedStyle(toolsEl).marginTop) : 0;
+    var w = el.map.clientWidth;
+    var availH = screenH - top - cardsReserve(w) - toolsH - bottomPad - 6;
 
-    var availH = screenH - top - cardsReserve(availW) - toolsH - bottomPad - 6;
-    var w = Math.max(240, Math.min(availW, availH * MAP_RATIO));
-    var h = Math.round(w / MAP_RATIO);
-
-    // 폰: 창을 세워서 다니가 콩알만 해지지 않게 합니다
-    if (h < MIN_VIEW_H) h = Math.round(Math.max(h, Math.min(MIN_VIEW_H, availH)));
-
-    view.w = w;
-    view.h = h;
-    view.sceneH = Math.round(h * ZOOM);
-    view.sceneW = Math.round(view.sceneH * MAP_RATIO);
-    el.map.style.width = w + 'px';
-    el.map.style.height = h + 'px';
-    el.scene.style.width = view.sceneW + 'px';
-    el.scene.style.height = view.sceneH + 'px';
-    el.scene.style.fontSize = Math.round(view.sceneW / 22) + 'px';
-    camera(0);
-  }
-
-
-  // 다니가 창 가운데(세로로는 조금 아래)에 오도록 그림을 밉니다. 그림 끝에서는 멈추고,
-  // 다니와 같은 시간 동안 움직여 다니가 창 안에서 미끄러지지 않습니다.
-  function camera(dur) {
-    var daniX = view.sceneW * state.pos.x / 100;
-    var daniY = view.sceneH * state.pos.y / 100;
-    var offX = clamp(daniX - view.w / 2, 0, view.sceneW - view.w);
-    var offY = clamp(daniY - view.h * 0.62, 0, view.sceneH - view.h);
-    el.scene.style.transitionDuration = dur + 'ms';
-    el.scene.style.transform = 'translate(' + (-Math.round(offX)) + 'px, ' + (-Math.round(offY)) + 'px)';
-  }
-
-  function clamp(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, v));
+    J.resize(Math.round(Math.max(170, Math.min(w * 0.95, availH))));
   }
 
   // 보기 카드가 차지할 세로 길이를 미리 뺍니다 — 문제마다 카드 모양이 달라도
@@ -323,67 +254,6 @@
   window.addEventListener('resize', fitMap);
   window.addEventListener('orientationchange', function () { setTimeout(fitMap, 200); });
 
-  /* ---------- 다니 움직이기 ---------- */
-
-  function placeDani(x, y, dur) {
-    state.pos.x = x;
-    state.pos.y = y;
-    el.dani.style.transitionDuration = (dur || 0) + 'ms';
-    el.dani.style.left = x + '%';
-    el.dani.style.top = y + '%';
-    camera(dur || 0);
-  }
-
-  // 자리들을 차례로 지나갑니다. vehicle 이 있으면 타고, 없으면 걷습니다.
-  function travel(pts, vehicle, done) {
-    var i = 0;
-
-    if (vehicle) {
-      el.ride.textContent = vehicle.emoji;
-      el.dani.classList.add('riding');
-      if (vehicle.kind === 'sky') el.dani.classList.add('flying');
-    } else {
-      el.dani.classList.add('walking');
-    }
-
-    step(state.pos.x, state.pos.y);
-
-    function step(fromX, fromY) {
-      if (i >= pts.length) {
-        el.dani.classList.remove('riding', 'flying', 'walking');
-        el.ride.textContent = '';
-        if (done) done();
-        return;
-      }
-
-      var p = pts[i++];
-      var dur = legTime(fromX, fromY, p[0], p[1], vehicle);
-      placeDani(p[0], p[1], dur);
-      setTimeout(function () { step(p[0], p[1]); }, dur);
-    }
-  }
-
-  // 걸을 때보다 탈것이 빠르고, 하늘은 멀리 도니 조금 더 빠릅니다.
-  function legTime(x1, y1, x2, y2, vehicle) {
-    var dx = x2 - x1;
-    var dy = y2 - y1;
-    var per = !vehicle ? 60 : (vehicle.kind === 'sky' ? 28 : 55);
-    return Math.max(150, Math.round(Math.sqrt(dx * dx + dy * dy) * per));
-  }
-
-  // 다니 머리 위 말풍선
-  function bubble(text) {
-    if (!text) {
-      el.bubble.hidden = true;
-      return;
-    }
-    el.bubble.textContent = text;
-    el.bubble.hidden = false;
-    el.bubble.classList.remove('pop');
-    void el.bubble.offsetWidth;   // 애니메이션을 처음부터 다시 돌립니다
-    el.bubble.classList.add('pop');
-  }
-
   /* ---------- 여행 짜기 ----------
    * 한 판은 할 일의 차례입니다. 돌보기는 역에 내렸을 때 한 번, 할머니 댁에서 두 번 —
    * 세 가지(목마름·졸림·배고픔)가 한 판에 꼭 한 번씩, 순서는 매번 다르게 나옵니다. */
@@ -392,7 +262,7 @@
     var needs = UI.shuffle(NEEDS.slice());
     var care = (state.act === 'care');
 
-    steps.push({ type: 'walk', to: 'busStop', path: [[14, 86], [21.5, 80]], say: "Let's go to Grandma's island!" });
+    steps.push({ type: 'walk', say: "Let's go to Grandma's island!" });
     steps.push({ type: 'leg', leg: LEGS[0] });
     steps.push({ type: 'leg', leg: LEGS[1] });
     if (care) pushCare(steps, needs[0]);
@@ -427,15 +297,10 @@
     state.prompt = '';
 
     el.cards.innerHTML = '';
-    el.grandma.classList.remove('wave');
-    bubble('');
     updateScore();
     el.bar.style.width = '0%';
 
-    // 지난 판에 집이 아닌 곳에서 끝났을 리는 없지만, 혹시 몰라 집에서 시작합니다.
-    placeDani(STOPS.home.x, STOPS.home.y);
-
-    setTimeout(nextStep, 300);
+    J.place('home', { x: -0.15 }, nextStep);
   }
 
   function nextStep() {
@@ -474,6 +339,7 @@
     state.firstTry = false;
     if (window.SFX) SFX.wrong();
     card.classList.add('wrong');
+    J.shake();
     setTimeout(function () {
       card.classList.remove('wrong');
       card.classList.add('dim');
@@ -481,7 +347,7 @@
     }, 400);
   }
 
-  /* 🚶 집에서 정류장까지는 걸어갑니다 (문제 없음) */
+  /* 🚶 정류장까지는 걸어갑니다 (문제 없음) */
   function doWalk(s) {
     state.locked = true;
     el.cards.innerHTML = '';
@@ -489,14 +355,13 @@
     el.say.textContent = s.say;
     el.hint.textContent = '할머니 섬으로 떠나요!';
     speak(s.say);
-    travel(s.path, null, function () { setTimeout(nextStep, 400); });
+    J.walk(Journey.STAND, function () { J.pose('wave'); J.wait(1.4, function () { J.pose('stand'); nextStep(); }); });
   }
 
   /* 🚌 구간 — 탈것 고르기 */
   function askLeg(s) {
     var leg = s.leg;
-    var to = STOPS[leg.to];
-    var lead = leg.say || ("Let's go to " + to.word + '.');
+    var lead = leg.say || ("Let's go to " + STOPS[leg.to] + '.');
 
     el.cards.innerHTML = '';
     el.cards.className = 'cards trip-cards';
@@ -505,7 +370,7 @@
     picks.forEach(function (v) {
       var b = document.createElement('button');
       b.className = 'choice';
-      b.innerHTML = '<div class="art">' + v.emoji + '</div>' +
+      b.innerHTML = '<div class="art"><img src="art/study/' + v.word + '.webp" alt=""></div>' +
                     '<div class="word">' + v.word + '</div>';
       b.addEventListener('click', function () { chooseVehicle(b, v, leg); });
       el.cards.appendChild(b);
@@ -545,12 +410,18 @@
     state.prompt = line;
     speak(line);
 
-    setTimeout(function () {
-      travel(leg.path, v, function () {
-        if (leg.walk) travel(leg.walk, null, function () { setTimeout(nextStep, 300); });
-        else setTimeout(nextStep, 300);
+    // 들어와서 → 타고 → 떠나고 → 달리고 → 다음 장소에 걸어 들어옴
+    J.arrive(v.word, function () {
+      J.board(v.word === 'bike' ? 'on' : 'in', function () {
+        J.leave(function () {
+          J.travel(leg.kind, 3.4, function () {
+            J.place(leg.to, { x: -0.15, gm: true }, function () {
+              J.walk(Journey.STAND, function () { J.wait(0.3, nextStep); });
+            });
+          });
+        });
       });
-    }, 900);
+    });
   }
 
   /* 👵 할머니 댁에 도착 */
@@ -560,17 +431,16 @@
     el.speakBtn.hidden = true;
     el.say.textContent = 'Hello, Grandma!';
     el.hint.textContent = '할머니 섬에 왔어요!';
-    el.grandma.classList.add('wave');
-    bubble('👋');
+    J.pose('wave');
     if (window.SFX) SFX.correct();
     speak('Hello, Grandma!');
-    setTimeout(function () { bubble(''); nextStep(); }, 2200);
+    J.wait(2.4, function () { J.pose('stand'); nextStep(); });
   }
 
   /* 💛 다니가 어떤지 물어보기 — "Are you thirsty?" */
   function askNeed(s) {
     var need = s.need;
-    bubble(need.face);
+    J.pose(need.id);
 
     el.cards.innerHTML = '';
     el.cards.className = 'cards trip-cards say-cards';
@@ -578,7 +448,7 @@
     UI.shuffle(NEEDS.slice()).forEach(function (n) {
       var b = document.createElement('button');
       b.className = 'choice';
-      b.innerHTML = '<div class="art">' + n.face + '</div>' +
+      b.innerHTML = '<div class="art"><img src="art/study/' + n.face + '.webp" alt=""></div>' +
                     '<div class="text">' + n.ask + '</div>';
       b.addEventListener('click', function () { chooseAsk(b, n, need); });
       el.cards.appendChild(b);
@@ -630,7 +500,7 @@
     UI.shuffle(NEEDS.slice()).forEach(function (n) {
       var b = document.createElement('button');
       b.className = 'choice';
-      b.innerHTML = '<div class="art">' + n.item + '</div>' +
+      b.innerHTML = '<div class="art"><img src="art/study/' + n.item + '.webp" alt=""></div>' +
                     '<div class="text">' + n.fix + '</div>';
       b.addEventListener('click', function () { chooseGive(b, n, need); });
       el.cards.appendChild(b);
@@ -653,15 +523,15 @@
         UI.addMark(card, '⭕');
         UI.confettiAt(card);
         scoreQuestion();
-        bubble(need.item);
+        J.pose(need.done);
         setTimeout(function () {
-          bubble('😊');
+          J.pose('stand'); J.jump();
           el.say.textContent = 'Thank you!';
           el.hint.textContent = '다니가 나았어요!';
           state.prompt = 'Thank you!';
           speak('Thank you!');
-        }, 1200);
-        setTimeout(function () { bubble(''); nextStep(); }, 3000);
+        }, 2400);
+        setTimeout(nextStep, 4200);
       } else {
         missed(card);
         el.say.textContent = 'No, thank you.';
@@ -677,6 +547,7 @@
 
   function finish() {
     state.locked = true;
+    J.jump();
     el.cards.innerHTML = '';
     el.bar.style.width = '100%';
     UI.saveBest('daniland.best.trip.' + state.act, state.stars, state.total);
@@ -687,7 +558,7 @@
       ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
       : '잘했어요!';
     el.endText.textContent = state.total + '개 중에 ' + state.stars + '개를 한 번에 맞혔어요!';
-    el.endOverlay.hidden = false;
+    setTimeout(function () { el.endOverlay.hidden = false; }, 1100);
 
     if (window.SFX) SFX.finish();
   }

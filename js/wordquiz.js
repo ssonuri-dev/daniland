@@ -64,7 +64,7 @@
   });
   if (window.TOWN_PLACES) {
     LESSON_LIST.push({
-      art: 'art/town.webp', title: '마을 지도',
+      art: 'art/english/menu-town.webp', title: '마을 지도',
       items: TOWN_PLACES.map(function (p) { return { emoji: p.icon, word: p.word, ko: p.ko }; })
     });
   }
