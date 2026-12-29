@@ -124,8 +124,8 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `Hand` | `js/hand.js` | 앞 카메라 영상에서 손이 어디 있나 찾기 (라이브러리 없음 — 아래 '카메라') |
 | `VoicePicker` | `js/voicepicker.js` | 설정 판 — 목소리·속도, 기록 내보내기·가져오기(`daniland.*` 를 글자로 복사해 다른 기기에 붙여 넣음, 2026-12-29). 게임 화면과 홈 맨 아래 '설정'. **새 저장 키도 꼭 `daniland.` 으로 시작**해야 같이 옮겨집니다 |
 | `Journey` | `js/journey.js` | 여행 장면 틀 — 장소·탈것·달리는 풍경·걷는 다니 (할머니 섬 여행·탈것 타기). 걷는 다니 그림 `journey/dani-*.webp` 는 마을 지도도 씀 |
-| `Purse` | `js/purse.js` | 다니의 지갑과 은행 — 가게 놀이의 돈이 모두 여기 모이고 다니 마을에서 씀. 새 가게(카페 등)는 `Purse.bind(shopData)` 로 잇고 하루가 끝나면 `Purse.dayDone()`(이자). 중심은 돈이 아니라 마을 키우기라 홈에는 지갑 대신 마을 그림(`.home-village`)만 둠 (2026-12-28 사용자) |
-| `Landscape` | `js/landscape.js` | 폰에서 시작을 누르면 가로 전체화면(폭탄·장애물·붕어빵·아이스크림·활쏘기만 — 태블릿은 그대로). 화면 js 뒤에 읽고, 눕힌 폰 배치는 css '눕힌 폰' |
+| `Purse` | `js/purse.js` | 다니의 지갑과 은행 — 가게 놀이의 돈이 모두 여기 모이고 다니 마을에서 씀. 새 가게(케이크 가게 등)는 `Purse.bind(shopData)` 로 잇고 하루가 끝나면 `Purse.dayDone()`(이자). 중심은 돈이 아니라 마을 키우기라 홈에는 지갑 대신 마을 그림(`.home-village`)만 둠 (2026-12-28 사용자) |
+| `Landscape` | `js/landscape.js` | 폰에서 시작을 누르면 가로 전체화면(폭탄·장애물·붕어빵·아이스크림·카페·활쏘기만 — 태블릿은 그대로). 화면 js 뒤에 읽고, 눕힌 폰 배치는 css '눕힌 폰' |
 
 `js/gate.js` 는 이 표에 없습니다 — 전역을 만들지 않고 `<body>` 맨 위에서 혼자 도는
 비밀번호 가림막이라 로드 순서와 상관없습니다. **새 HTML 페이지를 만들면 `<body>` 첫 줄에 이것부터
@@ -237,6 +237,7 @@ index.html            과목 카드            home.js
       ├ village.html                        village.js  (다니 마을 — 가게에서 번 돈으로 집·아파트(한 층씩 올리기) 짓기, 이웃·밤·은행·지갑. 설계는 village.js 머리 주석, 그림은 village/)
       ├ bungeo.html                         bungeo.js   (붕어빵 가게 — 포장마차 캔버스, 도구 고르고 틀 칸 누르기: 반죽→속→덮기→뒤집기→꺼내기, 손님 여덟 명이 하루, 번 돈으로 틀·초코)
       ├ icecream.html                       icecream.js (아이스크림 가게 — 손님 받기(그림 주문대로 콘→맛→토핑, 시간 제한 없음, 번 돈으로 새 맛·토핑)·마음대로 만들기(높이 쌓고 다니가 냠냠))
+      ├ cafe.html                           cafe.js     (다니의 카페 — 컵→얼음→꾹 눌러 따르기→토핑→빨대, 시간 제한 없음 · 섞으면 색도 섞임. 마을에 이웃 셋이면 건물이 생기고 그때부터 카드가 보임(PAGES 의 town). 설계는 cafe.js 머리 주석, 케이크 가게는 따로 만들 것)
       ├ order.html                          order.js    (영어 '문장·놀이' 아이스크림 주문 — 아이스크림 가게 그림(그리기는 icecream-art.js 공용)으로 영어 주문 듣고 만들기·다니가 주문하기. 설계는 order.js 머리 주석)
       ├ bomb.html                           bomb.js     (폭탄 던지기 — 새총을 당겨(2026-12-28 겨냥 도움·다니 포즈 여섯) 성 무너뜨리기·마녀와 괴물 쫓기, 블록은 직접 짠 네모 물리, 열두 단계·지는 일 없음)
       └ draw.html                           draw.js     (독립 — 다른 js 를 전혀 안 씀)
@@ -793,6 +794,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.best.bungeo` | 붕어빵 가게 하루에 웃으며 간 손님 수 /8 (카드의 ⭐) |
 | `daniland.icecream` | 아이스크림 가게 `{ day, own: [산 것 id] }` (돈은 지갑) |
 | `daniland.best.icecream` | 아이스크림 가게 하루에 안 틀리고 만든 손님 수 /6 (카드의 ⭐) |
+| `daniland.cafe` `daniland.best.cafe` | 다니의 카페 `{ day, own: [산 음료 id] }` · 하루에 안 틀리고 만든 손님 수 /6 (카드의 ⭐, 돈은 지갑) |
 | `daniland.order` | 아이스크림 주문 `{ n: 아는 맛 수(3~8), seen: 소개한 수, miss: { 맛 id: 틀린 정도 } }` |
 | `daniland.best.order` `daniland.best.order.lv1~3` | 아이스크림 주문 받기에서 한 번에 맞힌 손님 수 /6 (주문하기는 점수 없음) |
 | `daniland.best.bomb.level` | 폭탄 던지기에서 깬 가장 높은 단계 (카드의 ⭐ 는 `bestUnit: '단계'`) |

@@ -7321,3 +7321,7 @@ a.town-link { text-decoration: none; }
 .rec-text { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; padding: 10px; border: 1.5px solid #e8e3da; border-radius: 12px; font-family: inherit; font-size: 16px; line-height: 1.4; resize: none; }
 .home-footer .foot-sub button { padding: 6px 4px; border: 0; background: none; font: inherit; color: #66594c; text-decoration: underline; cursor: pointer; }
 .rec-say { word-break: keep-all; }
+
+/* 카페 (js/cafe.js) — 꾹 누르는 음료 단추: 길게 눌러도 글자 고르기·메뉴가 안 뜨게 */
+.cf-tool { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+@media (max-width: 600px) and (min-height: 501px) { .ic-tabs { gap: 6px; } .ic-tabs button { flex: none; width: 48px; height: 48px; } .ic-tabs button.gap { margin-left: 8px; } .ic-tabs img { width: 32px; height: 32px; } }

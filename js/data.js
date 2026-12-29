@@ -2126,6 +2126,17 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '다니의 카페',
+    icon: '🥤',
+    meta: '음료를 따라서 만들어요',
+    art: 'art/play/cafe.webp',
+    href: 'cafe.html',
+    town: 'cafe',   // 다니 마을에 이 건물이 생겨야 카드가 보임 (이웃 셋 — village.js)
+    bestKey: 'daniland.best.cafe'   // 하루에 안 틀리고 만든 손님 수 /6 — 산 음료는 daniland.cafe
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',

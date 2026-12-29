@@ -3,12 +3,13 @@
  *
  * 가게(붕어빵 · 아이스크림)에서 번 돈으로 마을을 짓습니다. 돈은 지갑 하나(js/purse.js)에 모이고 은행에 맡길 수도 있습니다. 사용자와 정한 것:
  *   · 짓는 것도 놀이 — 집은 뚝딱뚝딱, 아파트는 '한 층 더' 를 누르면 반듯하게 위로 쑥 올라감(15층까지). 처음엔 크레인으로 내려놓게 했는데 다은이가 '일자로 올라갔으면' 해서 바꿈(2026-12-28) — 되살리지 마세요.
+ *   · 이웃이 셋이 되면 카페(cafe.html)가 생김 — 놀이 목록의 카페 카드도 그때부터 보임(data.js 의 town, catalog.js).
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
  *   · 은행 = 목표 저금통(2026-12-29) — 갖고 싶은 건물(GOALS)을 고르면 저금할수록 그림이 아래부터 색으로 차고, 다 모이면 '지으러 가기'(놓는 순간 은행 돈으로 냄).
  *     마을 왼쪽 위의 작은 그림(goalBtn)으로도 열림. 돈은 언제든 꺼내고 목표도 언제든 바꿈. 이자는 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
  *
- * 마을 땅은 배경 그림(village/bg.webp 1536×1024) 그대로의 좌표입니다. 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 16칸(COL).
+ * 마을 땅은 배경 그림(village/bg.webp 1536×1024) 를 두 장 이은 좌표입니다(둘째 장은 좌우로 뒤집어 이음새가 안 보임). 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 32칸(COL).
  *   맨 뒷줄은 아파트만 — 높이 올려도 다른 집을 가리지 않게. 하늘이 모자라면 그림 맨 위 하늘색에서 이어지는 색을 위로 칠합니다.
  * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬], …], paid 낸 돈 }], gift, night, goal: 저금통에서 고른 종류 }
  * 그림은 Codex(village/). *-lit.webp 는 유리창만 노랗게 뽑은 것(밤).
@@ -16,7 +17,7 @@
 
 (function () {
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
-  var WW = 1536, WH = 1024, COLS = 16, COL = WW / COLS;
+  var BW = 1536, WW = BW * 2, WH = 1024, COLS = 32, COL = WW / COLS, CAFE_AT = 3;   // 땅은 배경 두 장 폭(둘째 장은 뒤집어 이음 — 2026-12-29 사용자: 마을이 너무 작음) · CAFE_AT: 이웃이 이만큼이면 카페가 생김
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
   var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
 
@@ -42,11 +43,12 @@
     snowman:  { name: '눈사람',     w: 1, px: 72,  cost: 500 },
     bank:     { name: '은행',       w: 2, px: 176, fixed: true },
     bungeo:   { name: '붕어빵 가게', w: 2, px: 164, fixed: true, go: 'bungeo.html' },
-    ice:      { name: '아이스크림 가게', w: 2, px: 164, fixed: true, go: 'icecream.html' }
+    ice:      { name: '아이스크림 가게', w: 2, px: 164, fixed: true, go: 'icecream.html' },
+    cafe:     { name: '카페',       w: 2, px: 160, fixed: true, go: 'cafe.html' }
   };
   var SHOP = ['apt', 'house', 'mushroom', 'big', 'castle', 'tree', 'flower', 'cherry', 'fir', 'bench', 'lamp', 'mailbox', 'snowman', 'play', 'fountain', 'pond', 'carousel', 'school'];
   var GOALS = ['house', 'mushroom', 'big', 'apt', 'fountain', 'play', 'school', 'carousel', 'castle'];   // 저금통에서 고르는 것
-  var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
+  var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
   // 이웃 — 발끝·머리끝은 그림 높이 비율
   var PEOPLE = [
     { src: 'people/happy-boy.webp', box: [0, 0, 1, 1], h: 0.86 }, { src: 'people/happy-girl.webp', box: [0, 0, 1, 1], h: 0.86 },
@@ -173,7 +175,7 @@
     quest('가게에서 돈을 벌어요');
     var b = town.items.filter(function (o) { return KIND[o.k].go; });
     b.forEach(function (o) { o.glowAt = state.t; });
-    if (b.length) look((cx(b[0]) + cx(b[b.length - 1])) / 2, ROWS[b[0].r] - 60);
+    if (b.length) look(cx(b[0]) + 200, ROWS[b[0].r] - 60);
   }
   function want(k) {
     shopScroll = el.bar.scrollLeft;
@@ -282,7 +284,25 @@
     while (state.people.length < n) state.people.push(person(state.people.length));
     UI.saveBest(BEST_KEY, homes(), homes());
   }
-  function person(i) { var k = i % PATHS.length; return { p: PEOPLE[i], x: 120 + Math.random() * (WW - 240), k: k, y: PATHS[k], dir: i % 2 ? 1 : -1, v: 26 + Math.random() * 16, restAt: Math.random() * 6, hopAt: -9 }; }
+  function person(i) { var k = i % PATHS.length; return { p: PEOPLE[i], x: 120 + Math.random() * (BW - 240), k: k, y: PATHS[k], dir: i % 2 ? 1 : -1, v: 26 + Math.random() * 16, restAt: Math.random() * 6, hopAt: -9 }; }
+  // 이웃이 셋이 되면 카페가 생김 — 짓거나 놓을 곳을 고르는 중이면 끝날 때까지 기다림
+  function openCafe(wait) {
+    if (homes() < CAFE_AT || town.items.some(function (o) { return o.k === 'cafe'; })) return;
+    setTimeout(function () {
+      if (!el.panel.hidden || state.rise || (state.mode !== 'idle' && state.mode !== 'pick')) return openCafe(900);
+      var far = function (p) { return Math.abs(p.c - 13) + Math.abs(p.r - 2) * 6; };
+      var p = findSpots('cafe').sort(function (a, b) { return far(a) - far(b); })[0], o;
+      if (!p || homes() < CAFE_AT || town.items.some(function (q) { return q.k === 'cafe'; })) return;
+      o = { k: 'cafe', r: p.r, c: p.c, paid: 0 };
+      town.items.push(o); save();
+      idle();
+      o.popAt = state.t; o.glowAt = state.t;
+      look(cx(o), ROWS[o.r] - 80); burst(cx(o), ROWS[o.r] - 130); puff(cx(o), ROWS[o.r], 5);
+      state.dani.tx = Math.max(60, cx(o) - 110); state.dani.ty = PATHS[Math.min(2, o.r)]; state.dani.hopAt = state.t;
+      if (window.SFX) SFX.finish();
+      talk('카페가 생겼어요!');
+    }, wait);
+  }
   function moveIn(first) {
     var had = state.people.length, q;
     syncPeople();
@@ -290,6 +310,7 @@
     else q = state.people[Math.floor(Math.random() * state.people.length)];
     if (first) talk(first);
     setTimeout(function () { if (q) { q.hopAt = state.t; say(q, '이사 왔어요!'); } }, first ? 1500 : 900);
+    openCafe(3000);
   }
   function say(who, text) { state.bub = { who: who, text: text, at: state.t }; voice(text); }
   function talk(text) { say(state.dani, text); }
@@ -406,7 +427,8 @@
     ctx.fillStyle = '#9fdcfb'; ctx.fillRect(0, 0, state.W, state.H);
     ctx.setTransform(state.dpr * s, 0, 0, state.dpr * s, ox * state.dpr, oy * state.dpr);
     if (ready(bg)) {
-      ctx.drawImage(bg, 0, 0, WW, WH);
+      ctx.drawImage(bg, 0, 0, BW, WH);
+      ctx.save(); ctx.translate(WW, 0); ctx.scale(-1, 1); ctx.drawImage(bg, 0, 0, BW + 1, WH); ctx.restore();
       if (oy > 0) {   // 그림 위로 이어지는 하늘
         var sk = ctx.createLinearGradient(0, 0, 0, -900);
         sk.addColorStop(0, SKY); sk.addColorStop(1, '#2f8fe6'); ctx.fillStyle = sk; ctx.fillRect(0, -1000, WW, 1001);
@@ -445,7 +467,7 @@
   }
   function nightSky(N) {
     ctx.fillStyle = 'rgba(14, 26, 74,' + (0.62 * N).toFixed(3) + ')'; ctx.fillRect(-10, -900, WW + 20, WH + 920);
-    for (var i = 0; i < 46; i++) {
+    for (var i = 0; i < 92; i++) {
       var x = (i * 397) % WW, y = 340 - (i * 211) % 1200, a = N * (0.5 + 0.4 * Math.sin(state.t * 2 + i));
       ctx.fillStyle = 'rgba(255, 250, 220,' + Math.max(0, a).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, i % 5 ? 2 : 3.4, 0, 7); ctx.fill();
     }
@@ -631,6 +653,7 @@
       talk('선물 받았다! 집을 짓자!');
       idle();
     } else talk('우리 마을이다!');
+    openCafe(1800);
   });
   window.addEventListener('pagehide', function () { save(); if (window.TTS) TTS.cancel(); });
   window.addEventListener('pageshow', showMoney);

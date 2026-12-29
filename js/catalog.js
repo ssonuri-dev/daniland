@@ -21,6 +21,10 @@
     return best;
   }
 
+  function inTown(kind) {
+    try { return JSON.parse(localStorage.getItem('daniland.village')).items.some(function (o) { return o.k === kind; }); } catch (e) { return false; }
+  }
+
   // 수업과 따로 만든 카드를 한 가지 모양으로 합칩니다.
   function allCards() {
     var out = [];
@@ -39,6 +43,7 @@
     });
 
     (window.PAGES || []).forEach(function (page) {
+      if (page.town && !inTown(page.town)) return;   // 다니 마을에 그 건물이 생기기 전
       // 영어 그림책 — 카드 한 장 대신 책마다 한 장씩 (책장이 곧 목록이 되게)
       if (page.books && (window.BOOKS || []).length) {
         window.BOOKS.forEach(function (book) {
