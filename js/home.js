@@ -14,6 +14,8 @@
     motionButton.setAttribute('aria-label', paused ? '배너 움직임 재생' : '배너 움직임 멈춤');
   });
 
+  document.getElementById('setBtn').addEventListener('click', function () { VoicePicker.open(); });
+
   var host = document.getElementById('subjects');
   var list = Catalog.subjects();
 

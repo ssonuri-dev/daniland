@@ -122,7 +122,7 @@ ES5 IIFE 로 감싸 `window` 에 전역을 붙이는 방식입니다. `import`/`
 | `Dani` | `js/dani.js` | 캔버스 화면 공용 다니 캐릭터 — 기본은 `dress/costume-dani.png`(양갈래·블라우스·분홍 멜빵 치마), 다른 옷은 코디 놀이 그림(`dress/costume-*.png`)을 온몸으로 그리고 폴짝·걷기·도리도리·손에 든 것. 무릎 꿇고 앉기·큰절은 `Dani.kneel`(받은 그림 `dress/dani-hanbok-kneel.png`·`dani-hanbok-bow.png` — 설날 세배), 기본 옷으로 걸으면 옆으로 걷는 그림 `dress/dani-walk.png`. 일옷(소방관·경찰관·요리사·한복)·의사·우주복은 양갈래 다니 그림 `costume-dani-<옷>.png` 로 바꿔 그림. 말풍선 `Dani.bubble` |
 | `Kit` | `js/playkit.js` | 사회 화면 넷이 같이 쓰는 틀 — 캔버스 맞추기·단추 줄·읽어 주기(holdMs·wait)·시작/결과 화면·퀴즈·다니 반응(`K.say(t,'jump'\|'cheer'\|'shake')`). 화면 js 는 `Kit.create({ acts, start, step, draw, tap … })` 에 놀이만 적습니다 |
 | `Hand` | `js/hand.js` | 앞 카메라 영상에서 손이 어디 있나 찾기 (라이브러리 없음 — 아래 '카메라') |
-| `VoicePicker` | `js/voicepicker.js` | 목소리·속도 고르는 패널 (게임 화면 공용) |
+| `VoicePicker` | `js/voicepicker.js` | 설정 판 — 목소리·속도, 기록 내보내기·가져오기(`daniland.*` 를 글자로 복사해 다른 기기에 붙여 넣음, 2026-12-29). 게임 화면과 홈 맨 아래 '설정'. **새 저장 키도 꼭 `daniland.` 으로 시작**해야 같이 옮겨집니다 |
 | `Journey` | `js/journey.js` | 여행 장면 틀 — 장소·탈것·달리는 풍경·걷는 다니 (할머니 섬 여행·탈것 타기). 걷는 다니 그림 `journey/dani-*.webp` 는 마을 지도도 씀 |
 | `Purse` | `js/purse.js` | 다니의 지갑과 은행 — 가게 놀이의 돈이 모두 여기 모이고 다니 마을에서 씀. 새 가게(카페 등)는 `Purse.bind(shopData)` 로 잇고 하루가 끝나면 `Purse.dayDone()`(이자). 중심은 돈이 아니라 마을 키우기라 홈에는 지갑 대신 마을 그림(`.home-village`)만 둠 (2026-12-28 사용자) |
 | `Landscape` | `js/landscape.js` | 폰에서 시작을 누르면 가로 전체화면(폭탄·장애물·붕어빵·아이스크림·활쏘기만 — 태블릿은 그대로). 화면 js 뒤에 읽고, 눕힌 폰 배치는 css '눕힌 폰' |

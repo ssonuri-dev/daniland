@@ -7312,3 +7312,12 @@ a.town-link { text-decoration: none; }
   .learn-nav svg { width: 28px; height: 28px; }
   .learn-card { width: calc(100vw - 150px); height: min(460px, calc(100dvh - 250px)); padding: 12px; border-radius: 24px; }
 }
+
+/* 설정 판의 기록 내보내기 · 가져오기 (2026-12-29) */
+.rec-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0; }
+.rec-row[hidden], .rec-text[hidden], .rec-say[hidden] { display: none; }
+.rec-row .chip { font-size: 16px; padding: 10px 16px; line-height: inherit; }
+.rec-yes { background: #ff8fab; color: #fff; }
+.rec-text { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; padding: 10px; border: 1.5px solid #e8e3da; border-radius: 12px; font-family: inherit; font-size: 16px; line-height: 1.4; resize: none; }
+.home-footer .foot-sub button { padding: 6px 4px; border: 0; background: none; font: inherit; color: #66594c; text-decoration: underline; cursor: pointer; }
+.rec-say { word-break: keep-all; }
