@@ -511,21 +511,24 @@
     else if (pose === 'go') { fx += 0.12 * Dani.hop(since, 1, 0.3); fy = -0.1 * Dani.hop(since, 1, 0.3); }
     var bx = h.x, by = h.y;
     if (av) { bx = fx + (ps.hx - ps.f) / PX; by = (ps.hy - 486) / PX; }
-    else if (!load) { var wob = Math.exp(-since * 5) * Math.cos(since * 38) * 0.45; bx += wob; by -= wob * 0.3; }   // 놓은 뒤 고무줄이 출렁
     var SH = 1.95, sg = art('sling'), sw = ready(sg) ? SH * sg.naturalWidth / sg.naturalHeight : 1, tipY = -SH + 0.24;
     pic('sling', h.x + 0.1, -SH / 2 + 0.06, sw, SH);
+    // 놓은 뒤에는 두 끝 사이에 늘어져 출렁 — 앞쪽 줄까지 다니 뒤에 그려서 얼굴을 가리지 않게 (2026-12-29 사용자)
+    var slack = !av && !load, wob = Math.exp(-since * 5) * Math.cos(since * 38) * 0.3;
+    if (slack) { bx = h.x + 0.22 + wob; by = tipY + 0.3 - wob * 0.3; }
     function band(tx) {
       ctx.lineCap = 'round';
       [['#5a1420', 0.13], ['#e2455a', 0.08]].forEach(function (c) { ctx.strokeStyle = c[0]; ctx.lineWidth = c[1] * s; ctx.beginPath(); ctx.moveTo(X(tx), Y(tipY)); ctx.lineTo(X(bx - 0.12), Y(by)); ctx.stroke(); });
     }
     band(h.x + 0.1 + sw * 0.36);
+    if (slack) band(h.x + 0.1 - sw * 0.36);
     if (ready(di)) {
       glow('rgba(170, 215, 235, 0.6)', 4);
       ctx.save(); ctx.translate(X(fx), Y(fy + 0.03)); ctx.scale(1, sq); ctx.drawImage(di, -ps.f * u, -486 * u, 512 * u, 512 * u); ctx.restore();
       glow('rgba(0,0,0,0)', 0);
     }
     if (load) pic('bomb', bx, by, 0.58, 0, av ? 0 : Math.sin(state.t * 4) * 0.08);
-    band(h.x + 0.1 - sw * 0.36);
+    if (!slack) band(h.x + 0.1 - sw * 0.36);
     // 날아갈 길
     if (av && !state.bomb) {
       var x = h.x, y = h.y, vx = av.x, vy = av.y, n = 0;
