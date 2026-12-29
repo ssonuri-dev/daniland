@@ -123,6 +123,11 @@
       tone(260, 0.06, 0.10, 'sine', 0.05);
     },
 
+    // 케이크 가게 — 노래 한 음 · 초를 훅 끄기 · 크림을 짜거나 반죽을 젓는 소리
+    note: function (freq, sec) { tone(freq, 0, sec * 0.95, 'triangle', 0.13); },
+    puff: function () { burst(0.18, 0.12); sweep(420, 160, 0, 0.16, 'sine', 0.05); },
+    squish: function () { sweep(180 + Math.random() * 60, 120, 0, 0.09, 'sine', 0.06); },
+
     // 카페 — 음료를 따르는 소리 (p: 찬 정도 0~1, 찰수록 높아짐)
     glug: function (p) {
       sweep(230 + p * 260, 340 + p * 420, 0, 0.13, 'sine', 0.09);

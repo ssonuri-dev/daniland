@@ -7353,3 +7353,41 @@ a.town-link { text-decoration: none; }
   .ic-tool.cf-tool img { width: 40px; height: 40px; }
   .ic-tool.cf-tool span { white-space: normal; word-break: keep-all; line-height: 1.05; letter-spacing: -0.3px; }
 }
+
+/* 케이크 가게 (js/cake.js) */
+.ck-page .topbar { flex-wrap: nowrap; }
+.ck-page .topbar .bg-quest { flex: 1; margin: 0 52px 0 0; }
+.ck-tools { display: flex; gap: 8px; height: 90px; margin-top: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ck-tools[hidden] { display: none; }
+.ck-tools::-webkit-scrollbar { display: none; }
+.ck-tools .ck-tool { position: relative; flex: none; width: 82px; max-width: none; height: 86px; }
+.ck-tools .ck-tool:first-child { margin-left: auto; }
+.ck-tools .ck-tool:last-child { margin-right: auto; }
+.ck-tool i { width: 48px; height: 48px; margin: 3px 0; border-radius: 50%; border: 2px solid #d9cfc2; }
+.ck-tool em { position: absolute; right: 4px; top: 4px; min-width: 24px; height: 24px; border-radius: 12px; background: #ff8fab; color: #fff; font-style: normal; font-size: 15px; line-height: 24px; text-align: center; }
+.ck-done { flex: none; height: 64px; width: auto !important; padding: 0 20px !important; margin-left: 14px; border: 0 !important; border-radius: 20px !important; background: #ff8fab !important; box-shadow: 0 4px 0 #ee7391; color: #fff; font-family: "Jua", sans-serif; font-size: 21px; white-space: nowrap; }
+.ck-card { position: relative; height: 170px; margin-top: 6px; }
+.ck-who { display: inline-block; width: 170px; height: 170px; border-radius: 50%; overflow: hidden; background: #ffeef2; }
+.ck-who img { width: 100%; height: 240px; margin-top: 8px; object-fit: cover; object-position: 50% 0; }
+.ck-gift { position: absolute; left: calc(50% + 40px); bottom: -6px; width: 72px; }
+.vil-card-big p img { width: 38px; height: 38px; object-fit: contain; vertical-align: middle; margin-right: 6px; }
+.vil-card-big button.vil-go { border: 0; font-family: "Jua", sans-serif; }
+.ck-title { margin: 10px 56px 14px !important; }
+.ck-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.ck-album button { display: flex; flex-direction: column; align-items: center; padding: 6px 0; border: 2px solid #e8e3da; border-radius: 16px; background: #fff; font-family: "Jua", sans-serif; color: #5a4636; }
+.ck-album small { font-size: 16px; }
+.ck-album > img { grid-column: 1 / -1; width: 130px; margin: 20px auto; opacity: 0.35; }
+#endCake { max-width: 100%; }
+@media (max-width: 600px) and (min-height: 501px) { .ck-tabs .ck-done { height: 48px; margin-left: 4px; padding: 0 12px !important; font-size: 17px; } .ck-tabs button.gap { margin-left: 2px; } .ck-tabs { gap: 5px; } .ck-tools .ck-tool { width: 72px; } .ck-tools .ck-tool img { width: 48px; height: 48px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ck-page .topbar .bg-quest { margin: 0; flex: none; }
+  .ck-page .ck-tools { grid-column: 2; grid-row: 2; flex-wrap: wrap; align-content: flex-start; width: 158px; height: calc(100vh - 56px); margin: 0; gap: 5px; overflow-x: hidden; overflow-y: auto; }
+  .ck-page .ck-tools .ck-tool { width: 76px; height: 68px; margin: 0; }
+  .ck-page .ck-tool i { width: 34px; height: 34px; }
+  .ck-tabs .ck-done { height: 40px; margin-left: 4px; padding: 0 12px !important; font-size: 16px; }
+  .ck-card, .ck-who { height: 110px; } .ck-who { width: 110px; }
+  .ck-gift { width: 52px; left: calc(50% + 24px); }
+  #endCake { display: none; }
+}
+@media (max-width: 380px) and (min-height: 501px) { .ck-tabs button { width: 42px; height: 42px; } .ck-tabs .ck-done { height: 44px; padding: 0 9px !important; font-size: 16px; } }
+.vil-card span { word-break: keep-all; }

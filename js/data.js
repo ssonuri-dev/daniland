@@ -2137,6 +2137,16 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '다니의 케이크 가게',
+    icon: '🎂',
+    meta: '마음껏 꾸며서 생일잔치를 열어요',
+    art: 'art/play/cake.webp',
+    href: 'cake.html',
+    town: 'cake'   // 이웃 다섯이면 생김. 점수 없는 놀이라 bestKey 없음 — 만든 케이크는 daniland.cakes
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',

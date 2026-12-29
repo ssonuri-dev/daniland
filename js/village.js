@@ -5,7 +5,7 @@
  *   · 짓는 것도 놀이 — 집은 뚝딱뚝딱, 아파트는 '한 층 더' 를 누르면 반듯하게 위로 쑥 올라감(15층까지). 처음엔 크레인으로 내려놓게 했는데 다은이가 '일자로 올라갔으면' 해서 바꿈(2026-12-28) — 되살리지 마세요.
  *   · 오른쪽 끝 울타리의 팻말을 누르면 땅을 삼(LAND_COST, 세 번까지, 되팔 수 없음 — 2026-12-29 사용자).
  *   · 밭(field)에 씨앗을 심고 물을 주면, 공부나 가게를 한 판 하고 올 때마다 자람(Purse.plays). 다 거두면 500원에 팖. 네 곳까지.
- *   · 이웃이 셋이 되면 카페(cafe.html)가 생김 — 놀이 목록의 카페 카드도 그때부터 보임(data.js 의 town, catalog.js).
+ *   · 이웃이 셋이 되면 카페(cafe.html), 다섯이면 케이크 가게(cake.html)가 생김(OPENS) — 놀이 목록의 카드도 그때부터 보임(data.js 의 town, catalog.js).
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
  *   · 은행 = 통장. 처음 가면 통장을 받고(Purse.newBook), 넣고 꺼낸 것과 이자가 한 줄씩 적힘. 마을 왼쪽 위 통장으로도 열림(#goalBtn).
@@ -23,7 +23,7 @@
   // 땅은 배경 두 장 폭에서 시작해(2026-12-29 사용자: 마을이 너무 작음) 돈으로 한 장씩 세 번 넓힘(setLand). 홀수째 장은 뒤집어 이어서 이음새가 안 보임.
   // 새 땅 그림(bg-brook·hill·sea)은 양 끝을 bg 와 섞어 둔 것 — 바꾸면 끝을 다시 섞을 것. PEEK: 다음 땅이 울타리 너머로 보이는 폭
   var LANDS = ['bg', 'bg', 'bg-brook', 'bg-hill', 'bg-sea'];
-  var CAFE_AT = 3;   // CAFE_AT: 이웃이 이만큼이면 카페가 생김
+  var OPENS = [['cafe', 3, '카페가 생겼어요!'], ['cake', 5, '케이크 가게가 생겼어요!']];   // [건물, 이웃 수, 생길 때 하는 말] — data.js 의 town 과 이어짐
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
   var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
 
@@ -51,7 +51,8 @@
     bank:     { name: '은행',       w: 2, px: 176, fixed: true },
     bungeo:   { name: '붕어빵 가게', w: 2, px: 164, fixed: true, go: 'bungeo.html' },
     ice:      { name: '아이스크림 가게', w: 2, px: 164, fixed: true, go: 'icecream.html' },
-    cafe:     { name: '카페',       w: 2, px: 160, fixed: true, go: 'cafe.html' }
+    cafe:     { name: '카페',       w: 2, px: 160, fixed: true, go: 'cafe.html' },
+    cake:     { name: '케이크 가게', w: 2, px: 158, fixed: true, go: 'cake.html' }
   };
   function setLand(n) { land = n; WW = BW * (2 + n); COLS = WW / COL; }
   function landCost() { return LAND_COST[Math.min(land, LAND_COST.length - 1)]; }
@@ -61,7 +62,7 @@
   // 밭 수(FIELD_MAX)를 늘리면 밭으로 버는 돈이 공부보다 많아지니 조심
   var CROPS = { berry: '딸기', carrot: '당근', corn: '옥수수', pumpkin: '호박' }, SEED = 100, SELL = 500, HOLES = 6, FIELD_MAX = 4;
   var SIGN = [0.77, 0.58];   // 팻말 그림에서 글자 두 줄의 높이 (발끝에서, 그림 높이 비율)
-  var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
+  var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'cake', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
   // 이웃 — 발끝·머리끝은 그림 높이 비율
   var PEOPLE = [
     { src: 'people/happy-boy.webp', box: [0, 0, 1, 1], h: 0.86 }, { src: 'people/happy-girl.webp', box: [0, 0, 1, 1], h: 0.86 },
@@ -275,7 +276,10 @@
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') state.water = true; });
     } else if (s === 2) { quest('톡톡 거둬요'); card('village/' + o.crop + '.webp', '거두기', '', function () { farmTap(o); }, 'on big'); if (!o.h) talk('다 자랐어요!'); }
-    else if (s === 'full') { quest(CROPS[o.crop]); card('village/basket.webp', '팔기', '+' + won(SELL), function () { sell(o); }, 'on big'); }
+    else if (s === 'full') {
+      quest(CROPS[o.crop]); card('village/basket.webp', '팔기', '+' + won(SELL), function () { sell(o); }, 'on big');
+      if (town.items.some(function (q) { return q.k === 'cake'; })) card('cake/bowl.webp', '케이크에 쓰기', '', function () { stock(o); });
+    }
     else { quest('놀고 오면 더 자라요!'); talk('놀고 오면 더 자라요!'); }
     if (s === 'empty' || s === 0 || s === 1) {
       card('village/move.webp', '옮기기', '', function () { startPlace(o.k, o); });
@@ -296,9 +300,16 @@
     if (stage(o) !== s) { if (window.SFX) SFX.correct(); farm(o); }
     return true;
   }
-  function sell(o) {
-    Purse.add(SELL);
-    fly(cx(o), ROWS[o.r] - 60, SELL * 5); burst(cx(o), ROWS[o.r] - 60);
+  function sell(o) { Purse.add(SELL); fly(cx(o), ROWS[o.r] - 60, SELL * 5); clear(o); }
+  function stock(o) {   // 팔지 않고 케이크 가게에서 올릴 것으로 (js/cake.js)
+    var v = {};
+    try { v = JSON.parse(localStorage.getItem('daniland.pantry')) || {}; } catch (e) { /* 무시 */ }
+    v[o.crop] = (Number(v[o.crop]) || 0) + HOLES;
+    try { localStorage.setItem('daniland.pantry', JSON.stringify(v)); } catch (e) { return; }
+    clear(o);
+  }
+  function clear(o) {
+    burst(cx(o), ROWS[o.r] - 60);
     ['crop', 'n', 'h', 'at', 'wet', 'pickAt'].forEach(function (k) { delete o[k]; });
     save(); state.dani.hopAt = state.t; if (window.SFX) SFX.correct();
     farm(o);
@@ -444,22 +455,25 @@
     UI.saveBest(BEST_KEY, homes(), homes());
   }
   function person(i) { var k = i % PATHS.length; return { p: PEOPLE[i], x: 120 + Math.random() * (BW - 240), k: k, y: PATHS[k], dir: i % 2 ? 1 : -1, v: 26 + Math.random() * 16, restAt: Math.random() * 6, hopAt: -9 }; }
-  // 이웃이 셋이 되면 카페가 생김 — 짓거나 놓을 곳을 고르는 중이면 끝날 때까지 기다림
-  function openCafe(wait) {
-    if (homes() < CAFE_AT || town.items.some(function (o) { return o.k === 'cafe'; })) return;
+  // 이웃이 늘면 가게가 생김(OPENS) — 짓거나 놓을 곳을 고르는 중이면 끝날 때까지 기다림
+  function nextShop() { return OPENS.filter(function (a) { return homes() >= a[1] && !town.items.some(function (o) { return o.k === a[0]; }); })[0]; }
+  function openShop(wait) {
+    if (!nextShop()) return;
     setTimeout(function () {
-      if (!el.panel.hidden || state.rise || (state.mode !== 'idle' && state.mode !== 'pick')) return openCafe(900);
+      if (!el.panel.hidden || state.rise || (state.mode !== 'idle' && state.mode !== 'pick')) return openShop(900);
+      var a = nextShop(); if (!a) return;
       var far = function (p) { return Math.abs(p.c - 13) + Math.abs(p.r - 2) * 6; };
-      var p = findSpots('cafe').sort(function (a, b) { return far(a) - far(b); })[0], o;
-      if (!p || homes() < CAFE_AT || town.items.some(function (q) { return q.k === 'cafe'; })) return;
-      o = { k: 'cafe', r: p.r, c: p.c, paid: 0 };
+      var p = findSpots(a[0]).sort(function (m, n) { return far(m) - far(n); })[0], o;
+      if (!p) return;
+      o = { k: a[0], r: p.r, c: p.c, paid: 0 };
       town.items.push(o); save();
       idle();
       o.popAt = state.t; o.glowAt = state.t;
       look(cx(o), ROWS[o.r] - 80); burst(cx(o), ROWS[o.r] - 130); puff(cx(o), ROWS[o.r], 5);
       state.dani.tx = Math.max(60, cx(o) - 110); state.dani.ty = PATHS[Math.min(2, o.r)]; state.dani.hopAt = state.t;
       if (window.SFX) SFX.finish();
-      talk('카페가 생겼어요!');
+      talk(a[2]);
+      openShop(4000);
     }, wait);
   }
   function moveIn(first) {
@@ -469,7 +483,7 @@
     else q = state.people[Math.floor(Math.random() * state.people.length)];
     if (first) talk(first);
     setTimeout(function () { if (q) { q.hopAt = state.t; say(q, '이사 왔어요!'); } }, first ? 1500 : 900);
-    openCafe(3000);
+    openShop(3000);
   }
   function say(who, text) { state.bub = { who: who, text: text, at: state.t }; voice(text); }
   function talk(text) { say(state.dani, text); }
@@ -845,7 +859,7 @@
       var ripe = town.items.filter(function (o) { return o.k === 'field' && stage(o) === 2; })[0];
       if (ripe) setTimeout(function () { if (state.mode === 'idle') pick(ripe); }, 1500);   // 다 자란 밭으로 데려감
     }
-    openCafe(1800);
+    openShop(1800);
   });
   window.addEventListener('pagehide', function () { save(); if (window.TTS) TTS.cancel(); });
   window.addEventListener('pageshow', showMoney);
