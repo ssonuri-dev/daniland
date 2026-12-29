@@ -499,7 +499,9 @@
 
   function showMoney() { el.money.textContent = won(Purse.get()); }
   function openPanel(html) { el.panelIn.innerHTML = html; el.panel.hidden = false; if (window.SFX) SFX.bubble(); }
-  function closePanel() { el.panel.hidden = true; if (state.mode === 'pick') idle(); else showMoney(); }
+  function closePanel() { el.panel.hidden = true; refresh(); }
+  // 돈이 바뀌었을 수 있을 때 — 지을 것 카드의 흐림(poor)까지 다시
+  function refresh() { if (state.mode === 'idle') shopScroll = el.bar.scrollLeft; if (state.mode === 'idle' || state.mode === 'pick') idle(); else showMoney(); }
   // 은행 = 통장 — 언제든 넣고 꺼내는 진짜 은행처럼 (2026-12-29 사용자: 지을 것을 정해 놓고 모으는 '목표 저금통' 대신 — 되살리지 마세요).
   // 저금이 '없어지는 것' 이 아니라 은행으로 옮겨 간 것임이 보이게, 동전이 날아가고 통장에 한 줄씩 적히며 도장이 쾅
   var BOOK = '<span class="vil-book"><img src="village/book.webp" alt=""><img class="face" src="art/dani.webp" alt=""></span>';
@@ -862,7 +864,7 @@
     openShop(1800);
   });
   window.addEventListener('pagehide', function () { save(); if (window.TTS) TTS.cancel(); });
-  window.addEventListener('pageshow', showMoney);
+  window.addEventListener('pageshow', refresh);
 
   var last = 0;
   function frame(now) {
