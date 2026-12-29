@@ -7195,26 +7195,10 @@ a.town-link { text-decoration: none; }
 .vil-row button.soft { background: #fff0f4; color: #5a4636; box-shadow: 0 3px 0 #ffd9e2; }
 .vil-row button.go { flex: none; width: 240px; margin: 0 auto; font-size: 23px; }
 /* 목표 저금통 — 흐린 그림 위에 색 그림을 아래부터 */
-.vil-fill { position: relative; display: inline-block; }
-.vil-fill img { display: block; }
-.vil-fill .off { filter: grayscale(1); opacity: 0.32; }
-.vil-fill .full { position: absolute; left: 0; top: 0; transition: clip-path 0.9s ease, -webkit-clip-path 0.9s ease; }
-.vil-dream { display: flex; align-items: flex-end; justify-content: center; gap: 10px; min-height: 170px; margin: 4px 60px 6px; }
-.vil-dream .vil-fill img { max-height: 170px; max-width: 210px; }
-.vil-dream .vil-hop { height: 130px; width: auto; animation: vil-hop 0.7s ease-in-out infinite alternate; }
-@media (max-width: 600px) { .vil-dream.done { margin: 4px 0 6px 58px; } .vil-dream.done .vil-fill img { max-width: 150px; max-height: 140px; } .vil-dream.done .vil-hop { height: 104px; } }
-@keyframes vil-hop { from { transform: translateY(0); } to { transform: translateY(-22px); } }
-.vil-card-big .vil-ask { margin: 10px 56px 18px; }
-.vil-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.vil-goals button { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 3px solid #e8e3da; border-radius: 18px; background: #fff; font-family: "Jua", sans-serif; font-size: 18px; line-height: 1.2; color: #5a4636; cursor: pointer; }
-.vil-goals button.on { border-color: #ff8fab; background: #fff0f4; }
-.vil-goals img { width: 100%; height: 76px; object-fit: contain; }
-.vil-goals small { font-size: 15px; color: #b0653f; }
 .vil-goal { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; padding: 6px; border: 2px solid #ffd9e2; border-radius: 20px; background: #fff; cursor: pointer; }
 .vil-goal[hidden] { display: none; }
 .vil-goal img { max-width: 60px; max-height: 60px; }
-.vil-goal.done { border-color: #ff8fab; animation: bg-hint 1.2s ease-in-out infinite; }
-@media (max-height: 500px) { .vil-dream { min-height: 90px; } .vil-dream .vil-fill img { max-height: 90px; } .vil-dream .vil-hop { height: 76px; } .vil-row button { height: 52px; } .vil-goals { grid-template-columns: repeat(5, minmax(0, 1fr)); } .vil-goals img { height: 48px; } .vil-goal { width: 60px; height: 60px; } .vil-goal img { max-width: 46px; max-height: 46px; } }
+@media (max-height: 500px) { .vil-row button { height: 52px; } }
 .vil-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; width: 220px; height: 64px; border-radius: 18px; background: #ff8fab; box-shadow: 0 4px 0 #ee7391; color: #fff; font-size: 22px; text-decoration: none; }
 .vil-go img { width: 40px; height: 40px; object-fit: contain; }
 .home-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -7325,3 +7309,47 @@ a.town-link { text-decoration: none; }
 /* 카페 (js/cafe.js) — 꾹 누르는 음료 단추: 길게 눌러도 글자 고르기·메뉴가 안 뜨게 */
 .cf-tool { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 @media (max-width: 600px) and (min-height: 501px) { .ic-tabs { gap: 6px; } .ic-tabs button { flex: none; width: 48px; height: 48px; } .ic-tabs button.gap { margin-left: 8px; } .ic-tabs img { width: 32px; height: 32px; } }
+
+/* 다니 통장 (js/village.js) */
+.vil-book { position: relative; display: inline-block; line-height: 0; }
+.vil-book > img:first-child { height: 100%; width: auto; }
+.vil-book .face { position: absolute; left: 20%; top: 14.5%; width: 62%; height: 49%; object-fit: cover; object-position: 50% 10%; border-radius: 50%; }
+.vil-goal .vil-book { height: 60px; }
+.vil-newbook .vil-book b { position: absolute; left: 18%; right: 11%; top: 71%; height: 12%; display: flex; align-items: center; justify-content: center; font-weight: 400; font-size: 19px; line-height: 1; color: #6b4526; }
+.vil-newbook .vil-book { height: 230px; margin-top: 10px; animation: vil-give 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes vil-give { from { transform: translateY(-60px) scale(0.4) rotate(-14deg); opacity: 0; } }
+#panelIn { overflow-x: hidden; overflow-x: clip; }
+.vil-bank h3 { margin: 10px 56px 14px; }
+.vil-two > div > img { width: 72px; height: 66px; object-fit: contain; }
+.vil-two .vil-book { height: 66px; }
+.vil-two small { margin-top: 2px; }
+.vil-two .got > :first-child { animation: vil-got 0.4s ease; }
+@keyframes vil-got { 40% { transform: scale(1.25); } }
+.vil-bank p { word-break: keep-all; font-size: 17px; }
+.vil-log { position: relative; height: 176px; overflow-y: auto; overflow-x: hidden; border: 2px solid #e8e3da; border-radius: 16px; background: #fff; }
+.vil-line { display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 57px; padding: 4px 14px; font-size: 19px; text-align: left; }
+.vil-line + .vil-line { border-top: 1.5px dashed #e8e3da; }
+.vil-line small { flex: none; width: 44px; font-size: 15px; color: #8a7466; }
+.vil-line img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.vil-line span { flex: 1; white-space: nowrap; }
+.vil-line b { flex: none; font-weight: 400; font-size: 21px; color: #26905a; }
+.vil-line.out b { color: #cf6a14; }
+.vil-line.int { background: #fff9e3; }
+.vil-line.int b { color: #b07800; }
+.vil-log.fresh .vil-line:first-child { opacity: 0.12; transition: opacity 0.25s; }
+.vil-log.stamped .vil-line:first-child { opacity: 1; }
+.vil-log .seal { position: absolute; left: 50%; top: 3px; width: 40px; height: 40px; margin: 5px 0 0 6px; opacity: 0; transform: scale(2.4) rotate(-14deg); }
+.vil-log.stamped .seal { opacity: 0.9; transform: rotate(-14deg); transition: transform 0.26s cubic-bezier(0.6, 0, 1, 0.6), opacity 0.1s; }
+.vil-flycoin { position: fixed; z-index: 70; width: 32px; height: 32px; pointer-events: none; transition: transform 0.6s ease-in-out; }
+@media (max-height: 500px) {
+  .vil-newbook .vil-book { height: 130px; }
+  .vil-newbook .vil-book b { font-size: 12px; }
+  .vil-card-big:has(.vil-bank) { width: min(740px, 100%); }
+  .vil-bank { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
+  .vil-bank h3 { margin: 0 0 10px 40px; }
+}
+@media (max-width: 600px) and (min-height: 501px) {
+  .ic-tool.cf-tool { width: calc((100% - 24px) / 5); padding: 2px 0; font-size: 13px; }
+  .ic-tool.cf-tool img { width: 40px; height: 40px; }
+  .ic-tool.cf-tool span { white-space: normal; word-break: keep-all; line-height: 1.05; letter-spacing: -0.3px; }
+}

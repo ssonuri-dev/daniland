@@ -4,6 +4,8 @@
  * 가게 놀이(붕어빵 · 아이스크림 · 카페)에서 번 돈이 모두 이 지갑 하나에 모이고, 다니 마을(village.js)에서 씁니다.
  *   Purse.get() · set(n) · add(n) · spend(n) → 모자라면 false
  *   Purse.bank() · put(n) · take(n) — 은행에 맡기고 찾기 (수수료·손해 없음)
+ *   Purse.log() — 통장 [[날짜, 'in'|'out'|'int', 돈], …] 새것이 앞, 60줄까지 · newBook() — 통장을 처음 받는 것이면 true
+ *       (2026-12-29 사용자: 다은이가 저금을 돈이 없어지는 것으로 느낌 — 돈이 어디로 갔는지 한 줄씩 보여 줌. 은행 돈이 바뀌면 꼭 note 로 적을 것)
  *   Purse.dayDone() — 가게 하루가 끝날 때마다 불러 주면 맡긴 돈의 1할이 이자로 붙음(100원 단위, 한 번에 500원까지)
  *   Purse.interest() — 지난번에 은행을 본 뒤로 붙은 이자 (읽으면 0 이 됨)
  *   Purse.bind(obj) — obj.money 를 지갑으로 이어 줌 (가게 화면 코드는 예전처럼 shopData.money 를 쓰면 됨)
@@ -30,10 +32,15 @@
   // 다른 화면(탭)에서 바뀌었을 수 있으니 늘 새로 읽음. 저장이 막힌 기기에서는 mem 으로만 돎
   function load() {
     var v = mem || read(KEY) || {};
-    return { money: num(v.money), bank: num(v.bank), interest: num(v.interest) };
+    return { money: num(v.money), bank: num(v.bank), interest: num(v.interest), book: !!v.book, log: Array.isArray(v.log) ? v.log : [] };
   }
   function write(v) {
     try { localStorage.setItem(KEY, JSON.stringify(v)); mem = null; } catch (e) { mem = v; }
+  }
+
+  function note(v, k, n) {
+    var t = new Date();
+    if (n > 0) { v.log.unshift([(t.getMonth() + 1) + '/' + t.getDate(), k, n]); v.log = v.log.slice(0, 60); }
   }
 
   /* ---------- 지갑 펼치기 ---------- */
@@ -66,12 +73,19 @@
     add: function (n) { var v = load(); v.money = num(v.money + n); write(v); },
     spend: function (n) { var v = load(); if (v.money < n) return false; v.money -= n; write(v); return true; },
     bank: function () { return load().bank; },
-    put: function (n) { var v = load(); n = Math.min(num(n), v.money); v.money -= n; v.bank = num(v.bank + n); write(v); return n; },
-    take: function (n) { var v = load(); n = Math.min(num(n), v.bank); v.bank -= n; v.money = num(v.money + n); write(v); return n; },
+    put: function (n) { var v = load(); n = Math.min(num(n), v.money); v.money -= n; v.bank = num(v.bank + n); note(v, 'in', n); write(v); return n; },
+    take: function (n) { var v = load(); n = Math.min(num(n), v.bank); v.bank -= n; v.money = num(v.money + n); note(v, 'out', n); write(v); return n; },
+    log: function () { return load().log; },
+    newBook: function () {
+      var v = load();
+      if (v.book) return false;
+      v.book = true; if (!v.log.length) note(v, 'in', v.bank);   // 통장이 생기기 전에 맡긴 돈
+      write(v); return true;
+    },
     dayDone: function () {
       var v = load(), i = Math.min(500, Math.floor(v.bank * 0.1 / 100) * 100);
       if (!i) return;
-      v.bank = num(v.bank + i); v.interest += i; write(v);
+      v.bank = num(v.bank + i); v.interest += i; note(v, 'int', i); write(v);
     },
     interest: function () { var v = load(), i = v.interest; if (i) { v.interest = 0; write(v); } return i; },
     bind: function (obj) {

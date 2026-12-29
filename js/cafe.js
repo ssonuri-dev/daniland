@@ -4,7 +4,7 @@
  * 아이스크림 가게와 같은 짜임(캔버스 한 장 + 아래 고르는 단추 + 하루 끝 가게 꾸리기)에 놀이 둘:
  *   · 손님 받기 — 컵 → 얼음 톡톡 → 음료를 꾹 눌러 따르기 → 위에 올리기 → 빨대. 하루 여섯 명, 번 돈으로 새 음료.
  *     ⚠️ 시간 제한이 없습니다(다은이가 손이 느림) — 기다림 막대·떠나는 손님을 넣지 마세요. 따르기는 선까지 차면 저절로 멈춥니다(넘치지 않음).
- *     다른 것을 누르면 맞는 단추가 반짝일 뿐입니다(벌 없음).
+ *     손님은 음료마다 어울리는 컵·얼음·토핑만 주문합니다(DRINKS). 다른 것을 누르면 맞는 단추가 반짝일 뿐입니다(벌 없음).
  *   · 마음대로 만들기 — 음료를 섞으면 색도 섞임(colorOf). 다니나 컵을 누르면 위에 올린 것부터 냠냠, 그다음 쭉 마심.
  * 마을(village.js)에 이웃이 셋이 되면 카페 건물이 생기고, 그때부터 놀이 목록에도 카드가 보입니다(data.js 의 town: 'cafe').
  *
@@ -21,21 +21,27 @@
 
   var CUPS = [{ id: 'c-tall', name: '긴 컵' }, { id: 'c-round', name: '둥근 컵' }, { id: 'c-mug', name: '손잡이 컵' }];
   var ICE = [{ id: 'ice', name: '얼음', pic: 'bucket' }];
-  // c: 음료 색 · hot: 얼음·빨대 없이 손잡이 컵에 · buy: 처음엔 없고 이 값에 삼
+  // 손님은 진짜 카페에서 볼 법한 것만 주문함 (2026-12-29 사용자: 수박 주스에 생크림은 이상함) — 음료마다 어울리는 것을 적음.
+  // c: 음료 색 · cups: 담는 컵 · ice: [적게, 많이] · tops: 어울리는 토핑 · hot: 따뜻한 것(손잡이 컵, 얼음·빨대 없음 — 'both' 는 반반)
+  // adult: 어른 손님만 주문 · buy: 처음엔 없고 이 값에 삼. 마음대로 만들기에서는 무엇이든 섞고 올릴 수 있음
+  var ANY = ['c-tall', 'c-round'];
   var DRINKS = [
-    { id: 'd-berry', name: '딸기 우유', c: [250, 172, 190] },
-    { id: 'd-choco', name: '초코 우유', c: [186, 128, 98] },
-    { id: 'd-orange', name: '오렌지 주스', c: [255, 164, 32] },
-    { id: 'd-lemon', name: '레모네이드', c: [253, 230, 124] },
-    { id: 'd-cocoa', name: '코코아', c: [138, 82, 58], hot: true, buy: 600 },
-    { id: 'd-melon', name: '수박 주스', c: [240, 82, 76], buy: 700 },
-    { id: 'd-soda', name: '소다', c: [84, 186, 246], buy: 800 },
-    { id: 'd-boba', name: '버블티', c: [226, 186, 150], buy: 1000 }
+    { id: 'd-coffee', name: '커피', c: [96, 56, 38], cups: ANY, ice: [2, 3], tops: ['t-cream'], hot: 'both', adult: true },
+    { id: 'd-berry', name: '딸기 우유', c: [250, 172, 190], cups: ANY, ice: [0, 2], tops: ['t-cream', 't-cherry'] },
+    { id: 'd-choco', name: '초코 우유', c: [186, 128, 98], cups: ANY, ice: [0, 2], tops: ['t-cream', 't-marsh'] },
+    { id: 'd-orange', name: '오렌지 주스', c: [255, 164, 32], cups: ANY, ice: [1, 3], tops: ['t-slice'] },
+    { id: 'd-lemon', name: '레모네이드', c: [253, 230, 124], cups: ANY, ice: [2, 3], tops: ['t-lemon'] },
+    { id: 'd-latte', name: '카페라떼', c: [196, 148, 112], cups: ANY, ice: [2, 3], tops: ['t-cream'], hot: 'both', adult: true, buy: 500 },
+    { id: 'd-cocoa', name: '코코아', c: [138, 82, 58], tops: ['t-cream', 't-marsh'], hot: true, buy: 600 },
+    { id: 'd-melon', name: '수박 주스', c: [240, 82, 76], cups: ANY, ice: [1, 3], tops: [], buy: 700 },
+    { id: 'd-soda', name: '소다', c: [84, 186, 246], cups: ANY, ice: [2, 3], tops: ['t-cherry', 't-lemon'], buy: 800 },
+    { id: 'd-boba', name: '버블티', c: [226, 186, 150], cups: ['c-tall'], ice: [1, 2], tops: [], buy: 1000 }
   ];
   var TOPS = [
     { id: 't-cream', name: '생크림' },
     { id: 't-cherry', name: '체리' },
-    { id: 't-slice', name: '과일 조각' },
+    { id: 't-slice', name: '오렌지 조각' },
+    { id: 't-lemon', name: '레몬 조각' },
     { id: 't-marsh', name: '마시멜로' }
   ];
   var STRAW = [{ id: 'straw', name: '빨대' }];
@@ -114,7 +120,7 @@
     el.start.hidden = true; el.end.hidden = true;
     state.act = act;
     state.made = blank(); state.guest = null; state.coins = []; stopPour();
-    state.served = 0; state.stars = 0; state.earned = 0; state.nextAt = state.t + 0.6;
+    state.served = 0; state.shownNew = false; state.stars = 0; state.earned = 0; state.nextAt = state.t + 0.6;
     state.hint = false; state.touchAt = state.t; state.say = '';
     el.moneyBox.style.visibility = act === 'free' ? 'hidden' : '';
     el.bar.parentNode.style.visibility = act === 'free' ? 'hidden' : '';
@@ -148,8 +154,8 @@
   }
   // 가장 많은 묶음(음료)에 맞춰 높이를 잡아 둠 — 묶음이 바뀌어도 그림 칸 크기가 그대로
   function toolsHeight() {
-    var n = open('drink').length, phone = (window.innerWidth || 800) <= 600;
-    var cols = phone ? 4 : 8, rows = Math.ceil(n / cols);
+    var n = Math.max(open('drink').length, TOPS.length), phone = (window.innerWidth || 800) <= 600;
+    var cols = phone ? 5 : 8, rows = Math.ceil(n / cols);
     return rows * (phone ? 78 : 88) + (rows - 1) * (phone ? 6 : 8);
   }
   function buildTabs() {
@@ -285,25 +291,29 @@
   /* ---------- 손님 ---------- */
 
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function makeOrder() {
-    var day = shopData.day, d = pick(open('drink')), list = TOPS.slice(), want, o = blank();
-    if (shopData.own.length && state.served === 0) d = ITEM[shopData.own[shopData.own.length - 1]];   // 새로 산 것이 바로 나오게
-    else if (state.lastDrink === d.id) d = pick(open('drink'));
+  function makeOrder(who) {
+    var day = shopData.day, o = blank(), want, list, d, hot;
+    var can = open('drink').filter(function (x) { return !(x.adult && who.kid); }), rest = can.filter(function (x) { return x.id !== state.lastDrink; });
+    var fresh = shopData.own.length && !state.shownNew ? ITEM[shopData.own[shopData.own.length - 1]] : null;   // 새로 산 것은 그날 첫 번째로 마실 만한 손님이 주문
+    d = fresh && can.indexOf(fresh) >= 0 ? fresh : pick(rest);
+    if (d === fresh) state.shownNew = true;
     state.lastDrink = d.id;
-    o.drink = d.id; o.mix[d.id] = 1; o.level = 1;
-    o.cup = d.hot ? 'c-mug' : pick(CUPS).id;
-    o.ice = d.hot ? 0 : Math.floor(Math.random() * 3) + (state.served % 2);   // 0~3개
-    o.straw = !d.hot;
-    want = Math.floor(Math.random() * (day >= 3 ? 3 : 2));
-    if (state.served < 2) want = Math.max(want, 1);
-    while (o.tops.length < want) o.tops.push(list.splice(Math.floor(Math.random() * list.length), 1)[0].id);
+    hot = d.hot === true || d.hot === 'both' && Math.random() < 0.5;
+    o.drink = d.id; o.mix[d.id] = 1; o.level = 1; o.hot = hot;
+    o.cup = hot ? 'c-mug' : pick(d.cups);
+    o.ice = hot ? 0 : d.ice[0] + Math.floor(Math.random() * (d.ice[1] - d.ice[0] + 1));
+    o.straw = !hot;
+    list = d.tops.slice();
+    want = Math.min(list.length, Math.floor(Math.random() * (day >= 3 ? 3 : 2)));
+    if (state.served < 2) want = Math.min(list.length, Math.max(want, 1));
+    while (o.tops.length < want) o.tops.push(list.splice(Math.floor(Math.random() * list.length), 1)[0]);
     return o;
   }
   function spawn() {
     var who = pick(GUESTS);
     if (state.last === who) who = GUESTS[(GUESTS.indexOf(who) + 1) % GUESTS.length];
     state.last = who;
-    state.guest = { g: who, order: makeOrder(), x: state.W * 1.2, leaving: false, missed: false, enterAt: state.t };
+    state.guest = { g: who, order: makeOrder(who), x: state.W * 1.2, leaving: false, missed: false, enterAt: state.t };
     state.made = blank();
     state.hint = shopData.day === 1 && state.served === 0;   // 맨 처음 손님은 무엇을 누를지 보여 줌
     state.touchAt = state.t;
@@ -311,7 +321,7 @@
     readOrder();
   }
   function readOrder() {
-    var o = state.guest.order, a = [ITEM[o.drink].name];
+    var o = state.guest.order, a = [(ITEM[o.drink].hot === 'both' ? (o.hot ? '따뜻한 ' : '아이스 ') : '') + ITEM[o.drink].name];
     if (o.ice) a.push('얼음 ' + COUNT[o.ice] + ' 개');
     voice(a.concat(o.tops.map(function (id) { return ITEM[id].name; })).join(', ') + ' 주세요!');
   }
@@ -468,7 +478,7 @@
   function heightOf(m) {
     function on(id) { return m.tops.indexOf(id) >= 0; }
     var wide = m.cup === 'c-tall' ? 0.75 : 1;
-    return 1 + Math.max(0.02, m.straw ? (on('t-cream') ? 0.3 + 0.34 * wide : 0.32) : 0, on('t-slice') ? 0.2 : 0, on('t-cream') ? 0.32 * wide : 0, on('t-cherry') ? (on('t-cream') ? 0.62 : 0.16) * wide : 0, on('t-marsh') && on('t-cream') ? 0.45 * wide : 0);
+    return 1 + Math.max(0.02, m.straw ? (on('t-cream') ? 0.3 + 0.34 * wide : 0.32) : 0, on('t-slice') || on('t-lemon') ? 0.2 : 0, on('t-cream') ? 0.32 * wide : 0, on('t-cherry') ? (on('t-cream') ? 0.62 : 0.16) * wide : 0, on('t-marsh') && on('t-cream') ? 0.45 * wide : 0);
   }
 
   // x 는 컵 몸통 가운데(손잡이 빼고), t: 지금 시각 (없으면 움직임 없이)
@@ -556,8 +566,10 @@
     if (on('t-cream')) top -= pic('t-cream', x, Y + ry, w * 1.02, 0, 't-cream', true) * 0.72;
     if (marsh) pic('t-marsh', x - (cherry ? w * 0.13 : 0), top + ch * 0.05, w * 0.6, 0, 't-marsh', true);
     if (cherry) pic('t-cherry', x + w * (marsh ? 0.25 : -0.05), top + ch * 0.05, w * 0.3, 0, 't-cherry', true);
-    if (on('t-slice')) pic('t-slice', side(0, 1) + rimW * 0.04, T + ch * (I.rim + 0.01), Math.min(rimW * 0.5, ch * 0.38), -0.25, 't-slice');
-    if (share(m, 'd-cocoa') > 0.4 && t != null) for (i = 0; i < 3; i++) {   // 김
+    [['t-slice', side(0, 1) + rimW * 0.04, -0.25], ['t-lemon', on('t-slice') ? side(0, 2) - rimW * 0.04 : side(0, 1) + rimW * 0.04, on('t-slice') ? 0.25 : -0.25]].forEach(function (a) {
+      if (on(a[0])) pic(a[0], a[1], T + ch * (I.rim + 0.01), Math.min(rimW * 0.5, ch * 0.38), a[2], a[0]);
+    });
+    if (!m.ice && share(m, 'd-cocoa') + share(m, 'd-coffee') + share(m, 'd-latte') > 0.4 && t != null) for (i = 0; i < 3; i++) {   // 김
       var k = (t * 0.4 + i / 3) % 1, gx = x + (i - 1) * w * 0.25 + Math.sin(t * 1.5 + i * 2) * w * 0.06, gy = Math.min(top, T) - k * ch * 0.35, rr = ch * (0.05 + 0.05 * k);
       var st = c.createRadialGradient(gx, gy, 0, gx, gy, rr);
       st.addColorStop(0, 'rgba(255,255,255,' + (0.6 * Math.sin(k * 3.14)).toFixed(2) + ')'); st.addColorStop(1, 'rgba(255,255,255,0)');
@@ -646,7 +658,7 @@
     roundRect(b.x, b.y, b.w, b.h, 22); ctx.fill(); ctx.stroke();
     ctx.fillRect(b.x - 2, my - 9, 6, 22);
     var room = b.h - 22 - (ih ? ih + 6 : 0), H1 = heightOf(o), ch = Math.min(room / H1, b.w * 0.84), top = b.y + 11 + (room - ch * H1) / 2;
-    drawDrink(ctx, o, b.x + b.w * (o.cup === 'c-mug' ? 0.44 : 0.5), top + ch * H1, ch, null);
+    drawDrink(ctx, o, b.x + b.w * (o.cup === 'c-mug' ? 0.44 : 0.5), top + ch * H1, ch, state.t);
     if (ready(im)) for (var i = 0; i < o.ice; i++) {
       ctx.globalAlpha = i < state.made.ice ? 0.35 : 1;   // 넣은 만큼 흐려짐
       ctx.drawImage(im, b.x + b.w / 2 + (i - o.ice / 2) * (ih + 6) + 3, b.y + b.h - ih - 9, ih, ih * im.naturalHeight / im.naturalWidth);

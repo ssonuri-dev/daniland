@@ -6,12 +6,12 @@
  *   · 이웃이 셋이 되면 카페(cafe.html)가 생김 — 놀이 목록의 카페 카드도 그때부터 보임(data.js 의 town, catalog.js).
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
- *   · 은행 = 목표 저금통(2026-12-29) — 갖고 싶은 건물(GOALS)을 고르면 저금할수록 그림이 아래부터 색으로 차고, 다 모이면 '지으러 가기'(놓는 순간 은행 돈으로 냄).
- *     마을 왼쪽 위의 작은 그림(goalBtn)으로도 열림. 돈은 언제든 꺼내고 목표도 언제든 바꿈. 이자는 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
+ *   · 은행 = 통장. 처음 가면 통장을 받고(Purse.newBook), 넣고 꺼낸 것과 이자가 한 줄씩 적힘. 마을 왼쪽 위 통장으로도 열림(#goalBtn).
+ *     이자는 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
  *
  * 마을 땅은 배경 그림(village/bg.webp 1536×1024) 를 두 장 이은 좌표입니다(둘째 장은 좌우로 뒤집어 이음새가 안 보임). 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 32칸(COL).
  *   맨 뒷줄은 아파트만 — 높이 올려도 다른 집을 가리지 않게. 하늘이 모자라면 그림 맨 위 하늘색에서 이어지는 색을 위로 칠합니다.
- * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬], …], paid 낸 돈 }], gift, night, goal: 저금통에서 고른 종류 }
+ * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬], …], paid 낸 돈 }], gift, night }
  * 그림은 Codex(village/). *-lit.webp 는 유리창만 노랗게 뽑은 것(밤).
  * ========================================================================= */
 
@@ -47,7 +47,6 @@
     cafe:     { name: '카페',       w: 2, px: 160, fixed: true, go: 'cafe.html' }
   };
   var SHOP = ['apt', 'house', 'mushroom', 'big', 'castle', 'tree', 'flower', 'cherry', 'fir', 'bench', 'lamp', 'mailbox', 'snowman', 'play', 'fountain', 'pond', 'carousel', 'school'];
-  var GOALS = ['house', 'mushroom', 'big', 'apt', 'fountain', 'play', 'school', 'carousel', 'castle'];   // 저금통에서 고르는 것
   var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
   // 이웃 — 발끝·머리끝은 그림 높이 비율
   var PEOPLE = [
@@ -79,10 +78,10 @@
 
   var town = load();
   function load() {
-    var d = { items: [], gift: false, night: false, goal: null }, v = null;
+    var d = { items: [], gift: false, night: false }, v = null;
     try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* 무시 */ }
     if (v && Array.isArray(v.items)) {
-      d.gift = !!v.gift; d.night = !!v.night; d.goal = GOALS.indexOf(v.goal) >= 0 ? v.goal : null;
+      d.gift = !!v.gift; d.night = !!v.night;
       d.items = v.items.filter(function (o) { return o && KIND[o.k] && ROWS[o.r] && o.c >= 0 && o.c + KIND[o.k].w <= COLS; });
     }
     [['bank', 1, 6], ['bungeo', 2, 4], ['ice', 2, 10]].forEach(function (s) {   // 처음부터 있는 것
@@ -161,7 +160,7 @@
 
   var shopScroll = 0;
   function idle(q) {
-    state.mode = 'idle'; state.fromBank = false; state.item = null; state.kind = null; state.spots = [];
+    state.mode = 'idle'; state.item = null; state.kind = null; state.spots = [];
     el.bar.innerHTML = ''; el.bar.className = 'vil-bar';
     var money = Purse.get();
     SHOP.forEach(function (k) { card(pic(k), KIND[k].name, won(KIND[k].cost), function () { want(k); }, money < KIND[k].cost ? 'poor' : ''); });
@@ -169,9 +168,14 @@
     quest(q || '무엇을 지을까요?');
     showMoney();
   }
-  function poor() {
+  function poor(cost) {
     if (window.SFX) SFX.creak();
     talk('돈이 모자라요!');
+    if (cost && Purse.get() + Purse.bank() >= cost) {   // 은행에 맡긴 돈까지 하면 됨
+      var k = town.items.filter(function (o) { return o.k === 'bank'; })[0];
+      quest('은행에서 꺼낼 수 있어요'); k.glowAt = state.t;
+      return look(cx(k), ROWS[k.r] - 60);
+    }
     quest('가게에서 돈을 벌어요');
     var b = town.items.filter(function (o) { return KIND[o.k].go; });
     b.forEach(function (o) { o.glowAt = state.t; });
@@ -179,11 +183,11 @@
   }
   function want(k) {
     shopScroll = el.bar.scrollLeft;
-    if (Purse.get() < KIND[k].cost) return poor();
+    if (Purse.get() < KIND[k].cost) return poor(KIND[k].cost);
     startPlace(k, null);
   }
   function startPlace(k, item) {
-    state.mode = 'place'; state.fromBank = false; state.kind = k; state.item = item; state.spots = findSpots(k, item);
+    state.mode = 'place'; state.kind = k; state.item = item; state.spots = findSpots(k, item);
     el.bar.innerHTML = ''; el.bar.className = 'vil-bar few';
     if (!state.spots.length) { idle('자리가 없어요'); return; }
     card(pic(k), KIND[k].name, '', function () {}, 'on');
@@ -225,7 +229,6 @@
       puff(cx(o), ROWS[o.r], 4); if (window.SFX) SFX.thud();
       return idle();
     }
-    if (state.fromBank) { Purse.take(KIND[k].cost); town.goal = null; showGoal(); }
     if (!Purse.spend(KIND[k].cost)) return poor();
     o = { k: k, r: p.r, c: p.c, paid: KIND[k].cost };
     if (k === 'apt') o.f = [];
@@ -259,7 +262,7 @@
 
   function addFloor(o) {
     if (state.rise) return;
-    if (!Purse.spend(FLOOR_COST)) return poor();
+    if (!Purse.spend(FLOOR_COST)) return poor(FLOOR_COST);
     o.paid += FLOOR_COST;
     o.f.push([1 + (o.f.length % 3)]); save();
     state.rise = { o: o, t: state.t };
@@ -327,24 +330,27 @@
   function showMoney() { el.money.textContent = won(Purse.get()); }
   function openPanel(html) { el.panelIn.innerHTML = html; el.panel.hidden = false; if (window.SFX) SFX.bubble(); }
   function closePanel() { el.panel.hidden = true; if (state.mode === 'pick') idle(); else showMoney(); }
-  // 목표 저금통 — 갖고 싶은 건물을 하나 고르고, 저금할수록 그 그림이 아래부터 색으로 차오름
-  var bankAct = '', shownP = 0;
-  function goalP() { return town.goal ? Math.min(1, Purse.bank() / KIND[town.goal].cost) : 0; }
-  function fillArt(k, p) { return '<img class="off" src="' + pic(k) + '" alt=""><img class="full" src="' + pic(k) + '" alt="" style="' + clip(p) + '">'; }
-  function clip(p) { var v = 'inset(' + ((1 - p) * 100).toFixed(1) + '% 0 0 0)'; return '-webkit-clip-path:' + v + ';clip-path:' + v; }
-  function showGoal() {
-    var k = town.goal;
-    el.goal.innerHTML = k ? '<span class="vil-fill">' + fillArt(k, goalP()) + '</span>' : '<img src="village/piggy.webp" alt="">';
-    el.goal.setAttribute('aria-label', k ? '저금통, ' + KIND[k].name : '저금통');
-    el.goal.classList.toggle('done', goalP() >= 1);
+  // 은행 = 통장 — 언제든 넣고 꺼내는 진짜 은행처럼 (2026-12-29 사용자: 지을 것을 정해 놓고 모으는 '목표 저금통' 대신 — 되살리지 마세요).
+  // 저금이 '없어지는 것' 이 아니라 은행으로 옮겨 간 것임이 보이게, 동전이 날아가고 통장에 한 줄씩 적히며 도장이 쾅
+  var BOOK = '<span class="vil-book"><img src="village/book.webp" alt=""><img class="face" src="art/dani.webp" alt=""></span>';
+  var LOG = { 'in': ['저금', 'piggy', '+'], out: ['꺼냄', 'wallet', '-'], 'int': ['이자', 'coins', '+'] };
+  var bankAct = '';
+  function logRow(r) {
+    var L = LOG[r[1]] || LOG.out;
+    return '<div class="vil-line ' + r[1] + '"><small>' + r[0] + '</small><img src="village/' + L[1] + '.webp" alt=""><span>' + L[0] + '</span><b>' + L[2] + won(r[2]) + '</b></div>';
   }
   function openBank() {
+    bankAct = '';
+    if (Purse.newBook()) {
+      openPanel('<div class="vil-newbook">' + BOOK.replace('</span>', '<b>다니 통장</b></span>') + '</div><h3>통장이 생겼어요!</h3><p>은행이 돈을 지켜 줘요.</p><div class="vil-row" id="goRow"></div>');
+      btn('goRow', '통장 보기', function () { drawBank(''); }, 'go');
+      if (window.SFX) SFX.finish();
+      return voice('통장이 생겼어요! 은행이 돈을 지켜 줘요.');
+    }
     var i = Purse.interest();
     if (i && window.SFX) SFX.finish();
-    bankAct = ''; shownP = 0;
-    if (!town.goal) return drawGoals();
     drawBank(i ? '이자 ' + won(i) + '이 붙었어요!' : '');
-    if (i) voice('이자가 붙었어요!'); else if (goalP() >= 1) voice('다 모았어요!');
+    if (i) voice('이자가 붙었어요!');
   }
   function btn(box, html, fn, cls, off) {
     var b = document.createElement('button');
@@ -352,44 +358,48 @@
     b.addEventListener('click', fn);
     $(box).appendChild(b);
   }
-  function drawGoals() {
-    openPanel('<h3 class="vil-ask">무엇을 갖고 싶어요?</h3><div class="vil-goals" id="goals"></div>');
-    GOALS.forEach(function (k) {
-      btn('goals', '<img src="' + pic(k) + '" alt=""><span>' + KIND[k].name + '</span><small>' + won(KIND[k].cost) + '</small>', function () {
-        town.goal = k; save(); showGoal(); bankAct = ''; shownP = 0;
-        drawBank(''); voice(goalP() >= 1 ? '다 모았어요!' : KIND[k].name);
-      }, k === town.goal ? 'on' : '');
-    });
-  }
-  function drawBank(msg) {
-    var have = Purse.get(), kept = Purse.bank(), k = town.goal, p = goalP(), full = p >= 1;
-    openPanel('<div class="vil-dream' + (full ? ' done' : '') + '"><span class="vil-fill">' + fillArt(k, shownP) + '</span>' + (full ? '<img class="vil-hop" src="journey/dani-jump.webp" alt="">' : '') + '</div>' +
-      '<h3>' + (full ? '다 모았어요!' : KIND[k].name + '까지 ' + won(KIND[k].cost - kept) + ' 남았어요') + '</h3>' + (msg ? '<p>' + msg + '</p>' : '') +
-      '<div class="vil-two"><div><small>지갑</small><b>' + won(have) + '</b></div><div><small>은행</small><b>' + won(kept) + '</b></div></div>' +
-      '<div class="vil-row" id="goRow"></div><div class="vil-row" id="actRow"></div><div class="vil-row" id="sumRow"></div>');
-    if (full) btn('goRow', '지으러 가기', goBuild, 'go');
+  function drawBank(msg, act, was) {   // act: 방금 한 것(put·take) · was: 그 전의 [지갑, 은행]
+    var have = Purse.get(), kept = Purse.bank(), rows = Purse.log().map(logRow).join('');
+    for (var i = Purse.log().length; i < 3; i++) rows += '<div class="vil-line"></div>';
+    openPanel('<div class="vil-bank"><div><h3>다니 통장</h3>' +
+      '<div class="vil-two"><div id="haveBox"><img src="village/wallet.webp" alt=""><small>지갑</small><b>' + won(have) + '</b></div><div id="keptBox">' + BOOK + '<small>은행</small><b>' + won(kept) + '</b></div></div>' +
+      (msg ? '<p>' + msg + '</p>' : '') + '</div><div>' +
+      '<div class="vil-log' + (act ? ' fresh' : '') + '" id="lineBox">' + rows + (act ? '<img class="seal" src="village/seal.webp" alt="">' : '') + '</div>' +
+      '<div class="vil-row" id="actRow"></div><div class="vil-row" id="sumRow"></div></div></div>');
     [['put', '저금하기'], ['take', '꺼내기']].forEach(function (a) {
-      btn('actRow', a[1], function () { bankAct = a[0]; if (window.SFX) SFX.tap(); drawBank(msg); }, bankAct === a[0] ? '' : 'soft');
+      btn('actRow', a[1], function () { bankAct = a[0]; if (window.SFX) SFX.tap(); drawBank(''); }, bankAct === a[0] ? '' : 'soft');
     });
-    btn('actRow', '바꾸기', drawGoals, 'soft');
     if (bankAct) [1000, 5000, 0].forEach(function (n) {
       var max = bankAct === 'put' ? have : kept;
       btn('sumRow', n ? won(n) : '모두', function () {
-        Purse[bankAct](n || max); showMoney(); showGoal();
-        if (goalP() >= 1 && !full) bankAct = '';   // 다 모은 순간엔 '지으러 가기' 만 눈에 띄게
-        drawBank('');
-        if (goalP() >= 1 && !full) { if (window.SFX) SFX.finish(); voice('다 모았어요!'); } else if (window.SFX) SFX.ping();
+        var saved = bankAct === 'put' ? '은행에 잘 넣었어요. 언제든 꺼낼 수 있어요.' : '';
+        Purse[bankAct](n || max); showMoney();
+        drawBank(saved, bankAct, [have, kept]);
+        if (saved) voice(saved);
       }, '', max < (n || 1));
     });
-    var f = el.panelIn.querySelector('.full');
-    f.getBoundingClientRect();   // 앞의 높이를 먼저 그린 뒤 새 높이로 스르르
-    f.style.cssText = clip(p); shownP = p;
+    if (act) moveCoins(was, act);
   }
-  function goBuild() {   // 놓는 순간에 은행 돈으로 냄 — 그만두면 저금은 그대로
-    var k = town.goal;
-    el.panel.hidden = true;
-    startPlace(k, null);
-    state.fromBank = state.mode === 'place';
+  // 돈이 지갑과 은행 사이를 날아간 뒤, 통장 맨 윗줄에 도장이 쾅
+  function moveCoins(was, act) {
+    var h = $('haveBox'), k = $('keptBox'), a = act === 'put' ? h : k, b = act === 'put' ? k : h, line = $('lineBox'), n;
+    var now = [Purse.get(), Purse.bank()], num = [h.querySelector('b'), k.querySelector('b')];
+    num[0].textContent = won(was[0]); num[1].textContent = won(was[1]);
+    var p = a.querySelector('img').getBoundingClientRect(), q = b.querySelector('img').getBoundingClientRect();
+    for (n = 0; n < 5; n++) (function (i) {
+      var c = document.createElement('img');
+      c.src = 'shop/coin500.webp'; c.alt = ''; c.className = 'vil-flycoin';
+      c.style.left = p.left + p.width / 2 - 16 + 'px'; c.style.top = p.top + p.height / 2 - 16 + 'px';
+      el.panel.appendChild(c);
+      setTimeout(function () { c.style.transform = 'translate(' + (q.left + q.width / 2 - p.left - p.width / 2) + 'px,' + (q.top + q.height / 2 - p.top - p.height / 2) + 'px)'; }, 40 + i * 110);
+      setTimeout(function () { c.remove(); if (b.isConnected && window.SFX) SFX.ping(); }, 640 + i * 110);
+    })(n);
+    setTimeout(function () {
+      if (!line.isConnected) return;
+      num[0].textContent = won(now[0]); num[1].textContent = won(now[1]);
+      b.classList.add('got'); line.classList.add('stamped');
+      setTimeout(function () { if (line.isConnected && window.SFX) SFX.thud(); }, 260);
+    }, 1080);
   }
 
   /* ---------- 진행 ---------- */
@@ -665,7 +675,7 @@
     last = now; state.t += dt;
     step(dt); draw();
   }
-  nightIcon(); showGoal();
+  nightIcon();
   idle();
   fit();
   syncPeople();
