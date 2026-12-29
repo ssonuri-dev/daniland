@@ -8,6 +8,7 @@
  *       (2026-12-29 사용자: 다은이가 저금을 돈이 없어지는 것으로 느낌 — 돈이 어디로 갔는지 한 줄씩 보여 줌. 은행 돈이 바뀌면 꼭 note 로 적을 것)
  *   Purse.dayDone() — 가게 하루가 끝날 때마다 불러 주면 맡긴 돈의 1할이 이자로 붙음(100원 단위, 한 번에 500원까지)
  *   Purse.interest() — 지난번에 은행을 본 뒤로 붙은 이자 (읽으면 0 이 됨)
+ *   Purse.plays() — 끝낸 공부·가게 판 수(study·dayDone 때 하나씩 늘어남). 마을의 밭이 이것으로 자람
  *   Purse.bind(obj) — obj.money 를 지갑으로 이어 줌 (가게 화면 코드는 예전처럼 shopData.money 를 쓰면 됨)
  *   Purse.study(이름) — 공부 한 판을 끝까지 했을 때 용돈 (js/ui.js 가 결과 화면이 열리면 부름). 준 돈을 돌려줌
  *       사용자: 돈 때문에 공부하는 건 반대, '유인 정도' — 그래서 점수와 상관없이 똑같이 STUDY 원, 같은 공부는 하루 한 번, 하루 STUDY_MAX 번까지.
@@ -38,6 +39,9 @@
     try { localStorage.setItem(KEY, JSON.stringify(v)); mem = null; } catch (e) { mem = v; }
   }
 
+  // 공부·가게를 몇 판 끝냈나 — 다니 마을의 밭이 이만큼 자람 (돈을 받았는지와 상관없음)
+  function plays() { return num(read('daniland.plays')); }
+  function played() { try { localStorage.setItem('daniland.plays', String(plays() + 1)); } catch (e) { /* 무시 */ } }
   function note(v, k, n) {
     var t = new Date();
     if (n > 0) { v.log.unshift([(t.getMonth() + 1) + '/' + t.getDate(), k, n]); v.log = v.log.slice(0, 60); }
@@ -82,7 +86,9 @@
       v.book = true; if (!v.log.length) note(v, 'in', v.bank);   // 통장이 생기기 전에 맡긴 돈
       write(v); return true;
     },
+    plays: plays,
     dayDone: function () {
+      played();
       var v = load(), i = Math.min(500, Math.floor(v.bank * 0.1 / 100) * 100);
       if (!i) return;
       v.bank = num(v.bank + i); v.interest += i; note(v, 'int', i); write(v);
@@ -93,6 +99,7 @@
       return obj;
     },
     study: function (name) {
+      played();
       var n = new Date(), day = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(), v = read(STUDY_KEY);
       if (!v || v.day !== day || !Array.isArray(v.done)) v = { day: day, done: [] };
       if (v.done.length >= STUDY_MAX || v.done.indexOf(name) >= 0) return 0;

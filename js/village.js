@@ -4,6 +4,7 @@
  * 가게(붕어빵 · 아이스크림)에서 번 돈으로 마을을 짓습니다. 돈은 지갑 하나(js/purse.js)에 모이고 은행에 맡길 수도 있습니다. 사용자와 정한 것:
  *   · 짓는 것도 놀이 — 집은 뚝딱뚝딱, 아파트는 '한 층 더' 를 누르면 반듯하게 위로 쑥 올라감(15층까지). 처음엔 크레인으로 내려놓게 했는데 다은이가 '일자로 올라갔으면' 해서 바꿈(2026-12-28) — 되살리지 마세요.
  *   · 오른쪽 끝 울타리의 팻말을 누르면 땅을 삼(LAND_COST, 세 번까지, 되팔 수 없음 — 2026-12-29 사용자).
+ *   · 밭(field)에 씨앗을 심고 물을 주면, 공부나 가게를 한 판 하고 올 때마다 자람(Purse.plays). 다 거두면 500원에 팖. 네 곳까지.
  *   · 이웃이 셋이 되면 카페(cafe.html)가 생김 — 놀이 목록의 카페 카드도 그때부터 보임(data.js 의 town, catalog.js).
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
@@ -37,6 +38,7 @@
     play:     { name: '놀이터',     w: 3, px: 236, cost: 5000 },
     carousel: { name: '회전목마',   w: 2, px: 172, cost: 12000 },
     fountain: { name: '분수',       w: 2, px: 150, cost: 4000 },
+    field:    { name: '밭',         w: 2, px: 186, cost: 2000 },
     pond:     { name: '연못',       w: 2, px: 172, cost: 3000 },
     tree:     { name: '나무',       w: 1, px: 92,  cost: 300 },
     cherry:   { name: '벚나무',     w: 1, px: 98,  cost: 500 },
@@ -54,7 +56,10 @@
   function setLand(n) { land = n; WW = BW * (2 + n); COLS = WW / COL; }
   function landCost() { return LAND_COST[Math.min(land, LAND_COST.length - 1)]; }
   function moreLand() { return land < LAND_COST.length; }
-  var SHOP = ['apt', 'house', 'mushroom', 'big', 'castle', 'tree', 'flower', 'cherry', 'fir', 'bench', 'lamp', 'mailbox', 'snowman', 'play', 'fountain', 'pond', 'carousel', 'school'];
+  var SHOP = ['apt', 'house', 'field', 'mushroom', 'big', 'castle', 'tree', 'flower', 'cherry', 'fir', 'bench', 'lamp', 'mailbox', 'snowman', 'play', 'fountain', 'pond', 'carousel', 'school'];
+  // 밭 — 씨앗 여섯 개를 톡톡, 물을 꾹, 공부나 가게를 한 판 하고 올 때마다 한 단계(새싹 → 잎과 꽃 → 열매), 톡톡 거둬 팖. 시계로 재지 않고 시들지도 않음(2026-12-29 사용자와 합의).
+  // 밭 수(FIELD_MAX)를 늘리면 밭으로 버는 돈이 공부보다 많아지니 조심
+  var CROPS = { berry: '딸기', carrot: '당근', corn: '옥수수', pumpkin: '호박' }, SEED = 100, SELL = 500, HOLES = 6, FIELD_MAX = 4;
   var SIGN = [0.77, 0.58];   // 팻말 그림에서 글자 두 줄의 높이 (발끝에서, 그림 높이 비율)
   var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
   // 이웃 — 발끝·머리끝은 그림 높이 비율
@@ -65,6 +70,7 @@
     { src: 'people/grandma-wave.png', box: [0.158, 0.059, 0.842, 0.957], h: 1.02 }, { src: 'people/staff.png', box: [0.183, 0.056, 0.817, 0.959], h: 1.1 }
   ];
   var HELLO = ['안녕!', '반가워!', '우리 마을 좋아!', '집이 예뻐요!', '또 만나!', '산책 중이에요!'];
+  var PLANT = { berry: 54, carrot: 44, corn: 46, pumpkin: 60 };   // 밭에 선 작물의 폭
   var SKY = '#4fc5fd';   // 배경 그림 맨 윗줄 색
   var MAN = 112, won = Purse.won;
 
@@ -79,6 +85,8 @@
   function art(n) { return img('village/' + n + '.webp'); }
   LANDS.concat(['fence', 'land', 'apt0', 'apt1', 'apt2', 'apt3', 'roof', 'hammer'],Object.keys(KIND).filter(function (k) { return k !== 'apt'; })).forEach(art);
   LIT.forEach(function (n) { art(n + '-lit'); });
+  ['sprout', 'can', 'seed', 'basket'].forEach(art);
+  Object.keys(CROPS).forEach(function (k) { art(k + '1'); art(k + '2'); art(k); });
   PEOPLE.forEach(function (p) { img(p.src); });
   ['stand', 'walk1', 'walk2', 'wave', 'jump'].forEach(function (n) { img('journey/dani-' + n + '.webp'); });
   function ratio(n) { var im = art(n); return ready(im) ? im.naturalHeight / im.naturalWidth : 1; }
@@ -94,13 +102,15 @@
     if (v && Array.isArray(v.items)) {
       d.gift = !!v.gift; d.night = !!v.night;
       d.items = v.items.filter(function (o) { return o && KIND[o.k] && ROWS[o.r] && o.c >= 0 && o.c + KIND[o.k].w <= COLS; });
+      d.items.forEach(function (o) { Object.keys(o).forEach(function (k) { if (/^\w+At$/.test(k)) delete o[k]; }); });
     }
     [['bank', 1, 6], ['bungeo', 2, 4], ['ice', 2, 10]].forEach(function (s) {   // 처음부터 있는 것
       if (!d.items.some(function (o) { return o.k === s[0]; })) d.items.push({ k: s[0], r: s[1], c: s[2], paid: 0 });
     });
     return d;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(town)); } catch (e) { /* 무시 */ } }
+  // ...At 은 움직임을 시작한 시각(다시 열면 0 부터라 저장하면 안 됨)
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(town, function (k, v) { return /^\w+At$/.test(k) ? undefined : v; })); } catch (e) { /* 무시 */ } }
   function homes() { return town.items.reduce(function (n, o) { return n + (o.k === 'apt' ? 1 + o.f.length : KIND[o.k].home ? 1 : 0); }, 0); }
 
   var state = {
@@ -174,7 +184,7 @@
     state.mode = 'idle'; state.item = null; state.kind = null; state.spots = [];
     el.bar.innerHTML = ''; el.bar.className = 'vil-bar';
     var money = Purse.get();
-    SHOP.forEach(function (k) { card(pic(k), KIND[k].name, won(KIND[k].cost), function () { want(k); }, money < KIND[k].cost ? 'poor' : ''); });
+    SHOP.forEach(function (k) { if (k === 'field' && town.items.filter(function (o) { return o.k === k; }).length >= FIELD_MAX) return; card(pic(k), KIND[k].name, won(KIND[k].cost), function () { want(k); }, money < KIND[k].cost ? 'poor' : ''); });
     el.bar.scrollLeft = shopScroll;
     quest(q || '무엇을 지을까요?');
     showMoney();
@@ -210,6 +220,7 @@
 
   function pick(o) {
     var K = KIND[o.k];
+    if (o.k === 'field') return farm(o);
     state.mode = 'pick'; state.item = o; state.spots = [];
     el.bar.innerHTML = ''; el.bar.className = 'vil-bar few';
     state.dani.tx = Math.max(60, Math.min(WW - 60, cx(o) - K.px * 0.6)); state.dani.ty = PATHS[Math.min(2, o.r)];
@@ -229,6 +240,119 @@
     Purse.add(back); save(); syncPeople();
     puff(cx(o), ROWS[o.r] - 30, 5); fly(cx(o), ROWS[o.r] - 60, back);
     idle();
+  }
+
+  /* ---------- 밭 ---------- */
+
+  // 'empty' 빈 밭 · 'seed' 심는 중 · 'dry' 물 줄 차례 · 0 새싹 · 1 잎과 꽃 · 2 다 자람 · 'full' 다 거둠
+  function stage(o) {
+    if (!CROPS[o.crop]) return 'empty';
+    if (!(o.n >= HOLES)) return 'seed';
+    if (o.at === undefined) return 'dry';
+    return o.h >= HOLES ? 'full' : Math.max(0, Math.min(2, Purse.plays() - o.at));
+  }
+  function farm(o) {
+    var s = stage(o), b;
+    state.mode = 'pick'; state.item = o; state.spots = []; state.water = false;
+    el.bar.innerHTML = ''; el.bar.className = 'vil-bar few';
+    state.dani.tx = Math.max(60, Math.min(WW - 60, cx(o) + KIND.field.px * 0.72)); state.dani.ty = PATHS[Math.min(2, o.r)];
+    look(cx(o), ROWS[o.r] - 60);
+    if (s === 'empty') {
+      quest('무엇을 심을까요?');
+      el.bar.className = 'vil-bar';
+      Object.keys(CROPS).forEach(function (k) {
+        card('village/' + k + '.webp', CROPS[k], won(SEED), function () {
+          if (!Purse.spend(SEED)) return poor(SEED);
+          o.crop = k; o.n = 0; o.h = 0; delete o.at; o.wet = 0; save(); showMoney(); voice(CROPS[k]); farm(o);
+        }, Purse.get() < SEED ? 'poor' : '');
+      });
+    } else if (s === 'seed') { quest('톡톡 심어요'); card('village/seed.webp', '심기', '', function () { farmTap(o); }, 'on big'); }
+    else if (s === 'dry') {
+      quest('꾹 눌러 물을 줘요');
+      b = card('village/can.webp', '물 주기', '', function () {}, 'on big');
+      b.style.touchAction = 'none';
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); unlock(); state.water = true; });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') state.water = true; });
+    } else if (s === 2) { quest('톡톡 거둬요'); card('village/' + o.crop + '.webp', '거두기', '', function () { farmTap(o); }, 'on big'); if (!o.h) talk('다 자랐어요!'); }
+    else if (s === 'full') { quest(CROPS[o.crop]); card('village/basket.webp', '팔기', '+' + won(SELL), function () { sell(o); }, 'on big'); }
+    else { quest('놀고 오면 더 자라요!'); talk('놀고 오면 더 자라요!'); }
+    if (s === 'empty' || s === 0 || s === 1) {
+      card('village/move.webp', '옮기기', '', function () { startPlace(o.k, o); });
+      card('village/box.webp', '치우기', '+' + won(refund(o)), function () { remove(o); });
+    }
+    card('art/ui/btn-back.webp', '그만두기', '', function () { idle(); });
+  }
+  // 구멍 여섯 — 뒤 셋, 앞 셋 (밭 그림 폭·높이 비율)
+  function hole(o, i) { var w = KIND.field.px, h = w * ratio('field'); return { x: cx(o) + (i % 3 - 1) * w * 0.29, y: ROWS[o.r] - h * (i < 3 ? 0.62 : 0.26) }; }
+  function farmTap(o) {
+    var s = stage(o), p;
+    if (s === 'seed') {
+      p = hole(o, o.n); o.n++; puff(p.x, p.y, 1); if (window.SFX) SFX.pop();
+    } else if (s === 2) {
+      p = hole(o, o.h); o.h++; o.pickAt = state.t; puff(p.x, p.y, 1); state.dani.hopAt = state.t; if (window.SFX) SFX.pop();
+    } else return false;
+    save();
+    if (stage(o) !== s) { if (window.SFX) SFX.correct(); farm(o); }
+    return true;
+  }
+  function sell(o) {
+    Purse.add(SELL);
+    fly(cx(o), ROWS[o.r] - 60, SELL * 5); burst(cx(o), ROWS[o.r] - 60);
+    ['crop', 'n', 'h', 'at', 'wet', 'pickAt'].forEach(function (k) { delete o[k]; });
+    save(); state.dani.hopAt = state.t; if (window.SFX) SFX.correct();
+    farm(o);
+  }
+  function watering(dt) {
+    var o = state.item;
+    if (!state.water || state.mode !== 'pick' || !o || o.k !== 'field' || stage(o) !== 'dry') { state.water = false; return; }
+    o.wet = (o.wet || 0) + dt / 1.8;
+    if (!(state.t < state.glugAt) && window.SFX) { state.glugAt = state.t + 0.2; SFX.glug(o.wet); }
+    if (o.wet < 1) return;
+    o.wet = 1; o.at = Purse.plays(); state.water = false; save();
+    burst(cx(o), ROWS[o.r] - 50); if (window.SFX) SFX.correct();
+    state.dani.hopAt = state.t; o.upAt = state.t;
+    farm(o);
+  }
+  ['pointerup', 'pointercancel', 'keyup'].forEach(function (n) { document.addEventListener(n, function () { state.water = false; }); });
+  window.addEventListener('blur', function () { state.water = false; });
+  function drawField(o, x, y) {
+    var w = KIND.field.px, h = w * ratio('field'), s = stage(o), i, p, pw, im, n, up;
+    sprite('field', x - w / 2, y - h, w, h);
+    if (o.wet && s !== 'empty') { ctx.fillStyle = 'rgba(52, 28, 12,' + (0.3 * Math.min(1, o.wet)).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(x, y - h * 0.52, w * 0.44, h * 0.36, 0, 0, 7); ctx.fill(); }
+    if (s === 'empty') return;
+    if (s === 'full' || s === 2 && o.h) basket(o, x - w * 0.42, y + 12);
+    if (s === 'full') return;
+    n = s === 0 ? 'sprout' : s === 1 ? o.crop + '1' : s === 2 ? o.crop + '2' : '';
+    up = o.upAt === undefined ? 1 : Math.max(0, Math.min(1, (state.t - o.upAt) / 0.5));
+    for (i = 0; i < HOLES; i++) {
+      p = hole(o, i);
+      if (!n) {
+        if (i < o.n) { ctx.fillStyle = '#5b3417'; ctx.beginPath(); ctx.ellipse(p.x, p.y, 12, 6, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#f3dfae'; ctx.beginPath(); ctx.ellipse(p.x - 3, p.y - 2, 4, 3, 0.5, 0, 7); ctx.ellipse(p.x + 4, p.y, 4, 3, -0.4, 0, 7); ctx.fill(); }
+        continue;
+      }
+      if (s === 2 && i < o.h) continue;
+      im = art(n); pw = (s === 0 ? 27 : PLANT[o.crop]) * (0.3 + 0.7 * up);
+      ctx.save(); ctx.translate(p.x, p.y + 4); ctx.transform(1, 0, Math.sin(state.t * 1.3 + i + o.c) * 0.04, 1, 0, 0);
+      if (ready(im)) sprite(n, -pw / 2, -pw * im.naturalHeight / im.naturalWidth, pw, pw * im.naturalHeight / im.naturalWidth);
+      ctx.restore();
+    }
+    if (state.item === o && state.water) {   // 물뿌리개는 밭 오른쪽 위에서 왼쪽으로 기울임
+      var c = art('can'), cw = 84, ch = cw * ratio('can'), bx = x + 34 + Math.sin(state.t * 3) * 26, by = y - h - 62;
+      for (i = 0; i < 12; i++) { var k = (state.t * 2.2 + i / 12) % 1; ctx.fillStyle = 'rgba(96, 180, 240, 0.85)'; ctx.beginPath(); ctx.ellipse(bx - 34 - (i % 4) * 9 - k * 14, by + 28 + k * 78, 2.6, 5, 0.15, 0, 7); ctx.fill(); }
+      if (ready(c)) { ctx.save(); ctx.translate(bx + 8, by + 10); ctx.rotate(-0.42); ctx.drawImage(c, -cw / 2, -ch / 2, cw, ch); ctx.restore(); }
+    }
+  }
+  function basket(o, x, y) {
+    var w = 84, h = w * ratio('basket'), f = art(o.crop), b = art('basket'), i, e = Math.max(0, 1 - (state.t - (o.pickAt === undefined ? -9 : o.pickAt)) / 0.25);
+    shade(x, y, w * 0.45);
+    sprite('basket', x - w / 2, y - h, w, h);
+    if (!ready(f) || !ready(b)) return;
+    for (i = 0; i < Math.min(HOLES, o.h); i++) {   // 뒤 셋, 앞 셋
+      var fh = 36, fw = fh * f.naturalWidth / f.naturalHeight;
+      ctx.drawImage(f, x + (i % 3 - 1) * 20 - fw / 2, y - h * (i < 3 ? 1.12 : 0.98) - (i === o.h - 1 ? e * 50 : 0), fw, fh);
+    }
+    ctx.save(); ctx.beginPath(); ctx.rect(x - w, y - h * 0.56, w * 2, h); ctx.clip(); sprite('basket', x - w / 2, y - h, w, h); ctx.restore();   // 바구니 앞쪽을 다시
   }
 
   /* ---------- 땅 늘리기 ---------- */
@@ -437,6 +561,7 @@
   /* ---------- 진행 ---------- */
 
   function step(dt) {
+    watering(dt);
     var c = state.cam, d = state.dani, dx, dy, len, sp;
     if (c.tx !== null) {
       var k = Math.min(1, dt * 4.5);
@@ -537,6 +662,7 @@
     if (state.item === o && state.mode === 'place') ctx.globalAlpha = 0.4;
     if (o.popAt !== undefined) { var k = (state.t - o.popAt) / 0.35; if (k < 1) z = Math.max(0.05, k * (2 - k) * (1 + 0.25 * Math.sin(k * 3.14))); else delete o.popAt; }
     if (o.k === 'apt') drawApt(o, x, y);
+    else if (o.k === 'field') building(o, function () { drawField(o, x, y); }, x, y, w, w * ratio('field'));
     else {
       h = w * ratio(o.k);
       if (o.k === 'tree' || o.k === 'cherry' || o.k === 'fir') { ctx.save(); ctx.translate(x, y); ctx.transform(1, 0, Math.sin(state.t * 1.1 + o.c) * 0.018, 1, 0, 0); sprite(o.k, -w * z / 2, -h * z, w * z, h * z); ctx.restore(); }
@@ -638,6 +764,8 @@
     if (!state.playing) return;
     var p = at(e);
     press = { id: e.pointerId, x: p.x, y: p.y, cx: state.cam.x, cy: state.cam.y, drag: false };
+    var f = state.item, w = toWorld(p.x, p.y);
+    if (state.mode === 'pick' && f && f.k === 'field' && stage(f) === 'dry' && onField(f, w)) { press = null; state.water = true; return; }
     if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
   });
   canvas.addEventListener('pointermove', function (e) {
@@ -657,6 +785,7 @@
   });
   canvas.addEventListener('pointercancel', function () { press = null; });
 
+  function onField(o, w) { return Math.abs(w.x - cx(o)) < KIND.field.px * 0.6 && w.y < ROWS[o.r] + 20 && w.y > ROWS[o.r] - 150; }
   function tap(w) {
     var best = null, hit = null;
     if (state.mode === 'place') {
@@ -667,6 +796,7 @@
       if (best) placeAt(best.p);
       return;
     }
+    if (state.mode === 'pick' && state.item && state.item.k === 'field' && onField(state.item, w) && farmTap(state.item)) return;
     if (moreLand() && w.x > WW + 6) { if (window.SFX) SFX.tap(); return askLand(); }
     state.people.forEach(function (p) { if (Math.abs(w.x - p.x) < 38 && w.y > p.y - MAN - 10 && w.y < p.y + 14) hit = p; });
     if (hit) { hit.hopAt = state.t; hit.rest = true; hit.restAt = 2.5; if (window.SFX) SFX.boing(); return say(hit, HELLO[Math.floor(Math.random() * HELLO.length)]); }
@@ -710,7 +840,11 @@
       state.dani.hopAt = state.t; fly(state.dani.x, state.dani.y - 80, GIFT);
       talk('선물 받았다! 집을 짓자!');
       idle();
-    } else talk('우리 마을이다!');
+    } else {
+      talk('우리 마을이다!');
+      var ripe = town.items.filter(function (o) { return o.k === 'field' && stage(o) === 2; })[0];
+      if (ripe) setTimeout(function () { if (state.mode === 'idle') pick(ripe); }, 1500);   // 다 자란 밭으로 데려감
+    }
     openCafe(1800);
   });
   window.addEventListener('pagehide', function () { save(); if (window.TTS) TTS.cancel(); });
