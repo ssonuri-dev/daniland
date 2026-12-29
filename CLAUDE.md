@@ -788,7 +788,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.phonics.heard` | 글자 소리에서 들어 본 글자 목록 (단추 아래 작은 초록 점) |
 | `daniland.purse` | 지갑과 은행 `{ money, bank, interest, book: 통장을 받았나, log: 통장 줄 60개 }` — 처음 한 번 옛 가게 돈 둘을 더해 옮김 |
 | `daniland.allowance` | 오늘 용돈 받은 공부 `{ day, done: [이름] }` (`Purse.study` — 결과 화면이 열리면 ui.js 맨 끝이 부름) |
-| `daniland.village` | 다니 마을 `{ items: [{ k, r, c, f, paid }], gift, night }` (자세한 것은 village.js) |
+| `daniland.village` | 다니 마을 `{ items: [{ k, r, c, f, paid }], gift, night, land: 산 땅 0~3 }` (자세한 것은 village.js) |
 | `daniland.best.village` | 다니 마을에 사는 이웃 수 (카드는 `bestUnit: '명'`) |
 | `daniland.bungeo` | 붕어빵 가게 `{ slots(3~6), choco, day }` — 틀 칸 수·초코를 샀나·몇째 날 (돈은 지갑) |
 | `daniland.best.bungeo` | 붕어빵 가게 하루에 웃으며 간 손님 수 /8 (카드의 ⭐) |

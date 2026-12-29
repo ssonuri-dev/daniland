@@ -3,6 +3,7 @@
  *
  * 가게(붕어빵 · 아이스크림)에서 번 돈으로 마을을 짓습니다. 돈은 지갑 하나(js/purse.js)에 모이고 은행에 맡길 수도 있습니다. 사용자와 정한 것:
  *   · 짓는 것도 놀이 — 집은 뚝딱뚝딱, 아파트는 '한 층 더' 를 누르면 반듯하게 위로 쑥 올라감(15층까지). 처음엔 크레인으로 내려놓게 했는데 다은이가 '일자로 올라갔으면' 해서 바꿈(2026-12-28) — 되살리지 마세요.
+ *   · 오른쪽 끝 울타리의 팻말을 누르면 땅을 삼(LAND_COST, 세 번까지, 되팔 수 없음 — 2026-12-29 사용자).
  *   · 이웃이 셋이 되면 카페(cafe.html)가 생김 — 놀이 목록의 카페 카드도 그때부터 보임(data.js 의 town, catalog.js).
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
@@ -17,7 +18,11 @@
 
 (function () {
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
-  var BW = 1536, WW = BW * 2, WH = 1024, COLS = 32, COL = WW / COLS, CAFE_AT = 3;   // 땅은 배경 두 장 폭(둘째 장은 뒤집어 이음 — 2026-12-29 사용자: 마을이 너무 작음) · CAFE_AT: 이웃이 이만큼이면 카페가 생김
+  var BW = 1536, WH = 1024, COL = 96, LAND_COST = [5000, 8000, 12000], PEEK = 210, land = 0, WW, COLS;
+  // 땅은 배경 두 장 폭에서 시작해(2026-12-29 사용자: 마을이 너무 작음) 돈으로 한 장씩 세 번 넓힘(setLand). 홀수째 장은 뒤집어 이어서 이음새가 안 보임.
+  // 새 땅 그림(bg-brook·hill·sea)은 양 끝을 bg 와 섞어 둔 것 — 바꾸면 끝을 다시 섞을 것. PEEK: 다음 땅이 울타리 너머로 보이는 폭
+  var LANDS = ['bg', 'bg', 'bg-brook', 'bg-hill', 'bg-sea'];
+  var CAFE_AT = 3;   // CAFE_AT: 이웃이 이만큼이면 카페가 생김
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
   var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
 
@@ -46,7 +51,11 @@
     ice:      { name: '아이스크림 가게', w: 2, px: 164, fixed: true, go: 'icecream.html' },
     cafe:     { name: '카페',       w: 2, px: 160, fixed: true, go: 'cafe.html' }
   };
+  function setLand(n) { land = n; WW = BW * (2 + n); COLS = WW / COL; }
+  function landCost() { return LAND_COST[Math.min(land, LAND_COST.length - 1)]; }
+  function moreLand() { return land < LAND_COST.length; }
   var SHOP = ['apt', 'house', 'mushroom', 'big', 'castle', 'tree', 'flower', 'cherry', 'fir', 'bench', 'lamp', 'mailbox', 'snowman', 'play', 'fountain', 'pond', 'carousel', 'school'];
+  var SIGN = [0.77, 0.58];   // 팻말 그림에서 글자 두 줄의 높이 (발끝에서, 그림 높이 비율)
   var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
   // 이웃 — 발끝·머리끝은 그림 높이 비율
   var PEOPLE = [
@@ -68,7 +77,7 @@
   function img(src) { if (!IMG[src]) { var im = new Image(); im.src = src; IMG[src] = im; } return IMG[src]; }
   function ready(im) { return im && im.complete && im.naturalWidth; }
   function art(n) { return img('village/' + n + '.webp'); }
-  ['bg', 'apt0', 'apt1', 'apt2', 'apt3', 'roof', 'hammer'].concat(Object.keys(KIND).filter(function (k) { return k !== 'apt'; })).forEach(art);
+  LANDS.concat(['fence', 'land', 'apt0', 'apt1', 'apt2', 'apt3', 'roof', 'hammer'],Object.keys(KIND).filter(function (k) { return k !== 'apt'; })).forEach(art);
   LIT.forEach(function (n) { art(n + '-lit'); });
   PEOPLE.forEach(function (p) { img(p.src); });
   ['stand', 'walk1', 'walk2', 'wave', 'jump'].forEach(function (n) { img('journey/dani-' + n + '.webp'); });
@@ -78,8 +87,10 @@
 
   var town = load();
   function load() {
-    var d = { items: [], gift: false, night: false }, v = null;
+    var d = { items: [], gift: false, night: false, land: 0 }, v = null;
     try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { /* 무시 */ }
+    if (v && v.land > 0) d.land = Math.min(LAND_COST.length, Math.floor(v.land));
+    setLand(d.land);
     if (v && Array.isArray(v.items)) {
       d.gift = !!v.gift; d.night = !!v.night;
       d.items = v.items.filter(function (o) { return o && KIND[o.k] && ROWS[o.r] && o.c >= 0 && o.c + KIND[o.k].w <= COLS; });
@@ -126,7 +137,7 @@
   function skyTop() { var top = 0; town.items.forEach(function (o) { if (o.k === 'apt') top = Math.min(top, ROWS[0] - heightOf(o) - 190); }); return Math.max(-900, top); }
   function clampCam() {
     var s = scale(), hw = state.W / s / 2, hh = state.H / s / 2, c = state.cam;
-    c.x = Math.max(hw, Math.min(WW - hw, c.x)); c.y = Math.max(Math.min(WH - hh, skyTop() + hh), Math.min(WH - hh, c.y));
+    c.x = Math.max(hw, Math.min(WW + (moreLand() ? PEEK : 0) - hw, c.x)); c.y = Math.max(Math.min(WH - hh, skyTop() + hh), Math.min(WH - hh, c.y));
   }
   function look(x, y) { state.cam.tx = x; state.cam.ty = y; }
   function toWorld(px, py) { var s = scale(); return { x: state.cam.x + (px - state.W / 2) / s, y: state.cam.y + (py - state.H / 2) / s }; }
@@ -218,6 +229,27 @@
     Purse.add(back); save(); syncPeople();
     puff(cx(o), ROWS[o.r] - 30, 5); fly(cx(o), ROWS[o.r] - 60, back);
     idle();
+  }
+
+  /* ---------- 땅 늘리기 ---------- */
+
+  function askLand() {
+    openPanel('<img class="vil-big" src="village/land.webp" alt=""><h3>땅을 넓힐까요?</h3><p>새 땅 ' + won(landCost()) + '</p><div class="vil-row" id="goRow"></div>');
+    btn('goRow', '넓히기', buyLand);
+    btn('goRow', '그만두기', closePanel, 'soft');
+    voice('땅을 넓힐까요?');
+  }
+  function buyLand() {
+    var cost = landCost(), x = WW;
+    el.panel.hidden = true;
+    if (!Purse.spend(cost)) { idle(); return poor(cost); }
+    setLand(land + 1); town.land = land;
+    save(); idle();
+    look(x + 420, WH / 2);
+    state.dani.tx = x + 260; state.dani.ty = PATHS[1]; state.dani.x = Math.max(state.dani.x, x - 260); state.dani.hopAt = state.t;
+    ROWS.forEach(function (y) { puff(x + 100, y, 4); }); burst(x + 200, ROWS[1]);
+    if (window.SFX) SFX.finish();
+    setTimeout(function () { talk('땅이 넓어졌어요!'); state.dani.hopAt = state.t; }, 500);
   }
 
   /* ---------- 짓기 ---------- */
@@ -437,11 +469,14 @@
     ctx.fillStyle = '#9fdcfb'; ctx.fillRect(0, 0, state.W, state.H);
     ctx.setTransform(state.dpr * s, 0, 0, state.dpr * s, ox * state.dpr, oy * state.dpr);
     if (ready(bg)) {
-      ctx.drawImage(bg, 0, 0, BW, WH);
-      ctx.save(); ctx.translate(WW, 0); ctx.scale(-1, 1); ctx.drawImage(bg, 0, 0, BW + 1, WH); ctx.restore();
+      for (var i = 0; i < LANDS.length && i * BW < WW + PEEK; i++) {
+        if ((i + 1) * BW < c.x - state.W / s / 2 || i * BW > c.x + state.W / s / 2) continue;
+        var pl = ready(art(LANDS[i])) ? art(LANDS[i]) : bg;
+        ctx.save(); ctx.translate(i % 2 ? (i + 1) * BW : i * BW, 0); if (i % 2) ctx.scale(-1, 1); ctx.drawImage(pl, -1, 0, BW + 2, WH); ctx.restore();
+      }
       if (oy > 0) {   // 그림 위로 이어지는 하늘
         var sk = ctx.createLinearGradient(0, 0, 0, -900);
-        sk.addColorStop(0, SKY); sk.addColorStop(1, '#2f8fe6'); ctx.fillStyle = sk; ctx.fillRect(0, -1000, WW, 1001);
+        sk.addColorStop(0, SKY); sk.addColorStop(1, '#2f8fe6'); ctx.fillStyle = sk; ctx.fillRect(0, -1000, WW + PEEK, 1001);
       }
     }
     var N = state.night, list = [];
@@ -450,6 +485,7 @@
     town.items.forEach(function (o) { list.push({ y: ROWS[o.r], f: function () { drawItem(o); } }); });
     state.people.forEach(function (p) { list.push({ y: p.y, f: function () { drawPerson(p); } }); });
     list.push({ y: state.dani.y + 0.5, f: drawDani });
+    if (moreLand()) ROWS.forEach(function (y, r) { list.push({ y: y - 1, f: function () { drawFence(y, r); } }); });
     list.sort(function (a, b) { return a.y - b.y; });
 
     if (state.mode === 'place') state.spots.forEach(function (p) {
@@ -476,8 +512,8 @@
     });
   }
   function nightSky(N) {
-    ctx.fillStyle = 'rgba(14, 26, 74,' + (0.62 * N).toFixed(3) + ')'; ctx.fillRect(-10, -900, WW + 20, WH + 920);
-    for (var i = 0; i < 92; i++) {
+    ctx.fillStyle = 'rgba(14, 26, 74,' + (0.62 * N).toFixed(3) + ')'; ctx.fillRect(-10, -900, WW + PEEK + 20, WH + 920);
+    for (var i = 0; i < WW / 33; i++) {
       var x = (i * 397) % WW, y = 340 - (i * 211) % 1200, a = N * (0.5 + 0.4 * Math.sin(state.t * 2 + i));
       ctx.fillStyle = 'rgba(255, 250, 220,' + Math.max(0, a).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(x, y, i % 5 ? 2 : 3.4, 0, 7); ctx.fill();
     }
@@ -509,6 +545,17 @@
       if (o.k === 'bank' && Purse.bank() && Math.sin(state.t * 0.9) > 0.96) glow(x, y - h, 60);
     }
     ctx.globalAlpha = 1;
+  }
+  // 다음 땅 앞의 울타리와 팻말
+  function drawFence(y, r) {
+    var w = 190, h = w * ratio('fence'), x = WW + 12;
+    sprite('fence', x, y - h, w, h);
+    if (r !== 2) return;
+    var sw = 170, sh = sw * ratio('land'), sx = WW + 112;
+    sprite('land', sx - sw / 2, y - sh + 6, sw, sh);
+    ctx.fillStyle = '#6b4526'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '27px Jua, sans-serif'; ctx.fillText('새 땅', sx, y + 6 - sh * SIGN[0]);
+    ctx.font = '24px Jua, sans-serif'; ctx.fillText(won(landCost()), sx, y + 6 - sh * SIGN[1]);
   }
   // 짓는 동안 — 아래부터 올라오고 비계(줄무늬)가 보임
   function building(o, f, x, y, w, h) {
@@ -620,6 +667,7 @@
       if (best) placeAt(best.p);
       return;
     }
+    if (moreLand() && w.x > WW + 6) { if (window.SFX) SFX.tap(); return askLand(); }
     state.people.forEach(function (p) { if (Math.abs(w.x - p.x) < 38 && w.y > p.y - MAN - 10 && w.y < p.y + 14) hit = p; });
     if (hit) { hit.hopAt = state.t; hit.rest = true; hit.restAt = 2.5; if (window.SFX) SFX.boing(); return say(hit, HELLO[Math.floor(Math.random() * HELLO.length)]); }
     var d = state.dani;
