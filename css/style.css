@@ -5957,12 +5957,14 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
   width: 14%;
   aspect-ratio: 1;
 }
-.village-wheel::before {
+.village-wheel::before {   /* 받침대 — 꼭대기의 동그란 판이 바퀴 한가운데에 오게 */
   content: '';
   position: absolute;
-  inset: 48% 20% -22%;
-  background: #818862;
-  clip-path: polygon(46% 0, 54% 0, 98% 100%, 85% 100%, 50% 23%, 15% 100%, 2% 100%);
+  top: 42.8%;
+  left: 20.3%;
+  width: 58.7%;
+  height: 82%;
+  background: url('../art/storybook-wheel-stand.webp') center / 100% 100% no-repeat;
 }
 .wheel-rotor {
   position: absolute;
@@ -5971,19 +5973,19 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
   animation: village-turn 32s linear infinite;
   filter: brightness(1.08) saturate(1.1);
 }
-.wheel-cabin {
+.wheel-cabin {             /* 꼭대기가 바퀴 테두리에 걸려 늘 똑바로 매달림 */
   position: absolute;
-  width: 19%;
-  height: 13%;
-  border: 1px solid #9c7750;
-  border-radius: 35% 35% 45% 45%;
-  background: linear-gradient(#fbf4df 47%, #e1af76 47%);
+  width: 17%;
+  aspect-ratio: 150 / 192;
+  margin: -1.5% 0 0 -8.5%;
+  background: url('../art/storybook-wheel-cabin.webp') center / contain no-repeat;
+  transform-origin: 50% 7%;
   animation: village-turn 32s linear infinite reverse;
 }
-.wheel-cabin:nth-child(1) { top: -4%; left: 41%; }
-.wheel-cabin:nth-child(2) { top: 43%; right: -4%; }
-.wheel-cabin:nth-child(3) { bottom: -4%; left: 41%; }
-.wheel-cabin:nth-child(4) { top: 43%; left: -4%; }
+.wheel-cabin:nth-child(1) { top: 3%; left: 50%; }
+.wheel-cabin:nth-child(2) { top: 50%; left: 97%; }
+.wheel-cabin:nth-child(3) { top: 97%; left: 50%; }
+.wheel-cabin:nth-child(4) { top: 50%; left: 3%; }
 .home-hero .village-rocket {
   position: absolute;
   top: 16%;
@@ -6442,39 +6444,26 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
 .book-text .w .key { color: #e8708d; font-weight: 800; border-bottom: 3px solid #ffc2d1; border-radius: 2px; }
 .book-text .w { white-space: nowrap; }
 
-/* 책장에서 책을 누르면 — 커지면서 표지가 열림 (subject.js 의 openBook) */
-.book-fly {
-  position: fixed;
-  z-index: 50;
-  transform-origin: 50% 50%;
-  perspective: 1400px;
-  transition: transform .45s cubic-bezier(.2, .8, .3, 1);
-}
-.book-fly-pages {                /* 표지 밑의 속지 — 크림색 종이 몇 장 */
-  position: absolute;
-  inset: 0;
-  border-radius: 4px 10px 10px 4px;
-  background: repeating-linear-gradient(90deg, #fffdf7 0 3px, #f3eadb 3px 4px) right / 6px 100% no-repeat, #fffaf0;
-  box-shadow: 0 10px 30px rgba(80, 50, 30, .25);
-}
-.book-fly-cover {
-  position: absolute !important;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 50%;
-  transition: transform .55s cubic-bezier(.5, 0, .3, 1), filter .55s;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-.book-fly.open .book-fly-cover { transform: rotateY(-165deg); filter: brightness(.85); }
-/* 그림책 화면 — 책장에서 바로 열렸을 때 펼친 책이 스르륵 */
-.book-spread.opening { animation: book-open-in .5s ease both; }
-@keyframes book-open-in {
-  from { opacity: 0; transform: scale(.92); }
-  to   { opacity: 1; transform: scale(1); }
-}
-@media (prefers-reduced-motion: reduce) { .book-spread.opening { animation: none; } }
+/* 책장에서 책을 누르면 — 책장이 옅어지며 책이 커지고(subject.js 의 openBook), 책 화면이 표지를 이어받아 넘깁니다(book.js 의 openCover) */
+.book-veil { position: fixed; inset: 0; z-index: 49; background: #fffefa; opacity: 0; transition: opacity .4s ease; }
+.book-veil.on { opacity: 1; }
+.book-fly { position: fixed; z-index: 50; transform-origin: 0 0; transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.book-fly-cover { height: 100%; pointer-events: none; }
+
+.book-open { position: fixed; z-index: 50; transform-origin: 0 0; perspective: 2200px; perspective-origin: 50% 40%; pointer-events: none; }
+.book-open .book-spread { margin: 0; }
+.bo-under { position: absolute; inset: 0; clip-path: inset(0 -40px -50px 50%); }
+.bo-flip { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; }
+.bo-front, .bo-back { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bo-front .shelf-book { transform-origin: 0 0; transition: none; }
+.bo-back { transform: rotateY(180deg); }
+.bo-back > .book-spread { clip-path: inset(0 50% -50px -40px); }
+.book-open.one .bo-under { clip-path: none; border-radius: 12px; background: #fffefa; }
+.book-open.one .bo-flip { left: 0; width: 100%; }
+.book-open.one .bo-back { background: #fffaf0; border-radius: 12px; }
+.book-opening .book-page > .book-spread { visibility: hidden; }
+.book-page > .topbar, .book-page > .book-nav { transition: opacity .45s ease; }
+.book-opening .book-page > .topbar, .book-opening .book-page > .book-nav { opacity: 0; transition: none; }
 
 /* 단계 단추 아래 줄(무엇인지) — 길면 두 줄까지 (시계·모양·재고 견주기) */
 .level-btn:has(> .lv-art) .lb { display: block; white-space: normal; word-break: keep-all; font-size: .82em; font-weight: 700; color: #7a6a5c; line-height: 1.25; margin-top: 2px; }

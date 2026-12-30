@@ -414,8 +414,8 @@
     } else {
       big.className = 'shape-prop';
       big.textContent = q.prop.q;
-      state.prompt = q.prop.q.replace(/은\?$/, '') + '을 찾아요.';   // '…모양은?' → '…모양을 찾아요.' (은 을 떼지 않으면 '모양은을')
-      el.questLabel.textContent = '어떤 모양일까요?' + step();
+      state.prompt = q.prop.q;               // 가운데 판의 글과 똑같이 읽음 (말을 바꾸면 같은 물음이 안내 줄에 한 번 더 뜸)
+      el.questLabel.textContent = step().trim();
       state.say = state.answer.name + '!';
     }
     el.stage.appendChild(big);

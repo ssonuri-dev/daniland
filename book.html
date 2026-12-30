@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <!-- 책장에서 넘어올 때 표지가 깜빡 사라지지 않게, 다 준비된 뒤에 처음 그립니다 (모르는 브라우저는 그냥 지나감) -->
+  <link rel="expect" href="#ready" blocking="render">
   <script src="js/analytics.js"></script>
 </head>
 <body class="english-lesson book-lesson">
@@ -72,5 +74,6 @@
   <script src="js/sfx.js"></script>
   <script src="js/voicepicker.js"></script>
   <script src="js/book.js"></script>
+  <div id="ready" hidden></div>
 </body>
 </html>

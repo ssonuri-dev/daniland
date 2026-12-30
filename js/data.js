@@ -70,10 +70,10 @@ window.SUBJECTS = [
   { name: '우주', art: 'space', icon: '🪐', desc: '별과 행성을 봐요' },
   { name: '과학', art: 'science', icon: '🔬', desc: '해 보고 알아봐요',
     groups: [
-      { name: '힘과 에너지', icon: '⚡', art: 'art/magnet.webp', desc: '전기·자석·빛·소리' },
-      { name: '물질',       icon: '🧪', art: 'art/water.webp', desc: '뜨고 가라앉고, 녹고 얼고' },
-      { name: '생명',       icon: '🌱', art: 'art/life.webp', desc: '자라고 살아가요' },
-      { name: '지구',       icon: '🌋', art: 'art/quake.webp', desc: '땅이 흔들리고 불을 뿜어요' }
+      { name: '힘과 에너지', icon: '⚡', art: 'art/science/g-force.webp', desc: '전기·자석·빛·소리' },
+      { name: '물질',       icon: '🧪', art: 'art/science/g-matter.webp', desc: '뜨고 가라앉고, 녹고 얼고' },
+      { name: '생명',       icon: '🌱', art: 'art/science/g-life.webp', desc: '자라고 살아가요' },
+      { name: '지구',       icon: '🌋', art: 'art/science/g-earth.webp', desc: '땅이 흔들리고 불을 뿜어요' }
     ] },
   { name: '사회', art: 'society', icon: '🏘️', desc: '우리 동네·일·문화' },
   { name: '놀이', art: 'play', icon: '🎨', desc: '자유롭게 놀아요' }
@@ -1527,7 +1527,7 @@ window.PAGES = [
     title: '전기 회로',
     icon: '💡',
     meta: '전선을 이어 불 켜기 · 한 줄과 갈래 · 통할까 안 통할까 · 마음대로',
-    art: 'art/circuit-loop.webp',
+    art: 'art/science/circuit.webp',
     href: 'circuit.html',
     bestKey: 'daniland.best.circuit'
   },
@@ -1538,7 +1538,7 @@ window.PAGES = [
     title: '뜰까 가라앉을까',
     icon: '🛟',
     meta: '맞혀 보기 · 소금물 달걀 · 찰흙 배',
-    art: 'art/float.webp',
+    art: 'art/science/float.webp',
     href: 'float.html',
     bestKey: 'daniland.best.float'
   },
@@ -1549,7 +1549,7 @@ window.PAGES = [
     title: '한살이',
     icon: '🐛',
     meta: '나비·개구리·닭·강낭콩·잠자리가 자라는 차례',
-    art: 'art/life.webp',
+    art: 'art/science/life.webp',
     href: 'life.html',
     bestKey: 'daniland.best.life'
   },
@@ -1560,7 +1560,7 @@ window.PAGES = [
     title: '우리 몸',
     icon: '🫀',
     meta: '몸 속 구경 · 제자리 찾기 · 음식의 여행 · 심장과 피 · 퀴즈',
-    art: 'art/english/body.webp',
+    art: 'art/science/insides.webp',
     href: 'insides.html',
     bestKey: 'daniland.best.insides'
   },
@@ -1571,7 +1571,7 @@ window.PAGES = [
     title: '먹이사슬',
     icon: '🐸',
     meta: '누가 누구를 먹을까 · 하나가 사라지면? · 다니의 들판 · 퀴즈',
-    art: 'art/study/frog.webp',
+    art: 'art/science/food.webp',
     href: 'food.html',
     bestKey: 'daniland.best.food'
   },
@@ -1582,7 +1582,7 @@ window.PAGES = [
     title: '자석',
     icon: '🧲',
     meta: '붙을까 안 붙을까 · N극과 S극 · 철가루와 나침반',
-    art: 'art/magnet.webp',
+    art: 'art/science/magnet.webp',
     href: 'magnet.html',
     bestKey: 'daniland.best.magnet'
   },
@@ -1593,7 +1593,7 @@ window.PAGES = [
     title: '그림자와 빛',
     icon: '🔦',
     meta: '그림자 크기 · 빛이 통할까 · 해 그림자',
-    art: 'art/shadow.webp',
+    art: 'art/science/shadow.webp',
     href: 'shadow.html',
     bestKey: 'daniland.best.shadow'
   },
@@ -1604,7 +1604,7 @@ window.PAGES = [
     title: '소리',
     icon: '🥁',
     meta: '떨려야 소리가 나요 · 물병 실로폰 · 무엇을 타고 갈까 · 퀴즈',
-    art: 'art/sound.webp',
+    art: 'art/science/sound.webp',
     href: 'sound.html',
     bestKey: 'daniland.best.sound'
   },
@@ -1615,7 +1615,7 @@ window.PAGES = [
     title: '물의 세 모습',
     icon: '💧',
     meta: '얼음·물·수증기 데우고 식히기 · 빨래 말리기 · 퀴즈',
-    art: 'art/water.webp',
+    art: 'art/science/water.webp',
     href: 'water.html',
     bestKey: 'daniland.best.water'
   },
@@ -1626,7 +1626,7 @@ window.PAGES = [
     title: '지진과 화산',
     icon: '🌋',
     meta: '땅속 탐험 · 지진 만들기 · 화산 터뜨리기 · 쓰나미 · 퀴즈',
-    art: 'art/quake.webp',
+    art: 'art/science/quake.webp',
     href: 'quake.html',
     bestKey: 'daniland.best.quake'
   },
@@ -1637,7 +1637,7 @@ window.PAGES = [
     title: '물의 순환',
     icon: '🌧️',
     meta: '방울이 여행 (바다 → 하늘 → 땅 → 바다) · 작은 하늘 실험 · 퀴즈',
-    art: 'art/study/rainy.webp',
+    art: 'art/science/cycle.webp',
     href: 'cycle.html',
     bestKey: 'daniland.best.cycle'
   },
@@ -1648,7 +1648,7 @@ window.PAGES = [
     title: '바다 탐험',
     icon: '🐋',
     meta: '잠수함 타고 바다에서 가장 깊은 곳까지 · 퀴즈',
-    art: 'art/study/fish.webp',
+    art: 'art/science/sea.webp',
     href: 'sea.html',
     bestKey: 'daniland.best.sea'
   },

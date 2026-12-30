@@ -155,43 +155,45 @@
     return slot;
   }
 
-  // 책을 누르면 — 책이 화면 가운데로 커지면서 표지가 화르륵 열리고, 그대로 첫 장으로 갑니다 (2026-12-09 사용자).
-  // 표지 복사본을 화면 위에 띄워 움직이고, 뒤에는 크림색 속지를 깔아 표지가 넘어가면 책장이 보이게 합니다.
+  // 책을 누르면 — 책장이 옅어지며 책이 화면 가운데로 커지고, 표지가 넘어가는 것은 book.html 이 이어서 합니다 (2026-12-30).
+  // (여기서 표지까지 넘기면 뒷면에 보여 줄 첫 장이 없어 빈 종이만 남았음.) 커진 자리는 sessionStorage 로 넘깁니다.
   function openBook(a, href) {
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || document.querySelector('.book-fly')) { window.location.href = href; return; }
+    if (document.querySelector('.book-fly')) return;
+    if (reduce) { window.location.href = href; return; }
 
     var r = a.getBoundingClientRect();
+    var veil = document.createElement('div');
+    veil.className = 'book-veil';
     var fly = document.createElement('div');
     fly.className = 'book-fly';
     fly.style.left = r.left + 'px';
     fly.style.top = r.top + 'px';
     fly.style.width = r.width + 'px';
     fly.style.height = r.height + 'px';
-    var pages = document.createElement('div');
-    pages.className = 'book-fly-pages';
     var cover = a.cloneNode(true);
     cover.className = 'shelf-book book-fly-cover';
     cover.removeAttribute('href');
-    fly.appendChild(pages);
     fly.appendChild(cover);
+    document.body.appendChild(veil);
     document.body.appendChild(fly);
     a.style.visibility = 'hidden';
 
-    // 화면 가운데로, 화면 높이의 70% 쯤으로 커집니다
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var s = Math.min(vh * 0.7 / r.height, vw * (vw < 600 ? 0.6 : 0.42) / r.width);
-    var dx = vw / 2 - (r.left + r.width / 2) + (vw < 600 ? 0 : r.width * s / 4);   // 넓은 화면은 펼치며 왼쪽으로 넘어가니 조금 오른쪽에
-    var dy = vh / 2 - (r.top + r.height / 2);
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var s = Math.min(vh * 0.7 / r.height, vw * (vw < 600 ? 0.7 : 0.42) / r.width);
+    var w = r.width * s, h = r.height * s, x = (vw - w) / 2, y = (vh - h) / 2;
+    try {
+      sessionStorage.setItem('daniland.bookFrom', JSON.stringify({ x: x + w / 2 - vw / 2, y: y, w: w, h: h, t: Date.now(),
+        w0: r.width, h0: r.height, font: getComputedStyle(a.querySelector('.bs-title')).fontSize }));
+    } catch (e) {}
     requestAnimationFrame(function () {
-      fly.classList.add('grow');
-      fly.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
-      setTimeout(function () { fly.classList.add('open'); }, 450);
-      setTimeout(function () { window.location.href = href; }, 1050);
+      veil.classList.add('on');
+      fly.style.transform = 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px) scale(' + s + ')';
+      setTimeout(function () { window.location.href = href; }, 480);
     });
     // 뒤로 가기로 이 페이지에 돌아오면(bfcache) 책을 제자리로
     window.addEventListener('pageshow', function (e) {
-      if (e.persisted) { fly.remove(); a.style.visibility = ''; }
+      if (e.persisted) { fly.remove(); veil.remove(); a.style.visibility = ''; }
     }, { once: true });
   }
 

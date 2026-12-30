@@ -55,8 +55,8 @@
   // 책장에서 책을 누르면 바로 첫 장 — 시작 화면은 건너뜁니다 (2026-12-09 사용자: 책 누르면 바로 읽게).
   // 새 페이지라 첫 장 소리는 막힐 수 있어, 첫 터치 때 소리를 깨우고 그 장을 다시 읽어 줍니다.
   if (UI.getParam('book')) {
-    el.spread.classList.add('opening');
     begin();
+    openCover();
     document.addEventListener('pointerdown', function wake(e) {
       document.removeEventListener('pointerdown', wake, true);
       if (window.TTS) TTS.unlock();
@@ -117,6 +117,60 @@
       size -= 0.5;
       t.style.fontSize = size + 'px';
     }
+  }
+
+  /* 책장에서 커진 표지(subject.js 의 openBook)를 그 자리에서 이어받아 넘깁니다 — 표지 뒷면이 곧 첫 장의 왼쪽(그림) 쪽.
+     진짜 책 화면을 복사해 반으로 나눠 쓰므로 다 펼치면 진짜 화면과 꼭 겹칩니다. 폰(위아래로 쌓인 한 쪽)은 표지가 왼쪽으로 넘어가 사라집니다. */
+  function openCover() {
+    var from = null;
+    try { from = JSON.parse(sessionStorage.getItem('daniland.bookFrom')); sessionStorage.removeItem('daniland.bookFrom'); } catch (e) {}
+    if (!from || Date.now() - from.t > 5000 || !el.spread.animate) return;
+
+    var narrow = window.matchMedia('(max-width: 639px)').matches;
+    var b = el.spread.getBoundingClientRect(), half = narrow ? b.width : b.width / 2;
+    var layer = document.createElement('div');
+    layer.className = 'book-open' + (narrow ? ' one' : '');
+    layer.style.left = b.left + 'px';
+    layer.style.top = b.top + 'px';
+    layer.style.width = b.width + 'px';
+    layer.style.height = b.height + 'px';
+    layer.innerHTML = '<div class="bo-under"></div><div class="bo-flip"><div class="bo-front"><div class="shelf-book"><img class="bs-cover" alt="">' +
+      '<div class="bs-plaque"><span class="bs-title"></span></div></div></div><div class="bo-back"></div></div>';
+    var under = layer.querySelector('.bo-under'), flip = layer.querySelector('.bo-flip'), back = layer.querySelector('.bo-back');
+    var sx = from.w / half, sy = from.h / b.height;
+    var t = layer.querySelector('.bs-title');
+    layer.querySelector('img').src = book.coverBook || book.coverArt;
+    t.textContent = book.title;
+    t.style.fontSize = from.font;
+    var c = layer.querySelector('.shelf-book');   // 책장의 책과 같은 크기로 두고 통째로 늘림 — 제목 줄바꿈까지 그대로
+    c.style.width = from.w0 + 'px';
+    c.style.height = from.h0 + 'px';
+    c.style.transform = 'scale(' + half / from.w0 + ',' + b.height / from.h0 + ')';
+    function copy() { var c = el.spread.cloneNode(true); c.removeAttribute('id'); c.style.width = b.width + 'px'; return c; }
+    under.appendChild(copy());
+    if (!narrow) back.appendChild(copy());
+    document.body.appendChild(layer);
+    document.body.classList.add('book-opening');
+
+    var cx = document.documentElement.clientWidth / 2 + from.x;
+    var start = 'translate(' + (cx - from.w / 2 - b.left - (narrow ? 0 : half * sx)) + 'px,' + (from.y - b.top) + 'px) scale(' + sx + ',' + sy + ')';
+    layer.style.transform = start;
+
+    var ran = false;
+    function run() {
+      if (ran) return;
+      ran = true;
+      var opt = { duration: narrow ? 750 : 1000, easing: 'cubic-bezier(.45, .05, .25, 1)', fill: 'forwards' };
+      layer.animate([{ transform: start }, { transform: 'none' }], opt);
+      flip.animate(narrow ? [{ transform: 'rotateY(0)', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: 'rotateY(-105deg)', opacity: 0 }]
+        : [{ transform: 'rotateY(0)' }, { transform: 'rotateY(-180deg)' }], opt);
+      setTimeout(function () { document.body.classList.remove('book-opening'); layer.remove(); }, opt.duration + 60);
+    }
+    // 첫 장 그림이 뜬 뒤에 넘깁니다 (느린 망에서도 1.2초까지만 기다림)
+    var im = new Image();
+    im.onload = im.onerror = function () { setTimeout(run, 60); };
+    im.src = imgSrc(book.pages[0].img);
+    setTimeout(run, 1200);
   }
 
   function begin() {
