@@ -56,6 +56,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 카드·메뉴 아이콘은 같은 목록의 다른 아이콘과 선 굵기·진하기·자세한 정도를 맞춥니다. 한 묶음은 한 장에 같이 뽑습니다.
   - **Codex 에 적을 말**: 'only a very fine outline, about 2 to 3 pixels wide on this canvas, exactly as thin as the outline of the girl, never black, a soft darker shade of the neighbouring colour; model forms with soft light and shade, not with lines' + 다니 그림과 배경 그림을 참고로 붙이기. 뽑은 뒤 다니 옆에 나란히 놓고 확인합니다.
 - 가까운 색끼리도 잘 구분되는 깨끗한 색 면을 씁니다. 배너처럼 맑고 선명한 정도를 기준으로 하되, 화면 전체가 탁하거나 형광색처럼 튀지 않게 실제 크기에서 확인합니다.
+- 과학 묶음·카드 그림은 한 식구로 뽑은 `art/science/`(256px, 2026-12-30)입니다. 카드를 더하면 이 폴더의 그림을 참고로 붙여 같은 선·크기로 뽑으세요.
 - 중립적인 흰 조명과 하이라이트를 씁니다. 노랑과 주황은 글자나 사물의 실제 색으로 살리고, 그림 전체에 노란 조명이나 오래된 종이 같은 색조를 얹지 않습니다.
 - 영어 과목 목록은 이모지 대신 삽화를 씁니다. '문장·놀이' 카드 다섯 장은 한 식구로 뽑은 `art/english/menu-*.webp`(256px, 2026-12-28 — 지도·풍경 사진이 섞여 제각각이라는 사용자 말)이니 카드를 더하면 같은 그림체·크기로 맞추세요. 단어 공부는 `Word` 낱말 카드, 책 읽기는 펼친 책, 문장·놀이는 말풍선으로 구분합니다. 기존 수업과 그림책의 삽화를 활용하고 새 웹 삽화는 표시 크기에 맞는 WebP로 저장합니다. 아이콘은 투명 배경을 유지합니다.
 - **이모지는 최소화합니다 (2026-12-09 사용자).** 새 화면·단추·카드는 가능하면 투명 배경 WebP 삽화로 만들고, 아이 눈에 자주 띄는 이모지부터 바꿉니다 — 어디까지 바꿀지는 사용자에게 물어 정합니다(그림은 Codex 로, 뽑기 전에 사용자 확인).
@@ -167,7 +168,7 @@ Jua 는 굵기가 400 하나뿐이라 제목 규칙에서 `font-weight: 400` 으
 아니라 어느 묶음에도 안 어울림). `catalog.js` 가 `subject.top` 으로 모으고 `subject.js` 가 묶음 카드 뒤에 붙입니다.
 '책 읽기' 묶음은 카드가 '영어 그림책' 한 장이 아니라 **책마다 한 장**입니다 — `PAGES` 의 그 카드에 `books: true` 가 있어
 `catalog.js` 가 `BOOKS` 로 펼칩니다(`book.html?book=<id>`). 그래서 `index.html`·`subject.html` 도 `books.js` 를 읽습니다.
-**'책 읽기' 묶음 페이지는 카드 대신 책장입니다** (2026-12-09, `subject.js` 의 `makeShelf`) — 책마다 표지 `BOOKS[].coverBook`(`art/books/<id>.webp`, 세로 2:3, **위쪽 1/4 은 빈 하늘** — 제목 판이 얹힘, 그림에 글자 없음), 책은 모두 같은 크기, 한 층에 폰 2 · 태블릿 3 · 넓으면 4권, 선반 `art/books/shelf.webp`. 제목은 두 줄 칸에 `text-wrap: balance` 로 나누고 넘치면 `fitTitle` 이 줄입니다. 다 읽은 책(`daniland.book.<id>.read`)은 책 아래로 분홍 책갈피 리본. **새 책을 더하면 표지를 같은 구도로 받아 `coverBook` 에 적으세요.** 책 화면(`book.html`)도 `english-lesson book-lesson` 이라 영어 화면과 같은 단추·아이보리 바탕이고, 책장에서 고른 책이면 시작 화면에 그 표지를 크게 보여 줍니다(`buildShelf` 의 `bs-hero`). 태블릿의 펼친 책은 사진(book.jpg) 대신 css 로 그린 크림색 두 쪽입니다.
+**'책 읽기' 묶음 페이지는 카드 대신 책장입니다** (2026-12-09, `subject.js` 의 `makeShelf`) — 책마다 표지 `BOOKS[].coverBook`(`art/books/<id>.webp`, 세로 2:3, **위쪽 1/4 은 빈 하늘** — 제목 판이 얹힘, 그림에 글자 없음), 책은 모두 같은 크기, 한 층에 폰 2 · 태블릿 3 · 넓으면 4권, 선반 `art/books/shelf.webp`. 제목은 두 줄 칸에 `text-wrap: balance` 로 나누고 넘치면 `fitTitle` 이 줄입니다. 책을 누르면 책장에서 커진 표지를 `book.js` 의 `openCover` 가 이어받아 넘기고 그 뒷면이 첫 장입니다. 다 읽은 책(`daniland.book.<id>.read`)은 책 아래로 분홍 책갈피 리본. **새 책을 더하면 표지를 같은 구도로 받아 `coverBook` 에 적으세요.** 책 화면(`book.html`)도 `english-lesson book-lesson` 이라 영어 화면과 같은 단추·아이보리 바탕이고, 책장에서 고른 책이면 시작 화면에 그 표지를 크게 보여 줍니다(`buildShelf` 의 `bs-hero`). 태블릿의 펼친 책은 사진(book.jpg) 대신 css 로 그린 크림색 두 쪽입니다.
 
 필드의 의미와 예시는 `js/data.js` 상단 주석과 README 의 "새 수업 추가하기"에 이미 정리돼 있습니다.
 

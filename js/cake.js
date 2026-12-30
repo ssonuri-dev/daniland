@@ -2,7 +2,7 @@
  * 다니랜드 - 다니의 케이크 가게 (놀이, 2026-12-29 사용자: 카페·아이스크림 가게와 결이 다르게)
  *
  * 주문대로 맞추는 놀이가 아니라 **정답 없이 마음껏 꾸며 생일잔치를 여는** 놀이입니다 — 점수·틀림·시간 제한을 넣지 마세요.
- *   · 생일 케이크 — 초대장(누구 생일 · 좋아하는 것 귀띔, 안 따라도 됨) → 빙글빙글 젓기 → 오븐 → 꾸미기 → 잔치(초 끄기 · 냠냠) → 선물 돈
+ *   · 생일 케이크 — 초대장(누구 생일 · 좋아하는 것 귀띔, 안 따라도 됨) → 빙글빙글 젓기 → 오븐 → 꾸미기 → 잔치(초 끄기 → 손님을 눌러 한 조각씩 나눠 주기 → 다 같이 냠냠) → 선물 돈
  *   · 마음대로 꾸미기 — 꾸미기만. '다 됐어요!' 를 누르면 앨범에 들어감
  *   · 케이크 앨범 — 만든 케이크를 그림이 아니라 데이터로 담아 다시 그림(KEEP 개까지)
  * 마을(village.js)에 이웃이 다섯이 되면 건물이 생기고 놀이 목록에도 보입니다(data.js 의 town: 'cake').
@@ -55,8 +55,8 @@
   ], DANI = { id: 'dani', k: 1.16 };
   // 식탁 위 [그림, 가로 자리(가운데에서, 화면 폭 비율), 바닥 높이(식탁 비율), 폭(사람 칸 폭 비율)] — 뒤엣것부터
   var TABLE = {
-    wide: [['x-box2', -0.4, 0.34, 0.42], ['x-candy', 0.27, 0.3, 0.42], ['x-box1', 0.41, 0.46, 0.56], ['x-juice', -0.27, 0.42, 0.26], ['x-cookie', -0.33, 0.8, 0.62], ['x-bear', 0.31, 0.86, 0.5], ['x-box3', 0.44, 0.9, 0.36], ['x-juice', -0.45, 0.94, 0.28]],
-    tall: [['x-box2', -0.4, 0.24, 0.34], ['x-box1', 0.38, 0.24, 0.4], ['x-cookie', -0.34, 0.97, 0.44], ['x-bear', 0.37, 0.97, 0.4]]
+    wide: [['x-box2', -0.41, 0.36, 0.3], ['x-candy', 0.27, 0.3, 0.42], ['x-box1', 0.41, 0.46, 0.56], ['x-juice', -0.27, 0.42, 0.26], ['x-cookie', -0.33, 0.8, 0.62], ['x-bear', 0.31, 0.86, 0.5], ['x-box3', 0.44, 0.9, 0.36], ['x-juice', -0.45, 0.94, 0.28]],
+    tall: [['x-box2', -0.41, 0.33, 0.3], ['x-box1', 0.39, 0.32, 0.36], ['x-cookie', -0.34, 0.97, 0.44], ['x-bear', 0.37, 0.97, 0.4]]
   };
   // 생일 축하 노래 [음, 박]
   var SONG = [[392, 0.75], [392, 0.25], [440, 1], [392, 1], [523, 1], [494, 2], [392, 0.75], [392, 0.25], [440, 1], [392, 1], [587, 1], [523, 2],
@@ -77,12 +77,12 @@
     who: null, cake: blank(), group: 'tier', color: 1, cream: 0, item: 'berry', past: [], ver: 0,
     mix: 0, whisk: null, spin: 0, bakeAt: 0,
     grab: null, stroke: null,
-    lit: [], litAt: 0, outAt: 0, note: 0, noteAt: 0, bites: 0,
+    lit: [], litAt: 0, outAt: 0, note: 0, noteAt: 0, cutAt: 0, cut: 0, giveAt: 0, fed: [],
     fx: [], say: null, hopAt: -9, t: 0, W: 0, H: 0, dpr: 1
   };
-  ['bg-wide', 'bg-tall', 'party-wide', 'party-tall', 'tier', 'stand', 'dollop', 'bowl', 'whisk', 'oven', 'flame', 'x-balloon', 'x-box1', 'x-box2', 'x-box3', 'x-juice', 'x-cookie', 'x-candy', 'x-bear'].forEach(art);
+  ['bg-wide', 'bg-tall', 'party-wide', 'party-tall', 'tier', 'stand', 'dollop', 'bowl', 'whisk', 'oven', 'flame', 'x-balloon', 'x-box1', 'x-box2', 'x-box3', 'x-juice', 'x-cookie', 'x-candy', 'x-bear', 'slice', 'inside'].forEach(art);
   Object.keys(ITEMS).forEach(function (k) { if (!ITEMS[k].farm) img(ITEMS[k].src); });
-  PEOPLE.concat(DANI).forEach(function (p) { art('p-' + p.id + '-1'); art('p-' + p.id + '-2'); });
+  PEOPLE.concat(DANI).forEach(function (p) { [1, 2, 3, 4].forEach(function (n) { art('p-' + p.id + '-' + n); }); });
   if (window.Dani) Dani.preload('dani', 'chef');
 
   /* ---------- 저장 ---------- */
@@ -155,13 +155,43 @@
   var buf = document.createElement('canvas'), bufKey = '';
   var BX = 640, BUP = 1500, BDOWN = UNDER;
   function cakeImage(s) {
-    var k = state.ver + '|' + s.toFixed(4) + '|' + state.dpr, z = s * state.dpr;
+    var k = state.ver + '|' + s.toFixed(4) + '|' + state.dpr + '|' + state.cut.toFixed(2), z = s * state.dpr;
     if (k !== bufKey) {
       bufKey = k;
       buf.width = Math.ceil(BX * 2 * z); buf.height = Math.ceil((BUP + BDOWN) * z);
-      drawCake(buf.getContext('2d'), state.cake, BX * z, BUP * z, z);
+      if (state.cut > 0.02) putCut(buf.getContext('2d'), state.cake, BX * z, BUP * z, z, CUT0, CUT0 + CUT_ALL * state.cut / Math.max(state.fed.length, guests(geom()).length));
+      else drawCake(buf.getContext('2d'), state.cake, BX * z, BUP * z, z);
     }
     return buf;
+  }
+  /* 잘라 낸 케이크 — 앞쪽 오른편(CUT0 도)부터 시계 방향으로 한 조각씩 빠지고, 자른 자리에 속(빵·크림·딸기, cake/inside)이 보임.
+     각도는 위에서 본 것: 0 오른쪽 · 90 앞 · 180 왼쪽. 뒤쪽 절반은 끝까지 남음 */
+  var CUT0 = 14, CUT_ALL = 152;
+  function putCut(c, m, x0, y0, s, a1, a2) {
+    function gone(x, y) {
+      var i = Math.max(0, tierAt(m, x, y)), b = tier(i), k = Math.max(-1, Math.min(1, x / (b.w / 2))), v = (y - b.mid) / b.ry;
+      var a = (v < Math.sqrt(1 - k * k) ? Math.atan2(v, k) : Math.acos(k)) * 180 / Math.PI;
+      return a > a1 - 5 && a < a2 + 5;
+    }
+    drawCake(c, { n: m.n, col: m.col, dots: m.dots.filter(function (d) { return !gone(d[0], d[1]); }), items: m.items.filter(function (o) { return !gone(o[1], o[2]); }) }, x0, y0, s);
+    var im = art('inside'), i, r1 = a1 * Math.PI / 180, r2 = a2 * Math.PI / 180;
+    if (!ready(im)) return;
+    c.save(); c.translate(x0, y0); c.scale(s, s);
+    for (i = 0; i < m.n; i++) {
+      var b = tier(i), R = b.w / 2 * 0.985, h = b.foot - b.mid;
+      c.save(); c.beginPath(); c.moveTo(0, b.mid); c.lineTo(R * Math.cos(r1), b.mid + b.ry * Math.sin(r1)); c.ellipse(0, b.foot, R, b.ry, 0, r1, r2); c.lineTo(R * Math.cos(r2), b.mid + b.ry * Math.sin(r2)); c.closePath(); c.clip();
+      if (!i) { c.fillStyle = '#fbf3e6'; c.fillRect(-R, b.mid, R * 2, h + b.ry * 2); }
+      [[r1, Math.cos(r1) > 0], [r2, Math.cos(r2) < 0]].forEach(function (f, n) {
+        if (!f[1]) return;
+        var px = R * Math.cos(f[0]), py = b.ry * Math.sin(f[0]), iw = im.naturalWidth, ih = im.naturalHeight;
+        c.save(); c.transform(px / iw, py / iw, 0, h / ih, 0, b.mid); c.drawImage(im, 0, 0);
+        c.fillStyle = n ? 'rgba(150, 90, 40, 0.13)' : 'rgba(150, 90, 40, 0.05)'; c.fillRect(0, 0, iw, ih); c.restore();
+        c.strokeStyle = COLORS[m.col[i] || 0].c; c.lineWidth = 34; c.lineJoin = 'round';   // 겉에 바른 크림
+        c.beginPath(); c.moveTo(0, b.mid); c.lineTo(px, b.mid + py); c.lineTo(px, b.foot + py); c.stroke();
+      });
+      c.restore();
+    }
+    c.restore();
   }
   function putCake(g) { var b = cakeImage(g.s); ctx.drawImage(b, g.x - BX * g.s, g.y - BUP * g.s, BX * 2 * g.s, (BUP + BDOWN) * g.s); }
 
@@ -172,7 +202,7 @@
     unlock();
     el.start.hidden = true; el.end.hidden = true; el.panel.hidden = true;
     state.act = act; state.cake = blank(); state.past = []; state.ver++;
-    state.fx = []; state.say = null; state.mix = 0; state.whisk = null; state.bakeAt = 0; state.lit = []; state.outAt = 0; state.bites = 0; state.grab = null; state.stroke = null;
+    state.fx = []; state.say = null; state.mix = 0; state.whisk = null; state.bakeAt = 0; state.lit = []; state.outAt = 0; state.cutAt = 0; state.cut = 0; state.fed = []; state.grab = null; state.stroke = null;
     if (act === 'free') return deco();
     var who = PEOPLE[Math.floor(Math.random() * PEOPLE.length)];
     if (who === state.who) who = PEOPLE[(PEOPLE.indexOf(who) + 1) % PEOPLE.length];
@@ -272,7 +302,7 @@
     state.ver++;
     keep();
     state.lit = []; c.items.forEach(function (o, i) { if (o[0] === 'candle') state.lit.push(i); });
-    state.litAt = state.t; state.note = 0; state.noteAt = state.t + 0.8; state.outAt = 0; state.bites = 0;
+    state.litAt = state.t; state.note = 0; state.noteAt = state.t + 0.8; state.outAt = 0; state.cutAt = 0; state.cut = 0; state.fed = [];
     phase('party');
     var like = state.who.like, liked = c.items.some(function (o) { return o[0] === like || o[0] === 'f-' + like; });
     if (liked) setTimeout(function () { if (state.phase === 'party') state.say = { text: '우와, ' + ITEMS[like].name + '!', at: state.t, who: true }; }, 700);
@@ -348,11 +378,24 @@
       state.noteAt = state.t + n[1] * 0.5 + (state.note % SONG.length === SONG.length - 1 ? 1.5 : 0); state.note++;
     }
     if (state.outAt) {
-      var k = Math.floor((state.t - state.outAt - 2.6) / 0.75);
-      if (k > state.bites && k <= 5) { state.bites = k; state.hopAt = state.t; if (window.SFX) SFX.pop(); if (k === 1) { state.say = { text: '냠냠!', at: state.t }; voice('냠냠!'); } }
-      if (state.t - state.outAt > 7.4) endParty();
+      var left = hungry(geom()), last = state.fed[state.fed.length - 1];
+      if (!state.cutAt && state.t - state.outAt > 2.6) { state.cutAt = state.giveAt = state.t; quest('케이크를 나눠 줘요'); }
+      state.cut += (state.fed.length - state.cut) * Math.min(1, dt * 9);
+      if (state.fed.length - state.cut < 0.01) state.cut = state.fed.length;
+      state.fed.forEach(function (f) {   // 받아 든 순간부터 먹기 시작
+        if (f.got || state.t - f.t < FLY) return;
+        f.got = true; if (window.SFX) SFX.pop();
+        state.say = { text: '냠냠!', at: state.t, id: f.id };
+        if (f === state.fed[0]) voice('냠냠!');
+      });
+      if (state.cutAt && left.length && state.t - state.giveAt > 6) give(left[0].p.id);   // 가만히 있으면 하나씩 저절로
+      if (state.cutAt && !left.length && last) { quest('냠냠!'); if (state.t - last.t > 6.5) endParty(); }
     }
   }
+
+  function hungry(g) { return guests(g).filter(function (a) { return !fedAt(a.p.id); }); }
+  function fedAt(id) { for (var i = 0; i < state.fed.length; i++) if (state.fed[i].id === id) return state.fed[i]; return null; }
+  function give(id) { state.fed.push({ id: id, t: state.t }); state.giveAt = state.t; if (window.SFX) SFX.squish(); }
 
   /* ---------- 자리 ---------- */
 
@@ -381,22 +424,38 @@
     var room = -tier(state.cake.n - 1).top + (p ? 260 : 330);
     g.x = tall || p ? W * 0.5 : W * 0.55;
     g.s = Math.min(W * (p ? (tall ? 0.76 : 0.36) : tall ? 0.84 : 0.5) / 1240, H * (p ? 0.8 : 0.95) / (room + UNDER));
+    if (p && state.cutAt) { var z = Math.min(1, (state.t - state.cutAt) / 0.7); g.s *= 1 - 0.34 * z * z * (3 - 2 * z); }   // 나눠 먹을 때는 조금 작아져 손님 접시가 보임
     g.y = H * 0.98 - UNDER * g.s;
     return g;
   }
 
   /* ---------- 그리기 ---------- */
 
-  // 잔치 손님 — 칸 폭 w, 식탁 뒤 끝 y 에 허리가 닿음. 노래하는 동안엔 좌우로 흔들흔들, 초가 꺼지면 두 팔 들고 폴짝
-  function person(p, x, y, w, i) {
-    var im = art('p-' + p.id + '-' + (state.outAt ? 2 : 1)), sing = !state.outAt, h;
+  // 잔치 손님 — 칸 폭 w, 식탁 뒤 끝 y 에 허리가 닿음. 노래하는 동안엔 좌우로 흔들흔들, 초가 꺼지면 두 팔 들고 폴짝,
+  // 케이크를 받으면 앙(3) → 볼이 빵빵하게 오물오물(4)을 되풀이
+  var FLY = 0.7;
+  function guests(g) {   // 뒤에 그릴 사람부터 { p, x, y, w }
+    var W = g.W, tall = g.tall, cw = Math.min(W * (tall ? 0.46 : 0.235), g.cy * 0.62), who = state.who, o = PEOPLE.filter(function (p) { return p !== who; });
+    var row = tall ? [[o[0], -0.4], [o[3], 0.4], [who, -0.17], [DANI, 0.19]] : [[o[0], -0.29], [o[1], 0.29], [o[2], -0.43], [o[3], 0.43], [who, -0.125], [DANI, 0.125]];
+    // o 는 늘 어른이 앞이라 어른과 친구가 섞임
+    row = row.map(function (a, i) { return { p: a[0], x: W / 2 + a[1] * W, y: g.cy, w: cw * (a[0] === who ? 1.08 : i < row.length - 2 ? 0.92 : 1), i: i }; });
+    if (tall) row.unshift({ p: o[4], x: W / 2, y: g.cy - cw * 0.42, w: cw * 0.8, i: 3 });   // 가운데 뒤
+    row.cw = cw;
+    return row;
+  }
+  function person(a) {
+    var p = a.p, i = a.i, fed = fedAt(p.id), k = fed ? state.t - fed.t - FLY : -1, chew = k >= 0 && (k % 2.1) > 0.75;
+    var n = k >= 0 ? (chew ? 4 : 3) : !state.outAt || (state.cutAt && !fed) ? 1 : 2, im = art('p-' + p.id + '-' + n), w = a.w * p.k, h;
+    if (!ready(im)) im = art('p-' + p.id + '-1');
     if (!ready(im)) return;
-    w *= p.k; h = w * im.naturalHeight / im.naturalWidth;
-    ctx.save(); ctx.translate(x, y + h * 0.07 - hopOf(i) * h * 0.065);
-    if (sing) { ctx.rotate(Math.sin(state.t * 3.1 + (i % 2) * 0.5) * 0.035); ctx.scale(1, 1 + 0.012 * Math.sin(state.t * 6.2 + i)); }
+    h = w * im.naturalHeight / im.naturalWidth;
+    ctx.save(); ctx.translate(a.x, a.y + h * (n > 2 ? 0.005 : 0.07) - (n === 2 ? hopOf(i) * h * 0.065 : 0));
+    if (n === 1) { ctx.rotate(Math.sin(state.t * 3.1 + (i % 2) * 0.5) * 0.035); ctx.scale(1, 1 + 0.012 * Math.sin(state.t * 6.2 + i)); }
+    else if (n === 3) { ctx.rotate(0.03 * Math.min(1, (k % 2.1) / 0.3)); }   // 포크 쪽으로 앙
+    else if (n === 4) { var q = Math.sin((k % 2.1) * 15); ctx.scale(1 + 0.012 * q, 1 - 0.014 * q); }   // 오물오물
     ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   }
-  function hopOf(i) { return state.outAt ? Math.abs(Math.sin((state.t - state.outAt) * 6 + i)) * (state.t - state.outAt < 2.4 || state.bites ? 1 : 0) : 0; }
+  function hopOf(i) { return state.outAt ? Math.abs(Math.sin((state.t - state.outAt) * 6 + i)) : 0; }
 
   function draw() {
     var g = geom(), W = g.W, H = g.H;
@@ -472,17 +531,15 @@
   }
 
   function drawParty(g) {
-    var W = g.W, tall = g.tall, cw = Math.min(W * (tall ? 0.46 : 0.235), g.cy * 0.62), who = state.who, o = PEOPLE.filter(function (p) { return p !== who; }), at = W / 2, th = g.H - g.cy;
-    var row = tall ? [[o[0], -0.4], [o[3], 0.4], [who, -0.17], [DANI, 0.19]] : [[o[0], -0.29], [o[1], 0.29], [o[2], -0.43], [o[3], 0.43], [who, -0.125], [DANI, 0.125]];
-    // o 는 늘 어른이 앞이라 어른과 친구가 섞임. 풍선 다발은 양옆 뒤에서 살랑살랑
-    var ba = art('x-balloon'), px = at - W * (tall ? 0.17 : 0.125), dx = at + W * (tall ? 0.19 : 0.125), head = g.cy - cw * 1.12;
+    var W = g.W, tall = g.tall, row = guests(g), cw = row.cw, at = W / 2, th = g.H - g.cy;
+    // 풍선 다발은 양옆 뒤에서 살랑살랑
+    var ba = art('x-balloon');
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, g.cy); ctx.clip();
     if (ready(ba)) [-1, 1].forEach(function (d) {
       var bw = cw * 0.72, bh = bw * ba.naturalHeight / ba.naturalWidth;
       ctx.save(); ctx.translate(at + d * W * (tall ? 0.33 : 0.215), g.cy - cw * 0.55); ctx.rotate(Math.sin(state.t * 1.3 + d) * 0.06); ctx.drawImage(ba, -bw / 2, -bh, bw, bh); ctx.restore();
     });
-    if (tall) person(o[4], at, g.cy - cw * 0.42, cw * 0.8, 3);   // 가운데 뒤
-    row.forEach(function (a, i) { person(a[0], at + a[1] * W, g.cy, cw * (a[0] === who ? 1.08 : i < row.length - 2 ? 0.92 : 1), i); });
+    row.forEach(person);
     ctx.restore();
     TABLE[tall ? 'tall' : 'wide'].forEach(function (a) {
       var im = art(a[0]), w = cw * a[3], h, x = at + a[1] * W, y = g.cy + a[2] * th;
@@ -492,16 +549,16 @@
       ctx.drawImage(im, x - w / 2, y - h, w, h);
     });
 
-    ctx.save();
-    if (state.bites) {   // 오른쪽부터 한 입씩 — 물결 모양으로 베어 먹음
-      drawCake(ctx, { n: 0, dots: [], items: [] }, g.x, g.y, g.s);   // 받침은 남음
-      var cut = g.x + (520 - 1040 * state.bites / 5) * g.s, r = 90 * g.s, y;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cut, 0);
-      for (y = 0; y < g.H; y += r * 2) ctx.arc(cut, y + r, r, -Math.PI / 2, Math.PI / 2, true);
-      ctx.lineTo(0, g.H); ctx.closePath();
-      if (state.bites < 5) { ctx.save(); ctx.clip(); putCake(g); ctx.restore(); }
-    } else putCake(g);
-    ctx.restore();
+    putCake(g);
+    var sl = art('slice');
+    state.fed.forEach(function (f) {   // 잘린 조각이 접시로 날아감
+      var k = (state.t - f.t) / FLY, to = row.filter(function (a) { return a.p.id === f.id; })[0];
+      if (k >= 1 || !to || !ready(sl)) return;
+      var e = k * k * (3 - 2 * k), x = g.x + 260 * g.s, y = g.y - 160 * g.s, tx = to.x - to.w * 0.16, ty = to.y - to.w * 0.2, w = to.w * (0.5 - 0.18 * e);
+      ctx.save(); ctx.translate(x + (tx - x) * e, y + (ty - y) * e - Math.sin(k * 3.14) * to.w * 0.7); ctx.rotate(Math.sin(k * 6.28) * 0.12); ctx.drawImage(sl, -w / 2, -w * 0.45, w, w * sl.naturalHeight / sl.naturalWidth); ctx.restore();
+    });
+    var next = state.cutAt && row.filter(function (a) { return !fedAt(a.p.id); }).pop();
+    if (next && state.t - state.giveAt > 1.6) hand(next.x, next.y - next.w * 0.35, next.x, next.y - next.w * 0.3);
 
     if (state.lit.length) {   // 불을 끄고 촛불만
       var k = Math.min(1, (state.t - state.litAt) / 0.8);
@@ -518,7 +575,10 @@
         ctx.save(); ctx.translate(f.x, f.y + fh * 0.12); ctx.rotate(Math.sin(state.t * 7 + i) * 0.08); ctx.drawImage(fl, -fw / 2, -fh, fw, fh); ctx.restore();
       });
     }
-    if (state.say) Dani.bubble(ctx, state.say.who ? px : dx, head, state.say.text, 1, state.t - state.say.at, W);
+    if (state.say) {
+      var by = state.say.id || (state.say.who ? state.who.id : 'dani'), sp = row.filter(function (a) { return a.p.id === by; })[0];
+      if (sp) Dani.bubble(ctx, sp.x, sp.y - cw * 1.12, state.say.text, 1, state.t - state.say.at, W);
+    }
   }
 
   /* ---------- 누르기 ---------- */
@@ -543,7 +603,14 @@
     if (canvas.setPointerCapture) try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
     if (state.phase === 'mix') { state.whisk = inBowl(p, g); state.press = p; return; }
     if (state.phase === 'bake') { if (!state.bakeAt) { state.bakeAt = state.t; if (window.SFX) SFX.thud(); } return; }
-    if (state.phase === 'party') { if (state.lit.length && state.t - state.litAt > 0.6) blow(p.x, p.y); return; }
+    if (state.phase === 'party') {
+      if (state.lit.length && state.t - state.litAt > 0.6) blow(p.x, p.y);
+      else if (state.cutAt && state.t - state.giveAt > 0.3) {   // 누른 곳에서 가장 가까운, 아직 못 받은 손님
+        var near = hungry(g).sort(function (a, b) { return Math.abs(a.x - p.x) - Math.abs(b.x - p.x); })[0];
+        if (near) give(near.p.id);
+      }
+      return;
+    }
     if (state.phase !== 'deco') return;
     var q = toCake(p), i;
     if (state.group === 'cream') { state.stroke = { last: null }; return squeeze(q); }
