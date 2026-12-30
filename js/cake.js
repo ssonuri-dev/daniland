@@ -47,16 +47,17 @@
   var TOPS = ['berry', 'cherry', 'blue', 'slice', 'choco', 'macaron', 'flower', 'star', 'heart'];
   var FARM = ['f-berry', 'f-carrot', 'f-corn', 'f-pumpkin'];
 
-  // 생일인 이웃 — like: 좋아하는 것(귀띔). 머리끝·발끝·좌우 끝은 그림 크기에 대한 비율
+  // 생일인 이웃 — like: 좋아하는 것(귀띔). 그림은 잔치 옷을 입은 cake/p-<id>-1(손뼉 치며 노래)·2(두 팔 들고 환호) — 마을 그림을 그대로 쓰면
+  // 잔치 느낌이 안 남(2026-12-30 사용자). 칸 440×512, 허리에서 잘려 바닥에 붙어 있음. k: 어른·다니 그림이 아이들보다 작게 그려져 맞춤
   var PEOPLE = [
-    { name: '할머니', src: 'people/grandma-wave.png', box: [0.158, 0.059, 0.842, 0.957], h: 1.02, like: 'berry' },
-    { name: '할아버지', src: 'people/grandpa.webp', box: [0.197, 0.054, 0.785, 0.970], h: 1.08, like: 'choco' },
-    { name: '엄마', src: 'people/mom.png', box: [0.277, 0.059, 0.723, 0.957], h: 1.1, like: 'flower' },
-    { name: '친구', src: 'people/happy-boy.webp', box: [0, 0, 1, 1], h: 0.92, like: 'star' },
-    { name: '친구', src: 'people/happy-girl.webp', box: [0, 0, 1, 1], h: 0.92, like: 'macaron' },
-    { name: '친구', src: 'people/happy-cap.webp', box: [0, 0, 1, 1], h: 0.92, like: 'blue' },
-    { name: '친구', src: 'people/happy-band.webp', box: [0, 0, 1, 1], h: 0.92, like: 'heart' }
-  ];
+    { id: 'grandma', name: '할머니', k: 1.2, like: 'berry' }, { id: 'grandpa', name: '할아버지', k: 1.2, like: 'choco' }, { id: 'mom', name: '엄마', k: 1.24, like: 'flower' },
+    { id: 'boy', name: '친구', k: 1, like: 'star' }, { id: 'girl', name: '친구', k: 1, like: 'macaron' }, { id: 'cap', name: '친구', k: 1, like: 'blue' }, { id: 'band', name: '친구', k: 1, like: 'heart' }
+  ], DANI = { id: 'dani', k: 1.16 };
+  // 식탁 위 [그림, 가로 자리(가운데에서, 화면 폭 비율), 바닥 높이(식탁 비율), 폭(사람 칸 폭 비율)] — 뒤엣것부터
+  var TABLE = {
+    wide: [['x-box2', -0.4, 0.34, 0.42], ['x-candy', 0.27, 0.3, 0.42], ['x-box1', 0.41, 0.46, 0.56], ['x-juice', -0.27, 0.42, 0.26], ['x-cookie', -0.33, 0.8, 0.62], ['x-bear', 0.31, 0.86, 0.5], ['x-box3', 0.44, 0.9, 0.36], ['x-juice', -0.45, 0.94, 0.28]],
+    tall: [['x-box2', -0.4, 0.24, 0.34], ['x-box1', 0.38, 0.24, 0.4], ['x-cookie', -0.34, 0.97, 0.44], ['x-bear', 0.37, 0.97, 0.4]]
+  };
   // 생일 축하 노래 [음, 박]
   var SONG = [[392, 0.75], [392, 0.25], [440, 1], [392, 1], [523, 1], [494, 2], [392, 0.75], [392, 0.25], [440, 1], [392, 1], [587, 1], [523, 2],
     [392, 0.75], [392, 0.25], [784, 1], [659, 1], [523, 1], [494, 1], [440, 2], [698, 0.75], [698, 0.25], [659, 1], [523, 1], [587, 1], [523, 2]];
@@ -79,9 +80,9 @@
     lit: [], litAt: 0, outAt: 0, note: 0, noteAt: 0, bites: 0,
     fx: [], say: null, hopAt: -9, t: 0, W: 0, H: 0, dpr: 1
   };
-  ['bg-wide', 'bg-tall', 'party-wide', 'party-tall', 'tier', 'stand', 'dollop', 'bowl', 'whisk', 'oven', 'flame', 'crown'].forEach(art);
+  ['bg-wide', 'bg-tall', 'party-wide', 'party-tall', 'tier', 'stand', 'dollop', 'bowl', 'whisk', 'oven', 'flame', 'x-balloon', 'x-box1', 'x-box2', 'x-box3', 'x-juice', 'x-cookie', 'x-candy', 'x-bear'].forEach(art);
   Object.keys(ITEMS).forEach(function (k) { if (!ITEMS[k].farm) img(ITEMS[k].src); });
-  PEOPLE.forEach(function (p) { img(p.src); });
+  PEOPLE.concat(DANI).forEach(function (p) { art('p-' + p.id + '-1'); art('p-' + p.id + '-2'); });
   if (window.Dani) Dani.preload('dani', 'chef');
 
   /* ---------- 저장 ---------- */
@@ -188,7 +189,7 @@
   function invite() {
     var p = state.who, like = ITEMS[p.like].name;
     var a = p.name + ' 생일이에요!', b = p.name + (hasFinal(p.name) ? '은 ' : '는 ') + like + (hasFinal(like) ? '을' : '를') + ' 좋아해요.';
-    el.panelIn.innerHTML = '<div class="ck-card"><span class="ck-who"><img src="' + p.src + '" alt=""></span><img class="ck-gift" src="cake/gift.webp" alt=""></div><h3>' + a + '</h3><p><img src="' + ITEMS[p.like].src + '" alt="">' + b + '</p><button class="vil-go" id="inviteGo">시작</button>';
+    el.panelIn.innerHTML = '<div class="ck-card"><span class="ck-who"><img src="cake/p-' + p.id + '-2.webp" style="--k:' + p.k + '" alt=""></span><img class="ck-gift" src="cake/gift.webp" alt=""></div><h3>' + a + '</h3><p><img src="' + ITEMS[p.like].src + '" alt="">' + b + '</p><button class="vil-go" id="inviteGo">시작</button>';
     $('inviteGo').addEventListener('click', closePanel);
     el.panel.hidden = false;
     voice(a + ' ' + b);
@@ -343,6 +344,7 @@
     if (state.lit.length && state.t >= state.noteAt) {   // 초가 켜져 있는 동안 생일 노래
       var n = SONG[state.note % SONG.length];
       if (window.SFX) SFX.note(n[0], n[1] * 0.5);
+      state.fx.push({ note: true, x: state.W * (0.08 + Math.random() * 0.84), y: state.H * (0.3 + Math.random() * 0.2), vx: 10, vy: -34, r: 15 + Math.random() * 8, t: state.t, life: 2 });
       state.noteAt = state.t + n[1] * 0.5 + (state.note % SONG.length === SONG.length - 1 ? 1.5 : 0); state.note++;
     }
     if (state.outAt) {
@@ -385,13 +387,14 @@
 
   /* ---------- 그리기 ---------- */
 
-  function person(p, x, foot, h, hop, crown) {
-    var im = img(p.src), b = p.box; h *= p.h;
+  // 잔치 손님 — 칸 폭 w, 식탁 뒤 끝 y 에 허리가 닿음. 노래하는 동안엔 좌우로 흔들흔들, 초가 꺼지면 두 팔 들고 폴짝
+  function person(p, x, y, w, i) {
+    var im = art('p-' + p.id + '-' + (state.outAt ? 2 : 1)), sing = !state.outAt, h;
     if (!ready(im)) return;
-    var full = h / (b[3] - b[1]), w = full * im.naturalWidth / im.naturalHeight, y = foot - hop;
-    ctx.drawImage(im, x - (b[0] + b[2]) / 2 * w, y - b[3] * full, w, full);
-    var cr = art('crown');
-    if (crown && ready(cr)) { var cw = h * 0.24; ctx.drawImage(cr, x - cw / 2, y - h - cw * 0.42, cw, cw * cr.naturalHeight / cr.naturalWidth); }
+    w *= p.k; h = w * im.naturalHeight / im.naturalWidth;
+    ctx.save(); ctx.translate(x, y + h * 0.07 - hopOf(i) * h * 0.065);
+    if (sing) { ctx.rotate(Math.sin(state.t * 3.1 + (i % 2) * 0.5) * 0.035); ctx.scale(1, 1 + 0.012 * Math.sin(state.t * 6.2 + i)); }
+    ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   }
   function hopOf(i) { return state.outAt ? Math.abs(Math.sin((state.t - state.outAt) * 6 + i)) * (state.t - state.outAt < 2.4 || state.bites ? 1 : 0) : 0; }
 
@@ -412,6 +415,7 @@
     }
     state.fx.forEach(function (f) {
       var k = (state.t - f.t) / f.life;
+      if (f.note) { ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 2); ctx.fillStyle = '#ffe08a'; ctx.font = Math.round(f.r * 2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('\u266A', f.x + Math.sin(k * 8) * 6, f.y); ctx.restore(); return; }
       ctx.save(); ctx.globalAlpha = f.paper ? Math.min(1, (1 - k) * 4) : 0.6 * (1 - k);
       if (f.paper) { ctx.translate(f.x, f.y); ctx.rotate(f.a + state.t * 3); ctx.scale(1, Math.cos(state.t * 6 + f.a)); ctx.fillStyle = f.paper; ctx.fillRect(-f.r, -f.r * 0.6, f.r * 2, f.r * 1.2); }
       else { ctx.fillStyle = f.c || '#ffffff'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 + k), 0, 7); ctx.fill(); }
@@ -468,15 +472,25 @@
   }
 
   function drawParty(g) {
-    var W = g.W, others = PEOPLE.filter(function (p) { return p !== state.who; }), h = Math.min(g.cy * 0.9, W * (g.tall ? 0.5 : 0.26)), foot = g.cy + h * 0.4;
+    var W = g.W, tall = g.tall, cw = Math.min(W * (tall ? 0.46 : 0.235), g.cy * 0.62), who = state.who, o = PEOPLE.filter(function (p) { return p !== who; }), at = W / 2, th = g.H - g.cy;
+    var row = tall ? [[o[0], -0.4], [o[3], 0.4], [who, -0.17], [DANI, 0.19]] : [[o[0], -0.29], [o[1], 0.29], [o[2], -0.43], [o[3], 0.43], [who, -0.125], [DANI, 0.125]];
+    // o 는 늘 어른이 앞이라 어른과 친구가 섞임. 풍선 다발은 양옆 뒤에서 살랑살랑
+    var ba = art('x-balloon'), px = at - W * (tall ? 0.17 : 0.125), dx = at + W * (tall ? 0.19 : 0.125), head = g.cy - cw * 1.12;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, g.cy); ctx.clip();
-    person(others[0], W * (g.tall ? 0.07 : 0.1), foot + h * 0.02, h * 0.86, hopOf(1) * h * 0.06);
-    person(others[1], W * (g.tall ? 0.93 : 0.9), foot + h * 0.02, h * 0.86, hopOf(2) * h * 0.06);
-    if (!g.tall) { person(others[2], W * 0.24, foot + h * 0.02, h * 0.86, hopOf(3) * h * 0.06); person(others[3], W * 0.76, foot + h * 0.02, h * 0.86, hopOf(4) * h * 0.06); }
-    var dx = W * (g.tall ? 0.7 : 0.62), px = W * (g.tall ? 0.3 : 0.38);
-    person(state.who, px, foot, h, hopOf(0) * h * 0.07, true);
-    Dani.draw(ctx, dx, foot, h * 0.94, { wear: 'chef', jump: hopOf(5) * h * 0.07 });
+    if (ready(ba)) [-1, 1].forEach(function (d) {
+      var bw = cw * 0.72, bh = bw * ba.naturalHeight / ba.naturalWidth;
+      ctx.save(); ctx.translate(at + d * W * (tall ? 0.33 : 0.215), g.cy - cw * 0.55); ctx.rotate(Math.sin(state.t * 1.3 + d) * 0.06); ctx.drawImage(ba, -bw / 2, -bh, bw, bh); ctx.restore();
+    });
+    if (tall) person(o[4], at, g.cy - cw * 0.42, cw * 0.8, 3);   // 가운데 뒤
+    row.forEach(function (a, i) { person(a[0], at + a[1] * W, g.cy, cw * (a[0] === who ? 1.08 : i < row.length - 2 ? 0.92 : 1), i); });
     ctx.restore();
+    TABLE[tall ? 'tall' : 'wide'].forEach(function (a) {
+      var im = art(a[0]), w = cw * a[3], h, x = at + a[1] * W, y = g.cy + a[2] * th;
+      if (!ready(im)) return;
+      h = w * im.naturalHeight / im.naturalWidth;
+      ctx.fillStyle = 'rgba(120, 90, 60, 0.14)'; ctx.beginPath(); ctx.ellipse(x, y - h * 0.02, w * 0.5, w * 0.09, 0, 0, 7); ctx.fill();
+      ctx.drawImage(im, x - w / 2, y - h, w, h);
+    });
 
     ctx.save();
     if (state.bites) {   // 오른쪽부터 한 입씩 — 물결 모양으로 베어 먹음
@@ -491,7 +505,7 @@
 
     if (state.lit.length) {   // 불을 끄고 촛불만
       var k = Math.min(1, (state.t - state.litAt) / 0.8);
-      ctx.fillStyle = 'rgba(34, 24, 52,' + (0.46 * k).toFixed(2) + ')'; ctx.fillRect(0, 0, W, g.H);
+      ctx.fillStyle = 'rgba(38, 26, 18,' + (0.4 * k).toFixed(2) + ')'; ctx.fillRect(0, 0, W, g.H);
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       state.lit.forEach(function (i) {
         var f = flameAt(i, g), R = 300 * g.s * (1 + 0.06 * Math.sin(state.t * 9 + i)), q = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, R), a = Math.min(0.5, 1.2 / state.lit.length + 0.12);
@@ -504,7 +518,7 @@
         ctx.save(); ctx.translate(f.x, f.y + fh * 0.12); ctx.rotate(Math.sin(state.t * 7 + i) * 0.08); ctx.drawImage(fl, -fw / 2, -fh, fw, fh); ctx.restore();
       });
     }
-    if (state.say) Dani.bubble(ctx, state.say.who ? px : dx, foot - h * 1.02, state.say.text, 1, state.t - state.say.at, W);
+    if (state.say) Dani.bubble(ctx, state.say.who ? px : dx, head, state.say.text, 1, state.t - state.say.at, W);
   }
 
   /* ---------- 누르기 ---------- */

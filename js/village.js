@@ -22,8 +22,8 @@
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
   var BW = 1536, WH = 1024, COL = 96, LAND_COST = [5000, 8000, 12000], PEEK = 210, land = 0, WW, COLS;
   // 땅은 배경 두 장 폭에서 시작해(2026-12-29 사용자: 마을이 너무 작음) 돈으로 한 장씩 세 번 넓힘(setLand). 홀수째 장은 뒤집어 이어서 이음새가 안 보임.
-  // 새 땅 그림(bg-brook·hill·sea)은 양 끝을 bg 와 섞어 둔 것 — 바꾸면 끝을 다시 섞을 것. PEEK: 다음 땅이 울타리 너머로 보이는 폭
-  var LANDS = ['bg', 'bg', 'bg-brook', 'bg-hill', 'bg-sea'];
+  // 새 땅은 계절과 땅 색·길까지 다른 곳(벚꽃 냇가·단풍 산·바닷가 — 2026-12-30 사용자: 넓힌 땅이 단조로움). 왼쪽 FADE 만큼 비치게 해 둔 그림이라 앞 땅에 겹쳐 그려 바로 이어짐. PEEK: 다음 땅이 울타리 너머로 보이는 폭
+  var LANDS = ['bg', 'bg', 'bg-spring', 'bg-autumn', 'bg-beach'], FADE = 150;
   var OPENS = [['market', 'field', '채소 가게가 생겼어요!'], ['cafe', 3, '카페가 생겼어요!'], ['cake', 5, '케이크 가게가 생겼어요!']];   // [건물, 이웃 수(또는 있어야 하는 것), 생길 때 하는 말] — data.js 의 town 과 이어짐
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
   var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
@@ -65,13 +65,11 @@
   var CROPS = { berry: '딸기', carrot: '당근', corn: '옥수수', pumpkin: '호박' }, SEED = 100, SELL = 500, HOLES = 6, FIELD_MAX = 4;
   var SIGN = [0.77, 0.58];   // 팻말 그림에서 글자 두 줄의 높이 (발끝에서, 그림 높이 비율)
   var LIT = ['house', 'mushroom', 'big', 'castle', 'school', 'bank', 'bungeo', 'ice', 'cafe', 'cake', 'market', 'lamp', 'apt0', 'apt1', 'apt2', 'apt3'];
-  // 이웃 — 발끝·머리끝은 그림 높이 비율
-  var PEOPLE = [
-    { src: 'people/happy-boy.webp', box: [0, 0, 1, 1], h: 0.86 }, { src: 'people/happy-girl.webp', box: [0, 0, 1, 1], h: 0.86 },
-    { src: 'people/grandpa.webp', box: [0.197, 0.054, 0.785, 0.970], h: 1.08 }, { src: 'people/happy-band.webp', box: [0, 0, 1, 1], h: 0.86 },
-    { src: 'people/mom.png', box: [0.277, 0.059, 0.723, 0.957], h: 1.12 }, { src: 'people/happy-cap.webp', box: [0, 0, 1, 1], h: 0.86 },
-    { src: 'people/grandma-wave.png', box: [0.158, 0.059, 0.842, 0.957], h: 1.02 }, { src: 'people/staff.png', box: [0.183, 0.056, 0.817, 0.959], h: 1.1 }
-  ];
+  // 이웃 — village/w-<이름>-1·2 는 걷는 두 걸음, 3 은 멈춰 선 모습(모두 오른쪽을 봄, 칸 520×512 에 머리 가운데·발끝을 맞춤).
+  // 앞을 보고 선 그림이 미끄러지던 것을 바꿈(2026-12-30 사용자). h: 키 비율
+  var PEOPLE = [['boy', 0.86], ['girl', 0.86], ['grandpa', 1.08], ['band', 0.86], ['mom', 1.12], ['cap', 0.86], ['grandma', 1.02], ['staff', 1.1]].map(function (a) {
+    return { src: [1, 2, 3].map(function (n) { return 'village/w-' + a[0] + '-' + n + '.webp'; }), h: a[1] };
+  });
   var HELLO = ['안녕!', '반가워!', '우리 마을 좋아!', '집이 예뻐요!', '또 만나!', '산책 중이에요!'];
   var PLANT = { berry: 54, carrot: 44, corn: 46, pumpkin: 60 };   // 밭에 선 작물의 폭
   var SKY = '#4fc5fd';   // 배경 그림 맨 윗줄 색
@@ -90,7 +88,7 @@
   LIT.forEach(function (n) { art(n + '-lit'); });
   ['sprout', 'can', 'seed', 'basket'].forEach(art);
   Object.keys(CROPS).forEach(function (k) { art(k + '1'); art(k + '2'); art(k); });
-  PEOPLE.forEach(function (p) { img(p.src); });
+  PEOPLE.forEach(function (p) { p.src.forEach(img); });
   ['stand', 'walk1', 'walk2', 'wave', 'jump'].forEach(function (n) { img('journey/dani-' + n + '.webp'); });
   function ratio(n) { var im = art(n); return ready(im) ? im.naturalHeight / im.naturalWidth : 1; }
 
@@ -627,8 +625,9 @@
     ctx.setTransform(state.dpr * s, 0, 0, state.dpr * s, ox * state.dpr, oy * state.dpr);
     if (ready(bg)) {
       for (var i = 0; i < LANDS.length && i * BW < WW + PEEK; i++) {
-        if ((i + 1) * BW < c.x - state.W / s / 2 || i * BW > c.x + state.W / s / 2) continue;
+        if ((i + 1) * BW < c.x - state.W / s / 2 || i * BW - FADE > c.x + state.W / s / 2) continue;
         var pl = ready(art(LANDS[i])) ? art(LANDS[i]) : bg;
+        if (i > 1) { ctx.drawImage(pl, i * BW - FADE, 0, BW + FADE + 1, WH); continue; }
         ctx.save(); ctx.translate(i % 2 ? (i + 1) * BW : i * BW, 0); if (i % 2) ctx.scale(-1, 1); ctx.drawImage(pl, -1, 0, BW + 2, WH); ctx.restore();
       }
       if (oy > 0) {   // 그림 위로 이어지는 하늘
@@ -741,14 +740,14 @@
     }, x, y, w, w * (ratio('apt0') + ratio('roof')));
   }
   function drawPerson(p) {
-    var im = img(p.p.src), b = p.p.box, hop = Math.max(0, Dani.hop(state.t - p.hopAt, 26, 0.5)), h = MAN * p.p.h, full = h / (b[3] - b[1]), w = ready(im) ? full * im.naturalWidth / im.naturalHeight : 0;
-    if (!w) return;
-    var bob = p.rest ? 0 : Math.abs(Math.sin(state.t * 7 + p.v)) * 4, tilt = p.rest ? 0 : Math.sin(state.t * 7 + p.v) * 0.035;
-    shade(p.x, p.y, 24);
-    ctx.save(); ctx.translate(p.x, p.y - bob - hop); ctx.rotate(tilt);
-    if (state.night > 0.02) ctx.filter = 'brightness(' + (1 - 0.35 * state.night).toFixed(2) + ')';
-    ctx.drawImage(im, -(b[0] + b[2]) / 2 * w, -b[3] * full, w, full); ctx.filter = 'none'; ctx.restore();
+    var hop = Math.max(0, Dani.hop(state.t - p.hopAt, 26, 0.5)), still = p.rest || hop > 0, beat = p.x / 24;   // 걸음은 간 거리에 맞춤 — 발이 미끄러져 보이지 않게
+    var im = img(p.p.src[still ? 2 : Math.abs(Math.floor(beat)) % 2]), h = MAN * p.p.h, full = h / 0.915, w = full * 520 / 512;
     p.top = p.y - h;
+    if (!ready(im)) return;
+    shade(p.x, p.y, 24);
+    ctx.save(); ctx.translate(p.x, p.y - hop - (still ? 0 : Math.abs(Math.sin(beat * 3.1416)) * 2)); if (p.dir < 0) ctx.scale(-1, 1);
+    if (state.night > 0.02) ctx.filter = 'brightness(' + (1 - 0.35 * state.night).toFixed(2) + ')';
+    ctx.drawImage(im, -w / 2, -full, w, full); ctx.filter = 'none'; ctx.restore();
   }
   function drawDani() {
     var d = state.dani, hop = Dani.hop(state.t - d.hopAt, 30, 0.5), n = hop > 2 ? 'jump' : d.walk ? (Math.floor(state.t * 7) % 2 ? 'walk1' : 'walk2') : 'stand', im = img('journey/dani-' + n + '.webp'), u = MAN * 0.95 / 462;
