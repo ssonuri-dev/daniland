@@ -2126,6 +2126,17 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '다니의 채소 가게',
+    icon: '🥕',
+    meta: '밭에서 키운 것을 세어서 팔아요',
+    art: 'art/play/market.webp',
+    href: 'market.html',
+    town: 'market',   // 다니 마을에 밭이 생기면 가게도 생김 (village.js)
+    bestKey: 'daniland.best.market'   // 하루에 한 번에 맞게 담은 손님 수 /6 — 내놓은 작물은 daniland.market
+  },
+
+  {
+    subject: '놀이',
     title: '다니의 카페',
     icon: '🥤',
     meta: '음료를 따라서 만들어요',

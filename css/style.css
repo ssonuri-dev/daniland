@@ -7306,6 +7306,13 @@ a.town-link { text-decoration: none; }
 .home-footer .foot-sub button { padding: 6px 4px; border: 0; background: none; font: inherit; color: #66594c; text-decoration: underline; cursor: pointer; }
 .rec-say { word-break: keep-all; }
 
+/* 채소 가게 (js/market.js) — 시작·결과 화면의 남은 작물 */
+.mk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 14px; }
+.mk-row[hidden], .big-btn.town-link[hidden], #shopBtn[hidden], #againBtn[hidden] { display: none; }
+.mk-stock { display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 8px; border-radius: 16px; background: #fff; border: 2px solid #e8e3da; font-family: "Jua", sans-serif; font-size: 22px; color: #5a4636; }
+.mk-stock b { font-weight: 400; }
+.mk-stock img { width: 40px; height: 40px; object-fit: contain; }
+
 /* 카페 (js/cafe.js) — 꾹 누르는 음료 단추: 길게 눌러도 글자 고르기·메뉴가 안 뜨게 */
 .cf-tool { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 @media (max-width: 600px) and (min-height: 501px) { .ic-tabs { gap: 6px; } .ic-tabs button { flex: none; width: 48px; height: 48px; } .ic-tabs button.gap { margin-left: 8px; } .ic-tabs img { width: 32px; height: 32px; } }

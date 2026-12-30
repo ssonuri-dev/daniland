@@ -237,6 +237,7 @@ index.html            과목 카드            home.js
       ├ village.html                        village.js  (다니 마을 — 가게에서 번 돈으로 집·아파트(한 층씩 올리기) 짓기, 이웃·밤·은행·지갑. 설계는 village.js 머리 주석, 그림은 village/)
       ├ bungeo.html                         bungeo.js   (붕어빵 가게 — 포장마차 캔버스, 도구 고르고 틀 칸 누르기: 반죽→속→덮기→뒤집기→꺼내기, 손님 여덟 명이 하루, 번 돈으로 틀·초코)
       ├ icecream.html                       icecream.js (아이스크림 가게 — 손님 받기(그림 주문대로 콘→맛→토핑, 시간 제한 없음, 번 돈으로 새 맛·토핑)·마음대로 만들기(높이 쌓고 다니가 냠냠))
+      ├ market.html                         market.js   (다니의 채소 가게 — 마을 밭에서 거둔 것을 세어 담아 팔고 동전 받기, 시간 제한 없음. 마을에 밭이 있으면 생김. 설계는 market.js 머리 주석)
       ├ cafe.html                           cafe.js     (다니의 카페 — 컵→얼음→꾹 눌러 따르기→토핑→빨대, 시간 제한 없음 · 섞으면 색도 섞임. 마을에 이웃 셋이면 건물이 생기고 그때부터 카드가 보임(PAGES 의 town). 설계는 cafe.js 머리 주석)
       ├ cake.html                           cake.js     (다니의 케이크 가게 — 주문·점수 없이 꾸미기: 젓기→오븐→크림 짜기·올리기→생일잔치(초 끄기)·앨범. 마을에 이웃 다섯이면 생김. 설계는 cake.js 머리 주석)
       ├ order.html                          order.js    (영어 '문장·놀이' 아이스크림 주문 — 아이스크림 가게 그림(그리기는 icecream-art.js 공용)으로 영어 주문 듣고 만들기·다니가 주문하기. 설계는 order.js 머리 주석)
@@ -797,6 +798,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.icecream` | 아이스크림 가게 `{ day, own: [산 것 id] }` (돈은 지갑) |
 | `daniland.best.icecream` | 아이스크림 가게 하루에 안 틀리고 만든 손님 수 /6 (카드의 ⭐) |
 | `daniland.cafe` `daniland.best.cafe` | 다니의 카페 `{ day, own: [산 음료 id] }` · 하루에 안 틀리고 만든 손님 수 /6 (카드의 ⭐, 돈은 지갑) |
+| `daniland.market` `daniland.best.market` | 다니의 채소 가게 `{ day, stock: { 작물: 개수 } }` — 마을 밭의 '가게에서 팔기' 가 넣음 · 하루에 한 번에 맞게 담은 손님 수 (돈은 지갑) |
 | `daniland.cakes` | 케이크 앨범 `[{ d, who, c: 케이크 }]` 12개까지 (기록 내보내기에서는 빠짐 — 너무 길어서) |
 | `daniland.cakegift` `daniland.pantry` | 오늘 받은 생일잔치 선물 `{ day, n }` 하루 세 번 · 밭에서 거둬 케이크에 쓸 것 `{ 작물: 개수 }` |
 | `daniland.order` | 아이스크림 주문 `{ n: 아는 맛 수(3~8), seen: 소개한 수, miss: { 맛 id: 틀린 정도 } }` |
