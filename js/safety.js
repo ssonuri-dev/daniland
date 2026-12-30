@@ -1088,9 +1088,9 @@
         prop('helmet', Math.min(W * 0.6, W - dh * 0.45) + dh * 0.22, foot - dh * 0.5, dh * 0.2);   // 자전거 바구니 옆 헬멧
       }
     } else if (it.place === 'car') {
-      var rc = drawBg('car', W, H), sit = pic('dress/dani-sit.png');
+      var rc = drawBg('car', W, H), sit = pic('dress/dani-sit.webp');
       if (rc && pic('safety/carseat.webp')) {
-        // 카시트는 뒷좌석 위(CAR_SEAT, 그림 비율). 맞히면 다니가 그 안에 앉고(앉은 그림 dress/dani-sit.png) 안전띠를 맵니다
+        // 카시트는 뒷좌석 위(CAR_SEAT, 그림 비율). 맞히면 다니가 그 안에 앉고(앉은 그림 dress/dani-sit.webp) 안전띠를 맵니다
         var cs = CAR_SEAT[isTall() ? 'tall' : 'wide'], sH = Math.min(rc.h * cs.h, H * 0.62), sX = Math.min(Math.max(rc.x + rc.w * cs.u, dx + dh * 0.3 + sH * 0.45), W - sH * 0.47), sB = Math.min(rc.y + rc.h * cs.v, H * 0.8);
         prop('carseat', sX, sB, sH);
         if (acted && sit) {

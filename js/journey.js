@@ -56,7 +56,7 @@
     var s = { place: 'home', go: null, x: STAND, pose: 'stand', aboard: null, veh: null, vx: 0.64, vy: 0, hop: 0, tilt: 0,
       jumpAt: -9, shakeAt: -9, honkAt: -9, white: 0, gm: false, face: 1, scroll: 0 };
 
-    ['bg-home', 'bg-station', 'bg-pier', 'bg-island', 'go-road', 'go-rail', 'go-sea', 'go-sky', 'dani-bust', 'people/grandma-wave.png'].forEach(img);
+    ['bg-home', 'bg-station', 'bg-pier', 'bg-island', 'go-road', 'go-rail', 'go-sea', 'go-sky', 'dani-bust', 'people/grandma-wave.webp'].forEach(img);
     Object.keys(CX).forEach(function (k) { img('dani-' + k); });
 
     function tween(d, f, done) { tweens.push({ t: 0, d: d, f: f, done: done }); }
@@ -140,7 +140,7 @@
         paint();
         var g = GROUND[s.place], foot = gy(g[0]);
         if (s.gm) {
-          var gi = img('people/grandma-wave.png'), gh = D * 1.3 * 1024 / 926;
+          var gi = img('people/grandma-wave.webp'), gh = D * 1.3 * 1024 / 926;
           if (ok(gi)) { shadow(W * 0.8, foot, D * 0.24); ctx.save(); ctx.translate(W * 0.8, foot); ctx.rotate(Math.sin(t * 3) * 0.025); ctx.drawImage(gi, -gh / 3, -gh * 983 / 1024, gh * 682 / 1024, gh); ctx.restore(); }
         }
         if (!s.aboard && s.x > -0.3) {

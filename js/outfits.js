@@ -13,9 +13,9 @@
  *
  * 그림 파일 자리 (모두 dress/ 폴더)
  *   배경 : dress/bg-<scenes 의 id>.jpg        — 세로 2:3. 다니가 가운데 서니 아래쪽 40% 는 빈 바닥. 투명이 필요 없어 jpg 가 훨씬 작습니다.
- *   옷   : dress/costume-<costumes 의 id>.png — 투명 배경, 세로로 긴 비율(3:5) 권장, 발이 아래쪽에 오게
+ *   옷   : dress/costume-<costumes 의 id>.webp — 투명 배경, 세로로 긴 비율(3:5) 권장, 발이 아래쪽에 오게
  *   머리 : dress/hair-<hairs 의 id>.webp      — 투명 배경, 정사각형 1000px 쯤. 머리카락만(얼굴 없이)
- *   소품 : dress/acc-<accessories 의 id>.png  — 투명 배경, 정사각형(1:1) 권장
+ *   소품 : dress/acc-<accessories 의 id>.webp  — 투명 배경, 정사각형(1:1) 권장
  *
  *  scenes      : 배경 목록 — 하나를 고릅니다 { id, name }
  *  costumes    : 옷(캐릭터 전체 모습) 목록 — 하나를 고릅니다 { id, name, noHair }
@@ -28,7 +28,7 @@
  *                swatch 는 고르는 단추 색, h(0~360)·s(0~1) 는 물들일 색, lo·hi 는 밝기 범위(0~1, 원래 머리의
  *                어두운 곳→lo, 밝은 곳→hi). 첫 번째(갈색)는 그림 그대로라 h·s 가 없습니다.
  *                밝은 색은 h·s 대신 tones — 어두운 쪽부터 색 다섯 [윤곽선, 머릿결, 그늘, 바탕, 윤기]. swatch 는 바탕색과 같게.
- *  shoes       : 신발 목록 — 하나를 고릅니다 { id, name }. 그림(dress/shoe-<id>.png)은 다리째 그린 360×360, 신발 바닥이 y=350.
+ *  shoes       : 신발 목록 — 하나를 고릅니다 { id, name }. 그림(dress/shoe-<id>.webp)은 다리째 그린 360×360, 신발 바닥이 y=350.
  *                옷 그림에는 다리가 없고 신발 그림이 옷 뒤에 깔립니다. 옷에 shoe(처음 신발) · foot(바닥 y, 없으면 915)를 적고,
  *                발이 없거나 신발이 옷과 한 벌이면 noShoes: true, 긴바지면 cuff(바지 끝 y) (인어·히어로·우주복).
  *  accessories : 소품 목록 — 여러 개를 동시에 걸칠 수 있습니다 { id, name, x, y, size }

@@ -31,9 +31,9 @@
     { src: 'people/happy-girl.webp', box: [0, 0, 1, 1], kid: true },
     { src: 'people/happy-cap.webp',  box: [0, 0, 1, 1], kid: true },
     { src: 'people/happy-band.webp', box: [0, 0, 1, 1], kid: true },
-    { src: 'people/grandma-wave.png',   box: [0.158, 0.059, 0.842, 0.957] },
+    { src: 'people/grandma-wave.webp',   box: [0.158, 0.059, 0.842, 0.957] },
     { src: 'people/grandpa.webp',       box: [0.197, 0.054, 0.785, 0.970] },
-    { src: 'people/mom.png',            box: [0.277, 0.059, 0.723, 0.957] }
+    { src: 'people/mom.webp',            box: [0.277, 0.059, 0.723, 0.957] }
   ];
 
   var canvas = document.getElementById('canvas');

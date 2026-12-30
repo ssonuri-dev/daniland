@@ -225,9 +225,9 @@
   // 물 빛깔 [깊이 m, 색] — 깊이의 로그로 섞습니다
   var WATER = [[0, '#6fd0f2'], [30, '#329fd6'], [200, '#12558f'], [1000, '#082545'], [4000, '#04172d'], [11000, '#020b18']];
   var DIVE_SPEED = 1 / 2.4;         // 한 칸을 2.4초에
-  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-dani.png 에서 얼굴 칸 (땅속 탐험과 같음)
+  var KID_HEAD = { x: 150, y: 100, w: 300, h: 310 };   // dress/costume-dani.webp 에서 얼굴 칸 (땅속 탐험과 같음)
   var kidImg = new Image();
-  kidImg.src = 'dress/costume-dani.png';
+  kidImg.src = 'dress/costume-dani.webp';
   // 그림 (Codex, sci/sea/ — 2026-12-20 사용자: 캔버스 그림이 남아 있음). 못 받으면 아래 캔버스 그림(ART·fish·jelly·drawSub)으로 그립니다.
   // 물빛·햇살·불빛·깊이 막대·다 내려간 뒤의 단면은 원리를 보여 주는 그림이라 캔버스 그대로입니다.
   var pic = {};

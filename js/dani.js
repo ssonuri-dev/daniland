@@ -3,16 +3,16 @@
  *
  * 다은이는 놀이 속에 다니(자기 캐릭터)가 나오면 아주 좋아합니다 (사용자, 2026-12-07 '다니 얼굴 나오니까 좋아해',
  * 2026-12-08 '다니 캐릭터 넣으면 베스트'). 그래서 캔버스 화면들이 같은 다니를 쓰도록 여기 한 곳에 모았습니다.
- * 기본 다니는 `dress/costume-dani.png`(600×1000 투명 png) — 양갈래(분홍 리본) · 둥근 깃 흰 블라우스 · 분홍 멜빵 주름치마 · 빨간 운동화.
+ * 기본 다니는 `dress/costume-dani.webp`(600×1000 투명 png) — 양갈래(분홍 리본) · 둥근 깃 흰 블라우스 · 분홍 멜빵 주름치마 · 빨간 운동화.
  * 2026-12-08 사용자가 외부 AI(GPT)로 다듬어 준 그림으로 바꿨습니다 — 기본·한복·소방관·경찰관·요리사·의사·우주복 일곱 벌이 모두
  * 같은 얼굴·같은 자세·같은 자리(머리끝 y≈110, 발끝 y=980, 얼굴 칸 HEAD, 손 HANDS)라 옷만 바꿔 그리면 됩니다.
- * 같이 받은 자세 그림: `dress/dani-walk.png`(옆으로 걷기 — 기본 옷으로 걸을 때 씀) · `dani-hanbok-kneel.png`·`dani-hanbok-bow.png`
- * (세배 — Dani.kneel) · `dani-sit.png`(앉기 — 아직 쓰는 곳 없음). 메인 아이콘 `dani.png`(얼굴)도 같은 때 강아지에서 바뀌었습니다.
+ * 같이 받은 자세 그림: `dress/dani-walk.webp`(옆으로 걷기 — 기본 옷으로 걸을 때 씀) · `dani-hanbok-kneel.webp`·`dani-hanbok-bow.webp`
+ * (세배 — Dani.kneel) · `dani-sit.webp`(앉기 — 아직 쓰는 곳 없음). 메인 아이콘 `dani.png`(얼굴)도 같은 때 강아지에서 바뀌었습니다.
  * 다른 옷(`opt.costume` — 코디 놀이 그림)은 단발 그대로입니다. 움직임(폴짝·걷기·도리도리·깜짝)만 캔버스로 합니다.
  *
  *   Dani.draw(ctx, x, footY, h, opt)   발끝 가운데가 (x, footY), 머리끝~발끝 높이 h
- *     opt.costume  'dani'(기본) · 'basic'(단발 평상복) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.png)
- *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 일옷 (costume-dani-<일옷>.png 로 바꿔 그림)
+ *     opt.costume  'dani'(기본) · 'basic'(단발 평상복) · 'doctor' · 'hero' · 'astro' · 'sailor' … (dress/costume-*.webp)
+ *     opt.wear     'fire' · 'police' · 'chef' · 'hanbok' — 일옷 (costume-dani-<일옷>.webp 로 바꿔 그림)
  *     opt.jump     위로 뜬 높이(px) · opt.walk 걷는 박자(초, 0 이면 서 있음) · opt.shake 도리도리 세기(0~1)
  *     opt.flip     좌우 뒤집기 · opt.hold { e: '🥢', hand: 'r' | 'l', size, rot, draw(ctx) } 손에 든 것(draw 가 있으면 이모지 대신 그것으로 그림) · opt.alpha
  *   Dani.kneel(ctx, x, footY, h, opt)  한복 입고 무릎 꿇고 앉은 다니 — opt.bow 숙인 정도(0 꼿꼿이 앉음 ~ 1 큰절) · opt.alpha (세배)
@@ -26,7 +26,7 @@
   var TWO_PI = Math.PI * 2;
   var TOP = 110;                                   // 그림에서 머리끝
   var FOOT = { dani: 980, basic: 980, doctor: 923, hero: 916, astro: 926, sailor: 965 };   // 그림에서 발끝 (옷마다 조금 다름)
-  // 양갈래 다니가 따로 있는 옷 — dress/costume-dani-<옷>.png. 발끝은 모두 980 (코디 놀이의 의사·우주복 그림과 다름)
+  // 양갈래 다니가 따로 있는 옷 — dress/costume-dani-<옷>.webp. 발끝은 모두 980 (코디 놀이의 의사·우주복 그림과 다름)
   var TWIN = { doctor: 'doctor', astro: 'astro' };
   var WEAR = { fire: 1, police: 1, chef: 1, hanbok: 1 };
   function keyOf(costume, wear) {
@@ -40,13 +40,13 @@
 
   function img(key) {
     key = key || 'dani';
-    if (!imgs[key]) { var im = new Image(); im.src = 'dress/costume-' + key + '.png'; imgs[key] = im; }
+    if (!imgs[key]) { var im = new Image(); im.src = 'dress/costume-' + key + '.webp'; imgs[key] = im; }
     return imgs[key];
   }
   img('dani');
   var poses = {};
-  function pose(name) {   // dress/dani-<name>.png — 자세 그림
-    if (!poses[name]) { var im = new Image(); im.src = 'dress/dani-' + name + '.png'; poses[name] = im; }
+  function pose(name) {   // dress/dani-<name>.webp — 자세 그림
+    if (!poses[name]) { var im = new Image(); im.src = 'dress/dani-' + name + '.webp'; poses[name] = im; }
     return poses[name];
   }
   pose('walk');
@@ -129,7 +129,7 @@
     ctx.restore();
   }
 
-  // 무릎 꿇고 앉기 · 큰절 (세배) — 사용자가 준 그림 둘(dress/dani-hanbok-kneel.png · dani-hanbok-bow.png)을 씁니다.
+  // 무릎 꿇고 앉기 · 큰절 (세배) — 사용자가 준 그림 둘(dress/dani-hanbok-kneel.webp · dani-hanbok-bow.webp)을 씁니다.
   // opt.bow(0~1): 0 꼿꼿이 앉음 → 숙일수록 앉은 그림이 내려앉다가 0.5 쯤에서 큰절 그림(정수리·모은 손)으로 넘어갑니다.
   // h 는 서 있을 때의 키 — 얼굴 크기가 서 있을 때와 같아 보이게 두 그림의 크기를 맞췄습니다(KNEEL_H · BOW_W).
   // (2026-12-08 처음엔 서 있는 그림을 잘라 캔버스로 큰절을 그렸고, 같은 날 그림을 받아 바꿈)

@@ -103,7 +103,7 @@
 
   // kind: 'bg' | 'costume' | 'hair' | 'acc'  — 배경은 jpg, 머리는 webp, 나머지는 투명 png
   function artPath(kind, id) {
-    return 'dress/' + kind + '-' + id + (kind === 'bg' ? '.jpg' : kind === 'hair' ? '.webp' : '.png');
+    return 'dress/' + kind + '-' + id + (kind === 'bg' ? '.jpg' : '.webp');
   }
 
   // 무대에 놓을 그림 한 칸 — 파일이 없으면 이름이 든 빈 칸을 대신 보여 줍니다.
@@ -304,7 +304,7 @@
   }
 
   /* ---------- 신발 ----------
-   * 신발 그림(dress/shoe-<id>.png, 360×360)은 다리째 그린 것이고 신발 바닥이 y=350 입니다. 옷 그림에는 다리가 없어서
+   * 신발 그림(dress/shoe-<id>.webp, 360×360)은 다리째 그린 것이고 신발 바닥이 y=350 입니다. 옷 그림에는 다리가 없어서
    * 옷 '뒤' 에 깔면 다리 위쪽은 치마에 가려집니다. 바닥을 옷의 foot(옷 그림 600×1000 의 y)에 맞춥니다.
    * 발이 없거나 신발이 옷과 한 벌인 것(noShoes)은 신발을 안 깝니다. */
   var SHOE_W = 274, SHOE_X = 298, SHOE_UP = 129;   // 옷 그림 픽셀로 잰 신발 그림의 폭 · 가운데 x · 바닥에서 가운데까지

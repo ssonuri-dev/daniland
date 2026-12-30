@@ -39,7 +39,7 @@
     { e: '🍲', art: 'art/mode/seol.webp', q: '설날에 먹는 음식은?', a: ['떡국', '수박', '피자'], why: '설날에는 떡국을 먹어요. 한 살 더 먹는다고 해요.' },
     { e: '🌕', art: 'art/study/full-moon.webp', q: '추석에 빚어 먹는 떡은?', a: ['송편', '케이크', '도넛'], why: '추석에는 반달 모양 송편을 빚어 솔잎을 깔고 쪄 먹어요.' },
     { e: '🌕', art: 'art/study/full-moon.webp', q: '추석 밤하늘에 뜨는 달은?', a: ['둥근 보름달', '가는 초승달', '안 보이는 달'], why: '추석은 음력 8월 15일이라 둥근 보름달이 떠요. 달을 보며 소원을 빌어요.' },
-    { e: '🙇', art: 'dress/dani-hanbok-bow.png', q: '설날 아침 어른께 하는 큰절을 뭐라고 할까요?', a: ['세배', '하이파이브', '악수'], why: '새해 첫날 어른께 큰절로 인사하는 것이 세배예요.' },
+    { e: '🙇', art: 'dress/dani-hanbok-bow.webp', q: '설날 아침 어른께 하는 큰절을 뭐라고 할까요?', a: ['세배', '하이파이브', '악수'], why: '새해 첫날 어른께 큰절로 인사하는 것이 세배예요.' },
     { e: '👛', art: 'art/study/lucky-pouch.webp', q: '세배를 하면 어른이 주시는 돈은?', a: ['세뱃돈', '용돈 카드', '동전 놀이'], why: '세배를 받은 어른은 세뱃돈과 좋은 말씀(덕담)을 주세요.' },
     { e: '📅', art: 'art/study/calendar.webp', q: '설날은 언제일까요?', a: ['음력 1월 1일', '12월 25일', '10월 31일'], why: '설날은 음력으로 한 해가 시작되는 첫날이에요.' },
     { e: '🌾', art: 'art/study/rice-plant.webp', q: '추석은 어떤 때일까요?', a: ['가을, 곡식과 과일을 거둘 때', '한겨울', '봄꽃 필 때'], why: '추석은 가을에 햇곡식과 햇과일을 거두어 감사하는 날이에요.' },
@@ -187,7 +187,7 @@
     K.person(name, x, base, s * 1.08, { nod: o.nod || 0 });
   }
   // 윷판 위 할머니 말 — 할머니 얼굴을 동그랗게
-  var GM_FACE = new Image(); GM_FACE.src = 'people/grandma-face.png';
+  var GM_FACE = new Image(); GM_FACE.src = 'people/grandma-face.webp';
   function elderFace(x, y, r) {
     K.blob(x, y, r + 2, r + 2, '#ffffff');
     if (!GM_FACE.complete || !GM_FACE.naturalWidth) return;
@@ -280,9 +280,9 @@
   /* ===== 🌕 송편 빚기 =====
    * 그림은 전부 사용자가 그려 준 것(2026-12-08, song/ 폴더) — 처음엔 흰 타원·갈색 네모로 그렸다가 '허접' 해서 바꿨습니다.
    *   bg-day.jpg 송편 빚는 마루(큰 상) · bg-night.jpg 추석 밤 마당(보름달)
-   *   dough-<w|p|g>-<1~4>.png 반죽(흰·분홍·쑥) 덩어리 → 공 → 오목한 그릇 → 반달 송편
-   *   fill-<sesame|bean|chestnut>.png 소 더미(오목한 반죽 위에 얹음) · fill-bowls.png 소 그릇(세 칸 — 칸을 눌러 고름)
-   *   dough-bowl.png 반죽 그릇(눌러서 반죽을 뗌) · tray.png 쟁반 · steamer.png 솔잎 깐 찜기 · steamer-lid.png · pine.png
+   *   dough-<w|p|g>-<1~4>.webp 반죽(흰·분홍·쑥) 덩어리 → 공 → 오목한 그릇 → 반달 송편
+   *   fill-<sesame|bean|chestnut>.webp 소 더미(오목한 반죽 위에 얹음) · fill-bowls.webp 소 그릇(세 칸 — 칸을 눌러 고름)
+   *   dough-bowl.webp 반죽 그릇(눌러서 반죽을 뗌) · tray.webp 쟁반 · steamer.webp 솔잎 깐 찜기 · steamer-lid.webp · pine.webp
    * 배경 위 자리는 그림 기준 비율(u, v)로 적고 `bgFit()` 이 화면에 맞춥니다(가로가 넉넉하면 위를 잘라 상이 보이게). */
   // 한 개 빚는 걸음: tear(1번) → roll(3번) → press(1번) → fill(고르기) → pinch(2번)
   var SONG_STEPS = [
@@ -300,9 +300,9 @@
     if (!SP[name]) { var im = new Image(); im.src = 'song/' + name; SP[name] = im; }
     return SP[name];
   }
-  ['bg-day.jpg', 'bg-night.jpg', 'dough-bowl.png', 'fill-bowls.png', 'tray.png', 'steamer.png', 'steamer-lid.png', 'pine.png',
-   'fill-sesame.png', 'fill-bean.png', 'fill-chestnut.png'].forEach(sp);
-  DOUGH_KEY.forEach(function (k) { for (var i = 1; i <= 4; i++) sp('dough-' + k + '-' + i + '.png'); });
+  ['bg-day.jpg', 'bg-night.jpg', 'dough-bowl.webp', 'fill-bowls.webp', 'tray.webp', 'steamer.webp', 'steamer-lid.webp', 'pine.webp',
+   'fill-sesame.webp', 'fill-bean.webp', 'fill-chestnut.webp'].forEach(sp);
+  DOUGH_KEY.forEach(function (k) { for (var i = 1; i <= 4; i++) sp('dough-' + k + '-' + i + '.webp'); });
   function ok(im) { return im.complete && im.naturalWidth; }
   // 그림 im 을 가운데 (x, y)에 너비 w 로 (sy 는 세로 눌림)
   function put(name, x, y, w, sy, rot) {
@@ -432,8 +432,8 @@
   }
   // 송편 한 개 — stage 1 덩어리 · 2 공 · 3 오목(소가 있으면 얹음) · 4 반달
   function songpyeon(x, y, w, ci, stage, fill, sy, rot) {
-    put('dough-' + DOUGH_KEY[ci] + '-' + stage + '.png', x, y, w * (stage === 4 ? 1.1 : 1), sy, rot);
-    if (stage === 3 && fill) put('fill-' + FILL_KEY[fill.n] + '.png', x, y - w * 0.08 * (sy || 1), w * 0.5, sy);
+    put('dough-' + DOUGH_KEY[ci] + '-' + stage + '.webp', x, y, w * (stage === 4 ? 1.1 : 1), sy, rot);
+    if (stage === 3 && fill) put('fill-' + FILL_KEY[fill.n] + '.webp', x, y - w * 0.08 * (sy || 1), w * 0.5, sy);
   }
   function hand(x, y, c) { K.emoji('👆', x, y + Math.sin(c * 6) * 5, 34); }
   function steamWisps(x, y, w, c, a) {
@@ -462,7 +462,7 @@
       ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(mp.x, mp.y, mr * 1.8, 0, K.TWO_PI); ctx.fill();
       // 마당에 놓인 송편 쟁반
       var tw = Math.min(nf.k * 0.22, W * 0.4), tp = { x: Math.max(W * 0.6, g.dx + g.dh * 0.3 + tw * 0.55), y: H - tw * 0.4 };
-      put('tray.png', tp.x, tp.y, tw);
+      put('tray.webp', tp.x, tp.y, tw);
       for (var mi = 0; mi < H_.songs.length; mi++) {
         var P = [[-0.27, -0.08], [0, -0.12], [0.27, -0.08], [-0.14, 0.14], [0.14, 0.14]][mi];
         songpyeon(tp.x + P[0] * tw, tp.y + P[1] * tw * 0.63, tw * 0.27, H_.songs[mi].ci, 4);
@@ -472,10 +472,10 @@
     }
     // 찜기 (뒤) — 찌는 동안 뚜껑이 내려와 덮이고 김이 남
     var steaming = H_.phase === 'steam', st = H_.t;
-    put('steamer.png', o.steam.x, o.steam.y, o.steamW);
-    if (H_.phase === 'ready') { put('pine.png', o.steam.x + o.steamW * 0.45, o.steam.y - o.steamW * 0.35 + Math.sin(c * 3) * 4, o.steamW * 0.45, 1, -0.3); hand(o.steam.x, o.steam.y - o.steamW * 0.55, c); }
+    put('steamer.webp', o.steam.x, o.steam.y, o.steamW);
+    if (H_.phase === 'ready') { put('pine.webp', o.steam.x + o.steamW * 0.45, o.steam.y - o.steamW * 0.35 + Math.sin(c * 3) * 4, o.steamW * 0.45, 1, -0.3); hand(o.steam.x, o.steam.y - o.steamW * 0.55, c); }
     // 쟁반과 다 빚은 송편 — 찌기 시작하면 하나씩 폴짝 찜기로
-    put('tray.png', o.tray.x, o.tray.y, o.trayW);
+    put('tray.webp', o.tray.x, o.tray.y, o.trayW);
     H_.songs.forEach(function (s, i) {
       var a = trayPos(o, i), land = K.clamp(s.land / 0.35, 0, 1);
       if (!steaming) { songpyeon(a.x, a.y - (1 - land) * 30, a.w, s.ci, 4, null, 0.9 + land * 0.1); return; }
@@ -484,14 +484,14 @@
     });
     if (steaming) {
       var lk = K.clamp((st - 1.3) / 0.4, 0, 1);
-      if (lk > 0) put('steamer-lid.png', o.steam.x, o.steam.y - o.steamW * 0.08 - (1 - lk) * o.k * 0.12, o.steamW * 1.02);
+      if (lk > 0) put('steamer-lid.webp', o.steam.x, o.steam.y - o.steamW * 0.08 - (1 - lk) * o.k * 0.12, o.steamW * 1.02);
       if (st > 1.6) steamWisps(o.steam.x, o.steam.y - o.steamW * 0.3, o.steamW, c, K.clamp((st - 1.6) / 0.5, 0, 1));
     }
     // 반죽 그릇 · 소 그릇
     var cur = H_.cur, stp = cur ? SONG_STEPS[cur.step] : null;
     var bowlSq = stp && stp.id === 'tear' && cur.pop < 0.2 ? 1 - Math.sin(cur.pop / 0.2 * Math.PI) * 0.08 : 1;
-    put('dough-bowl.png', o.bowl.x, o.bowl.y, o.bowlW, bowlSq);
-    put('fill-bowls.png', o.fills.x, o.fills.y, o.fillsW);
+    put('dough-bowl.webp', o.bowl.x, o.bowl.y, o.bowlW, bowlSq);
+    put('fill-bowls.webp', o.fills.x, o.fills.y, o.fillsW);
     // 빚는 중인 송편
     if (cur) {
       var stage = { tear: 0, roll: 1, press: 2, fill: 3, pinch: 3 }[stp.id];
