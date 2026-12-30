@@ -12,7 +12,7 @@
  *   · 은행 = 통장. 처음 가면 통장을 받고(Purse.newBook), 넣고 꺼낸 것과 이자가 한 줄씩 적힘. 마을 왼쪽 위 통장으로도 열림(#goalBtn).
  *     이자는 가게를 하루 열 때마다 이자(Purse.dayDone). 지갑을 누르면 지폐·동전이 그림으로 보임.
  *
- * 마을 땅은 배경 그림(village/bg.webp 1536×1024) 를 두 장 이은 좌표입니다(둘째 장은 좌우로 뒤집어 이음새가 안 보임). 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 32칸(COL).
+ * 마을 땅은 배경 그림(village/bg*.webp, 한 장 1536×1024)을 옆으로 이은 좌표입니다(처음 땅은 두 장). 줄 넷(ROWS — 발이 닿는 y, 그림에서 잰 값)과 가로 32칸(COL).
  *   맨 뒷줄은 아파트만 — 높이 올려도 다른 집을 가리지 않게. 하늘이 모자라면 그림 맨 위 하늘색에서 이어지는 색을 위로 칠합니다.
  * 저장: daniland.village { items: [{ k 종류, r 줄, c 칸, f: 아파트 층 [[무늬], …], paid 낸 돈 }], gift, night }
  * 그림은 Codex(village/). *-lit.webp 는 유리창만 노랗게 뽑은 것(밤).
@@ -22,8 +22,8 @@
   var KEY = 'daniland.village', BEST_KEY = 'daniland.best.village', GIFT = 10000;
   var BW = 1536, WH = 1024, COL = 96, LAND_COST = [5000, 8000, 12000], PEEK = 210, land = 0, WW, COLS;
   // 땅은 배경 두 장 폭에서 시작해(2026-12-29 사용자: 마을이 너무 작음) 돈으로 한 장씩 세 번 넓힘(setLand). 홀수째 장은 뒤집어 이어서 이음새가 안 보임.
-  // 새 땅은 계절과 땅 색·길까지 다른 곳(벚꽃 냇가·단풍 산·바닷가 — 2026-12-30 사용자: 넓힌 땅이 단조로움). 왼쪽 FADE 만큼 비치게 해 둔 그림이라 앞 땅에 겹쳐 그려 바로 이어짐. PEEK: 다음 땅이 울타리 너머로 보이는 폭
-  var LANDS = ['bg', 'bg', 'bg-spring', 'bg-autumn', 'bg-beach'], FADE = 150;
+  // 새 땅은 계절과 땅 색·길까지 다른 곳(벚꽃 냇가·단풍 산·바닷가 — 2026-12-30 사용자: 넓힌 땅이 단조로움). 다섯 장은 한 줄로 이어진 긴 풍경을 자른 것이라 그대로 나란히 놓음(이음매를 비치게 겹치지 말 것 — 나무가 반쯤 투명하게 잘려 어색했음. 한 장을 바꾸면 양옆과 이어지는 곳도 같이 다시 그리기). PEEK: 다음 땅이 울타리 너머로 보이는 폭
+  var LANDS = ['bg', 'bg-home2', 'bg-spring', 'bg-autumn', 'bg-beach'];
   var OPENS = [['market', 'field', '채소 가게가 생겼어요!'], ['cafe', 3, '카페가 생겼어요!'], ['cake', 5, '케이크 가게가 생겼어요!']];   // [건물, 이웃 수(또는 있어야 하는 것), 생길 때 하는 말] — data.js 의 town 과 이어짐
   var ROWS = [534, 692, 844, 1006], PATHS = [566, 724, 876];   // 줄마다 발 닿는 곳 · 사이 길
   var FLOOR_COST = 1000, FLOOR_MAX = 15, BACK = 0.8, RISE = 0.6;
@@ -72,7 +72,7 @@
   });
   var HELLO = ['안녕!', '반가워!', '우리 마을 좋아!', '집이 예뻐요!', '또 만나!', '산책 중이에요!'];
   var PLANT = { berry: 54, carrot: 44, corn: 46, pumpkin: 60 };   // 밭에 선 작물의 폭
-  var SKY = '#4fc5fd';   // 배경 그림 맨 윗줄 색
+  var SKY = '#3dbdfd';   // 배경 그림 맨 윗줄 색
   var MAN = 112, won = Purse.won;
 
   function $(id) { return document.getElementById(id); }
@@ -625,10 +625,9 @@
     ctx.setTransform(state.dpr * s, 0, 0, state.dpr * s, ox * state.dpr, oy * state.dpr);
     if (ready(bg)) {
       for (var i = 0; i < LANDS.length && i * BW < WW + PEEK; i++) {
-        if ((i + 1) * BW < c.x - state.W / s / 2 || i * BW - FADE > c.x + state.W / s / 2) continue;
+        if ((i + 1) * BW < c.x - state.W / s / 2 || i * BW > c.x + state.W / s / 2) continue;
         var pl = ready(art(LANDS[i])) ? art(LANDS[i]) : bg;
-        if (i > 1) { ctx.drawImage(pl, i * BW - FADE, 0, BW + FADE + 1, WH); continue; }
-        ctx.save(); ctx.translate(i % 2 ? (i + 1) * BW : i * BW, 0); if (i % 2) ctx.scale(-1, 1); ctx.drawImage(pl, -1, 0, BW + 2, WH); ctx.restore();
+        ctx.drawImage(pl, i * BW, 0, BW + 1, WH);
       }
       if (oy > 0) {   // 그림 위로 이어지는 하늘
         var sk = ctx.createLinearGradient(0, 0, 0, -900);
