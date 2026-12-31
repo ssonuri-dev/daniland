@@ -7,27 +7,43 @@
  *   · 피아노 — 건반 여덟 개를 누르면 친구들이 춤춤. 노래를 고르면 다음 건반이 반짝 (다른 건반을 눌러도 소리는 남)
  *   · 낮잠   — 이불 덮어 주기 → 토닥토닥 세 번 → 새근새근. 모두 잠들면 화면을 눌러 깨움
  *   · 동화   — 영어 책장의 그림책(js/books.js)을 우리말(ko)로 읽어 줌. 책을 더하면 여기에도 저절로 늘어남
- * 점수 · 돈 · 시간 제한 · 순서가 없습니다 — 넣지 마세요(사용자와 정함). 다음 후보: 그림 짝 맞추기(기억력), 마당의 그네와 미끄럼틀.
+ *   · 카드   — 같은 그림 두 장 찾기(6·12·16·20장). 뒤집으면 이름을 읽어 줌. 틀려도 도로 덮일 뿐, 다른 카드를 누르면 기다리지 않고 바로 덮임
+ *   · 마당   — 그네 밀어 주기(열한 번 밀면 다음 사람, 다니도 탐)와 미끄럼틀(기다리는 친구나 다니를 누르면 올라가고, 꼭대기에서 누르면 내려옴)
+ * 점수 · 돈 · 시간 제한 · 순서가 없습니다 — 넣지 마세요(사용자와 정함).
  *
  * 마을에 유치원을 지으면 누를 때 '들어가기' 가 나오고(village.js 의 KIND.school.go) 놀이 목록에도 보입니다(data.js 의 town: 'school').
  * 그림은 Codex(kinder/). 사람 그림은 모두 440×512 칸, 발(식탁 뒤는 허리)이 아래 끝 가운데.
  *   k<친구 1~4>-<자세>: bag 가방 메고 인사 · stand · dance · back 방석에 앉은 뒷모습 · table 허리 위 · eat 볼이 빵빵 · awake 이불 없이 누움 · sleep 이불 덮고 잠
+ *   swing1·swing2 그네(줄이 칸 가운데, 앉은 높이 SEAT) · slide 미끄럼 · climb 사다리 (t- 도 같음)
+ *   낮잠 배경(nap·nap-tall)은 매트처럼 위에서 내려다본 바닥 — 벽이 넓은 plain 에 놓으면 이불과 다니가 떠 보임(2026-12-31 사용자). NAP_FLOOR 는 바닥이 시작되는 높이
  *   t-<자세>: 다니 선생님. SPOTS·KEYS·PEGS·BLANKET 은 그림에서 잰 자리라 그림을 바꾸면 다시 재세요.
  * ========================================================================= */
 
 (function () {
   // 교실에서 누를 곳 — 그림 픽셀 [왼쪽, 위, 폭, 높이]. CROP: 세로 화면은 그림 가운데만 씀
   var SPOTS = {
-    wide: { door: [14, 150, 390, 470], piano: [405, 250, 225, 350], story: [950, 190, 560, 450], snack: [20, 610, 480, 340], nap: [980, 650, 556, 260] },
-    tall: { door: [180, 340, 225, 260], piano: [615, 350, 195, 245], story: [480, 598, 335, 318], snack: [190, 635, 290, 210], nap: [485, 935, 350, 200] }
+    wide: { door: [14, 150, 390, 470], piano: [405, 250, 225, 350], yard: [640, 130, 400, 350], story: [950, 190, 560, 450], snack: [20, 610, 480, 340], nap: [980, 650, 556, 260], cards: [670, 510, 170, 150] },
+    tall: { door: [180, 340, 225, 260], piano: [615, 350, 195, 245], story: [480, 598, 335, 318], snack: [190, 635, 290, 210], nap: [485, 935, 350, 200], yard: [410, 330, 195, 220], cards: [560, 1175, 180, 135] }
   };
   // 이름표 자리 (그림 픽셀)
   var TAGS = {
-    wide: { door: [165, 130], piano: [520, 235], story: [1320, 175], snack: [250, 965], nap: [1260, 925] },
-    tall: { door: [265, 325], piano: [710, 335], story: [650, 925], snack: [330, 865], nap: [660, 1150] }
+    wide: { door: [165, 130], piano: [520, 235], story: [1320, 175], snack: [250, 965], nap: [1260, 925], yard: [845, 210], cards: [757, 512] },
+    tall: { door: [265, 325], piano: [710, 335], story: [650, 925], snack: [330, 865], nap: [660, 1150], yard: [505, 352], cards: [648, 1292] }
   };
   var CROP = { wide: [0, 0, 1536, 1024], tall: [165, 150, 690, 1290] };
-  var NAMES = { door: '등원', snack: '간식', piano: '피아노', nap: '낮잠', story: '동화' };
+  var NAMES = { door: '등원', snack: '간식', piano: '피아노', nap: '낮잠', story: '동화', cards: '카드', yard: '마당' };
+  var BOXAT = { wide: [755, 640, 150], tall: [648, 1286, 145] };   // 카드 상자 [가운데, 바닥, 폭]
+  var NAP_FLOOR = { wide: 0.313, tall: 0.217 }, SEAT = 435, RIDE = [0, 't', 1, 2, 3];
+  // 미끄럼틀 그림에서 잰 자리(폭·높이 비율): r 폭÷높이, deck 꼭대기 바닥, path 앉아서 내려오는 길
+  var SLIDE = { r: 0.905, deck: 0.135, path: [[0.17, 0.17], [0.3, 0.17], [0.36, 0.22], [0.435, 0.37], [0.515, 0.535], [0.6, 0.7], [0.685, 0.85], [0.77, 0.935], [0.86, 0.965], [0.93, 0.97]] };
+  function words(t) { return t.split(' ').map(function (v) { return v.split(':'); }); }
+  var DECKS = [
+    words('cat:고양이 dog:강아지 rabbit:토끼 bear:곰 panda:판다 lion:사자 elephant:코끼리 giraffe:기린 penguin:펭귄 frog:개구리 duck:오리 pig:돼지'),
+    words('apple:사과 banana:바나나 strawberry:딸기 grapes:포도 watermelon:수박 peach:복숭아 pear:배 cherry:체리 pineapple:파인애플 lemon:레몬 kiwi:키위 orange:오렌지'),
+    words('car:자동차 bus:버스 train:기차 plane:비행기 ship:배 rocket:로켓 bike:자전거 helicopter:헬리콥터 fire-truck:소방차 truck:트럭 taxi:택시'),
+    words('whale:고래 dolphin:돌고래 shark:상어 octopus:문어 crab:게 starfish:불가사리 seahorse:해마 turtle:거북 jellyfish:해파리 clownfish:흰동가리 shrimp:새우'),
+    words('cookie:쿠키 cake:케이크 donut:도넛 ice-cream:아이스크림 pizza:피자 bread:빵 candy:사탕 juice:주스 sandwich:샌드위치 gimbap:김밥 cheese:치즈')
+  ];
   var KEYS = [0.062, 0.26, 0.937, 0.83], PEGS = [[0.15, 0.74], [0.38, 0.74], [0.617, 0.74], [0.85, 0.74]], BLANKET = 0.58;
   var SIGN = ['하트', '클로버', '별', '꽃'], COLOR = ['#ff7a7a', '#5fbf8e', '#f2b01e', '#ff8fab'];
   var DOREMI = ['도', '레', '미', '파', '솔', '라', '시', '도'], FREQ = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
@@ -52,9 +68,9 @@
 
   // wait: 조금 뒤에 할 일(놀이를 나가면 사라짐) · head: 머리 위 자리(그릴 때 적음 — 말풍선·누르기) · g: 놀이마다 쓰는 것
   var S = { act: 'room', on: false, t: 0, W: 0, H: 0, dpr: 1, says: [], fx: [], hop: {}, wait: [], head: {}, g: {}, pose: 'stand', poseTill: 0 };
-  ['room', 'room-tall', 'plain', 'wall', 'table', 'piano', 'rack', 'plate', 'basket', 'door'].forEach(art);
-  ['stand', 'hello', 'clap', 'cheer', 'hush', 'read'].forEach(function (p) { art('t-' + p); });
-  [1, 2, 3, 4].forEach(function (i) { ['stand', 'bag', 'dance', 'back', 'table', 'eat', 'awake', 'sleep'].forEach(function (p) { art('k' + i + '-' + p); }); art('bag' + i); });
+  ['room', 'room-tall', 'plain', 'wall', 'table', 'piano', 'rack', 'plate', 'basket', 'door', 'cardbox', 'card', 'card-back', 'yard', 'yard-tall', 'nap', 'nap-tall', 'swing', 'slide'].forEach(art);
+  ['stand', 'hello', 'clap', 'cheer', 'hush', 'read', 'ready', 'push', 'card', 'wow', 'swing1', 'swing2', 'slide', 'climb'].forEach(function (p) { art('t-' + p); });
+  [1, 2, 3, 4].forEach(function (i) { ['stand', 'bag', 'dance', 'back', 'table', 'eat', 'awake', 'sleep', 'swing1', 'swing2', 'slide', 'climb'].forEach(function (p) { art('k' + i + '-' + p); }); art('bag' + i); });
 
   /* ---------- 공용 ---------- */
 
@@ -126,7 +142,7 @@
   function open(act) {
     S.act = act; S.says = []; S.fx = []; S.wait = []; S.head = {}; S.hop = {}; S.poseTill = 0; S.g = {};
     if (window.TTS) TTS.cancel();
-    el.books.hidden = act !== 'story'; el.tale.hidden = true; el.songs.hidden = act !== 'piano';
+    el.books.hidden = act !== 'story'; el.tale.hidden = true; el.songs.hidden = act !== 'piano' && act !== 'cards';
     ACTS[act].start(); fit();
   }
 
@@ -140,14 +156,15 @@
       function Y(v) { return b.y + v * b.s; }
       g.box = {};
       for (id in SPOTS[k]) { q = SPOTS[k][id]; g.box[id] = [X(q[0]), Y(q[1]), q[2] * b.s, q[3] * b.s]; }
+      q = BOXAT[k]; shadow(X(q[0]), Y(q[1] - 4), q[2] * b.s * 0.52); sprite('cardbox', X(q[0] - q[2] / 2), Y(q[1] - q[2] * 0.77), q[2] * b.s);
       if (k === 'wide') {
         h = 300 * b.s;
-        kid(1, 'stand', X(640), Y(770), h * 0.86); kid(2, 'stand', X(880), Y(780), h * 0.86);
+        kid(1, 'stand', X(615), Y(770), h * 0.86); kid(2, 'stand', X(905), Y(780), h * 0.86);
         kid(0, 'stand', X(580), Y(960), h); kid(3, 'stand', X(925), Y(970), h);
         teacher(X(752), Y(950), h * 1.16);
       } else {
         h = 200 * b.s;
-        kid(1, 'stand', X(420), Y(1075), h * 0.95); kid(0, 'stand', X(245), Y(1085), h * 0.95); kid(2, 'stand', X(505), Y(1325), h); kid(3, 'stand', X(790), Y(1315), h);
+        kid(1, 'stand', X(420), Y(1075), h * 0.95); kid(0, 'stand', X(245), Y(1085), h * 0.95); kid(2, 'stand', X(490), Y(1300), h); kid(3, 'stand', X(795), Y(1300), h);
         teacher(X(330), Y(1290), h * 1.2);
       }
       for (id in TAGS[k]) { q = TAGS[k][id]; tag(NAMES[id], X(q[0]), Y(q[1]) + Math.sin(S.t * 2.4 + q[0]) * 2.5, g.go === id); }
@@ -346,12 +363,16 @@
     }
   };
   function songBar() {
+    bar([{ name: '마음대로' }].concat(SONGS).map(function (s, i) {
+      var k = i ? i - 1 : null;
+      return { name: s.name, on: S.g.song === k, go: function () { S.wait = []; S.g.song = k; S.g.n = 0; S.g.rest = false; quest(k === null ? '건반을 눌러요' : '별을 따라 눌러요'); songBar(); } };
+    }));
+  }
+  function bar(list) {   // 아래 단추 줄 (피아노 노래 · 카드 장수)
     el.songs.innerHTML = '';
-    [{ name: '마음대로' }].concat(SONGS).forEach(function (s, i) {
-      var b = document.createElement('button'), k = i ? i - 1 : null;
-      b.type = 'button'; b.textContent = s.name; if (S.g.song === k) b.className = 'on';
-      b.addEventListener('click', function () { S.wait = []; S.g.song = k; S.g.n = 0; S.g.rest = false; sfx('tap'); quest(k === null ? '건반을 눌러요' : '별을 따라 눌러요'); songBar(); });
-      el.songs.appendChild(b);
+    list.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = o.name; if (o.on) b.className = 'on';
+      b.addEventListener('click', function () { sfx('tap'); o.go(); }); el.songs.appendChild(b);
     });
   }
 
@@ -361,18 +382,19 @@
   ACTS.nap = {
     start: function () { S.g = { k: [0, 1, 2, 3].map(function () { return { cover: 0, at: -9, pat: 0 }; }), dim: 0, at: S.W / 2, note: 0, noteAt: 0 }; ask('이불을 덮어 줘요'); },
     geo: function () {
-      var W = S.W, H = S.H, T = tall(), h = T ? Math.min(H * 0.35, W * 0.62) : Math.min(H * 0.56, W * 0.29);
-      return { h: h, w: h * 0.64, pos: [0, 1, 2, 3].map(function (i) { return T ? [W * (i % 2 ? 0.73 : 0.27), H * 0.985 - (i < 2 ? h * 0.96 : 0)] : [W * (0.14 + i * 0.24), H * 0.98]; }) };
+      var W = S.W, H = S.H, T = tall(), im = art(T ? 'nap-tall' : 'nap'), iw = T ? 1024 : 1536, ih = T ? 1536 : 1024, s = Math.max(W / iw, H / ih);
+      var fy = (H - ih * s) * 0.6 + ih * s * NAP_FLOOR[T ? 'tall' : 'wide'], h = T ? Math.min((H * 0.93 - fy) / 1.9, W * 0.62) : Math.min((H * 0.92 - fy) * 0.9, W * 0.29);   // fy: 벽과 바닥이 만나는 높이
+      return { bg: im, fy: fy, h: h, w: h * 0.64, pos: [0, 1, 2, 3].map(function (i) { return T ? [W * (i % 2 ? 0.73 : 0.27), H * 0.985 - (i < 2 ? h * 0.96 : 0)] : [W * (0.14 + i * 0.24), H * 0.98]; }) };
     },
     draw: function () {
-      var g = S.g, q = this.geo(), H = S.H, W = S.W, T = tall(), b = cover(art('plain')), i, z, u;
+      var g = S.g, q = this.geo(), H = S.H, W = S.W, b = cover(q.bg), i, z, u, dy = Math.max(q.fy + H * 0.035, q.pos[0][1] - q.h * 0.86);
       ctx.fillStyle = 'rgba(28,42,92,' + (g.dim * 0.42) + ')'; ctx.fillRect(0, 0, W, H);
-      if (g.sun) sprite(img('village/sun.webp'), b.x + 850 * b.s - H * 0.06, Math.max(6, b.y + 110 * b.s) + Math.sin(S.t * 2) * 3, H * 0.12);
-      teacher(g.at, q.pos[0][1] - q.h * (T ? 0.86 : 0.8), Math.min(H * (T ? 0.33 : 0.44), (q.pos[0][1] - q.h * 0.8) * 0.98), g.all && !g.up ? 'hush' : 'stand');
+      if (g.sun) sprite(img('village/sun.webp'), W / 2 - H * 0.05, Math.max(5, b.y + 10 * b.s) + Math.sin(S.t * 2) * 3, H * 0.1);
+      teacher(g.at, dy, Math.min(q.h * 0.86, dy * 1.02), g.all && !g.up ? 'hush' : 'stand');
       for (i = 0; i < 4; i++) {
         var o = g.k[i], x = q.pos[i][0], y = q.pos[i][1], d = S.t - o.at, sq = d < 0.3 ? Math.sin(d / 0.3 * Math.PI) * 0.025 : 0, n = 'k' + (i + 1) + '-', sleep = o.pat >= 3 && !g.up;
         var k = !o.cover ? 0 : g.up ? 1 - ease((S.t - g.up) / 0.8) : ease((S.t - o.cover) / 0.8);
-        shadow(x, y - q.h * 0.03, q.w * 0.48);
+        matShadow(x, y, q.h);
         if (!sleep) person(n + 'awake', x, y, q.h, { sy: 1 - sq });
         if (k > 0) {   // 이불이 발치에서 가슴까지 올라옴 (잠든 그림의 아래쪽만)
           ctx.save();
@@ -413,6 +435,199 @@
       if (g.k.every(function (v) { return v.pat >= 3; })) { g.all = S.t; ask('쉿! 모두 잠들었어요'); later(7, function () { g.sun = true; quest('화면을 누르면 일어나요'); }); }
       else quest(g.k.some(function (v) { return !v.cover; }) ? '이불을 덮어 줘요' : '토닥토닥 해 줘요');
     }
+  };
+
+  function matShadow(x, y, h) {   // 바닥에 붙은 매트 그림자
+    ctx.save(); ctx.shadowColor = 'rgba(95,60,30,0.5)'; ctx.shadowBlur = h * 0.05; ctx.shadowOffsetY = h * 0.015; ctx.fillStyle = 'rgba(150,110,70,0.55)';
+    ctx.beginPath(); ctx.moveTo(x - h * 0.17, y - h * 0.8); ctx.lineTo(x + h * 0.17, y - h * 0.8); ctx.lineTo(x + h * 0.205, y - h * 0.03); ctx.lineTo(x - h * 0.205, y - h * 0.03); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  /* ---------- 그림 카드 (짝 맞추기) ---------- */
+
+  // cards: { k 그림 번호, up 앞면인가, t 뒤집은 때, done 짝을 찾은 때 }
+  ACTS.cards = {
+    start: function () { this.deal(low() ? Math.min(12, S.memo || 12) : S.memo || 12); },
+    deal: function (n) {
+      var set = pick(DECKS.filter(function (d) { return d !== S.deck; })), list = mix(set).slice(0, n / 2);
+      S.memo = n; S.deck = set;
+      S.g = { list: list, open: [], from: S.t, found: 0, cards: mix(list.concat(list)).map(function (c) { return { c: c, up: false, t: -9, done: 0 }; }) };
+      list.forEach(function (c) { img('art/study/' + c[0] + '.webp'); });
+      ask('같은 그림을 찾아요'); cardBar();
+    },
+    geo: function () {
+      var W = S.W, H = S.H, T = tall(), n = S.g.cards.length, a = 1.236, bx = T ? 8 : W * 0.21, bw = T ? W - 16 : W * 0.58, by = 8, bh = T ? H * 0.7 : H - 16, best = null, c, r, w, gap = Math.min(12, bw * 0.02), pad = Math.min(20, bw * 0.035);
+      for (c = 2; c <= n; c++) {
+        r = Math.ceil(n / c); if (n % c && n % c < c - 2) continue;   // 마지막 줄은 두 장까지만 모자라게
+        w = Math.min((bw - pad * 2 - gap * (c - 1)) / c, (bh - pad * 2 - gap * (r - 1)) / r / a);
+        if (!best || w > best.w) best = { w: w, c: c, r: r };
+      }
+      w = best.w; bw = best.c * w + (best.c - 1) * gap + pad * 2; bh = best.r * w * a + (best.r - 1) * gap + pad * 2;
+      bx = (W - bw) / 2; by = T ? by : (H - bh) / 2;
+      return { w: w, h: w * a, bx: bx, by: by, bw: bw, bh: bh, at: function (i) { return [bx + pad + (i % best.c) * (w + gap), by + pad + Math.floor(i / best.c) * (w * a + gap)]; } };
+    },
+    draw: function () {
+      var g = S.g, q = this.geo(), W = S.W, H = S.H, T = tall(), i, o, a, f, k, face, im, z, ih, h, base = g.all ? 'dance' : 'stand';
+      cover(art('plain'));
+      if (T) {
+        h = Math.min(H - q.by - q.bh - 4, W * 0.4); h = Math.min(h, H * 0.3);
+        for (i = 0; i < 4; i++) kid(i, base, W * [0.11, 0.3, 0.7, 0.89][i], H * 0.985, h * 0.86, { flip: !!g.all && Math.floor(S.t * 3 + i) % 2 === 1 });
+        teacher(W / 2, H * 0.985, h, g.all ? 'cheer' : 'card');
+      } else {
+        h = Math.min(H * 0.52, W * 0.27);
+        kid(1, base, W * 0.155, H * 0.84, h * 0.8, { flip: !!g.all && Math.floor(S.t * 3) % 2 === 1 }); teacher(W * 0.075, H * 0.98, h, g.all ? 'cheer' : 'card');
+        kid(2, base, W * 0.845, H * 0.84, h * 0.8, { flip: !!g.all && Math.floor(S.t * 3) % 2 === 1 }); kid(3, base, W * 0.94, H * 0.88, h * 0.82); kid(0, base, W * 0.89, H * 0.985, h * 0.86);
+      }
+      ctx.save(); ctx.shadowColor = 'rgba(90,55,30,0.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; ctx.fillStyle = '#d9a066'; box(q.bx - 5, q.by - 5, q.bw + 10, q.bh + 10, 24); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#eaf6ee'; box(q.bx + 3, q.by + 3, q.bw - 6, q.bh - 6, 18); ctx.fill();   // 나무 테두리를 두른 판
+      for (i = 0; i < g.cards.length; i++) {
+        o = g.cards[i]; a = q.at(i); f = Math.max(0, Math.min(1, (S.t - g.from - i * 0.05) / 0.25));
+        k = Math.min(1, (S.t - o.t) / 0.32); face = k < 0.5 ? !o.up : o.up; z = S.t - o.done;
+        ctx.save(); ctx.translate(a[0] + q.w / 2, a[1] + q.h / 2); ctx.scale(Math.max(0.02, Math.abs(Math.cos(k * Math.PI))) * f, f);
+        if (o.done && z > 0 && z < 0.5) { k = 1 + 0.1 * Math.sin(z / 0.5 * Math.PI); ctx.scale(k, k); }
+        sprite(face ? 'card' : 'card-back', -q.w / 2, -q.h / 2, q.w, q.h);
+        im = img('art/study/' + o.c[0] + '.webp');
+        if (face && ready(im)) { k = Math.min(q.w * 0.74 / im.naturalWidth, q.h * 0.74 / im.naturalHeight); ih = im.naturalHeight * k; ctx.drawImage(im, -im.naturalWidth * k / 2, -ih / 2, im.naturalWidth * k, ih); }
+        ctx.restore();
+      }
+    },
+    step: function () { if (S.g.shut && S.t > S.g.shut) this.shut(); },
+    shut: function () { var g = S.g; g.open.forEach(function (o) { o.up = false; o.t = S.t; }); g.open = []; g.shut = 0; sfx('puff'); },
+    tap: function (p) {
+      var g = S.g, q = this.geo(), i, a, o, m;
+      if (g.all) { if (S.t - g.all > 1.5) this.deal(S.memo); return; }
+      for (i = 0; i < g.cards.length; i++) { a = q.at(i); if (inside(p, [a[0] - 4, a[1] - 4, q.w + 8, q.h + 8])) o = g.cards[i]; }
+      if (!o) { for (i = 0; i < 4; i++) if (near(i, p)) { hop(i); sfx('boing'); return; } if (near('t', p)) { hop('t'); sfx('boing'); } return; }
+      if (o.done || (o.up && !g.shut)) return;
+      if (g.shut) { m = o.up; this.shut(); if (m) return; }   // 다른 카드를 누르면 기다리지 않고 바로 덮음
+      o.up = true; o.t = S.t; g.open.push(o); sfx('tap'); voice(o.c[1]);
+      if (g.open.length < 2) return;
+      if (g.open[0].c !== o.c) { g.shut = S.t + 2.2; return; }
+      g.open.forEach(function (c) { c.done = S.t + 0.35; }); g.open = []; g.found++;
+      later(0.4, function () {
+        sfx('correct'); star(a0(g, q, o)[0], a0(g, q, o)[1], 8); i = pick([0, 1, 2, 3]); hop(i); hop('t'); pose('wow', 1.2);
+        if (g.found * 2 < g.cards.length) return say(i, pick(['찾았다!', '똑같아요!', '우와!']), true);
+        g.all = S.t; allHop(); sfx('finish'); star(S.W / 2, S.H * 0.4, 20); ask('모두 찾았어요!');
+        later(3, function () { quest('화면을 누르면 또 해요'); });
+      });
+    }
+  };
+  function a0(g, q, o) { var a = q.at(g.cards.indexOf(o)); return [a[0] + q.w / 2, a[1] + q.h / 2]; }
+  function mix(a) { a = a.slice(); for (var i = a.length - 1, j, t; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function low() { return (document.documentElement.clientHeight || window.innerHeight) < 480; }   // 눕힌 폰은 카드가 너무 작아져서 12장까지
+  function cardBar() { bar((low() ? [6, 12] : [6, 12, 16, 20]).map(function (n) { return { name: n + '장', on: S.memo === n, go: function () { S.wait = []; S.says = []; ACTS.cards.deal(n); } }; })); }
+
+  /* ---------- 마당 (그네와 미끄럼틀) ---------- */
+
+  // p[누구] = { st: wait 줄 서기(제자리로 걸어감) · swing · go 사다리로 · climb · top 꼭대기에서 기다림 · slide · land, at 그때, x, y }
+  // 그네는 진짜 흔들이(진자) — 누르면 밀기를 모아 두었다가 뒤로 왔을 때 밀어 줌. 그래서 언제 눌러도 됨
+  ACTS.yard = {
+    start: function () {
+      var q, g;
+      g = S.g = { p: {}, line: [1, 2, 3], ride: 0, a: 0, v: 0, push: 0, total: 0, next: [], pushAt: -9 };
+      [0, 1, 2, 3, 't'].forEach(function (w) { g.p[w] = { st: w ? 'wait' : 'swing', at: S.t }; });
+      fit(); q = this.geo(); g.line.concat(['t']).forEach(function (w) { var h = ACTS.yard.home(q, w); g.p[w].x = h[0]; g.p[w].y = h[1]; });
+      ask('마당에서 놀아요');
+    },
+    geo: function () {
+      var W = S.W, H = S.H, T = tall(), F = T ? Math.min(H * 0.43, W * 0.68) : Math.min(H * 0.8, W * 0.4), sh = F * 0.95, sw = sh * SLIDE.r;
+      var px = T ? W * 0.54 : W * 0.05 + F * 0.62, py = T ? H * 0.53 : H * 0.9, sx = W - sw - W * (T ? 0.03 : 0.035), sy = T ? H * 0.975 : H * 0.93;
+      return { F: F, h: F * 0.47, px: px, base: py, py: py - F + F * 0.05, L: F * 0.8, sx: sx, top: sy - sh, sy: sy, sw: sw, sh: sh, T: T };
+    },
+    home: function (q, w) {   // 줄 서는 자리 (선생님은 그네 뒤)
+      if (w === 't') return [q.px - q.F * 0.43, q.base + q.h * 0.06];
+      var i = S.g.line.indexOf(w), d = q.T ? 0.26 : 0.36;
+      if (i > 2) return [q.px - q.F * 0.43, q.base + q.h * 0.06];   // 다니가 그네를 타면 넷째 친구가 밀어 줌
+      return [q.sx - q.h * (0.24 + d * i), q.sy + q.h * (i % 2 ? 0.02 : -0.05)];
+    },
+    on: function (q, u) { return [q.sx + u[0] * q.sw, q.top + u[1] * q.sh]; },
+    chute: function (q, k) {   // 미끄럼틀 위 k(0~1) 자리와 기울기
+      var P = SLIDE.path, i = 0, len = [], sum = 0, d, a, b;
+      for (; i < P.length - 1; i++) { d = Math.sqrt(Math.pow((P[i + 1][0] - P[i][0]) * SLIDE.r, 2) + Math.pow(P[i + 1][1] - P[i][1], 2)); len.push(d); sum += d; }
+      k *= sum; for (i = 0; i < len.length - 1 && k > len[i]; i++) k -= len[i];
+      k = Math.min(1, k / len[i]); a = this.on(q, P[i]); b = this.on(q, P[i + 1]);
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0])];
+    },
+    busy: function () { var p = S.g.p, w; for (w in p) if (/go|climb|top|slide/.test(p[w].st)) return w; return null; },
+    set: function (w, st) { S.g.p[w].st = st; S.g.p[w].at = S.t; },
+    turn: function (w) {   // 미끄럼틀 탈 차례
+      var g = S.g, b = this.busy();
+      if (g.p[w].st !== 'wait') return;
+      hop(w); sfx('pop');
+      if (b !== null) { if (g.next.indexOf(w) < 0) g.next.push(w); return say(w, '다음은 나!'); }
+      g.next = g.next.filter(function (n) { return n !== w; });
+      if (w !== 't') { g.line.splice(g.line.indexOf(w), 1); }
+      this.set(w, 'go');
+    },
+    step: function (dt) {
+      var g = S.g, q = this.geo(), me = this, was = g.v, w2 = 5.6, amp, w, o, h, d, m, n;
+      // 그네
+      g.v += (-w2 * Math.sin(g.a) - g.v * (g.off ? 1.6 : 0.09)) * dt; g.a += g.v * dt;
+      amp = Math.sqrt(g.a * g.a + g.v * g.v / w2);
+      if (g.push && !g.off && ((was < 0 && g.v >= 0) || amp < 0.04)) {
+        g.push--; g.total++; g.pushAt = S.t; if (g.ride === 't' && g.line.length > 3) hop(g.line[3]); if (amp < 0.62) g.v += amp < 0.04 ? 0.75 : 0.42; sfx('puff');
+        if (g.total === 3) say(g.ride, '더 높이!'); else if (g.total === 7) say(g.ride, '하늘까지 가요!'); else if (g.total === 11) { say(g.ride, '이제 바꿔 줄게!'); g.off = S.t; g.push = 0; }
+      }
+      if (g.off && S.t - g.off > 1.5 && amp < 0.06) this.swap(q);
+      // 걷기 · 미끄럼틀
+      for (w in g.p) {
+        o = g.p[w]; if (w !== 't') w = +w;
+        if (o.st === 'wait' || o.st === 'go') {
+          h = o.st === 'go' ? [q.sx - q.h * 0.06, q.sy] : this.home(q, w); d = h[0] - o.x; n = h[1] - o.y; m = Math.sqrt(d * d + n * n); o.walk = m > 3;
+          if (o.walk) { n = Math.min(1, q.F * 0.75 * dt / m); o.x += d * n; o.y += (h[1] - o.y) * n; } else if (o.st === 'go') this.set(w, 'climb');
+        } else if (o.st === 'climb' && S.t - o.at > 1.9) { this.set(w, 'top'); say(w, w === 't' ? '우와, 높다!' : pick(['우와, 높다!', '선생님, 여기예요!'])); quest('누르면 내려가요'); }
+        else if (o.st === 'slide' && S.t - o.at > 1.15) { h = this.chute(q, 1); o.x = h[0]; o.y = q.sy + q.h * 0.02; this.set(w, 'land'); hop(w); sfx('boing'); star(o.x, o.y - q.h * 0.5, 9); say(w, pick(['또 탈래요!', '재밌다!', '야호!'])); }
+        else if (o.st === 'land' && S.t - o.at > 1.1) { if (w !== 't') g.line.push(w); this.set(w, 'wait'); quest('마당에서 놀아요'); if (g.next.length) me.turn(g.next.shift()); }
+      }
+    },
+    swap: function (q) {   // 그네를 다음 친구에게 (다니도 한 번)
+      var g = S.g, o = g.p[g.ride], i, w, was = g.ride;
+      for (i = 1; i < 5; i++) { w = RIDE[(RIDE.indexOf(g.ride) + i) % 5]; if (g.p[w].st === 'wait' && !g.p[w].walk && g.next.indexOf(w) < 0) break; w = null; }
+      g.off = 0; g.total = 0; g.a = g.v = 0;
+      if (w === null) return;
+      o.x = q.px; o.y = q.base; this.set(was, 'wait'); if (was !== 't') g.line.push(was);
+      if (w !== 't') g.line.splice(g.line.indexOf(w), 1);
+      g.ride = w; this.set(w, 'swing'); hop(w); sfx('pop'); say(w, w === 't' ? '나도 탈래!' : '밀어 주세요!');
+    },
+    nm: function (w, p) { return (w === 't' ? 't-' : 'k' + (w + 1) + '-') + p; },
+    big: function (q, w) { return q.h * (w === 't' ? 1.12 : 1); },
+    draw: function () {
+      var g = S.g, q = this.geo(), T = q.T, me = this, h, o, a, k, w, who, list;
+      cover(art(T ? 'yard-tall' : 'yard'));
+      // 그네
+      shadow(q.px, q.base, q.F * 0.3); sprite('swing', q.px - q.F * 0.342, q.base - q.F, q.F * 0.684, q.F);
+      h = this.big(q, g.ride); a = h * (512 - SEAT) / 512;
+      ctx.save(); ctx.translate(q.px, q.py); ctx.rotate(-g.a);
+      ctx.strokeStyle = '#a87842'; ctx.lineWidth = Math.max(2.5, h * 0.016); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, q.L); ctx.stroke();
+      person(this.nm(g.ride, g.v > 0.05 || Math.abs(g.v) <= 0.05 && g.a > 0.2 ? 'swing1' : 'swing2'), 0, q.L + a, h); ctx.restore();
+      S.head[g.ride] = [q.px + Math.sin(g.a) * q.L * 0.6 - h * 0.08, q.py + Math.cos(g.a) * q.L - h * 0.78, h];
+      // 미끄럼틀
+      shadow(q.sx + q.sw * 0.15, q.sy, q.sw * 0.18); shadow(q.sx + q.sw * 0.88, q.sy, q.sw * 0.14); sprite('slide', q.sx, q.top, q.sw, q.sh);
+      list = [0, 1, 2, 3, 't'].filter(function (n) { return g.p[n].st !== 'swing'; }).sort(function (m, n) { return (g.p[m].y || 0) - (g.p[n].y || 0); });
+      list.forEach(function (w) {
+        o = g.p[w]; h = me.big(q, w); k = S.t - o.at; who = w;
+        if (o.st === 'climb') {
+          k = Math.min(1, k / 1.9); a = me.on(q, [0.13, SLIDE.deck]); o.y = q.sy + (a[1] - q.sy) * k;
+          person(me.nm(w, 'climb'), q.sx - h * 0.08 + (a[0] - q.sx + h * 0.08) * Math.max(0, k * 5 - 4), o.y, h, { rot: Math.sin(k * 25) * 0.04 }); S.head[w] = [q.sx, o.y - h * 0.93, h];
+        } else if (o.st === 'top') {
+          a = me.on(q, SLIDE.path[0]); person(me.nm(w, 'slide'), a[0], a[1], h, { up: Math.abs(Math.sin(S.t * 5)) * h * 0.03 });
+          ctx.save(); ctx.beginPath(); ctx.rect(q.sx - 2, q.top - 2, q.sw * 0.34, q.sh * 0.26); ctx.clip(); sprite('slide', q.sx, q.top, q.sw, q.sh); ctx.restore();   // 난간이 앞에 오게 S.head[w] = [a[0], a[1] - h * 0.72, h];
+        } else if (o.st === 'slide') {
+          a = me.chute(q, Math.pow(Math.min(1, k / 1.1), 1.8)); person(me.nm(w, 'slide'), a[0], a[1], h, { rot: Math.max(0, a[2] - 0.3) * 0.6 }); S.head[w] = [a[0], a[1] - h * 0.72, h];
+        } else if (w === 't') {
+          k = S.t - g.pushAt; shadow(o.x, o.y, h * 0.15);
+          person(o.st === 'land' ? 't-cheer' : o.walk ? 't-stand' : g.ride !== 't' && k < 0.45 ? 't-push' : 't-ready', o.x + (k < 0.45 ? h * 0.05 : 0), o.y, h, { up: hopOf('t') * h * 0.08 + (o.walk ? Math.abs(Math.sin(S.t * 9)) * h * 0.04 : 0) }); S.head.t = [o.x, o.y - h * 0.93, h];
+        } else kid(w, o.st === 'land' ? 'dance' : 'stand', o.x, o.y, h, { up: o.walk ? Math.abs(Math.sin(S.t * 9)) * h * 0.04 : 0 });
+      });
+    },
+    tap: function (p) {
+      var g = S.g, q = this.geo(), b = this.busy(), w, i, o;
+      if (b !== null) { w = b === 't' ? b : +b; if (g.p[w].st === 'top' && (near(w, p) || inside(p, [q.sx, q.top, q.sw, q.sh]))) { this.set(w, 'slide'); sfx('puff'); return say(w, '슝!'); } }
+      if (Math.abs(p.x - S.head[g.ride][0]) < q.h * 0.42 && p.y > S.head[g.ride][1] - 8 && p.y < q.base + q.h * 0.1) return this.shove();
+      for (i = 0; i < 5; i++) { w = RIDE[i]; o = g.p[w]; if (o.st === 'wait' && near(w, p)) return this.turn(w); }
+      if (inside(p, [q.sx, q.top, q.sw, q.sh])) { if (b === null && g.line.length) this.turn(g.line[0]); return; }
+      if (inside(p, [q.px - q.F * 0.45, q.base - q.F, q.F * 0.9, q.F])) this.shove();
+    },
+    shove: function () { var g = S.g; if (g.off) return; g.push = Math.min(2, g.push + 1); sfx('tap'); }
   };
 
   /* ---------- 동화 ---------- */
