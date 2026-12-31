@@ -814,6 +814,8 @@
     if (!drag && state.mode !== 'wait') tap(toWorld(p.x, p.y));
   });
   canvas.addEventListener('pointercancel', function () { press = null; });
+  // 손가락을 떼면 창이 열리는데, 뒤따라오는 click 이 그 창의 바깥(또는 '넓히기')을 눌러 버림 — click 이 안 생기게 막음
+  canvas.addEventListener('touchend', function (e) { if (e.cancelable) e.preventDefault(); });
 
   function onField(o, w) { return Math.abs(w.x - cx(o)) < KIND.field.px * 0.6 && w.y < ROWS[o.r] + 20 && w.y > ROWS[o.r] - 150; }
   function tap(w) {
