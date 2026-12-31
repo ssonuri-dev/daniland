@@ -5963,8 +5963,17 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
   top: 42.8%;
   left: 20.3%;
   width: 58.7%;
-  height: 82%;
+  height: 92%;
   background: url('../art/storybook-wheel-stand.webp') center / 100% 100% no-repeat;
+}
+.home-scene::after {        /* 관람차 앞의 덤불 — storybook-village.webp 의 (930,270)~(1130,340) 을 그대로 오린 것. 받침대 발을 가려 땅에 선 것처럼 보임 */
+  content: '';
+  position: absolute;
+  left: 60.547%;
+  top: 52.734%;
+  width: 13.021%;
+  height: 13.672%;
+  background: url('../art/storybook-wheel-front.webp') center / 100% 100% no-repeat;
 }
 .wheel-rotor {
   position: absolute;
