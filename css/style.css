@@ -7387,3 +7387,42 @@ a.town-link { text-decoration: none; }
 }
 @media (max-width: 380px) and (min-height: 501px) { .ck-tabs button { width: 42px; height: 42px; } .ck-tabs .ck-done { height: 44px; padding: 0 9px !important; font-size: 16px; } }
 .vil-card span { word-break: keep-all; }
+
+/* 다니의 유치원 (js/kinder.js) */
+.kg-page { max-width: 1400px; }
+.kg-page .bg-stage { max-width: none; }
+.kg-page .topbar .bg-quest { flex: 1; margin: 0 52px 0 0; }
+.kg-books { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 170px)); gap: 14px; align-content: center; justify-content: center; padding: 12px; overflow-y: auto; }
+.kg-books[hidden], .kg-tale[hidden], .kg-songs[hidden] { display: none; }
+.kg-books.tall { grid-template-columns: repeat(3, minmax(0, 210px)); }
+.kg-books button { padding: 0 0 8px; border: 3px solid #fff; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 5px 14px rgba(110, 70, 40, 0.28); font-family: "Jua", sans-serif; font-size: 18px; line-height: 1.2; color: #5a4636; cursor: pointer; }
+.kg-books button:active { transform: scale(0.96); }
+.kg-books img { display: block; width: 100%; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 100%; margin-bottom: 7px; }
+.kg-books span { display: block; padding: 0 4px; word-break: keep-all; }
+.kg-tale { display: flex; align-items: center; gap: 10px; height: 96px; margin-top: 8px; }
+.kg-tale p { flex: 1; margin: 0; max-height: 100%; overflow-y: auto; text-align: center; font-family: "Jua", sans-serif; font-size: 25px; line-height: 1.35; color: #5a4636; word-break: keep-all; text-wrap: balance; }
+.kg-tale > button:not(.speak-btn) { flex: none; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: #fceee3; box-shadow: 0 4px 0 #efd9c6; cursor: pointer; }
+.kg-tale > button:disabled { opacity: 0.35; }
+.kg-tale > button:not(.speak-btn) img { width: 38px; height: 38px; object-fit: contain; }
+.kg-tale > button.next:not(.speak-btn) { background: #ff8fab; box-shadow: 0 4px 0 #ee7391; }
+.kg-tale .next img { transform: scaleX(-1); }
+.kg-songs { display: flex; justify-content: center; gap: 8px; height: 56px; margin-top: 8px; }
+.kg-songs button { flex: 0 1 150px; min-width: 0; padding: 0 4px; border: 3px solid #e8e3da; border-radius: 18px; background: #fff; font-family: "Jua", sans-serif; font-size: 19px; color: #5a4636; white-space: nowrap; cursor: pointer; }
+.kg-songs button.on { border-color: #ff8fab; background: #fff0f4; }
+@media (max-width: 600px) and (min-height: 501px) {
+  .kg-books.tall { grid-template-columns: repeat(2, minmax(0, 150px)); gap: 10px; padding: 8px; }
+  .kg-books button { font-size: 16px; }
+  .kg-books img { aspect-ratio: 1; }
+  .kg-tale { flex-wrap: wrap; justify-content: space-between; height: 156px; gap: 6px 10px; }
+  .kg-tale p { order: -1; flex: 0 0 100%; height: 84px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .kg-tale > button:not(.speak-btn) { width: 92px; height: 60px; }
+  .kg-songs button { font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .kg-page.bg-page { display: block; }
+  .kg-page .topbar .bg-quest { margin: 0; }
+  .kg-books { grid-template-columns: repeat(6, minmax(0, 104px)); gap: 8px; }
+  .kg-books button { font-size: 13px; }
+  .kg-tale { height: 58px; margin-top: 4px; } .kg-tale p { font-size: 18px; } .kg-tale > button:not(.speak-btn) { width: 58px; height: 52px; }
+  .kg-songs { height: 42px; margin-top: 4px; } .kg-songs button { font-size: 16px; }
+}

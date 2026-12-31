@@ -7,6 +7,7 @@
  *   · 밭(field)에 씨앗을 심고 물을 주면, 공부나 가게를 한 판 하고 올 때마다 자람(Purse.plays). 다 거두면 500원에 팖. 네 곳까지.
  *     거둔 것은 바로 팔거나(500원) 채소 가게(market.html)로 보내 하나씩 100원에 팖. 가게는 밭이 하나라도 있으면 생김.
  *   · 이웃이 셋이 되면 카페(cafe.html), 다섯이면 케이크 가게(cake.html)가 생김(OPENS) — 놀이 목록의 카드도 그때부터 보임(data.js 의 town, catalog.js).
+ *   · 유치원(school)을 지으면 들어갈 수 있음(kinder.html — 2026-12-31 다은이). 가게와 달리 돈벌이가 아니고, 옮기거나 치울 수 있음.
  *   · 집과 층마다 이웃이 이사 옴(가게 손님들). 누르면 인사. 옮기기는 공짜, 치우면 낸 돈의 80%만 돌려줌(BACK — 사용자: 약간은 손해가 있어야 함).
  *   · 처음 온 날 선물 10,000원. 공부 다섯 번(2,500원)과 가게 하루(1,500원쯤)면 집 한 채(4,000원) — '조금 어려워야' (사용자) 하지만 더 올리지는 마세요.
  *   · 은행 = 통장. 처음 가면 통장을 받고(Purse.newBook), 넣고 꺼낸 것과 이자가 한 줄씩 적힘. 마을 왼쪽 위 통장으로도 열림(#goalBtn).
@@ -35,7 +36,7 @@
     big:      { name: '이층집',     w: 2, px: 168, cost: 6000, home: true },
     apt:      { name: '아파트',     w: 2, px: 158, cost: 3000, home: true },
     castle:   { name: '성',         w: 3, px: 272, cost: 30000, home: true },
-    school:   { name: '유치원',     w: 3, px: 236, cost: 10000 },
+    school:   { name: '유치원',     w: 3, px: 236, cost: 10000, go: 'kinder.html?from=village' },
     play:     { name: '놀이터',     w: 3, px: 236, cost: 5000 },
     carousel: { name: '회전목마',   w: 2, px: 172, cost: 12000 },
     fountain: { name: '분수',       w: 2, px: 150, cost: 4000 },

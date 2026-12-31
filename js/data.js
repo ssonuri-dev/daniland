@@ -2158,6 +2158,16 @@ window.PAGES = [
 
   {
     subject: '놀이',
+    title: '다니의 유치원',
+    icon: '🏫',
+    meta: '다니가 선생님이 되어 친구들을 돌봐요',
+    art: 'art/play/kinder.webp',
+    href: 'kinder.html',
+    town: 'school'   // 마을에 유치원을 지어야 보임. 점수 없는 놀이라 bestKey 없음
+  },
+
+  {
+    subject: '놀이',
     title: '낚시',
     icon: '🎣',
     meta: '배를 몰고 바늘을 내려 물고기를 잡아요',
