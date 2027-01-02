@@ -748,6 +748,7 @@ CSS 에서 `.play-page .choice` 의 크기를 덮어쓰면 이 계산이 깨집�
 | `daniland.star.grown` | 끝까지 키워 본 별의 무게 목록 — 별 키우기의 👀 n/4 가 이것을 읽습니다 |
 | `daniland.best.riddle` | 수수께끼 최고 별 (카드의 ⭐ 는 이것을 읽습니다) |
 | `daniland.best.wordquiz` | 단어 퀴즈 최고 별 (카드의 ⭐ 는 이것을 읽습니다) |
+| `daniland.speak.paid` | 따라 말하기에서 오늘 100원 받은 문장 `{ day, done: [en] }` (`Purse.speak` — 70점 이상, 같은 문장은 하루 한 번, 공부 용돈 다섯 번과 따로) |
 | `daniland.speak.score` | 따라 말하기 — `{ 문장 글(en): 가장 좋은 점수 }` |
 | `daniland.best.speak` | 따라 말하기에서 다 맞힌(100점) 문장 수 / 전체 문장 수 (카드의 ⭐) |
 | `daniland.best.earth.quiz` `daniland.best.earth` | 낮과 밤·계절 퀴즈 최고 별 (카드의 ⭐ 는 뒤의 것을 읽습니다 — 이야기·돌려 보기는 점수가 없습니다) |

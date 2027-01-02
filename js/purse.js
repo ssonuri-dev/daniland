@@ -12,14 +12,16 @@
  *   Purse.bind(obj) — obj.money 를 지갑으로 이어 줌 (가게 화면 코드는 예전처럼 shopData.money 를 쓰면 됨)
  *   Purse.study(이름) — 공부 한 판을 끝까지 했을 때 용돈 (js/ui.js 가 결과 화면이 열리면 부름). 준 돈을 돌려줌
  *       사용자: 돈 때문에 공부하는 건 반대, '유인 정도' — 그래서 점수와 상관없이 똑같이 STUDY 원, 같은 공부는 하루 한 번, 하루 STUDY_MAX 번까지.
- *       별 개수대로 주거나 문제마다 주지 마세요.
+ *       별 개수대로 주거나 문제마다 주지 마세요 (영어 말하기만 예외 — 아래 speak).
+ *   Purse.speak(문장) — 따라 말하기에서 한 문장을 잘 말했을 때 SPEAK 원 (2027-01-02 사용자: 영어 말하기를 잘했으면 해서 문장마다 100원).
+ *       같은 문장은 하루 한 번, 공부 용돈의 하루 다섯 번과는 따로 셈. 준 돈을 돌려줌
  *   Purse.open() — 지갑 펼치기(지폐·동전 그림) · Purse.chip(단추) — 누르면 지갑이 펼쳐지는 단추로 (가게·마을 — 홈에는 돈을 안 보이고 마을 그림만)
  * 값의 기준: 공부 다섯 번(2,500원) + 가게 하루(1,500원쯤, 하나 100원) = 집 한 채 4,000원. 공부로 버는 것이 놀이보다 조금 더 많아야 하고 마을 만들기는 조금 어려워야 한다고 사용자가 정함(2026-12-28).
  * 예전엔 가게마다 돈이 따로였습니다(daniland.bungeo · daniland.icecream 의 money) — 처음 한 번 더해서 옮깁니다.
  * ========================================================================= */
 
 (function () {
-  var KEY = 'daniland.purse', MAX = 99999900, STUDY = 500, STUDY_MAX = 5, STUDY_KEY = 'daniland.allowance';
+  var KEY = 'daniland.purse', MAX = 99999900, STUDY = 500, STUDY_MAX = 5, STUDY_KEY = 'daniland.allowance', SPEAK = 100, SPEAK_KEY = 'daniland.speak.paid';
 
   function num(v) { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? Math.min(MAX, v) : 0; }
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -45,6 +47,17 @@
   function note(v, k, n) {
     var t = new Date();
     if (n > 0) { v.log.unshift([(t.getMonth() + 1) + '/' + t.getDate(), k, n]); v.log = v.log.slice(0, 60); }
+  }
+
+  // 하루에 이름마다 한 번, 모두 max 번까지 주는 돈
+  function daily(key, name, max, pay) {
+    var n = new Date(), day = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(), v = read(key);
+    if (!v || v.day !== day || !Array.isArray(v.done)) v = { day: day, done: [] };
+    if (v.done.length >= max || v.done.indexOf(name) >= 0) return 0;
+    v.done.push(name);
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { return 0; }   // 못 적으면 끝없이 받게 되므로 안 줌
+    window.Purse.add(pay);
+    return pay;
   }
 
   /* ---------- 지갑 펼치기 ---------- */
@@ -100,14 +113,9 @@
     },
     study: function (name) {
       played();
-      var n = new Date(), day = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(), v = read(STUDY_KEY);
-      if (!v || v.day !== day || !Array.isArray(v.done)) v = { day: day, done: [] };
-      if (v.done.length >= STUDY_MAX || v.done.indexOf(name) >= 0) return 0;
-      v.done.push(name);
-      try { localStorage.setItem(STUDY_KEY, JSON.stringify(v)); } catch (e) { return 0; }   // 못 적으면 끝없이 받게 되므로 안 줌
-      window.Purse.add(STUDY);
-      return STUDY;
+      return daily(STUDY_KEY, name, STUDY_MAX, STUDY);
     },
+    speak: function (sentence) { return daily(SPEAK_KEY, sentence, Infinity, SPEAK); },
     open: openWallet,
     chip: function (btn) {
       function show() { var s = btn.querySelector('span'); if (s) s.textContent = window.Purse.won(window.Purse.get()); }

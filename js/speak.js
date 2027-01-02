@@ -11,12 +11,14 @@
  *
  * 기록: 문장마다 가장 좋은 점수를 SCORE_KEY 에 문장 글(en)로 기억하고,
  *       카드의 ⭐ 는 '다 맞힌(100점) 문장 수 / 전체 문장 수' 입니다(BEST_KEY).
+ * 용돈: 잘 말한 문장(PAY_SCORE 점 이상 = 별 두 개부터)마다 100원 (2027-01-02 사용자). 같은 문장은 하루 한 번 (Purse.speak).
  * ========================================================================= */
 (function () {
   var LANG = 'en-US';
   var BEST_KEY = 'daniland.best.speak';
   var SCORE_KEY = 'daniland.speak.score';
   var SET_KEY = 'daniland.speakSet';
+  var PAY_SCORE = 70;     // 받아쓰기가 아이 말을 한 낱말쯤 놓쳐도 받게, 100 점이 아니라 별 두 개부터
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
@@ -256,6 +258,14 @@
       UI.confettiAt(el.words);
     } else if (window.SFX) {
       SFX.tap();
+    }
+    var won = r.score >= PAY_SCORE ? Purse.speak(it.en) : 0;
+    if (won) {
+      var d = document.createElement('div');
+      d.className = 'study-pay';
+      d.innerHTML = '<img src="village/wallet.webp" alt=""><span>용돈 ' + Purse.won(won) + '</span>';
+      el.result.appendChild(d);
+      setTimeout(function () { if (window.SFX && SFX.ping) SFX.ping(); }, 900);
     }
   }
 

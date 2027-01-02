@@ -5821,6 +5821,7 @@ body:has(.dodge-page) .banner, body:has(.archery-page) .banner { top: 27%; }   /
 .speak-result.perfect { background: #dcf6e1; }
 .speak-result .sr-score { font-size: 20px; font-weight: 800; }
 .speak-result .sr-msg { font-size: 16px; color: var(--ink-soft); }
+.speak-result .study-pay { margin: 10px auto 0; }
 
 .speak-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .speak-nav .chip { min-height: 52px; font-size: 16px; line-height: inherit; }
@@ -7204,7 +7205,7 @@ a.town-link { text-decoration: none; }
 .home-village { flex: none; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-bottom: 10px; border: 2px solid #ffd9e2; border-radius: 50%; background: #fff; }
 .home-village img { width: 46px; height: 46px; object-fit: contain; }
 .study-pay { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 14px; padding: 6px 18px 6px 12px; width: fit-content; border-radius: 999px; background: #fff; border: 2px solid #ffd9e2; font-family: "Jua", sans-serif; font-size: 21px; color: #5a4636; animation: pop 0.5s ease 0.8s both; }
-.overlay .study-pay img { width: 38px; height: 38px; margin: 0; object-fit: contain; animation: none; border-radius: 0; box-shadow: none; }
+:is(.overlay, .speak-result) .study-pay img { width: 38px; height: 38px; margin: 0; object-fit: contain; animation: none; border-radius: 0; box-shadow: none; }
 .vil-cash i.bill1000:not(:nth-last-child(2)) b { visibility: hidden; }
 @media (max-width: 600px) { .vil-cash i.bill1000 img { height: 42px; } .vil-cash i.bill1000 + i.bill1000 { margin-left: -66px; } .vil-quest { font-size: 16px; } .vil-wallet { font-size: 17px; padding: 0 10px 0 6px; } .vil-wallet img { width: 32px; height: 32px; } .vil-card { width: 96px; } .vil-row button { font-size: 17px; } .vil-row span { width: 54px; } }
 @media (max-height: 500px) { .vil-page { padding-top: 4px; padding-bottom: 4px; } .vil-page .topbar { min-height: 0; padding: 0 0 4px; } .vil-bar { height: 80px; margin-top: 4px; } .vil-card { height: 76px; font-size: 14px; } .vil-card img { height: 34px; } .vil-card small { font-size: 12px; } }
